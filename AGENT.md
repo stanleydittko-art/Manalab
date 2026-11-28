@@ -146,3 +146,8 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 - `js/2-map-art.js` (illustration SVG, coordonnées des lieux) et `js/8-ui-map.js` (lieux, navigation, pastilles, pulsation de la mission). Le jeu s'ouvre toujours sur la carte (`UI.switchTab('map')`).
 - Lieux : Labo (incubateur, exercices, fusion, ManaDex, journal), Lagon (enclos), Volcan (Gardien), Forêt et Plaine = « Bientôt ». `UI.PLACE_OF` associe chaque onglet à un lieu ; le CSS n'affiche dans la barre que les onglets du lieu courant (`data-place` sur `<html>` et sur les boutons).
 - Nouveau biome = passer son lieu de `soon` à `open` dans `UI.placeInfo`, ajouter ses onglets/sections et `PLACE_OF`.
+
+## Guide de Tiki, quête & aide
+- Scénario : `js/2-guide.js` (`GUIDE_STEPS`, par chapitres). Moteur : `js/8-ui-guide.js` (`Guide` : projecteur non bloquant + dialogues plein écran). Quête « Vers la météorite », bouton 💡 Aide, glossaire : `js/8-ui-help.js`.
+- Règles : chaque mécanique est expliquée **une seule fois, au moment du besoin** ; dialogues plein écran réservés aux moments forts ; étapes validées par l'**état du jeu** (jamais par un simple clic quand l'élève doit agir) ; le guide est toujours passable (« Passer le guide ») et réactivable via 💡 Aide ; ne jamais bloquer le joueur.
+- État : `state.guide { done, off }` (migration : ancienne partie avec œuf éclos ⇒ `off: true`).

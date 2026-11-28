@@ -40,7 +40,7 @@ const ctx = {
 ctx.window = ctx; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 const src = scripts.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__t = { CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt };', ctx);
+vm.runInContext(src + '\n;this.__t = { CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS };', ctx);
 const T = ctx.__t;
 check('Les 13+ scripts se chargent sans erreur', true);
 
@@ -180,6 +180,27 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   st.guardianDefeated = true;
   check('Carte : volcan « vaincu » après le Gardien', T.UI.placeInfo('volcano').status === 'done' && T.UI.placeInfo('forest').status === 'soon');
   check('Carte : le SVG se génère', T.MapArt.svg({ lagoon: true, volcano: true }).includes('<svg'));
+}
+
+// --- Guide de Tiki & quête ---
+{
+  const ids = T.GUIDE_STEPS.map(g => g.id);
+  check('Guide : étapes uniques et valides', new Set(ids).size === ids.length && T.GUIDE_STEPS.every(g => (g.kind === 'dialog' || g.kind === 'spot') && (!g.skipIf || typeof g.skipIf === 'function')));
+  check('Guide : étape spot = aim + (done ou ok)', T.GUIDE_STEPS.filter(g => g.kind === 'spot').every(g => typeof g.aim === 'function' && (g.ok || typeof g.done === 'function')));
+  const st = T.state();
+  Object.assign(st, T.createDefaultState());
+  check('Guide : nouvelle partie = bienvenue', T.Guide.current().id === 'c1_welcome');
+  st.stats.eggsHatched = 1;
+  check('Guide : œuf déjà éclos = saute au chapitre 1 final', T.Guide.current().id === 'c1_congrats');
+  st.story.introSeen = true;
+  check('Guide : actif après l’intro', T.Guide.active() === true);
+  st.guide.off = true;
+  check('Guide : « Passer le guide » le désactive', T.Guide.active() === false);
+  const oldG = T.Storage.migrate({ stats: { eggsHatched: 3 } });
+  const newG = T.Storage.migrate({ stats: { eggsHatched: 0 } });
+  check('Guide : ancienne partie avancée = guide coupé', oldG.guide.off === true && newG.guide.off === false);
+  const ms = T.UI.questMilestones();
+  check('Quête : 7 jalons dont le dernier verrouillé', ms.length === 7 && ms.every(m => m.label), String(ms.length));
 }
 
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);

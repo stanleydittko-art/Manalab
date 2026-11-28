@@ -28,6 +28,11 @@ Object.assign(UI, {
       Storage.save();
     });
 
+    document.getElementById('btn-help').addEventListener('click', () => {
+      AudioFX.play('click');
+      this.openHelpModal();
+    });
+
     document.getElementById('btn-settings').addEventListener('click', () => {
       AudioFX.play('click');
       this.openSettingsModal();
@@ -53,6 +58,11 @@ Object.assign(UI, {
       const action = el.dataset.action;
 
       switch (action) {
+        case 'open-quest':
+          AudioFX.play('click');
+          this.openQuestModal();
+          break;
+
         case 'go-place':
           AudioFX.play('click');
           this.goToPlace(el.dataset.place);

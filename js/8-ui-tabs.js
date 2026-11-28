@@ -138,6 +138,12 @@ Object.assign(UI, {
     const freeInc = state.incubators.find(i => i.unlocked && !i.egg);
     const nextLockedInc = state.incubators.find(i => !i.unlocked);
 
+    // Pourquoi le bouton « Lancer » est grisé (toujours expliqué à l'élève)
+    const noShards = state.shards < CONFIG.EGG_SHARD_COST;
+    const startWhy = !freeInc ? 'Tes incubateurs sont occupés : ouvre d’abord un œuf prêt.'
+      : totalSel === 0 ? 'Il te faut au moins 1 dose de Mana.'
+      : noShards ? `Il te faut ${CONFIG.EGG_SHARD_COST} ✦ (tu en as ${Utils.formatNum(state.shards)}).` : '';
+
     const manaControls = [
       { key: 'raw', label: 'Mana Brut', badge: 'mana-raw', desc: 'Facile • -9% Commun → +Rare', stock: state.mana.raw },
       { key: 'pure', label: 'Mana Pur', badge: 'mana-pure', desc: 'Moyen • -18% Commun → +Rare/Épique', stock: state.mana.pure },
@@ -233,10 +239,11 @@ Object.assign(UI, {
         <div class="mana-selector-grid" ${simple ? 'style="display:none;"' : ''}>${manaControls}</div>
 
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
-          <button class="btn btn-lg btn-primary" data-action="start-incubation" ${(!freeInc || totalSel === 0) ? 'disabled' : ''}>
+          <button class="btn btn-lg btn-primary" data-action="start-incubation" ${startWhy ? 'disabled' : ''}>
             ${simple ? '🥚 Lancer l’œuf' : '🥚 Lancer l’incubation'} (${Math.round(CONFIG.INCUBATION_BASE_SEC + totalSel * CONFIG.INCUBATION_PER_MANA_SEC)}s • ${CONFIG.EGG_SHARD_COST} ✦)
           </button>
-          ${totalSel === 0 ? `<button class="btn btn-sm btn-ghost" data-action="goto-tab" data-target="exercises">⚡ Faire un exercice pour gagner du Mana</button>` : ''}
+          ${startWhy ? `<div class="why-disabled">👉 ${startWhy}</div>` : ''}
+          ${(totalSel === 0 || noShards) ? `<button class="btn btn-sm btn-ghost" data-action="goto-tab" data-target="exercises">⚡ Faire un exercice (${totalSel === 0 ? 'du Mana' : 'des Éclats'} en récompense)</button>` : ''}
         </div>
       </div>
 

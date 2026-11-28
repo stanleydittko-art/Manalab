@@ -25,6 +25,7 @@ function init() {
   });
 
   UI.bindEvents();
+  Guide.bind();
   GameEngine.checkUnlocks();
   // L'écran principal est la carte de l'île
   UI.switchTab('map');

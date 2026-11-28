@@ -1422,7 +1422,7 @@ html[data-place="map"] .brand { display: none; }
 html[data-place="map"] #chip-streak, html[data-place="map"] #chip-dex, html[data-place="map"] .brand-sub { display: none !important; }
 
 .map-panel { padding: 8px; }
-.map-wrap { position: relative; margin: 0 auto; width: min(100%, calc((100vh - 270px) * 0.6923)); width: min(100%, calc((100dvh - 270px) * 0.6923)); aspect-ratio: 360 / 520; border-radius: var(--radius-md); overflow: hidden; }
+.map-wrap { position: relative; margin: 0 auto; width: min(100%, calc((100vh - 330px) * 0.6923)); width: min(100%, calc((100dvh - 330px) * 0.6923)); aspect-ratio: 360 / 520; border-radius: var(--radius-md); overflow: hidden; }
 .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .map-spot {
   position: absolute; transform: translate(-50%, -50%);
@@ -1454,3 +1454,71 @@ html[data-place="map"] #chip-streak, html[data-place="map"] #chip-dex, html[data
 }
 @keyframes map-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); box-shadow: 0 0 22px rgba(251, 191, 36, 0.9); } }
 @media (prefers-reduced-motion: reduce) { .map-spot.pulse .map-ic { animation: none; } }
+
+/* ==========================================================================
+   Guide de Tiki, aide, quête
+   ========================================================================== */
+.guide-layer { position: fixed; inset: 0; z-index: 700; pointer-events: none; overflow: hidden; }
+.guide-layer.guide-full {
+  pointer-events: auto; z-index: 790; display: grid; place-items: center; padding: 20px;
+  background: radial-gradient(circle at 50% 30%, rgba(8, 54, 70, 0.96), rgba(2, 8, 15, 0.97));
+}
+.guide-dialog { max-width: 420px; text-align: center; }
+.guide-dialog h2 { margin: 6px 0 10px; font-size: 1.35rem; }
+.guide-dialog p { font-size: 1.02rem; line-height: 1.55; margin-bottom: 20px; }
+.guide-dialog .btn { width: 100%; min-height: 48px; }
+.guide-skip {
+  display: inline-block; min-height: 44px; padding: 0 12px; border: 0; background: none; cursor: pointer;
+  color: var(--text-muted); font-size: 0.8rem; text-decoration: underline;
+}
+.guide-hole {
+  position: fixed; border-radius: 14px; pointer-events: none;
+  border: 3px solid var(--accent-amber);
+  box-shadow: 0 0 0 9999px rgba(2, 8, 15, 0.74), 0 0 18px rgba(251, 191, 36, 0.9);
+  animation: guide-glow 1.3s ease-in-out infinite;
+}
+@keyframes guide-glow { 0%, 100% { border-color: #fbbf24; } 50% { border-color: #fff3c4; } }
+.guide-bubble {
+  position: fixed; left: 10px; right: 10px; top: calc(10px + env(safe-area-inset-top)); pointer-events: auto;
+  display: flex; gap: 10px; align-items: center; padding: 10px 12px;
+  border-radius: var(--radius-md); border: 1px solid var(--accent-amber);
+  background: linear-gradient(135deg, rgba(8, 40, 54, 0.97), rgba(4, 17, 29, 0.97));
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  max-width: 520px; margin: 0 auto;
+}
+.guide-bubble.bottom { top: auto; bottom: calc(10px + env(safe-area-inset-bottom)); }
+.guide-msg p { font-size: 0.95rem; font-weight: 700; line-height: 1.35; }
+.guide-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+html.guide-on .mission-bubble { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .guide-hole { animation: none; } }
+
+.why-disabled { flex-basis: 100%; font-size: 0.82rem; color: #fcd34d; line-height: 1.35; }
+
+.quest-chip {
+  width: 100%; min-height: 44px; margin-bottom: 8px; padding: 6px 12px; cursor: pointer; color: #fff;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  border-radius: var(--radius-md); border: 1px solid rgba(251, 146, 60, 0.7);
+  background: linear-gradient(135deg, rgba(251, 146, 60, 0.14), rgba(14, 116, 144, 0.22));
+  font-size: 0.86rem; font-weight: 800;
+}
+.quest-dots { display: flex; gap: 4px; flex: 1; justify-content: center; }
+.quest-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.22); }
+.quest-dots i.on { background: var(--accent-amber); box-shadow: 0 0 6px rgba(251, 191, 36, 0.8); }
+.help-box { text-align: center; }
+.help-box h2 { margin-bottom: 10px; }
+.help-sub { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 10px; }
+.help-card {
+  text-align: left; margin-bottom: 10px; padding: 10px 12px; border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.04);
+}
+.help-card p { font-size: 0.88rem; line-height: 1.45; margin: 4px 0 8px; }
+.help-card summary { cursor: pointer; min-height: 32px; }
+.help-loop { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; font-size: 0.78rem; font-weight: 700; }
+.help-loop b { color: var(--accent-amber); }
+.help-gloss dt { margin-top: 8px; font-weight: 800; color: var(--accent-cyan); font-size: 0.84rem; }
+.help-gloss dd { margin: 2px 0 0; font-size: 0.82rem; line-height: 1.4; color: var(--text-muted); }
+.quest-list { list-style: none; padding: 0; margin: 0 0 14px; text-align: left; display: flex; flex-direction: column; gap: 6px; }
+.quest-list li { display: flex; gap: 8px; padding: 8px 10px; border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.04); font-size: 0.88rem; }
+.quest-list li.done { opacity: 0.65; }
+.quest-list li.now { border: 1px solid var(--accent-amber); background: rgba(251, 191, 36, 0.1); font-weight: 700; }
+.quest-list small { color: var(--text-muted); font-weight: 600; }

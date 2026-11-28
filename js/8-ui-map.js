@@ -46,7 +46,7 @@ Object.assign(UI, {
   goToPlace(id) {
     const info = this.placeInfo(id);
     if (id === 'lab') {
-      this.switchTab(this.lastLabTab || (state.stats.eggsHatched > 0 ? 'incubator' : 'exercises'));
+      this.switchTab(this.lastLabTab || 'incubator');
     } else if (id === 'lagoon') {
       this.goToTab('enclosures');
     } else if (id === 'volcano') {
@@ -79,6 +79,7 @@ Object.assign(UI, {
 
     container.innerHTML = `
       <div class="panel map-panel">
+        ${this.questChipHtml()}
         <div class="map-wrap">${MapArt.svg(open)}${spots}</div>
       </div>`;
     this._mapSig = this.mapSignature();

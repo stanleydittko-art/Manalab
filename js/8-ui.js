@@ -36,12 +36,14 @@ const UI = {
     box.innerHTML = html;
     backdrop.classList.add('open');
     this._modalOpen = true;
+    Guide.update();
   },
 
   closeModal() {
     this._clearQuizTimer();
     document.getElementById('modal-backdrop').classList.remove('open');
     this._modalOpen = false;
+    Guide.update();
   },
 
   _clearQuizTimer() {
@@ -88,6 +90,7 @@ const UI = {
     if (this.activeTab === 'fusion' && this.dirty.fusion) { this.renderFusion(); this.dirty.fusion = false; }
     if (this.activeTab === 'manadex' && this.dirty.manadex) { this.renderManaDex(); this.dirty.manadex = false; }
     if (this.activeTab === 'journal' && this.dirty.journal) { this.renderJournal(); this.dirty.journal = false; }
+    Guide.update();
   },
 
   renderHUD() {

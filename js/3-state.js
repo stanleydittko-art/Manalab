@@ -21,6 +21,7 @@ function createDefaultState() {
     unlocked: { enclosures: false, producer: false, manadex: false, fusion: false, guardian: false },
     teacherMode: false,
     seenTips: {},
+    guide: { done: {}, off: false }, // guide de Tiki : étapes terminées, désactivé ?
     story: { introSeen: false, hero: null, known: {}, read: {} }, // histoire : intro vue, héros choisi, pages du Journal
     achievements: {},
     catStats: {},   // bilan par catégorie : { calcul: { ok, total }, pourcentage: {...}, proba: {...} }
@@ -113,6 +114,8 @@ const Storage = {
       unlocked: { ...def.unlocked, ...(saved.unlocked || {}) },
       reservoir: Number.isFinite(saved.reservoir) ? Math.max(0, saved.reservoir) : 0,
       seenTips: { ...(saved.seenTips || {}) },
+      guide: saved.guide ? { done: { ...(saved.guide.done || {}) }, off: !!saved.guide.off }
+        : { done: {}, off: ((saved.stats && saved.stats.eggsHatched) || 0) > 0 },
       // Anciennes parties : l'intro n'est pas imposée à qui a déjà joué (elle reste dans le Journal)
       story: saved.story
         ? { ...def.story, ...saved.story, known: { ...(saved.story.known || {}) }, read: { ...(saved.story.read || {}) } }

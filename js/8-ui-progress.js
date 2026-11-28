@@ -82,6 +82,7 @@ Object.assign(UI, {
         </div>
         <div class="progress-track"><div data-res-bar class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#14b8a6,#facc15);"></div></div>
         <button class="btn btn-gold" data-action="collect" ${gain > 0 ? '' : 'disabled'}>💎 Récolter (flash-quiz) <span data-res-gain>+${Utils.formatNum(gain)}</span> ✦</button>
+        <div class="why-disabled" data-res-why style="display:${gain > 0 ? 'none' : ''};">👉 Rien à récolter pour l’instant : place des créatures en enclos et reviens dans quelques instants.</div>
       </div>`;
   },
 
@@ -96,6 +97,8 @@ Object.assign(UI, {
     if (gainEl) gainEl.textContent = `+${Utils.formatNum(GameEngine.getCollectGain())}`;
     const btn = document.querySelector('[data-action="collect"]');
     if (btn) btn.disabled = GameEngine.getCollectGain() <= 0;
+    const why = document.querySelector('[data-res-why]');
+    if (why) why.style.display = GameEngine.getCollectGain() > 0 ? 'none' : '';
   },
 
   // --- Aides contextuelles (bouton ❓) ---
@@ -120,7 +123,7 @@ Object.assign(UI, {
 
   // Explication d'une seule phrase à la 1re visite d'un onglet
   maybeShowFirstTip(tabName) {
-    if (FIRST_VISIT_TIPS.includes(tabName) && !state.seenTips[tabName] && !this._modalOpen) {
+    if (FIRST_VISIT_TIPS.includes(tabName) && !state.seenTips[tabName] && !this._modalOpen && !(Guide.active() && Guide.current())) {
       this.showTip(tabName);
       Storage.save();
     }

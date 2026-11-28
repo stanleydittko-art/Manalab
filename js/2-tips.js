@@ -3,6 +3,14 @@
    Textes d'aide courts (bouton ❓), affichés à la demande ou à la 1re visite
    ========================================================================== */
 const TIPS = {
+  map: {
+    title: '🗺️ La carte',
+    text: 'Touche un lieu pour y aller : le Labo pour apprendre et lancer des œufs, le Lagon pour tes créatures, le Volcan pour affronter le Gardien.'
+  },
+  journal: {
+    title: '📖 Le Journal',
+    text: 'Il raconte l’histoire de la Pierre qui chante. De nouvelles pages se débloquent quand tu progresses.'
+  },
   exercises: {
     title: '⚡ Les exercices',
     text: 'Chaque bonne réponse te donne du Mana et des Éclats. Plus l’exercice est difficile, plus le Mana est précieux pour avoir des créatures rares.'
