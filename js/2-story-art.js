@@ -1,0 +1,54 @@
+/* ==========================================================================
+   [2. HISTOIRE - ILLUSTRATIONS]
+   Scènes SVG de l'introduction (ciel, volcan, lagon). Données visuelles pures.
+   ========================================================================== */
+const StoryArt = {
+  _stars: '<g fill="#fff" opacity=".85"><circle cx="18" cy="14" r="1"/><circle cx="46" cy="30" r=".8"/><circle cx="70" cy="10" r="1.1"/><circle cx="132" cy="18" r="1"/><circle cx="160" cy="34" r=".9"/><circle cx="184" cy="12" r="1.2"/><circle cx="110" cy="26" r=".7"/><circle cx="30" cy="48" r=".8"/></g>',
+  _sky: '<defs><linearGradient id="sa-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b1f"/><stop offset="1" stop-color="#16345e"/></linearGradient>' +
+        '<linearGradient id="sa-tail" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd27a" stop-opacity="0"/><stop offset="1" stop-color="#ffd27a"/></linearGradient>' +
+        '<radialGradient id="sa-glow"><stop offset="0" stop-color="#e0f7ff"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient></defs>' +
+        '<rect width="200" height="110" fill="url(#sa-sky)"/>',
+  _volcano: '<path d="M0 110 V94 L58 90 L84 54 L100 50 L116 54 L142 90 L200 94 V110Z" fill="#0a1626"/>',
+
+  // 0 : la météorite traverse le ciel
+  meteor() {
+    return `<svg viewBox="0 0 200 110" role="img" aria-label="Une météorite traverse le ciel au-dessus d'un volcan">${this._sky}${this._stars}
+      <line x1="22" y1="6" x2="93" y2="49" stroke="url(#sa-tail)" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="95" cy="50" r="4.5" fill="#ffd27a"/>${this._volcano}</svg>`;
+  },
+
+  // 1 : la Pierre qui chante (ondes sonores)
+  stone() {
+    return `<svg viewBox="0 0 200 110" role="img" aria-label="Une pierre lumineuse dans le cratère émet des ondes">${this._sky}${this._stars}${this._volcano}
+      <circle cx="100" cy="46" r="20" fill="url(#sa-glow)"/><circle cx="100" cy="46" r="4" fill="#e0f7ff"/>
+      <g fill="none" stroke="#7dd3fc" stroke-linecap="round" stroke-width="1.6"><path d="M80 42 Q100 24 120 42" opacity=".85"/><path d="M70 38 Q100 12 130 38" opacity=".55"/><path d="M60 34 Q100 2 140 34" opacity=".3"/></g></svg>`;
+  },
+
+  // 2 : la poussière bleue contamine le lagon
+  dust() {
+    const dots = [[22,40],[48,28],[74,52],[104,34],[132,58],[158,30],[180,50],[60,70],[120,78],[150,72],[30,84]]
+      .map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${1.4 + (i % 3) * 0.5}" fill="#7dd3fc" opacity=".85"/>`).join('');
+    return `<svg viewBox="0 0 200 110" role="img" aria-label="Une poussière bleue se répand sur le lagon">
+      <defs><linearGradient id="sa-lag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#082a3a"/><stop offset="1" stop-color="#0d6a73"/></linearGradient></defs>
+      <rect width="200" height="110" fill="url(#sa-lag)"/>
+      <path d="M0 80 Q50 72 100 80 T200 78 V110 H0Z" fill="#0b4f5a" opacity=".8"/>
+      <path d="M150 80 Q152 56 150 40" stroke="#14532d" stroke-width="3" fill="none"/><path d="M150 40 Q135 34 126 44 M150 40 Q165 32 176 42 M150 40 Q148 26 140 22" stroke="#22c55e" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <g fill="#a855f7" opacity=".9"><circle cx="40" cy="92" r="5"/><circle cx="56" cy="96" r="4"/></g><g fill="#2dd4bf"><circle cx="84" cy="94" r="4.5"/><circle cx="100" cy="98" r="3.5"/></g>
+      ${dots}</svg>`;
+  },
+
+  // 3 : les créatures apparaissent (HTML pour réutiliser les SVG d'espèces)
+  creatures() {
+    const ids = ['tupa_corail', 'tiare_luciole', 'maito_neon'];
+    return `<div class="story-creatures">${ids.map(id => `<div>${getSpeciesSVG(id, false)}</div>`).join('')}</div>`;
+  },
+
+  // 4 : le laboratoire et Tiki
+  lab() {
+    return `<div class="story-creatures"><div class="story-tiki">${Mascot.svg()}</div><div class="story-egg">${getEggSVG(false)}</div></div>`;
+  },
+
+  scene(i) {
+    return [() => this.meteor(), () => this.stone(), () => this.dust(), () => this.creatures(), () => this.lab()][i]();
+  }
+};

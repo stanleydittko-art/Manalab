@@ -136,3 +136,8 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 ## Vivarium & mascotte Tiki
 - `js/7-fx-vivarium.js` : scène animée de l'onglet Enclos (créatures qui marchent, tas de cristaux = bouton de récolte). Purement visuel ; déplacements par transitions CSS ; doit respecter `prefers-reduced-motion` et se mettre en pause hors de l'onglet.
 - `js/8-ui-mascot.js` : Tiki, voix de la « Mission du moment » et réactions (`Mascot.react('win'|'fail'|'collect')`). Réglages dans `CONFIG` (`VIVARIUM_MAX`, `MASCOT_STREAKS`).
+
+## Histoire & Journal
+- Textes narratifs (intro, héros Rata/Hina, pages du Journal, anecdotes par espèce) : `js/2-story.js` ; illustrations : `js/2-story-art.js` ; UI : `js/8-ui-story.js`. Niveau de langue : 4e / 3e, phrases courtes.
+- Nouvelle page du Journal = ajouter un objet dans `STORY.fragments` (`id`, `title`, `hint`, `text`, `test(state)`). Nouvelle espèce ⇒ ajouter son anecdote dans `STORY.lore` (le test le vérifie).
+- État : `state.story { introSeen, hero, known, read }` (migration : les anciennes parties avancées ne reçoivent pas l'intro).

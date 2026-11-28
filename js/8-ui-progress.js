@@ -18,6 +18,7 @@ Object.assign(UI, {
   },
 
   renderProgress() {
+    Story.checkNew();
     // Onglets verrouillés (visibles, grisés, avec la condition d'accès)
     document.querySelectorAll('.nav-tab').forEach(btn => {
       const tab = btn.dataset.tab || (btn.id === 'btn-guardian-tab' ? 'guardian' : null);

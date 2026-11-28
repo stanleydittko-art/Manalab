@@ -29,6 +29,7 @@ function init() {
   // Nouvelle partie : l'onglet Enclos est verrouillé, on démarre sur Exercices
   UI.switchTab(state.unlocked.enclosures ? 'enclosures' : 'exercises');
   UI.renderDirty();
+  Story.boot(); // introduction (nouvelle partie) ou rattrapage des pages du Journal
 
   // Afficher les gains hors-ligne s'il y en a eu
   if (Storage.offlineReport) {

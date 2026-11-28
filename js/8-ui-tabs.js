@@ -406,6 +406,7 @@ Object.assign(UI, {
         <p style="font-size:0.76rem;color:var(--text-muted);line-height:1.35;">
           ${found ? def.desc : 'Explore l’incubateur ou la fusion pour révéler ce spécimen.'}
         </p>
+        ${found && STORY.lore[def.id] ? `<details class="dex-lore"><summary>📖 Le savais-tu ?</summary><p>${STORY.lore[def.id]}</p></details>` : ''}
       </div>`;
     }).join('');
 

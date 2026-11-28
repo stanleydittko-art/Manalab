@@ -68,12 +68,18 @@ const Mascot = {
 
   _pick(list) { return list[Math.floor(Math.random() * list.length)]; },
 
+  // Ajoute parfois le prénom du héros (« Exact, Rata ! »)
+  _withName(phrase) {
+    const name = typeof Story !== 'undefined' ? Story.heroName() : '';
+    return name && Math.random() < 0.4 ? phrase.replace(/ ?!$/, `, ${name} !`) : phrase;
+  },
+
   // Réaction à un événement de jeu ('win' | 'fail' | 'collect')
   react(kind) {
     if (kind === 'win') {
       const s = state.streak;
       if (CONFIG.MASCOT_STREAKS.includes(s)) this.say(this.PHRASES.streak(s), 'celebrate');
-      else this.say(this._pick(this.PHRASES.win), 'celebrate', 2200);
+      else this.say(this._withName(this._pick(this.PHRASES.win)), 'celebrate', 2200);
       Vivarium.celebrate();
     } else if (kind === 'fail') {
       this.say(this._pick(this.PHRASES.fail), 'think', 4200);

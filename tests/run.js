@@ -40,7 +40,7 @@ const ctx = {
 ctx.window = ctx; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 const src = scripts.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__t = { CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, createDefaultState, Vivarium, Mascot, SPECIES };', ctx);
+vm.runInContext(src + '\n;this.__t = { CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story };', ctx);
 const T = ctx.__t;
 check('Les 13+ scripts se chargent sans erreur', true);
 
@@ -147,6 +147,23 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   T.Vivarium.reducedMotion = () => true;
   check('Vivarium : sans erreur en animations réduites', (() => { try { T.Vivarium.celebrate(); return true; } catch (e) { return false; } })());
   check('Mascotte : phrases + séries configurées', T.Mascot.PHRASES.win.length > 0 && T.CONFIG.MASCOT_STREAKS.length > 0 && T.Mascot.svg().includes('<svg'));
+}
+
+// --- Histoire & Journal ---
+{
+  const ids = Object.keys(T.SPECIES);
+  check('Histoire : une anecdote par espèce', ids.every(id => typeof T.STORY.lore[id] === 'string' && T.STORY.lore[id].length > 20), ids.filter(id => !T.STORY.lore[id]).join(','));
+  const fids = T.STORY.fragments.map(f => f.id);
+  check('Histoire : pages du Journal valides et uniques', new Set(fids).size === fids.length && T.STORY.fragments.every(f => f.title && f.text && typeof f.test === 'function'));
+  const fresh = T.createDefaultState();
+  const open = T.STORY.fragments.filter(f => f.test(fresh)).map(f => f.id);
+  check('Histoire : nouvelle partie = seulement le prologue', open.length === 1 && open[0] === 'prologue', open.join(','));
+  check('Histoire : intro non vue + aucun héros par défaut', fresh.story.introSeen === false && fresh.story.hero === null);
+  check('Histoire : 5 écrans d’intro + 2 héros', T.STORY.intro.length === 5 && Object.keys(T.STORY.heroes).length === 2);
+  // Ancienne sauvegarde sans `story`
+  const oldPlayer = T.Storage.migrate({ stats: { eggsHatched: 4 }, unlocked: { enclosures: true } });
+  const oldNew = T.Storage.migrate({ stats: { eggsHatched: 0 } });
+  check('Histoire : ancienne partie avancée = intro non imposée', oldPlayer.story.introSeen === true && oldNew.story.introSeen === false);
 }
 
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);

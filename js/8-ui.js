@@ -5,7 +5,7 @@
    ========================================================================== */
 const UI = {
   activeTab: 'enclosures',
-  dirty: { hud: true, nav: true, enclosures: true, incubator: true, exercises: true, fusion: true, manadex: true },
+  dirty: { hud: true, nav: true, enclosures: true, incubator: true, exercises: true, fusion: true, manadex: true, journal: true },
   _quizInterval: null,
   _modalOpen: false,
 
@@ -84,6 +84,7 @@ const UI = {
     if (this.activeTab === 'exercises' && this.dirty.exercises) { this.renderExercises(); this.dirty.exercises = false; }
     if (this.activeTab === 'fusion' && this.dirty.fusion) { this.renderFusion(); this.dirty.fusion = false; }
     if (this.activeTab === 'manadex' && this.dirty.manadex) { this.renderManaDex(); this.dirty.manadex = false; }
+    if (this.activeTab === 'journal' && this.dirty.journal) { this.renderJournal(); this.dirty.journal = false; }
   },
 
   renderHUD() {
@@ -124,6 +125,11 @@ const UI = {
     const bFus = document.getElementById('badge-fusion');
     bFus.style.display = fusableCount > 0 ? 'grid' : 'none';
     bFus.textContent = fusableCount;
+
+    const unread = Story.unreadCount();
+    const bJou = document.getElementById('badge-journal');
+    bJou.style.display = unread > 0 ? 'grid' : 'none';
+    bJou.textContent = unread;
 
     const gBtn = document.getElementById('btn-guardian-tab');
     gBtn.classList.toggle('won', state.guardianDefeated);
