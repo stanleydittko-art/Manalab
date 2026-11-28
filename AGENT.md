@@ -141,3 +141,8 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 - Textes narratifs (intro, héros Rata/Hina, pages du Journal, anecdotes par espèce) : `js/2-story.js` ; illustrations : `js/2-story-art.js` ; UI : `js/8-ui-story.js`. Niveau de langue : 4e / 3e, phrases courtes.
 - Nouvelle page du Journal = ajouter un objet dans `STORY.fragments` (`id`, `title`, `hint`, `text`, `test(state)`). Nouvelle espèce ⇒ ajouter son anecdote dans `STORY.lore` (le test le vérifie).
 - État : `state.story { introSeen, hero, known, read }` (migration : les anciennes parties avancées ne reçoivent pas l'intro).
+
+## Carte de l'île (écran principal)
+- `js/2-map-art.js` (illustration SVG, coordonnées des lieux) et `js/8-ui-map.js` (lieux, navigation, pastilles, pulsation de la mission). Le jeu s'ouvre toujours sur la carte (`UI.switchTab('map')`).
+- Lieux : Labo (incubateur, exercices, fusion, ManaDex, journal), Lagon (enclos), Volcan (Gardien), Forêt et Plaine = « Bientôt ». `UI.PLACE_OF` associe chaque onglet à un lieu ; le CSS n'affiche dans la barre que les onglets du lieu courant (`data-place` sur `<html>` et sur les boutons).
+- Nouveau biome = passer son lieu de `soon` à `open` dans `UI.placeInfo`, ajouter ses onglets/sections et `PLACE_OF`.

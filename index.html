@@ -86,28 +86,24 @@
          NAVIGATION PAR ONGLETS
          ====================================================================== -->
     <nav class="nav-bar" role="tablist">
-      <button class="nav-tab active" data-tab="enclosures">
-        <span>🏝️ Enclos</span>
-        <span id="badge-enclosures" class="tab-badge" style="display:none;">!</span>
+      <button class="nav-tab nav-map" data-tab="map" data-place="lab lagoon">
+        <span>🗺️ Carte</span>
       </button>
-      <button class="nav-tab" data-tab="incubator">
+      <button class="nav-tab" data-tab="incubator" data-place="lab">
         <span>🥚 Incubateur</span>
         <span id="badge-incubator" class="tab-badge ready" style="display:none;">1</span>
       </button>
-      <button class="nav-tab" data-tab="exercises">
-        <span>⚡ Exercices (Mana)</span>
+      <button class="nav-tab" data-tab="exercises" data-place="lab">
+        <span>⚡ Exercices</span>
       </button>
-      <button class="nav-tab" data-tab="fusion">
+      <button class="nav-tab" data-tab="fusion" data-place="lab">
         <span>🧬 Fusion</span>
         <span id="badge-fusion" class="tab-badge ready" style="display:none;">!</span>
       </button>
-      <button class="nav-tab" data-tab="manadex">
+      <button class="nav-tab" data-tab="manadex" data-place="lab">
         <span>📘 ManaDex</span>
       </button>
-      <button id="btn-guardian-tab" class="nav-tab boss-tab" data-action="open-guardian">
-        <span>👑 Gardien Alpha</span>
-      </button>
-      <button class="nav-tab" data-tab="journal">
+      <button class="nav-tab" data-tab="journal" data-place="lab">
         <span>📖 Journal</span>
         <span id="badge-journal" class="tab-badge ready" style="display:none;">1</span>
       </button>
@@ -117,7 +113,8 @@
          CONTENU DES ONGLETS
          ====================================================================== -->
     <main>
-      <section id="tab-enclosures" class="tab-section active"></section>
+      <section id="tab-map" class="tab-section active"></section>
+      <section id="tab-enclosures" class="tab-section"></section>
       <section id="tab-incubator" class="tab-section"></section>
       <section id="tab-exercises" class="tab-section"></section>
       <section id="tab-fusion" class="tab-section"></section>
@@ -140,6 +137,7 @@
   <script src="js/2-tips.js" defer></script>
   <script src="js/2-story.js" defer></script>
   <script src="js/2-story-art.js" defer></script>
+  <script src="js/2-map-art.js" defer></script>
   <script src="js/3-state.js" defer></script>
   <script src="js/4-utils.js" defer></script>
   <script src="js/5-engine.js" defer></script>
@@ -153,6 +151,7 @@
   <script src="js/8-ui-progress.js" defer></script>
   <script src="js/8-ui-mascot.js" defer></script>
   <script src="js/8-ui-story.js" defer></script>
+  <script src="js/8-ui-map.js" defer></script>
   <script src="js/8-ui-settings.js" defer></script>
   <script src="js/8-ui-events.js" defer></script>
   <script src="js/9-main.js" defer></script>

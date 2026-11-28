@@ -1358,7 +1358,6 @@ html.high-contrast {
 /* ==========================================================================
    Histoire : introduction, héros, Journal
    ========================================================================== */
-.nav-tab[data-tab="journal"] { flex: 1 1 100%; }
 .story-slide { text-align: center; }
 .story-scene, .story-creatures {
   aspect-ratio: 200 / 110; width: 100%; margin-bottom: 12px;
@@ -1409,3 +1408,49 @@ html.high-contrast {
 .pill-new { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--accent-amber); color: #1b1200; font-size: 0.68rem; font-weight: 800; }
 .story-tiki { width: 30% !important; max-width: 110px !important; }
 .story-egg { width: 22% !important; max-width: 80px !important; }
+
+/* ==========================================================================
+   Carte de l'île & navigation par lieu
+   ========================================================================== */
+html[data-place="map"] .nav-bar { display: none; }
+html[data-place="lab"] .nav-tab:not([data-place~="lab"]),
+html[data-place="lagoon"] .nav-tab:not([data-place~="lagoon"]) { display: none; }
+html[data-place="lagoon"] .nav-map { flex-basis: 100%; }
+.nav-map { border-color: rgba(251, 191, 36, 0.6); color: #fde68a; }
+/* Sur la carte, l'en-tête reste léger : Éclats et Mana seulement */
+html[data-place="map"] .brand { display: none; }
+html[data-place="map"] #chip-streak, html[data-place="map"] #chip-dex, html[data-place="map"] .brand-sub { display: none !important; }
+
+.map-panel { padding: 8px; }
+.map-wrap { position: relative; margin: 0 auto; width: min(100%, calc((100vh - 270px) * 0.6923)); width: min(100%, calc((100dvh - 270px) * 0.6923)); aspect-ratio: 360 / 520; border-radius: var(--radius-md); overflow: hidden; }
+.map-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.map-spot {
+  position: absolute; transform: translate(-50%, -50%);
+  width: 64px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 0; border: 0; background: none; cursor: pointer; color: #fff;
+  -webkit-tap-highlight-color: transparent;
+}
+.map-ic {
+  position: relative; width: 54px; height: 54px; display: grid; place-items: center;
+  font-size: 1.6rem; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #1e5a6a, #072a36);
+  border: 2px solid var(--accent-cyan);
+  box-shadow: 0 0 14px rgba(46, 242, 224, 0.55);
+}
+.map-label {
+  display: flex; flex-direction: column; align-items: center; line-height: 1.1;
+  padding: 2px 8px; border-radius: 999px; background: rgba(2, 12, 20, 0.82);
+  font-size: 0.74rem; font-weight: 800; white-space: nowrap;
+}
+.map-label small { font-size: 0.62rem; font-weight: 600; color: var(--text-muted); }
+.map-spot.locked .map-ic, .map-spot.soon .map-ic { filter: grayscale(0.85); opacity: 0.6; border-color: rgba(255, 255, 255, 0.35); box-shadow: none; }
+.map-spot.soon .map-label, .map-spot.locked .map-label { opacity: 0.8; }
+.map-spot.done .map-ic { border-color: var(--accent-amber); box-shadow: 0 0 16px rgba(251, 191, 36, 0.7); }
+.map-spot.pulse .map-ic { animation: map-pulse 1.1s ease-in-out infinite; border-color: var(--accent-amber); }
+.map-badge {
+  position: absolute; top: -4px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px;
+  display: grid; place-items: center; border-radius: 999px;
+  background: #ef4444; color: #fff; font-size: 0.72rem; font-weight: 800; border: 2px solid #04141f;
+}
+@keyframes map-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); box-shadow: 0 0 22px rgba(251, 191, 36, 0.9); } }
+@media (prefers-reduced-motion: reduce) { .map-spot.pulse .map-ic { animation: none; } }

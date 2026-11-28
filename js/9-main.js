@@ -26,8 +26,8 @@ function init() {
 
   UI.bindEvents();
   GameEngine.checkUnlocks();
-  // Nouvelle partie : l'onglet Enclos est verrouillé, on démarre sur Exercices
-  UI.switchTab(state.unlocked.enclosures ? 'enclosures' : 'exercises');
+  // L'écran principal est la carte de l'île
+  UI.switchTab('map');
   UI.renderDirty();
   Story.boot(); // introduction (nouvelle partie) ou rattrapage des pages du Journal
 

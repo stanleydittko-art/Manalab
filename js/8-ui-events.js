@@ -6,6 +6,7 @@ Object.assign(UI, {
   // --- LIAISON DES ÉVÉNEMENTS (Délégation propre) ---
   switchTab(tabName) {
     this.activeTab = tabName;
+    this.applyPlace(tabName);
     document.querySelectorAll('.nav-tab[data-tab]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tab === tabName);
     });
@@ -42,10 +43,6 @@ Object.assign(UI, {
       const btn = e.target.closest('button');
       if (!btn) return;
       AudioFX.play('click');
-      if (btn.dataset.action === 'open-guardian') {
-        this.goToTab('guardian');
-        return;
-      }
       if (btn.dataset.tab) this.goToTab(btn.dataset.tab);
     });
 
@@ -56,6 +53,11 @@ Object.assign(UI, {
       const action = el.dataset.action;
 
       switch (action) {
+        case 'go-place':
+          AudioFX.play('click');
+          this.goToPlace(el.dataset.place);
+          break;
+
         case 'goto-tab':
           AudioFX.play('click');
           this.switchTab(el.dataset.target);

@@ -40,7 +40,7 @@ const ctx = {
 ctx.window = ctx; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 const src = scripts.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__t = { CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story };', ctx);
+vm.runInContext(src + '\n;this.__t = { CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt };', ctx);
 const T = ctx.__t;
 check('Les 13+ scripts se chargent sans erreur', true);
 
@@ -164,6 +164,22 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   const oldPlayer = T.Storage.migrate({ stats: { eggsHatched: 4 }, unlocked: { enclosures: true } });
   const oldNew = T.Storage.migrate({ stats: { eggsHatched: 0 } });
   check('Histoire : ancienne partie avancée = intro non imposée', oldPlayer.story.introSeen === true && oldNew.story.introSeen === false);
+}
+
+// --- Carte de l'île ---
+{
+  const tabs = [...html.matchAll(/data-tab="([^"]+)"/g)].map(m => m[1]);
+  check('Carte : chaque onglet appartient à un lieu', tabs.every(t => T.UI.PLACE_OF[t]), tabs.filter(t => !T.UI.PLACE_OF[t]).join(','));
+  check('Carte : chaque onglet a une section', tabs.every(t => html.includes(`id="tab-${t}"`)));
+  check('Carte : tous les lieux sont placés', T.UI.PLACES.every(p => T.MapArt.spots[p.id]));
+  const st = T.state();
+  st.unlocked.enclosures = false; st.unlocked.guardian = false; st.guardianDefeated = false;
+  check('Carte : lagon et volcan verrouillés au départ', T.UI.placeInfo('lagoon').status === 'locked' && T.UI.placeInfo('volcano').status === 'locked' && T.UI.placeInfo('lab').status === 'open');
+  st.unlocked.enclosures = true; st.unlocked.guardian = true;
+  check('Carte : lagon et volcan s’ouvrent avec la progression', T.UI.placeInfo('lagoon').status === 'open' && T.UI.placeInfo('volcano').status === 'open');
+  st.guardianDefeated = true;
+  check('Carte : volcan « vaincu » après le Gardien', T.UI.placeInfo('volcano').status === 'done' && T.UI.placeInfo('forest').status === 'soon');
+  check('Carte : le SVG se génère', T.MapArt.svg({ lagoon: true, volcano: true }).includes('<svg'));
 }
 
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);

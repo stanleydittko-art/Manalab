@@ -5,7 +5,7 @@
    ========================================================================== */
 const UI = {
   activeTab: 'enclosures',
-  dirty: { hud: true, nav: true, enclosures: true, incubator: true, exercises: true, fusion: true, manadex: true, journal: true },
+  dirty: { hud: true, nav: true, enclosures: true, incubator: true, exercises: true, fusion: true, manadex: true, journal: true, map: true },
   _quizInterval: null,
   _modalOpen: false,
 
@@ -58,6 +58,7 @@ const UI = {
     document.getElementById('hud-prod-rate').textContent = `+${prod.toFixed(1).replace(/\.0$/, '')}/s`;
 
     if (this.activeTab === 'enclosures') { this.updateReservoirDisplay(); Vivarium.updatePile(); }
+    if (this.activeTab === 'map' && this.mapSignature() !== this._mapSig) this.renderMap();
 
     // Mettre à jour les barres de progression d'incubation en place
     if (this.activeTab === 'incubator') {
@@ -76,9 +77,11 @@ const UI = {
 
   renderDirty() {
     const progressDirty = this.dirty.hud || this.dirty.nav;
+    const mapDirty = this.dirty.nav;
     if (this.dirty.hud) { this.renderHUD(); this.dirty.hud = false; }
     if (progressDirty) this.renderProgress();
     if (this.dirty.nav) { this.renderNavBadges(); this.dirty.nav = false; }
+    if (this.activeTab === 'map' && (this.dirty.map || mapDirty)) { this.renderMap(); this.dirty.map = false; }
     if (this.activeTab === 'enclosures' && this.dirty.enclosures) { this.renderEnclosures(); this.dirty.enclosures = false; }
     if (this.activeTab === 'incubator' && this.dirty.incubator) { this.renderIncubator(); this.dirty.incubator = false; }
     if (this.activeTab === 'exercises' && this.dirty.exercises) { this.renderExercises(); this.dirty.exercises = false; }
@@ -110,12 +113,6 @@ const UI = {
   },
 
   renderNavBadges() {
-    const unstableCount = state.enclosures.filter(e => e.unlocked && e.unstable).length;
-    const bEnc = document.getElementById('badge-enclosures');
-    const resAlert = state.unlocked.enclosures && GameEngine.isReservoirAlert();
-    bEnc.style.display = (unstableCount > 0 || resAlert) ? 'grid' : 'none';
-    bEnc.textContent = unstableCount > 0 ? unstableCount : '💎';
-
     const readyEggs = state.incubators.filter(i => i.unlocked && i.egg && i.egg.remainingSec <= 0).length;
     const bInc = document.getElementById('badge-incubator');
     bInc.style.display = readyEggs > 0 ? 'grid' : 'none';
@@ -131,7 +128,5 @@ const UI = {
     bJou.style.display = unread > 0 ? 'grid' : 'none';
     bJou.textContent = unread;
 
-    const gBtn = document.getElementById('btn-guardian-tab');
-    gBtn.classList.toggle('won', state.guardianDefeated);
   },
 };

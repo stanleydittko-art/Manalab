@@ -21,7 +21,7 @@ Object.assign(UI, {
     Story.checkNew();
     // Onglets verrouillés (visibles, grisés, avec la condition d'accès)
     document.querySelectorAll('.nav-tab').forEach(btn => {
-      const tab = btn.dataset.tab || (btn.id === 'btn-guardian-tab' ? 'guardian' : null);
+      const tab = btn.dataset.tab || null;
       btn.classList.toggle('locked', !!tab && this.isTabLocked(tab));
     });
 
@@ -38,7 +38,7 @@ Object.assign(UI, {
     // Mission du moment + pulsation de l'onglet à ouvrir
     const mission = GameEngine.getMission();
     const bubble = document.getElementById('mission-bubble');
-    document.querySelectorAll('.nav-tab.pulse').forEach(b => b.classList.remove('pulse'));
+    document.querySelectorAll('.pulse').forEach(b => b.classList.remove('pulse'));
     if (!mission) {
       bubble.style.display = 'none';
       bubble.dataset.tab = '';
@@ -48,10 +48,7 @@ Object.assign(UI, {
     bubble.dataset.tab = mission.tab;
     const txt = Mascot.ensure(bubble);
     if (!Mascot.isSpeaking()) txt.textContent = mission.text;
-    const target = mission.tab === 'guardian'
-      ? document.getElementById('btn-guardian-tab')
-      : document.querySelector(`.nav-tab[data-tab="${mission.tab}"]`);
-    if (target && this.activeTab !== mission.tab) target.classList.add('pulse');
+    this.pulseMissionTarget(mission);
   },
 
   // Ouvre l'onglet visé, ou affiche la condition de déblocage s'il est verrouillé
