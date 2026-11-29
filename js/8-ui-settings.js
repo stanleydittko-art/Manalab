@@ -23,6 +23,7 @@ Object.assign(UI, {
           <button id="set-reset" class="btn btn-danger">↺ Nouvelle partie</button>
           <button id="set-close" class="btn btn-primary">Fermer</button>
         </div>
+        <div style="text-align:center;margin-top:10px;font-size:0.74rem;color:var(--text-muted);">Version ${CONFIG.BUILD}${state.teacherMode ? ' • mode enseignant actif' : ''}</div>
       </div>
     `);
     const on = (id, fn) => document.getElementById(id).addEventListener('click', fn);

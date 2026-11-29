@@ -261,6 +261,9 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   check('Météorite : ancienne sauvegarde = état vide sûr', oldM.meteor && oldM.meteor.done === false && Object.keys(oldM.meteor.trials).length === 0);
 }
 
+// --- Version : CONFIG.BUILD = numéro du cache du Service Worker ---
+check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manalab-cache-v${T.CONFIG.BUILD}'`), String(T.CONFIG.BUILD));
+
 // --- Mode enseignant : tout est accessible ---
 {
   Object.assign(T.state(), T.createDefaultState());
@@ -268,6 +271,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   check('Enseignant : Gardien fermé en mode normal', T.GameEngine.canChallengeGuardian() === false);
   T.GameEngine.unlockAll();
   check('Enseignant : Gardien accessible sans conditions', T.GameEngine.canChallengeGuardian() === true && T.GameEngine.getGuardianRequirements().ok);
+  check('Enseignant : enclos et incubateurs tous ouverts', st.enclosures.every(e => e.unlocked) && st.incubators.every(i => i.unlocked));
   check('Enseignant : Éclats et Mana fournis', st.shards >= 100000 && st.mana.prismatic >= 10);
   check('Enseignant : épreuves de la Pierre accessibles sans Gardien', st.guardianDefeated === false && T.GameEngine.completeMeteorTrial('calcul') === true);
 }

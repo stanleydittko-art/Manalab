@@ -32,6 +32,8 @@ Object.assign(GameEngine, {
   unlockAll() {
     for (const key of Object.keys(state.unlocked)) state.unlocked[key] = true;
     state.teacherMode = true;
+    for (const enc of state.enclosures) enc.unlocked = true;
+    for (const inc of state.incubators) inc.unlocked = true;
     // Pour tout tester : Éclats et Mana en abondance (achats d'enclos, d'incubateurs, de boosts)
     state.shards = Math.max(state.shards, 100000);
     for (const k of ['raw', 'pure', 'prismatic']) state.mana[k] = Math.max(state.mana[k], 10);

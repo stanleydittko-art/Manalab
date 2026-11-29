@@ -28,6 +28,7 @@ function init() {
   UI.startSession();
   Guide.bind();
   GameEngine.checkUnlocks();
+  if (state.teacherMode) GameEngine.unlockAll(); // mode enseignant déjà actif : tout reste débloqué
   // L'écran principal est la carte de l'île
   UI.switchTab('map');
   UI.renderDirty();

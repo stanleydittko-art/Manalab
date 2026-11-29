@@ -156,6 +156,10 @@ Object.assign(UI, {
     const submit = () => {
       const val = document.getElementById('teacher-code').value.trim();
       if (val === CONFIG.TEACHER_CODE) {
+        GameEngine.unlockAll(); // le mode enseignant débloque tout dès la saisie du code
+        Storage.save();
+        this.renderDirty();
+        this.showToast('🎓 Mode enseignant : tout est débloqué.', 'gold');
         this.openTeacherPanel();
       } else {
         this.showToast('Code incorrect.', 'danger');
