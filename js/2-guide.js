@@ -93,7 +93,7 @@ const GUIDE_STEPS = [
 
   { id: 'c3_streak', kind: 'spot', ok: true, when: s => s.unlocked.producer,
     go: 'Nouveauté dans les Exercices !',
-    aim: () => ({ tab: 'exercises', sel: '.chromatic-badge',
+    aim: () => ({ tab: 'exercises', sel: '#tab-exercises .chromatic-badge',
       text: 'Ta Série : chaque bonne réponse d’affilée augmente ta chance d’obtenir une créature Chromatique (production ×3). Une erreur remet la série à 0.' }),
     onDone: s => { s.seenTips.streak = true; } },
 

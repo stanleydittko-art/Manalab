@@ -151,3 +151,9 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 - Scénario : `js/2-guide.js` (`GUIDE_STEPS`, par chapitres). Moteur : `js/8-ui-guide.js` (`Guide` : projecteur non bloquant + dialogues plein écran). Quête « Vers la météorite », bouton 💡 Aide, glossaire : `js/8-ui-help.js`.
 - Règles : chaque mécanique est expliquée **une seule fois, au moment du besoin** ; dialogues plein écran réservés aux moments forts ; étapes validées par l'**état du jeu** (jamais par un simple clic quand l'élève doit agir) ; le guide est toujours passable (« Passer le guide ») et réactivable via 💡 Aide ; ne jamais bloquer le joueur.
 - État : `state.guide { done, off }` (migration : ancienne partie avec œuf éclos ⇒ `off: true`).
+
+## Analyse de la météorite, maîtrise & bilan
+- Scénario des 3 épreuves : `js/2-meteor.js` (`METEOR`) ; textes révélés = pages `meteor_*` de `js/2-story.js` ; UI : `js/8-ui-meteor.js` ; logique (récompenses, état) : `GameEngine.completeMeteorTrial / decodeMeteor` dans `js/5-engine-progress.js`. Questions par catégorie : `ExerciseGenerators.forCat`.
+- Paramètres dans `CONFIG` : `METEOR_QUESTIONS`, `METEOR_PASS`, `METEOR_TRIAL_REWARD`, `MASTERY_RANKS`, `EARLY_SHARD_BONUS`, `FIRST_HATCH_RESERVOIR`, `RESERVOIR_WORTH_MIN`.
+- Jauges de maîtrise et bilan de séance : `js/8-ui-help.js` (`masteryHtml`, `openSessionModal`, base de séance prise au démarrage).
+- État : `state.meteor { trials, done }`, `state.stats.collects` (migration : valeurs vides sûres).
