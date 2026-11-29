@@ -131,7 +131,7 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 * **Générateurs d'exercices :** Tous les énoncés et explications pédagogiques doivent être en français clair, mathématiquement exacts (résultats entiers ou pourcentages propres), avec 4 choix distincts sans doublon.
 ## Équilibrage
 - Tous les coûts/conditions de maîtrise sont dans `js/1-config.js` (`*_COSTS`, `*_REQ`, `GUARDIAN_MASTERY`, `PRODUCTION_MULT`).
-- Après tout changement d'équilibrage : `node tools/sim.js 260 3` (élève virtuel, 3 questions/min). Cible actuelle : Gardien ≈ 100–130 min.
+- Après tout changement d'équilibrage : `node tools/sim.js 260 3` (élève virtuel, 3 questions/min). Cible actuelle : Gardien ≈ 90–110 min (2 à 3 séances de 45 min, analyse de la météorite incluse).
 
 ## Vivarium & mascotte Tiki
 - `js/7-fx-vivarium.js` : scène animée de l'onglet Enclos (créatures qui marchent, tas de cristaux = bouton de récolte). Purement visuel ; déplacements par transitions CSS ; doit respecter `prefers-reduced-motion` et se mettre en pause hors de l'onglet.

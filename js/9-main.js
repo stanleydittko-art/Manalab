@@ -25,6 +25,7 @@ function init() {
   });
 
   UI.bindEvents();
+  UI.startSession();
   Guide.bind();
   GameEngine.checkUnlocks();
   // L'écran principal est la carte de l'île
@@ -41,6 +42,7 @@ function init() {
   setInterval(() => {
     GameEngine.tick(CONFIG.TICK_MS / 1000);
     UI.updateLiveTickDisplay();
+    UI.checkSessionNudge();
     UI.renderDirty();
   }, CONFIG.TICK_MS);
 

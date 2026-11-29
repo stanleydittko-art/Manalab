@@ -22,6 +22,7 @@ function createDefaultState() {
     teacherMode: false,
     seenTips: {},
     guide: { done: {}, off: false }, // guide de Tiki : étapes terminées, désactivé ?
+    meteor: { trials: {}, done: false }, // analyse de la météorite : épreuves réussies, message décodé
     story: { introSeen: false, hero: null, known: {}, read: {} }, // histoire : intro vue, héros choisi, pages du Journal
     achievements: {},
     catStats: {},   // bilan par catégorie : { calcul: { ok, total }, pourcentage: {...}, proba: {...} }
@@ -120,6 +121,7 @@ const Storage = {
       story: saved.story
         ? { ...def.story, ...saved.story, known: { ...(saved.story.known || {}) }, read: { ...(saved.story.read || {}) } }
         : { ...def.story, introSeen: ((saved.stats && saved.stats.eggsHatched) || 0) > 0 },
+      meteor: { trials: { ...((saved.meteor && saved.meteor.trials) || {}) }, done: !!(saved.meteor && saved.meteor.done) },
       achievements: { ...(saved.achievements || {}) },
       catStats: { ...(saved.catStats || {}) },
       settings: { ...def.settings, ...(saved.settings || {}) },

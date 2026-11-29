@@ -38,7 +38,7 @@ Object.assign(UI, {
         return { status: state.unlocked.enclosures ? 'open' : 'locked', badge: unstable + alert };
       }
       case 'volcano':
-        return { status: state.guardianDefeated ? 'done' : (state.unlocked.guardian ? 'open' : 'locked'), badge: 0 };
+        return { status: state.meteor.done ? 'done' : (state.unlocked.guardian ? 'open' : 'locked'), badge: state.guardianDefeated && !state.meteor.done ? 1 : 0 };
       default: return { status: 'soon', badge: 0 };
     }
   },

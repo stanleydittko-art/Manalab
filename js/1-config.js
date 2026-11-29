@@ -67,6 +67,14 @@ const CONFIG = {
   // Maîtrise requise pour défier le Gardien (plus de passage payant)
   GUARDIAN_MASTERY: { window: 20, minAccuracy: 0.7, minHard: 3, minWins: 220 },
 
+  // Maîtrise par compétence (jauges) : rangs selon le nombre de bonnes réponses dans la catégorie
+  MASTERY_RANKS: [{ at: 0, label: 'Novice' }, { at: 10, label: 'Apprenti' }, { at: 25, label: 'Confirmé' }, { at: 45, label: 'Maître' }],
+
+  // Analyse de la météorite (au sommet du volcan, après le Gardien)
+  METEOR_QUESTIONS: 5,           // questions par épreuve (une épreuve par compétence)
+  METEOR_PASS: 4,                // bonnes réponses nécessaires (retentable sans limite)
+  METEOR_TRIAL_REWARD: { shards: 300, prismatic: 1 },
+
   // Fusion Risquée
   FUSION_SAFE_COUNT: 3,
   FUSION_RISKY_COUNT: 2,

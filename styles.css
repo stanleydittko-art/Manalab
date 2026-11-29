@@ -1522,3 +1522,32 @@ html.guide-on .mission-bubble { display: none !important; }
 .quest-list li.done { opacity: 0.65; }
 .quest-list li.now { border: 1px solid var(--accent-amber); background: rgba(251, 191, 36, 0.1); font-weight: 700; }
 .quest-list small { color: var(--text-muted); font-weight: 600; }
+
+/* --- Maîtrise, bilan de séance, analyse de la météorite --- */
+.mastery-box { margin: 12px 0; padding: 10px 12px; border-radius: var(--radius-sm); background: rgba(255,255,255,0.05); text-align: left; }
+.mastery-row { margin-top: 10px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; }
+.mastery-row .progress-track { grid-column: 1 / -1; }
+.mastery-row small { grid-column: 1 / -1; color: var(--text-muted); font-size: 0.74rem; }
+.mastery-name { font-weight: 700; font-size: 0.9rem; }
+.mastery-rank { font-size: 0.74rem; font-weight: 800; color: #fef08a; border: 1px solid rgba(250,204,21,0.4); border-radius: 999px; padding: 1px 8px; }
+.session-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+.session-grid div { background: rgba(255,255,255,0.06); border-radius: var(--radius-sm); padding: 8px 4px; text-align: center; }
+.session-grid b { display: block; font-size: 1.25rem; color: #5eead4; }
+.session-grid small { font-size: 0.7rem; color: var(--text-muted); }
+.meteor-stone { font-size: 3rem; text-align: center; animation: float-soft 3s ease-in-out infinite; }
+.meteor-stone.big { font-size: 3.6rem; }
+.meteor-list { display: grid; gap: 8px; margin: 12px 0; }
+.meteor-card { display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center; padding: 10px; border-radius: var(--radius-sm); background: rgba(255,255,255,0.06); border: 1px solid rgba(94,234,212,0.25); text-align: left; }
+.meteor-card.done { border-color: rgba(34,211,156,0.6); }
+.meteor-card .meteor-ic { font-size: 1.5rem; text-align: center; }
+.meteor-card strong { display: block; font-size: 0.92rem; }
+.meteor-card small { color: var(--text-muted); font-size: 0.76rem; line-height: 1.3; }
+.meteor-card .btn { min-height: 44px; }
+.meteor-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; color: #5eead4; }
+.meteor-dots { justify-content: center; margin: 8px 0; }
+.meteor-dots i.now { background: #facc15; }
+.meteor-text { font-size: 0.98rem; line-height: 1.6; margin: 10px 0 14px; text-align: left; }
+.meteor-reward { padding: 10px; border-radius: var(--radius-sm); background: rgba(250,204,21,0.14); border: 1px solid rgba(250,204,21,0.4); color: #fef08a; font-weight: 700; margin-bottom: 14px; }
+@keyframes float-soft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .meteor-stone { animation: none; } }
+.mastery-row .progress-fill { background: linear-gradient(90deg, #14b8a6, #facc15); }

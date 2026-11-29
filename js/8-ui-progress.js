@@ -57,7 +57,7 @@ Object.assign(UI, {
       this.showToast(this.lockedHint(tabName), 'cyan');
       return;
     }
-    if (tabName === 'guardian') this.openGuardianModal();
+    if (tabName === 'guardian') { if (state.guardianDefeated) this.openMeteorModal(); else this.openGuardianModal(); }
     else this.switchTab(tabName);
   },
 

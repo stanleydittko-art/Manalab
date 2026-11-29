@@ -105,6 +105,35 @@ Object.assign(GameEngine, {
     return gain;
   },
 
+  // --- Analyse de la météorite (après le Gardien) ---
+  getMeteorProgress() {
+    const done = METEOR.trials.filter(t => state.meteor.trials[t.id]).length;
+    return { done, total: METEOR.trials.length, allTrials: done === METEOR.trials.length, decoded: state.meteor.done };
+  },
+
+  // Épreuve réussie (une seule fois) : récompense + page du Journal
+  completeMeteorTrial(id) {
+    if (!state.guardianDefeated || state.meteor.trials[id]) return false;
+    state.meteor.trials[id] = true;
+    const r = CONFIG.METEOR_TRIAL_REWARD;
+    state.shards += r.shards;
+    state.totalShardsEarned += r.shards;
+    state.mana.prismatic += r.prismatic;
+    AudioFX.play('hatch_legendary');
+    this.emit('stateChanged', { areas: ['hud', 'nav', 'incubator', 'journal', 'map'] });
+    return true;
+  },
+
+  // Message final décodé (les trois épreuves doivent être réussies)
+  decodeMeteor() {
+    if (state.meteor.done || !this.getMeteorProgress().allTrials) return false;
+    state.meteor.done = true;
+    AudioFX.play('chromatic');
+    this.emit('fx', { kind: 'burst', rarity: 'legendary', chromatic: true });
+    this.emit('stateChanged', { areas: ['hud', 'nav', 'journal', 'map'] });
+    return true;
+  },
+
   // --- Succès ---
   checkAchievements() {
     const earned = [];
@@ -197,6 +226,10 @@ Object.assign(GameEngine, {
         return { text, tab: 'exercises' };
       }
       return { text: 'Affronte le Gardien Alpha !', tab: 'guardian' };
+    }
+    if (!state.meteor.done) {
+      const m = this.getMeteorProgress();
+      return { text: m.allTrials ? 'Décode le message de la Pierre qui chante !' : `Gravis le volcan : analyse la météorite (${m.done}/${m.total} épreuves).`, tab: 'guardian' };
     }
     return null;
   },

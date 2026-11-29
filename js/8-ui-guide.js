@@ -19,6 +19,7 @@ const Guide = {
   current() {
     for (const st of GUIDE_STEPS) {
       if (state.guide.done[st.id]) continue;
+      if (st.when && !st.when(state)) continue; // pas encore le moment : on passe, sans l'oublier
       if (st.skipIf && st.skipIf(state)) { state.guide.done[st.id] = true; continue; }
       if (st.kind === 'spot' && st.done && st.done(state)) { this.finish(st); continue; }
       return st;

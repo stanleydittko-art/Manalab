@@ -267,6 +267,8 @@ Object.assign(UI, {
   renderExercises() {
     const container = document.getElementById('tab-exercises');
     const chromaPct = Math.round(ProbaEngine.getChromaticChance() * 100);
+    const early = state.stats.exercisesWon < CONFIG.EARLY_SHARD_BONUS.wins ? CONFIG.EARLY_SHARD_BONUS.mult : 1;
+    const rw = d => CONFIG.SHARD_REWARD[d] * early;
     const accuracy = state.stats.exercisesTotal > 0
       ? Math.round((state.stats.exercisesWon / state.stats.exercisesTotal) * 100)
       : 100;
@@ -284,6 +286,8 @@ Object.assign(UI, {
           </div>
         </div>
 
+        ${state.stats.exercisesWon >= 3 ? this.masteryHtml() : ''}
+
         <div class="exercise-tiers">
           <div class="tier-card easy">
             <div>
@@ -292,7 +296,7 @@ Object.assign(UI, {
               <p style="font-size:0.83rem;color:var(--text-muted);">Calcul mental.</p>
             </div>
             <div style="font-size:0.82rem;color:#a7f3d0;">
-              Récompense : <strong>+1 Mana Brut ●</strong> + ${CONFIG.SHARD_REWARD.easy} ✦
+              Récompense : <strong>+1 Mana Brut ●</strong> + ${rw('easy')} ✦${early > 1 ? ' (bonus de départ ×' + early + ')' : ''}
             </div>
             <button class="btn btn-primary" data-action="start-exercise" data-diff="easy">▶ Lancer (Facile)</button>
           </div>
@@ -304,7 +308,7 @@ Object.assign(UI, {
               <p style="font-size:0.83rem;color:var(--text-muted);">Pourcentages et probabilités simples.</p>
             </div>
             <div style="font-size:0.82rem;color:#bae6fd;">
-              Récompense : <strong>+1 Mana Pur ◆</strong> + ${CONFIG.SHARD_REWARD.medium} ✦
+              Récompense : <strong>+1 Mana Pur ◆</strong> + ${rw('medium')} ✦${early > 1 ? ' (bonus de départ ×' + early + ')' : ''}
             </div>
             ${this.tierButton('medium', 'btn-primary', 'Moyen')}
           </div>
@@ -316,7 +320,7 @@ Object.assign(UI, {
               <p style="font-size:0.83rem;color:var(--text-muted);">Probabilités avancées.</p>
             </div>
             <div style="font-size:0.82rem;color:#f3e8ff;">
-              Récompense : <strong>+1 Mana Prismatique ★</strong> + ${CONFIG.SHARD_REWARD.hard} ✦
+              Récompense : <strong>+1 Mana Prismatique ★</strong> + ${rw('hard')} ✦${early > 1 ? ' (bonus de départ ×' + early + ')' : ''}
             </div>
             ${this.tierButton('hard', 'btn-purple', 'Difficile')}
           </div>

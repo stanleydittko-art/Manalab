@@ -40,7 +40,7 @@ const ctx = {
 ctx.window = ctx; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 const src = scripts.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__t = { CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS };', ctx);
+vm.runInContext(src + '\n;this.__t = { CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR };', ctx);
 const T = ctx.__t;
 check('Les 13+ scripts se chargent sans erreur', true);
 
@@ -178,7 +178,10 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   st.unlocked.enclosures = true; st.unlocked.guardian = true;
   check('Carte : lagon et volcan s’ouvrent avec la progression', T.UI.placeInfo('lagoon').status === 'open' && T.UI.placeInfo('volcano').status === 'open');
   st.guardianDefeated = true;
-  check('Carte : volcan « vaincu » après le Gardien', T.UI.placeInfo('volcano').status === 'done' && T.UI.placeInfo('forest').status === 'soon');
+  check('Carte : volcan encore « ouvert » (pastille) tant que la Pierre n’est pas décodée', T.UI.placeInfo('volcano').status === 'open' && T.UI.placeInfo('volcano').badge === 1 && T.UI.placeInfo('forest').status === 'soon');
+  st.meteor.done = true;
+  check('Carte : volcan « terminé » après le message de la Pierre', T.UI.placeInfo('volcano').status === 'done');
+  st.meteor.done = false;
   check('Carte : le SVG se génère', T.MapArt.svg({ lagoon: true, volcano: true }).includes('<svg'));
 }
 
@@ -222,6 +225,39 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   st.reservoir = T.CONFIG.FIRST_HATCH_RESERVOIR;
   const g = T.GameEngine.collectReservoir();
   check('Éco : la 1re récolte paie un œuf avec l’Éclat restant', g >= T.CONFIG.FIRST_HATCH_RESERVOIR && st.stats.collects === 1);
+}
+
+// --- Analyse de la météorite ---
+{
+  Object.assign(T.state(), T.createDefaultState());
+  const st = T.state();
+  const G = T.GameEngine;
+  check('Météorite : 3 épreuves, une par compétence', T.METEOR.trials.length === 3 && ['calcul', 'pourcentage', 'proba'].every(c => T.METEOR.trials.some(t => t.cat === c)));
+  check('Météorite : chaque épreuve a sa page du Journal', T.METEOR.trials.every(t => T.STORY.fragments.some(f => f.id === t.frag)) && T.STORY.fragments.some(f => f.id === T.METEOR.finalFrag));
+  let bad = 0;
+  for (const t of T.METEOR.trials) for (let i = 0; i < 80; i++) {
+    const q = T.ExerciseGenerators.forCat(t.cat, []);
+    if (q.cat !== t.cat || q.choices.length < 2 || !q.choices[q.answerIndex] || !q.explain) bad++;
+  }
+  check('Météorite : forCat génère des questions valides par catégorie', bad === 0, String(bad));
+  check('Météorite : rien avant le Gardien', G.completeMeteorTrial('calcul') === false);
+  st.guardianDefeated = true; st.stats.eggsHatched = 30; st.unlocked.enclosures = true;
+  for (const sp of T.SPECIES_LIST) st.manadex[sp.id] = { discovered: true, count: 1 };
+  check('Météorite : mission après le Gardien = analyser', /analyse/i.test(G.getMission().text));
+  check('Météorite : épreuve réussie une seule fois (récompense unique)', (() => {
+    const sh = st.shards; const a = G.completeMeteorTrial('calcul'); const b = G.completeMeteorTrial('calcul');
+    return a === true && b === false && st.shards - sh === T.CONFIG.METEOR_TRIAL_REWARD.shards;
+  })());
+  check('Météorite : décodage impossible avant les 3 épreuves', G.decodeMeteor() === false && st.meteor.done === false);
+  G.completeMeteorTrial('pourcentage'); G.completeMeteorTrial('proba');
+  check('Météorite : mission « décode » quand les 3 épreuves sont faites', /décode/i.test(G.getMission().text));
+  check('Météorite : décodage OK puis plus de mission', G.decodeMeteor() === true && st.meteor.done === true && G.getMission() === null);
+  const ms = T.UI.questMilestones();
+  check('Météorite : dernier jalon de la quête accompli', ms[ms.length - 1].done === true && ms.every(m => m.done || m.label));
+  check('Météorite : pages du Journal débloquées', T.STORY.fragments.filter(f => f.id.startsWith('meteor_')).every(f => f.test(st)));
+  check('Maîtrise : 3 jauges avec un rang', T.UI.masteryList().length === 3 && T.UI.masteryList().every(m => typeof m.rank === 'string' && m.ratio >= 0 && m.ratio <= 1));
+  const oldM = T.Storage.migrate({ stats: { eggsHatched: 3 } });
+  check('Météorite : ancienne sauvegarde = état vide sûr', oldM.meteor && oldM.meteor.done === false && Object.keys(oldM.meteor.trials).length === 0);
 }
 
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);

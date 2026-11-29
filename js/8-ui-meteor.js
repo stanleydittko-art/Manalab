@@ -1,0 +1,136 @@
+/* ==========================================================================
+   [8. UI - ANALYSE DE LA MÉTEORITE]
+   Sommet du volcan, après le Gardien : trois épreuves (une par compétence),
+   chacune révèle une page de l'histoire, puis le message final de la Pierre.
+   Scénario : js/2-meteor.js + pages `meteor_*` de js/2-story.js.
+   Logique de jeu (récompenses, état) : GameEngine.completeMeteorTrial / decodeMeteor.
+   ========================================================================== */
+Object.assign(UI, {
+  _fragment(id) { return STORY.fragments.find(f => f.id === id); },
+
+  // Hub : la Pierre et les trois épreuves
+  openMeteorModal() {
+    const p = GameEngine.getMeteorProgress();
+    const cards = METEOR.trials.map(t => {
+      const ok = !!state.meteor.trials[t.id];
+      return `<div class="meteor-card ${ok ? 'done' : ''}">
+        <span class="meteor-ic">${ok ? '✅' : t.icon}</span>
+        <div><strong>${t.title}</strong><small>${ok ? 'Réussie : page ajoutée au Journal' : t.intro}</small></div>
+        <button class="btn btn-sm ${ok ? 'btn-ghost' : 'btn-primary'}" data-trial="${t.id}">${ok ? 'Relire' : 'Commencer'}</button>
+      </div>`;
+    }).join('');
+    const final = p.decoded
+      ? '<button id="meteor-final" class="btn btn-ghost" style="width:100%;">📡 Relire le message de la Pierre</button>'
+      : `<button id="meteor-final" class="btn btn-gold" style="width:100%;" ${p.allTrials ? '' : 'disabled'}>📡 Décoder le message ${p.allTrials ? '' : `(${p.done}/${p.total} épreuves)`}</button>`;
+    this.openModal(`
+      <div class="help-box">
+        <div class="meteor-stone">🪨</div>
+        <h2>La Pierre qui chante</h2>
+        <p class="help-sub">${p.decoded ? 'Tu as décodé son message. La Forêt et la Plaine t’attendent… bientôt.' : METEOR.intro}</p>
+        <div class="meteor-list">${cards}</div>
+        ${final}
+        <div class="story-actions">
+          <button id="meteor-guardian" class="btn btn-ghost btn-sm">⚔️ Réaffronter le Gardien</button>
+          <button id="meteor-close" class="btn btn-primary">Fermer</button>
+        </div>
+      </div>`);
+    document.getElementById('meteor-close').addEventListener('click', () => this.closeModal());
+    document.getElementById('meteor-guardian').addEventListener('click', () => this.openGuardianModal());
+    document.getElementById('meteor-final').addEventListener('click', () => this.showMeteorFinal());
+    document.querySelectorAll('#modal-box [data-trial]').forEach(b => b.addEventListener('click', () => {
+      const t = METEOR.trials.find(x => x.id === b.dataset.trial);
+      if (state.meteor.trials[t.id]) this.showMeteorReveal(t, false); else this.runMeteorTrial(t.id, 0, 0, []);
+    }));
+  },
+
+  // Une épreuve : N questions de la compétence, sans chrono, explication après chaque réponse
+  runMeteorTrial(id, i, score, seen) {
+    const t = METEOR.trials.find(x => x.id === id);
+    const n = CONFIG.METEOR_QUESTIONS;
+    const q = ExerciseGenerators.forCat(t.cat, seen);
+    const dots = Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'on' : (k === i ? 'now' : '')}"></i>`).join('');
+    this.openModal(`
+      <div class="meteor-head"><span>${t.icon} ${t.title}</span><span class="biome-pill">${i + 1} / ${n}</span></div>
+      <div class="quest-dots meteor-dots">${dots}</div>
+      <div class="quiz-question-box">${q.prompt}</div>
+      <div class="quiz-choices">${q.choices.map((c, k) => `<button class="quiz-choice-btn" data-choice="${k}">${c}</button>`).join('')}</div>
+      <div id="quiz-feedback" class="quiz-feedback"></div>
+      <button id="meteor-next" class="btn btn-primary" style="display:none;width:100%;margin-top:10px;"></button>`);
+    let answered = false;
+    document.querySelectorAll('#modal-box .quiz-choice-btn').forEach(btn => btn.addEventListener('click', () => {
+      if (answered) return;
+      answered = true;
+      const k = Number(btn.dataset.choice), ok = k === q.answerIndex;
+      GameEngine.recordQuestionResult(q, ok);
+      document.querySelectorAll('#modal-box .quiz-choice-btn').forEach((b, idx) => { b.disabled = true; if (idx === q.answerIndex) b.classList.add('correct'); });
+      if (!ok) btn.classList.add('wrong');
+      const fb = document.getElementById('quiz-feedback');
+      fb.className = `quiz-feedback show ${ok ? 'ok' : 'ko'}`;
+      fb.innerHTML = `${ok ? '✅ <strong>Exact !</strong>' : '❌ <strong>Pas tout à fait.</strong>'} ${q.explain}`;
+      AudioFX.play(ok ? 'correct' : 'wrong');
+      const nextScore = score + (ok ? 1 : 0), last = i + 1 >= n;
+      const next = document.getElementById('meteor-next');
+      next.textContent = last ? 'Voir le résultat' : 'Question suivante →';
+      next.style.display = '';
+      next.addEventListener('click', () => {
+        if (!last) this.runMeteorTrial(id, i + 1, nextScore, [...seen, q.prompt]);
+        else this.endMeteorTrial(t, nextScore);
+      });
+    }));
+  },
+
+  endMeteorTrial(t, score) {
+    const n = CONFIG.METEOR_QUESTIONS, need = CONFIG.METEOR_PASS;
+    if (score >= need) {
+      GameEngine.completeMeteorTrial(t.id);
+      Storage.save();
+      this.showMeteorReveal(t, true, score);
+      return;
+    }
+    this.openModal(`
+      <div class="help-box">
+        <h2>Presque !</h2>
+        <p class="help-sub">${score} bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} sur ${n}. Il en faut ${need}. La Pierre ne se fâche pas : tu peux réessayer autant de fois que tu veux.</p>
+        <div class="story-actions">
+          <button id="meteor-retry" class="btn btn-primary">Réessayer</button>
+          <button id="meteor-back" class="btn btn-ghost">Retour</button>
+        </div>
+      </div>`);
+    document.getElementById('meteor-retry').addEventListener('click', () => this.runMeteorTrial(t.id, 0, 0, []));
+    document.getElementById('meteor-back').addEventListener('click', () => this.openMeteorModal());
+  },
+
+  // Page de l'histoire révélée par l'épreuve
+  showMeteorReveal(t, fresh, score) {
+    const f = this._fragment(t.frag), r = CONFIG.METEOR_TRIAL_REWARD;
+    this.openModal(`
+      <div class="help-box">
+        <span class="chromatic-badge">${fresh ? `🏆 ÉPREUVE RÉUSSIE (${score}/${CONFIG.METEOR_QUESTIONS})` : '📖 PAGE DU JOURNAL'}</span>
+        <h2 style="margin-top:10px;">${f.title}</h2>
+        <p class="meteor-text">${f.text}</p>
+        ${fresh ? `<div class="meteor-reward">+${r.shards} ✦ et +${r.prismatic} Mana Prismatique ★</div>` : ''}
+        <button id="meteor-back" class="btn btn-primary" style="width:100%;">Retour à la Pierre</button>
+      </div>`);
+    document.getElementById('meteor-back').addEventListener('click', () => this.openMeteorModal());
+  },
+
+  // Message final : fin de l'enquête, début de la suite
+  showMeteorFinal() {
+    const first = GameEngine.decodeMeteor();
+    if (first) Storage.save();
+    const f = this._fragment(METEOR.finalFrag);
+    this.openModal(`
+      <div class="help-box">
+        <div class="meteor-stone big">📡</div>
+        ${first ? '<span class="chromatic-badge">🌟 MESSAGE DÉCODÉ</span>' : ''}
+        <h2 style="margin-top:10px;">${f.title}</h2>
+        <p class="meteor-text">${f.text}</p>
+        <div class="story-actions">
+          <button id="meteor-journal" class="btn btn-ghost">📖 Voir le Journal</button>
+          <button id="meteor-close" class="btn btn-primary">Continuer</button>
+        </div>
+      </div>`);
+    document.getElementById('meteor-close').addEventListener('click', () => { this.closeModal(); this.renderDirty(); });
+    document.getElementById('meteor-journal').addEventListener('click', () => { this.closeModal(); this.goToTab('journal'); });
+  }
+});

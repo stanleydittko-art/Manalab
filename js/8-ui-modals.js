@@ -249,7 +249,7 @@ Object.assign(UI, {
         <h2 style="margin:8px 0 4px;">👑 Gardien Alpha : Léviathan du Lagon</h2>
         <div style="width:150px;height:125px;margin:6px auto;">${getGuardianSVG()}</div>
         <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;">
-          Réussis <strong>3 défis chronométrés d'affilée (15s chacun)</strong> pour apaiser le Gardien et terminer le prototype du Biome 1 !
+          Réussis <strong>3 défis chronométrés d'affilée (15s chacun)</strong> pour apaiser le Gardien et ouvrir le chemin vers la Pierre qui chante !
         </p>
         ${state.guardianDefeated ? `<div style="margin-bottom:12px;color:#22d39c;font-weight:800;">★ Déjà vaincu ! Tu peux le réaffronter pour gagner +500 ✦ et +1 Mana Prismatique.</div>` : ''}
         ${canFight ? `
@@ -333,13 +333,13 @@ Object.assign(UI, {
                 Récompense : ${v.firstTime ? '+2 000 Éclats ✦ et +3 Mana Prismatique ★' : '+500 Éclats ✦ et +1 Mana Prismatique ★'}
               </div>
               <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:14px;">
-                Tu peux continuer à jouer pour compléter 100% du ManaDex et capturer les Légendaires Chromatiques !
+                Le chemin vers la Pierre qui chante est ouvert : au sommet, trois épreuves t’attendent.
               </p>
-              <button id="btn-victory-ok" class="btn btn-lg btn-gold" style="width:100%;">Continuer l'aventure</button>
+              <button id="btn-victory-ok" class="btn btn-lg btn-gold" style="width:100%;">Gravir jusqu’à la Pierre</button>
             </div>
           `);
           document.getElementById('btn-victory-ok').addEventListener('click', () => {
-            this.closeModal();
+            this.openMeteorModal();
             this.renderDirty();
           });
         }

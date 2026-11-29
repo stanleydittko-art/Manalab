@@ -56,7 +56,19 @@ const STORY = {
       test: s => Object.values(s.manadex).filter(e => e.discovered).length >= 7 },
     { id: 'guardian', title: 'Le Gardien se souvient', hint: 'Bats le Gardien Alpha',
       text: 'Le Gardien Alpha n’était pas un ennemi : c’est le premier animal touché par le Mana, resté près de la Pierre pour la protéger. Il reconnaît ta maîtrise et t’ouvre le chemin vers le reste de Fenua. L’enquête ne fait que commencer.',
-      test: s => !!s.guardianDefeated }
+      test: s => !!s.guardianDefeated },
+    { id: 'meteor_calcul', title: 'Le rythme de la Pierre', hint: 'Réussis l’épreuve du Calcul au sommet',
+      text: 'En comptant les pulsations de la Pierre, tu découvres un rythme : trois battements courts, un long, puis on recommence. Ce n’est pas un bruit au hasard : c’est un signal, répété à l’identique.',
+      test: s => !!(s.meteor && s.meteor.trials.calcul) },
+    { id: 'meteor_pourcentage', title: 'Ce que contient la Pierre', hint: 'Réussis l’épreuve des Pourcentages au sommet',
+      text: 'Ton analyse est claire : la roche est ordinaire, mais son cœur est fait de Mana pur. Ce Mana ne vient pas de la Terre. La Pierre est un objet fabriqué, pas un simple caillou tombé du ciel.',
+      test: s => !!(s.meteor && s.meteor.trials.pourcentage) },
+    { id: 'meteor_proba', title: 'Le hasard réglé', hint: 'Réussis l’épreuve des Probabilités au sommet',
+      text: 'Les mutations suivent des probabilités précises, comme si quelqu’un les avait réglées : assez de hasard pour surprendre, assez de règles pour que la vie s’installe. Le hasard n’est pas du désordre : il a des lois.',
+      test: s => !!(s.meteor && s.meteor.trials.proba) },
+    { id: 'meteor_final', title: 'Le message de la Pierre', hint: 'Décode le message de la Pierre',
+      text: 'Tu décodes le signal : « Nous avons envoyé un germe de vie. Il grandit auprès de ceux qui l’observent et le respectent. » La Pierre est une capsule venue d’ailleurs. Le Gardien Alpha l’a protégée, et ton travail de chercheur l’a réveillée avec soin. Le signal désigne deux autres lieux de Fenua : la Forêt et la Plaine, où d’autres échantillons dorment encore…',
+      test: s => !!(s.meteor && s.meteor.done) }
   ],
 
   // Anecdote scientifique par espèce (affichée dans le ManaDex)

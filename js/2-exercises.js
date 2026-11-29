@@ -151,6 +151,24 @@ const ExerciseGenerators = {
     return { key: `${letter}:${q.prompt}`, difficulty: diff, cat: kind.cat, prompt: q.prompt, choices, answerIndex, explain: q.explain, isReview: false };
   },
 
+  // Question d'une catégorie précise (épreuves de l'analyse de la météorite)
+  forCat(cat, avoid) {
+    const pool = [];
+    for (const diff of ['easy', 'medium', 'hard']) {
+      for (const k of this.KINDS[diff]) if (k.cat === cat && k.grade <= this.grade) pool.push({ k, diff });
+    }
+    if (pool.length === 0) return this.generate('medium');
+    let q = null;
+    for (let i = 0; i < 6; i++) {
+      const { k, diff } = this._pick(pool);
+      const raw = k.make(this);
+      const { choices, answerIndex } = this._buildChoices(raw.val, raw.unit, raw.deltas);
+      q = { key: `${{ easy: 'E', medium: 'M', hard: 'H' }[diff]}:${raw.prompt}`, difficulty: diff, cat, prompt: raw.prompt, choices, answerIndex, explain: raw.explain, isReview: false };
+      if (!avoid || !avoid.includes(q.prompt)) break;
+    }
+    return q;
+  },
+
   easy(history) { return this.generate('easy', history); },
   medium(history) { return this.generate('medium', history); },
   hard(history) { return this.generate('hard', history); },

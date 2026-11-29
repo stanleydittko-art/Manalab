@@ -64,6 +64,13 @@ const GUIDE_STEPS = [
     text: '🧠 Tes bonnes réponses donnent du Mana : des œufs plus chanceux.\n🦎 Tes créatures donnent des Éclats ✦ : de quoi lancer plus d’œufs.\nPlus tu as de créatures, plus ça rapporte !',
     button: 'Compris !' },
 
+  { id: 'c2_dose', kind: 'spot', ok: true,
+    skipIf: s => s.stats.eggsHatched >= 2 || GUIDE_INCUBATING(s) || s.mana.raw + s.mana.pure + s.mana.prismatic < 1,
+    go: 'Retourne au Labo : une nouveauté t’y attend.',
+    aim: () => ({ tab: 'incubator', sel: '.mana-selector-grid',
+      text: 'Nouveau ! Ajoute des doses de Mana avec + et −. Chaque dose change tes chances : regarde les pourcentages bouger.' }),
+    onDone: s => { s.seenTips.mana = true; } },
+
   { id: 'c2_egg2', kind: 'spot', skipIf: s => s.stats.eggsHatched >= 2 || GUIDE_INCUBATING(s),
     go: 'Retourne au Labo pour lancer un 2e œuf.',
     aim: s => s.shards >= CONFIG.EGG_SHARD_COST
@@ -75,5 +82,52 @@ const GUIDE_STEPS = [
   { id: 'c1_end', kind: 'dialog',
     title: 'Chapitre 1 terminé !',
     text: () => `Prochain objectif : découvrir ${CONFIG.GUARDIAN_SPECIES_REQ} espèces. Le bouton 💡 Aide, en haut, me fait revenir si tu hésites.`,
-    button: 'À moi de jouer !' }
+    button: 'À moi de jouer !' },
+
+  // ---------- Chapitre 3 : le Labo s'agrandit ----------
+  { id: 'c3_pity', kind: 'spot', ok: true, when: s => s.unlocked.producer,
+    go: 'Nouveauté au Labo : va voir l’Incubateur.',
+    aim: () => ({ tab: 'incubator', sel: '.pity-bar-wrap',
+      text: 'Nouveau : la Chance garantie ! Chaque Commun la remplit de 10 %. À 100 %, ton prochain œuf est Épique ou Légendaire.' }),
+    onDone: s => { s.seenTips.pity = true; } },
+
+  { id: 'c3_streak', kind: 'spot', ok: true, when: s => s.unlocked.producer,
+    go: 'Nouveauté dans les Exercices !',
+    aim: () => ({ tab: 'exercises', sel: '.chromatic-badge',
+      text: 'Ta Série : chaque bonne réponse d’affilée augmente ta chance d’obtenir une créature Chromatique (production ×3). Une erreur remet la série à 0.' }),
+    onDone: s => { s.seenTips.streak = true; } },
+
+  { id: 'c3_manadex', kind: 'spot', ok: true, when: s => s.unlocked.manadex,
+    go: 'Un nouvel onglet vient d’apparaître : le ManaDex.',
+    aim: () => ({ tab: 'manadex', sel: '#tab-manadex .panel',
+      text: 'Le ManaDex est ta collection. Découvre toutes les espèces, et leurs variantes Chromatiques très rares.' }),
+    onDone: s => { s.seenTips.manadex = true; } },
+
+  { id: 'c3_fusion', kind: 'spot', ok: true, when: s => s.unlocked.fusion,
+    go: 'Tu as des doublons : un nouvel onglet est apparu, la Fusion.',
+    aim: () => ({ tab: 'fusion', sel: '#tab-fusion .panel',
+      text: 'Avec 3 doublons, la fusion réussit à coup sûr. Avec 2 doublons, 65 % de réussite mais 35 % de risque de perdre une créature. À toi de choisir !' }),
+    onDone: s => { s.seenTips.fusion = true; } },
+
+  // ---------- Chapitre 4 : vers le Volcan ----------
+  { id: 'c4_guardian', kind: 'dialog', when: s => s.unlocked.guardian,
+    title: 'Le Volcan s’ouvre !',
+    text: () => `Tu as découvert ${CONFIG.GUARDIAN_SPECIES_REQ} espèces. Au sommet, le Gardien Alpha protège la Pierre qui chante. Pour l’affronter, il faut maîtriser le calcul, les pourcentages et les probabilités. Tes jauges te montrent où tu en es.`,
+    button: 'Voir la carte' },
+
+  { id: 'c4_volcano', kind: 'spot', ok: true, when: s => s.unlocked.guardian,
+    go: 'Retourne sur la carte.',
+    aim: () => ({ tab: 'map', sel: '.map-spot[data-place="volcano"]',
+      text: 'Le Volcan est ouvert. Le Gardien se mérite : suis ta quête « Vers la météorite » pour savoir ce qui te manque.' }) },
+
+  // ---------- Chapitre 5 : la Pierre qui chante ----------
+  { id: 'c5_meteor', kind: 'dialog', when: s => s.guardianDefeated,
+    title: 'Le sommet t’attend',
+    text: 'Le Gardien s’écarte. Au sommet du volcan, la Pierre qui chante peut enfin être analysée. Trois épreuves, une par compétence. Tu peux recommencer autant que tu veux.',
+    button: 'En route !' },
+
+  { id: 'c5_volcano', kind: 'spot', ok: true, when: s => s.guardianDefeated,
+    go: 'Retourne sur la carte.',
+    aim: () => ({ tab: 'map', sel: '.map-spot[data-place="volcano"]',
+      text: 'Touche le Volcan pour gravir jusqu’à la Pierre.' }) }
 ];
