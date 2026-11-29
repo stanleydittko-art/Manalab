@@ -490,7 +490,7 @@ const GameEngine = {
     const acc = { have: accuracy, need: Math.round(M.minAccuracy * 100) };
     const hard = { have: hardOk, need: M.minHard };
     const wins = { have: state.stats.exercisesWon, need: M.minWins };
-    const ok = species.have >= species.need && wins.have >= wins.need && answers.have >= answers.need
+    const ok = state.teacherMode || species.have >= species.need && wins.have >= wins.need && answers.have >= answers.need
       && acc.have >= acc.need && hard.have >= hard.need;
     return { species, wins, answers, accuracy: acc, hard, ok };
   },

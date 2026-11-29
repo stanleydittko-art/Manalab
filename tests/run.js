@@ -118,6 +118,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
 {
   const st = T.state();
   st.shards = 999999;
+  st.teacherMode = false; // (le mode enseignant ouvre le Gardien : testé plus bas)
   check('Le Gardien ne s\'achète pas', typeof eng.unlockGuardianWithShards === 'undefined' && T.CONFIG.GUARDIAN_SHARD_BYPASS === undefined);
   for (const sp of T.SPECIES_LIST) st.manadex[sp.id] = { discovered: true, chromatic: false, count: 1 };
   st.stats.exercisesWon = 300;
@@ -258,6 +259,17 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   check('Maîtrise : 3 jauges avec un rang', T.UI.masteryList().length === 3 && T.UI.masteryList().every(m => typeof m.rank === 'string' && m.ratio >= 0 && m.ratio <= 1));
   const oldM = T.Storage.migrate({ stats: { eggsHatched: 3 } });
   check('Météorite : ancienne sauvegarde = état vide sûr', oldM.meteor && oldM.meteor.done === false && Object.keys(oldM.meteor.trials).length === 0);
+}
+
+// --- Mode enseignant : tout est accessible ---
+{
+  Object.assign(T.state(), T.createDefaultState());
+  const st = T.state();
+  check('Enseignant : Gardien fermé en mode normal', T.GameEngine.canChallengeGuardian() === false);
+  T.GameEngine.unlockAll();
+  check('Enseignant : Gardien accessible sans conditions', T.GameEngine.canChallengeGuardian() === true && T.GameEngine.getGuardianRequirements().ok);
+  check('Enseignant : Éclats et Mana fournis', st.shards >= 100000 && st.mana.prismatic >= 10);
+  check('Enseignant : épreuves de la Pierre accessibles sans Gardien', st.guardianDefeated === false && T.GameEngine.completeMeteorTrial('calcul') === true);
 }
 
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);

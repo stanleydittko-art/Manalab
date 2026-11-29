@@ -32,6 +32,9 @@ Object.assign(GameEngine, {
   unlockAll() {
     for (const key of Object.keys(state.unlocked)) state.unlocked[key] = true;
     state.teacherMode = true;
+    // Pour tout tester : Éclats et Mana en abondance (achats d'enclos, d'incubateurs, de boosts)
+    state.shards = Math.max(state.shards, 100000);
+    for (const k of ['raw', 'pure', 'prismatic']) state.mana[k] = Math.max(state.mana[k], 10);
     this.emit('stateChanged', { areas: ['hud', 'nav', 'enclosures', 'fusion', 'manadex', 'incubator', 'exercises'] });
   },
 
@@ -113,7 +116,7 @@ Object.assign(GameEngine, {
 
   // Épreuve réussie (une seule fois) : récompense + page du Journal
   completeMeteorTrial(id) {
-    if (!state.guardianDefeated || state.meteor.trials[id]) return false;
+    if (!(state.guardianDefeated || state.teacherMode) || state.meteor.trials[id]) return false;
     state.meteor.trials[id] = true;
     const r = CONFIG.METEOR_TRIAL_REWARD;
     state.shards += r.shards;

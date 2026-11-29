@@ -266,11 +266,14 @@ Object.assign(UI, {
             ].map(([done, label]) => `<div style="margin:3px 0;">${done ? '✅' : '⬜'} ${label}</div>`).join('')}
           </div>
         `}
+        ${state.teacherMode && !state.guardianDefeated ? '<button id="btn-guardian-stone" class="btn btn-sm btn-ghost" style="width:100%;margin-bottom:8px;">🎓 Mode enseignant : aller directement à la Pierre</button>' : ''}
         <button id="btn-guardian-close" class="btn btn-sm btn-ghost">Fermer</button>
       </div>
     `);
 
     document.getElementById('btn-guardian-close').addEventListener('click', () => this.closeModal());
+    const stoneBtn = document.getElementById('btn-guardian-stone');
+    if (stoneBtn) stoneBtn.addEventListener('click', () => this.openMeteorModal());
     const fightBtn = document.getElementById('btn-start-guardian');
     if (fightBtn) {
       fightBtn.addEventListener('click', () => this.runGuardianRound(1));
