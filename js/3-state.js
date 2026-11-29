@@ -60,7 +60,7 @@ function createDefaultState() {
     // Historique des questions vues pour la répétition espacée
     questionHistory: [],
     recentAnswers: [], // 20 dernières réponses { ok, d } pour la maîtrise du Gardien
-    stats: { exercisesWon: 0, exercisesTotal: 0, eggsHatched: 0, fusionsWon: 0 },
+    stats: { exercisesWon: 0, exercisesTotal: 0, eggsHatched: 0, fusionsWon: 0, collects: 0 },
 
     instabilityTimer: CONFIG.INSTABILITY_INTERVAL_SEC,
     lastSavedAt: Date.now()

@@ -336,6 +336,7 @@ const GameEngine = {
 
     const specimen = this.createSpecimen(speciesDef.id, chromatic);
     state.stats.eggsHatched++;
+    if (state.stats.eggsHatched === 1) state.reservoir += CONFIG.FIRST_HATCH_RESERVOIR;
     inc.egg = null;
 
     // Placer automatiquement s'il y a une place libre dans un enclos débloqué
@@ -407,7 +408,8 @@ const GameEngine = {
     state.mana[manaKey] += gained;
 
     // Petit gain d'Éclats immédiat pour renforcer le plaisir
-    const shardBonus = CONFIG.SHARD_REWARD[difficulty] || CONFIG.SHARD_REWARD.easy;
+    const early = state.stats.exercisesWon <= CONFIG.EARLY_SHARD_BONUS.wins ? CONFIG.EARLY_SHARD_BONUS.mult : 1;
+    const shardBonus = (CONFIG.SHARD_REWARD[difficulty] || CONFIG.SHARD_REWARD.easy) * early;
     state.shards += shardBonus;
     state.totalShardsEarned += shardBonus;
 

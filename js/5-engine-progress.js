@@ -81,6 +81,11 @@ Object.assign(GameEngine, {
     return state.reservoir >= 1 && this.getReservoirRatio() >= CONFIG.RESERVOIR_ALERT_RATIO;
   },
 
+  // Le réservoir contient-il de quoi justifier une récolte ? (pastille du Lagon, mission)
+  isReservoirWorth() {
+    return state.unlocked.enclosures && this.getCollectGain() >= CONFIG.RESERVOIR_WORTH_MIN;
+  },
+
   // Gain d'une récolte réussie : réservoir × (1 + bonus de série)
   getCollectGain() {
     const bonus = Math.min(state.streak, CONFIG.COLLECT_STREAK_MAX) * CONFIG.COLLECT_STREAK_BONUS;
@@ -92,6 +97,7 @@ Object.assign(GameEngine, {
     const gain = this.getCollectGain();
     if (gain <= 0) return 0;
     state.reservoir = 0;
+    state.stats.collects = (state.stats.collects || 0) + 1;
     state.shards += gain;
     state.totalShardsEarned += gain;
     this.emit('fx', { kind: 'floatText', text: `+${gain} ✦` });
@@ -151,6 +157,11 @@ Object.assign(GameEngine, {
     }
     if (state.unlocked.enclosures && this.isReservoirAlert()) {
       return { text: 'Ton réservoir d’Éclats est presque plein : récolte-le !', tab: 'enclosures' };
+    }
+    // Plus assez d'Éclats pour relancer un œuf : montrer d'où ils viennent
+    if (hatched >= 1 && eggs.length === 0 && hatched < P.producer.eggsHatched && state.shards < CONFIG.EGG_SHARD_COST) {
+      if (this.isReservoirWorth()) return { text: 'Il te manque des Éclats ✦ : récolte le réservoir du Lagon !', tab: 'enclosures' };
+      return { text: 'Il te manque des Éclats ✦ : fais un exercice (ou attends que le Lagon se remplisse).', tab: 'exercises' };
     }
     if (hatched < 1) {
       if (eggs.length > 0) return { text: 'Ton œuf incube… patiente quelques secondes.', tab: 'incubator' };

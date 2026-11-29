@@ -58,9 +58,14 @@ const CONFIG = {
   // Éclats : coût d'un œuf et récompense des exercices
   EGG_SHARD_COST: 40,
   SHARD_REWARD: { easy: 3, medium: 8, hard: 15 },
+  // Coup de pouce de départ : les premières bonnes réponses rapportent plus d'Éclats (x2),
+  // et le 1er éclos laisse un petit stock dans le réservoir (le Lagon rend service tout de suite)
+  EARLY_SHARD_BONUS: { wins: 12, mult: 2 },
+  FIRST_HATCH_RESERVOIR: 30,
+  RESERVOIR_WORTH_MIN: 20,       // à partir de là, le Lagon signale « ça vaut le coup de récolter »
   GUARDIAN_SPECIES_REQ: 7,
   // Maîtrise requise pour défier le Gardien (plus de passage payant)
-  GUARDIAN_MASTERY: { window: 20, minAccuracy: 0.7, minHard: 3, minWins: 300 },
+  GUARDIAN_MASTERY: { window: 20, minAccuracy: 0.7, minHard: 3, minWins: 220 },
 
   // Fusion Risquée
   FUSION_SAFE_COUNT: 3,

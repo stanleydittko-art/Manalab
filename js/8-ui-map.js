@@ -34,7 +34,7 @@ Object.assign(UI, {
       case 'lab': return { status: 'open', badge: readyEggs + GameEngine.getFusableGroups().length + Story.unreadCount() };
       case 'lagoon': {
         const unstable = state.enclosures.filter(e => e.unlocked && e.unstable).length;
-        const alert = state.unlocked.enclosures && GameEngine.isReservoirAlert() ? 1 : 0;
+        const alert = GameEngine.isReservoirAlert() || GameEngine.isReservoirWorth() ? 1 : 0;
         return { status: state.unlocked.enclosures ? 'open' : 'locked', badge: unstable + alert };
       }
       case 'volcano':

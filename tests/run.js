@@ -203,5 +203,26 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   check('Quête : 7 jalons dont le dernier verrouillé', ms.length === 7 && ms.every(m => m.label), String(ms.length));
 }
 
+// --- Démarrage de l'économie (coup de pouce) ---
+{
+  Object.assign(T.state(), T.createDefaultState());
+  const st = T.state();
+  st.unlocked.enclosures = false; st.reservoir = 0;
+  T.GameEngine.recordQuestionResult({ difficulty: 'easy' }, true);
+  const before = st.shards;
+  T.GameEngine.grantExerciseReward('easy');
+  check('Éco : 1re bonne réponse = Éclats doublés', st.shards - before === T.CONFIG.SHARD_REWARD.easy * T.CONFIG.EARLY_SHARD_BONUS.mult);
+  st.stats.exercisesWon = T.CONFIG.EARLY_SHARD_BONUS.wins + 1;
+  const b2 = st.shards; T.GameEngine.grantExerciseReward('easy');
+  check('Éco : coup de pouce terminé = récompense normale', st.shards - b2 === T.CONFIG.SHARD_REWARD.easy);
+  st.stats.eggsHatched = 1; st.unlocked.enclosures = true; st.shards = 0; st.reservoir = T.CONFIG.FIRST_HATCH_RESERVOIR;
+  check('Éco : réservoir de départ = signal Lagon + mission « récolte »', T.GameEngine.isReservoirWorth() && /récolte/i.test(T.GameEngine.getMission().text) && T.GameEngine.getMission().tab === 'enclosures');
+  st.reservoir = 0;
+  check('Éco : réservoir vide + 0 Éclat = mission « exercice »', T.GameEngine.getMission().tab === 'exercises');
+  st.reservoir = T.CONFIG.FIRST_HATCH_RESERVOIR;
+  const g = T.GameEngine.collectReservoir();
+  check('Éco : la 1re récolte paie un œuf avec l’Éclat restant', g >= T.CONFIG.FIRST_HATCH_RESERVOIR && st.stats.collects === 1);
+}
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

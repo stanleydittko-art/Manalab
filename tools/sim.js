@@ -24,7 +24,7 @@ const qPerMin = Number(process.argv[3] || 3.5);
 const qEvery = 60 / qPerMin;
 const accBy = { easy: 0.85, medium: 0.75, hard: 0.65 };
 const marks = {};
-const mark = (k, t) => { if (!(k in marks)) marks[k] = Math.round(t / 60); };
+const mark = (k, t) => { if (!(k in marks)) marks[k] = Math.round(t / 6) / 10; };
 const timeline = [];
 let nextQ = 0, lastCollect = 0, answers = 0;
 
@@ -66,6 +66,9 @@ for (let t = 0; t < minutes * 60; t++) {
     }
   }
   if (t % 1800 === 0 && t > 0) timeline.push(`  [${t / 60} min] Éclats ${Math.floor(st().shards)}  réservoir ${Math.floor(st().reservoir)}  prod ${G.getTotalProductionPerSec().toFixed(1)}/s`);
+  if (s.stats.eggsHatched >= 2) mark('2e œuf éclos', t);
+  if (s.stats.eggsHatched >= 5) mark('5e œuf éclos', t);
+  if (s.stats.eggsHatched >= 10) mark('10e œuf éclos', t);
   if (G.getDiscoveredCount() >= 3) mark('3 espèces', t);
   if (G.getDiscoveredCount() >= 5) mark('5 espèces', t);
   if (G.getDiscoveredCount() >= 11) mark('11 espèces', t);

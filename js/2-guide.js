@@ -49,14 +49,28 @@ const GUIDE_STEPS = [
 
   { id: 'c1_congrats', kind: 'dialog',
     title: 'Ton premier spécimen !',
-    text: () => `Bravo${Story.heroName() ? ' ' + Story.heroName() : ''} ! Plus une créature est rare, plus elle produit d’Éclats. Elle vit déjà au Lagon, un nouveau lieu de la carte.`,
+    text: () => `Bravo${Story.heroName() ? ' ' + Story.heroName() : ''} ! Ta créature vit au Lagon et y fabrique déjà des Éclats ✦. Allons les récolter !`,
     button: 'Voir le Lagon' },
 
-  { id: 'c1_lagoon', kind: 'spot', ok: true,
+  { id: 'c1_lagoon', kind: 'spot', skipIf: s => (s.stats.collects || 0) >= 1,
     go: 'Retourne sur la carte et touche le Lagon.',
-    aim: () => ({ tab: 'enclosures', sel: '.viv-scene',
-      text: 'Voici ton Lagon : tes créatures y vivent et fabriquent des cristaux. Touche-en une !' }),
+    aim: () => ({ tab: 'enclosures', sel: '[data-action="collect"]',
+      text: 'Ici s’accumulent les Éclats de tes créatures. Touche « Récolter » : une bonne réponse au flash-quiz les met dans ta cagnotte.' }),
+    done: s => (s.stats.collects || 0) >= 1,
     onDone: s => { s.seenTips.enclosures = true; } },
+
+  { id: 'c2_loop', kind: 'dialog',
+    title: 'La boucle du ManaLab',
+    text: '🧠 Tes bonnes réponses donnent du Mana : des œufs plus chanceux.\n🦎 Tes créatures donnent des Éclats ✦ : de quoi lancer plus d’œufs.\nPlus tu as de créatures, plus ça rapporte !',
+    button: 'Compris !' },
+
+  { id: 'c2_egg2', kind: 'spot', skipIf: s => s.stats.eggsHatched >= 2 || GUIDE_INCUBATING(s),
+    go: 'Retourne au Labo pour lancer un 2e œuf.',
+    aim: s => s.shards >= CONFIG.EGG_SHARD_COST
+      ? { tab: 'incubator', sel: '[data-action="start-incubation"]', text: 'Tu as assez d’Éclats : lance un 2e œuf !' }
+      : { tab: 'exercises', sel: '[data-action="start-exercise"][data-diff="easy"]',
+          text: `Il te manque ${Math.ceil(CONFIG.EGG_SHARD_COST - s.shards)} ✦ : chaque bonne réponse en rapporte aussi.` },
+    done: s => s.stats.eggsHatched >= 2 || GUIDE_INCUBATING(s) },
 
   { id: 'c1_end', kind: 'dialog',
     title: 'Chapitre 1 terminé !',
