@@ -93,7 +93,7 @@ Object.assign(UI, {
             ? (inc.egg.overchargeWon ? 'Surcharge réussie ! La rareté minimale a été éliminée !' : 'Surcharge échouée : les probabilités sont retombées au niveau de base.')
             : 'Ouvre maintenant pour sécuriser tes pourcentages, ou tente le Stop ou Encore !'}
         </p>
-        <div class="egg-visual egg-wobble" style="width:96px;height:96px;">${getEggSVG(inc.egg.overchargeWon)}</div>
+        <div class="egg-visual egg-wobble" style="width:96px;height:96px;">${Art.egg(inc.egg.overchargeWon)}</div>
 
         <div class="proba-bar-track" style="margin:14px 0 8px;">
           <div class="proba-seg common" style="width:${o.common}%">${o.common >= 12 ? o.common + '%' : ''}</div>
@@ -163,7 +163,7 @@ Object.assign(UI, {
       <div style="text-align:center;">
         <div style="font-size:0.84rem;font-weight:800;color:var(--accent-cyan);margin-bottom:6px;">${headerText}</div>
         ${isNewDiscovery ? '<div style="margin-bottom:8px;"><span class="biome-pill" style="background:rgba(250,204,21,0.2);border-color:#facc15;color:#fef08a;">★ NOUVELLE ESPÈCE AU MANADEX !</span></div>' : ''}
-        <div class="creature-svg-lg">${getSpeciesSVG(speciesDef.id, chromatic)}</div>
+        <div class="creature-svg-lg">${Art.species(speciesDef.id, chromatic)}</div>
         <h2 style="margin:8px 0 6px;">${speciesDef.name}</h2>
         <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;">
           <span class="rarity-pill rar-${rarity}">${CONFIG.RARITY_LABELS[rarity]}</span>
@@ -196,7 +196,7 @@ Object.assign(UI, {
       <div style="text-align:center;">
         <h2 style="margin-bottom:6px;">🧬 Fusion en cours...</h2>
         <p style="font-size:0.85rem;color:var(--text-muted);">Combinaison de ${def.name} • Probabilité : <strong>${chanceText}</strong></p>
-        <div class="creature-svg-lg">${getSpeciesSVG(def.id, false)}</div>
+        <div class="creature-svg-lg">${Art.species(def.id, false)}</div>
         <div class="fusion-spinner-bar"><div id="fusion-fill" class="fusion-spinner-fill"></div></div>
         <div style="font-size:0.8rem;color:var(--accent-cyan);">Stabilisation moléculaire...</div>
       </div>
@@ -247,7 +247,7 @@ Object.assign(UI, {
       <div style="text-align:center;">
         <span class="biome-pill" style="border-color:#facc15;color:#fef08a;">BOSS DU BIOME 1</span>
         <h2 style="margin:8px 0 4px;">👑 Gardien Alpha : Léviathan du Lagon</h2>
-        <div style="width:150px;height:125px;margin:6px auto;">${getGuardianSVG()}</div>
+        <div style="width:150px;height:125px;margin:6px auto;">${Art.guardian()}</div>
         <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;">
           Réussis <strong>3 défis chronométrés d'affilée (15s chacun)</strong> pour apaiser le Gardien et ouvrir le chemin vers la Pierre qui chante !
         </p>
@@ -328,7 +328,7 @@ Object.assign(UI, {
             <div style="text-align:center;">
               <span class="chromatic-badge" style="font-size:0.82rem;padding:4px 12px;">🏆 VICTOIRE DU BIOME 1</span>
               <h2 style="margin:12px 0 8px;color:#fef08a;">Gardien Alpha Apaisé !</h2>
-              <div style="width:130px;height:110px;margin:0 auto;">${getGuardianSVG()}</div>
+              <div style="width:130px;height:110px;margin:0 auto;">${Art.guardian()}</div>
               <p style="font-size:0.9rem;color:var(--text-main);margin:10px 0;">
                 Tu maîtrises les probabilités du <strong>Lagon Bioluminescent</strong> ! Le Cœur de la Station est stabilisé.
               </p>

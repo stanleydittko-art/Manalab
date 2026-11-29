@@ -1,0 +1,68 @@
+/* ==========================================================================
+   [2. ART - IMAGES MATRICIELLES AVEC REPLI SVG]
+   Point d'entrée unique pour afficher créatures, œufs, Gardien et Tiki.
+   - Si l'image existe (liste IMAGES ci-dessous) : <img> WebP 3D.
+   - Si elle manque ou ne charge pas (hors-ligne, fichier absent) : le SVG
+     vectoriel historique (getSpeciesSVG, getEggSVG, getGuardianSVG, Mascot.svg).
+   Pour ajouter une image : la déposer dans img/…, l'ajouter dans IMAGES et dans
+   sw.js (FILES), puis incrémenter CACHE_NAME et CONFIG.BUILD.
+   Zéro logique de jeu. Variante chromatique = filtre + anneau CSS (.art-wrap.chroma).
+   ========================================================================== */
+const Art = {
+  // Fichiers disponibles. Ajouter ici les futures images (autres humeurs de Tiki, etc.).
+  IMAGES: {
+    species: ['tupa_corail', 'tiare_luciole', 'moo_sables', 'tupa_lave', 'tiare_volt', 'maito_neon',
+      'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'moo_celeste', 'tupa_solaire'],
+    eggs: ['oeuf', 'oeuf_surcharge'],
+    guardian: ['gardien_alpha'],
+    tiki: ['happy']          // tiki_<humeur>.webp ; l'humeur absente retombe sur « happy »
+  },
+
+  _wrap(kind, key, src, chromatic, fallbackId) {
+    return `<span class="art-wrap${chromatic ? ' chroma' : ''}"><img class="art-img" src="${src}" alt="" draggable="false" decoding="async" data-art="${kind}" data-id="${fallbackId}" data-chroma="${chromatic ? 1 : 0}"></span>`;
+  },
+
+  // Version vectorielle (repli)
+  vector(kind, id, chromatic) {
+    if (kind === 'species') return getSpeciesSVG(id, chromatic);
+    if (kind === 'egg') return getEggSVG(id === 'oeuf_surcharge');
+    if (kind === 'guardian') return getGuardianSVG();
+    return Mascot.svg();
+  },
+
+  species(id, chromatic) {
+    if (!this.IMAGES.species.includes(id)) return getSpeciesSVG(id, chromatic);
+    return this._wrap('species', id, `img/creatures/${id}.webp`, !!chromatic, id);
+  },
+
+  egg(supercharged) {
+    const id = supercharged ? 'oeuf_surcharge' : 'oeuf';
+    return this._wrap('egg', id, `img/oeufs/${id}.webp`, false, id);
+  },
+
+  guardian() {
+    return this._wrap('guardian', 'gardien_alpha', 'img/gardien/gardien_alpha.webp', false, 'gardien_alpha');
+  },
+
+  tikiSrc(mood) {
+    const m = this.IMAGES.tiki.includes(mood) ? mood : 'happy';
+    return `img/tiki/tiki_${m}.webp`;
+  },
+
+  tiki(mood = 'happy') {
+    return this._wrap('tiki', 'tiki', this.tikiSrc(mood), false, 'tiki');
+  },
+
+  // Repli : remplace le conteneur de l'image par le SVG équivalent
+  fallback(img) {
+    const wrap = img.closest ? img.closest('.art-wrap') : null;
+    if (!wrap) return;
+    wrap.outerHTML = this.vector(img.dataset.art, img.dataset.id, img.dataset.chroma === '1');
+  }
+};
+
+// Les erreurs de chargement ne « bullent » pas : écoute en phase de capture.
+document.addEventListener('error', (e) => {
+  const t = e.target;
+  if (t && t.tagName === 'IMG' && t.dataset && t.dataset.art) Art.fallback(t);
+}, true);

@@ -40,7 +40,7 @@ const ctx = {
 ctx.window = ctx; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 const src = scripts.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__t = { CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR };', ctx);
+vm.runInContext(src + '\n;this.__t = { CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art };', ctx);
 const T = ctx.__t;
 check('Les 13+ scripts se chargent sans erreur', true);
 
@@ -148,6 +148,20 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   T.Vivarium.reducedMotion = () => true;
   check('Vivarium : sans erreur en animations réduites', (() => { try { T.Vivarium.celebrate(); return true; } catch (e) { return false; } })());
   check('Mascotte : phrases + séries configurées', T.Mascot.PHRASES.win.length > 0 && T.CONFIG.MASCOT_STREAKS.length > 0 && T.Mascot.svg().includes('<svg'));
+  // --- Images 3D (Art) : fichiers présents, en cache hors-ligne, repli SVG ---
+  const A = T.Art, artFiles = [];
+  T.SPECIES_LIST.forEach(d => check(`Art : image pour ${d.id}`, A.IMAGES.species.includes(d.id), 'espèce sans image'));
+  A.IMAGES.species.forEach(id => artFiles.push(`img/creatures/${id}.webp`));
+  A.IMAGES.eggs.forEach(id => artFiles.push(`img/oeufs/${id}.webp`));
+  A.IMAGES.guardian.forEach(id => artFiles.push(`img/gardien/${id}.webp`));
+  A.IMAGES.tiki.forEach(m => artFiles.push(`img/tiki/tiki_${m}.webp`));
+  for (const f of artFiles) {
+    check(`Art : ${f} existe`, fs.existsSync(path.join(root, f)));
+    check(`Art : sw.js met ${f} en cache`, cacheList.includes(f));
+  }
+  check('Art : une créature = <img> ; chromatique = classe chroma', A.species('moo_sables', false).includes('<img') && A.species('moo_sables', true).includes('chroma'));
+  check('Art : repli SVG pour chaque type', ['species', 'egg', 'guardian', 'tiki'].every(k => A.vector(k, k === 'species' ? 'tupa_lave' : 'oeuf', false).includes('<svg')));
+  check('Art : humeur Tiki inconnue → image happy', A.tikiSrc('inconnue').endsWith('tiki_happy.webp'));
 }
 
 // --- Histoire & Journal ---

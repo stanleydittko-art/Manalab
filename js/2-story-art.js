@@ -40,12 +40,12 @@ const StoryArt = {
   // 3 : les créatures apparaissent (HTML pour réutiliser les SVG d'espèces)
   creatures() {
     const ids = ['tupa_corail', 'tiare_luciole', 'maito_neon'];
-    return `<div class="story-creatures">${ids.map(id => `<div>${getSpeciesSVG(id, false)}</div>`).join('')}</div>`;
+    return `<div class="story-creatures">${ids.map(id => `<div>${Art.species(id, false)}</div>`).join('')}</div>`;
   },
 
   // 4 : le laboratoire et Tiki
   lab() {
-    return `<div class="story-creatures"><div class="story-tiki">${Mascot.svg()}</div><div class="story-egg">${getEggSVG(false)}</div></div>`;
+    return `<div class="story-creatures"><div class="story-tiki">${Art.tiki()}</div><div class="story-egg">${Art.egg(false)}</div></div>`;
   },
 
   scene(i) {

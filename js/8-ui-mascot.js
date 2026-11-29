@@ -37,7 +37,7 @@ const Mascot = {
   // Construit (une seule fois) la bulle : [Tiki] [texte]
   ensure(bubble) {
     if (!bubble.querySelector('.tiki')) {
-      bubble.innerHTML = `<span class="tiki" data-mood="happy">${this.svg()}</span><span class="mission-text"></span>`;
+      bubble.innerHTML = `<span class="tiki" data-mood="happy">${Art.tiki()}</span><span class="mission-text"></span>`;
     }
     return bubble.querySelector('.mission-text');
   },
@@ -46,7 +46,10 @@ const Mascot = {
 
   setMood(mood) {
     const t = document.querySelector('#mission-bubble .tiki');
-    if (t) t.dataset.mood = mood;
+    if (!t) return;
+    t.dataset.mood = mood;
+    const img = t.querySelector('img.art-img');   // image dédiée à l'humeur si elle existe
+    if (img) { const src = Art.tikiSrc(mood); if (!img.src.endsWith(src)) img.src = src; }
   },
 
   // Tiki parle quelques secondes à la place de la mission

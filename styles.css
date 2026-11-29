@@ -896,7 +896,8 @@ html, body {
   filter: grayscale(0.85);
 }
 
-.dex-card.locked svg {
+.dex-card.locked svg,
+.dex-card.locked .art-img {
   filter: brightness(0.15) contrast(1.4);
 }
 
@@ -1290,7 +1291,7 @@ html.high-contrast {
 .viv-bob { display: block; width: 100%; height: 100%; animation: viv-breathe 3.2s ease-in-out infinite; }
 .viv-actor.walking .viv-bob { animation: viv-walk 0.5s ease-in-out infinite; }
 .viv-bob.hop { animation: viv-hop 0.6s ease-out 1; }
-.viv-bob svg { width: 100%; height: 100%; display: block; }
+.viv-bob svg, .viv-bob .art-wrap { width: 100%; height: 100%; display: block; }
 .viv-actor.r-epic { filter: drop-shadow(0 0 4px rgba(168, 85, 247, 0.8)); }
 .viv-actor.r-legendary { filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.95)); }
 .viv-actor.chroma { filter: drop-shadow(0 0 6px rgba(255, 120, 220, 0.9)); }
@@ -1371,6 +1372,7 @@ html.high-contrast {
 }
 .story-creatures > div { width: 25%; max-width: 84px; }
 .story-creatures svg { width: 100%; height: auto; display: block; }
+.story-creatures .art-wrap { height: auto; aspect-ratio: 1; }
 .story-title { font-size: 1.15rem; margin-bottom: 8px; }
 .story-text { font-size: 0.97rem; line-height: 1.5; margin-bottom: 14px; }
 .story-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; }
@@ -1551,3 +1553,20 @@ html.guide-on .mission-bubble { display: none !important; }
 @keyframes float-soft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .meteor-stone { animation: none; } }
 .mastery-row .progress-fill { background: linear-gradient(90deg, #14b8a6, #facc15); }
+
+/* ==========================================================================
+   Images matricielles 3D (js/2-art.js) : sprites WebP + variante chromatique
+   ========================================================================== */
+.art-wrap { position: relative; display: block; width: 100%; height: 100%; }
+.art-img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.art-wrap.chroma .art-img { filter: hue-rotate(150deg) saturate(1.35) brightness(1.05); }
+.art-wrap.chroma::after {
+  content: ''; position: absolute; inset: 2%; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(#ff6b9d, #facc15, #2ef2e0, #c084fc, #ff6b9d);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  opacity: 0.9; animation: art-ring 6s linear infinite;
+}
+@keyframes art-ring { to { transform: rotate(360deg); } }
+.egg-visual .art-wrap { width: 100%; height: 100%; }
+@media (prefers-reduced-motion: reduce) { .art-wrap.chroma::after { animation: none; } }

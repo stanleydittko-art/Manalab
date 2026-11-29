@@ -39,7 +39,8 @@ manalab/
 ├── tests/run.js          # Tests auto : `node tests/run.js` (lancés aussi par GitHub Actions)
 └── js/
     ├── 1-config.js       # Constantes, probabilités, coûts, timers, MODE ('PEDAGO'|'COMMERCIAL')
-    ├── 2-data.js         # Espèces, SVG, synergies, biomes
+    ├── 2-data.js         # Espèces, SVG (repli), synergies, biomes
+    ├── 2-art.js          # Art.species/egg/guardian/tiki : images WebP (img/…) + repli SVG automatique
     ├── 2-exercises.js    # Générateurs d'exercices (niveau de classe, catégories)
     ├── 2-tips.js         # Textes d'aide ❓ et liste des succès
     ├── 3-state.js        # État vivant (state), localStorage, migration, gains hors-ligne
@@ -157,3 +158,4 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 - Paramètres dans `CONFIG` : `METEOR_QUESTIONS`, `METEOR_PASS`, `METEOR_TRIAL_REWARD`, `MASTERY_RANKS`, `EARLY_SHARD_BONUS`, `FIRST_HATCH_RESERVOIR`, `RESERVOIR_WORTH_MIN`.
 - Jauges de maîtrise et bilan de séance : `js/8-ui-help.js` (`masteryHtml`, `openSessionModal`, base de séance prise au démarrage).
 - État : `state.meteor { trials, done }`, `state.stats.collects` (migration : valeurs vides sûres).
+- Images 3D : sprites WebP transparents dans `img/creatures|oeufs|gardien|tiki/`. **Toujours afficher via `Art.*`** (jamais `getSpeciesSVG` direct dans l'UI) ; nouvelle image = fichier + entrée dans `Art.IMAGES` + `sw.js` FILES + bump `CACHE_NAME`/`CONFIG.BUILD`. Chromatique = filtre/anneau CSS (`.art-wrap.chroma`). Brief graphique : `docs/monstres/brief_ia_images.md`.

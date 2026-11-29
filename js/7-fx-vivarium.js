@@ -50,7 +50,7 @@ const Vivarium = {
     box.innerHTML = list.map(sp => {
       const def = SPECIES[sp.speciesId];
       return `<button class="viv-actor r-${def.rarity} ${sp.chromatic ? 'chroma' : ''}" data-uid="${sp.uid}" aria-label="${def.name}">
-        <span class="viv-flip"><span class="viv-bob">${getSpeciesSVG(def.id, sp.chromatic)}</span></span>
+        <span class="viv-flip"><span class="viv-bob">${Art.species(def.id, sp.chromatic)}</span></span>
       </button>`;
     }).join('');
 

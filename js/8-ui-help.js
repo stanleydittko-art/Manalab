@@ -84,7 +84,7 @@ Object.assign(UI, {
       : 'Séance courageuse ! Relis les explications après chaque erreur : c’est comme ça qu’on progresse.';
     this.openModal(`
       <div class="help-box">
-        <div class="tiki tiki-lg" data-mood="happy">${Mascot.svg()}</div>
+        <div class="tiki tiki-lg" data-mood="happy">${Art.tiki()}</div>
         <h2>📊 Bilan de la séance</h2>
         <div class="session-grid">
           <div><b>${mins} min</b><small>de jeu</small></div>
@@ -119,7 +119,7 @@ Object.assign(UI, {
       </li>`).join('');
     this.openModal(`
       <div class="help-box">
-        <div class="tiki tiki-lg" data-mood="happy">${Mascot.svg()}</div>
+        <div class="tiki tiki-lg" data-mood="happy">${Art.tiki()}</div>
         <h2>🌋 Vers la météorite</h2>
         <p class="help-sub">Au sommet du volcan Mou’a Ora, la Pierre qui chante t’attend. Voici le chemin :</p>
         <ul class="quest-list">${rows}</ul>
@@ -138,7 +138,7 @@ Object.assign(UI, {
     const canResume = state.guide.off && GUIDE_STEPS.some(st => !state.guide.done[st.id]);
     this.openModal(`
       <div class="help-box">
-        <div class="tiki tiki-lg" data-mood="happy">${Mascot.svg()}</div>
+        <div class="tiki tiki-lg" data-mood="happy">${Art.tiki()}</div>
         <h2>💡 Besoin d’aide ?</h2>
         ${mission ? `<div class="help-card"><strong>🎯 À faire maintenant</strong><p>${mission.text}</p>
           <button id="help-go" class="btn btn-sm btn-primary">Y aller</button></div>` : ''}

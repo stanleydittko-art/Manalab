@@ -22,7 +22,7 @@ Object.assign(UI, {
         const def = SPECIES[sp.speciesId];
         return `<div class="slot-box filled ${sp.chromatic ? 'chromatic-card' : ''}">
           <button class="slot-remove-btn" data-action="remove-specimen" data-uid="${uid}" title="Envoyer en réserve">×</button>
-          <div class="creature-svg-sm">${getSpeciesSVG(def.id, sp.chromatic)}</div>
+          <div class="creature-svg-sm">${Art.species(def.id, sp.chromatic)}</div>
           <div style="font-size:0.74rem;font-weight:800;line-height:1.15;">${def.name}</div>
           <div style="display:flex;gap:3px;flex-wrap:wrap;justify-content:center;">
             <span class="type-pill">${def.type}</span>
@@ -71,7 +71,7 @@ Object.assign(UI, {
           ${reserve.map(sp => {
             const def = SPECIES[sp.speciesId];
             return `<div class="specimen-card ${sp.chromatic ? 'chromatic-card' : ''}">
-              <div class="creature-svg-sm">${getSpeciesSVG(def.id, sp.chromatic)}</div>
+              <div class="creature-svg-sm">${Art.species(def.id, sp.chromatic)}</div>
               <div style="font-weight:800;font-size:0.86rem;">${def.name}</div>
               <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
                 <span class="rarity-pill rar-${def.rarity}">${CONFIG.RARITY_LABELS[def.rarity]}</span>
@@ -180,7 +180,7 @@ Object.assign(UI, {
           <span style="font-weight:800;font-size:0.92rem;">Incubateur #${inc.id + 1}</span>
           <span class="biome-pill" data-inc-timer="${inc.id}">${ready ? 'PRÊT !' : Math.ceil(inc.egg.remainingSec) + 's'}</span>
         </div>
-        <div class="egg-visual ${ready ? 'egg-wobble' : ''}">${getEggSVG(inc.egg.overchargeWon)}</div>
+        <div class="egg-visual ${ready ? 'egg-wobble' : ''}">${Art.egg(inc.egg.overchargeWon)}</div>
         <div style="font-size:0.74rem;color:var(--text-muted);text-align:center;">
           C:${o.common}% • R:${o.rare}% • É:${o.epic}% • L:${o.legendary}%
         </div>
@@ -357,7 +357,7 @@ Object.assign(UI, {
             const canSafe = g.list.length >= CONFIG.FUSION_SAFE_COUNT;
             return `<div class="fusion-card">
               <div style="display:flex;align-items:center;gap:12px;">
-                <div class="creature-svg-sm">${getSpeciesSVG(def.id, false)}</div>
+                <div class="creature-svg-sm">${Art.species(def.id, false)}</div>
                 <div>
                   <div style="font-weight:800;">${def.name}</div>
                   <div style="font-size:0.78rem;color:var(--text-muted);">En réserve : <strong style="color:#fff;">×${g.list.length}</strong></div>
@@ -404,7 +404,7 @@ Object.assign(UI, {
       const found = !!(entry && entry.discovered);
       const chroma = !!(entry && entry.chromatic);
       return `<div class="dex-card ${found ? '' : 'locked'} ${chroma ? 'chromatic-card' : ''}">
-        <div class="creature-svg-md">${getSpeciesSVG(def.id, chroma)}</div>
+        <div class="creature-svg-md">${Art.species(def.id, chroma)}</div>
         <div style="font-weight:800;font-size:0.94rem;">${found ? def.name : '??? Spécimen Inconnu'}</div>
         <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
           <span class="rarity-pill rar-${def.rarity}">${CONFIG.RARITY_LABELS[def.rarity]}</span>

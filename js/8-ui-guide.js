@@ -123,7 +123,7 @@ const Guide = {
     l.className = 'guide-layer guide-full';
     l.innerHTML = `
       <div class="guide-dialog">
-        <div class="tiki tiki-lg" data-mood="celebrate">${Mascot.svg()}</div>
+        <div class="tiki tiki-lg" data-mood="celebrate">${Art.tiki()}</div>
         <h2>${st.title}</h2>
         <p>${text}</p>
         <button class="btn btn-primary btn-lg" data-guide="next">${st.button || 'OK'}</button>
@@ -143,7 +143,7 @@ const Guide = {
       l.innerHTML = `
         <div class="guide-hole"></div>
         <div class="guide-bubble">
-          <span class="tiki" data-mood="happy">${Mascot.svg()}</span>
+          <span class="tiki" data-mood="happy">${Art.tiki()}</span>
           <div class="guide-msg"><p>${text}</p>
             <div class="guide-btns">${showOk ? '<button class="btn btn-sm btn-primary" data-guide="next">OK</button>' : ''}
               <button class="guide-skip" data-guide="skip">Passer le guide</button></div>
