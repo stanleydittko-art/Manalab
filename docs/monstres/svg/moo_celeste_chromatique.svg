@@ -1,0 +1,20 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="44" fill="none" stroke="url(#gradChroma)" stroke-width="3" stroke-dasharray="6 4" opacity="0.9"/>
+       <defs><linearGradient id="gradChroma" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+         <stop offset="0%" stop-color="#ff6b9d"/><stop offset="33%" stop-color="#facc15"/>
+         <stop offset="66%" stop-color="#2ef2e0"/><stop offset="100%" stop-color="#c084fc"/>
+       </linearGradient></defs>
+      <!-- Halo céleste -->
+      <circle cx="50" cy="50" r="39" fill="rgba(250,204,21,0.12)" stroke="#facc15" stroke-width="1.8" stroke-dasharray="5 4"/>
+      <path d="M50 8 L53 16 L61 16 L55 21 L57 29 L50 24 L43 29 L45 21 L39 16 L47 16Z" fill="#fef08a"/>
+      <!-- Queue stellaire -->
+      <path d="M68 62 C86 64 90 42 74 36 C65 34 62 44 70 46" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <!-- Pattes -->
+      <path d="M36 52 L22 44 M38 66 L24 74 M58 54 L70 44 M58 66 L70 76" stroke="#facc15" stroke-width="4.8" stroke-linecap="round"/>
+      <!-- Corps translucide cosmique -->
+      <path d="M28 56 Q48 40 70 62 Q48 73 28 56Z" fill="#0284c7" stroke="#fef08a" stroke-width="2.5"/>
+      <!-- Constellation interne -->
+      <path d="M38 55 L48 51 L57 57 L64 54" stroke="#fef08a" stroke-width="1.6" fill="none"/>
+      <circle cx="38" cy="55" r="2.6" fill="#fff"/><circle cx="48" cy="51" r="2.8" fill="#fef08a"/><circle cx="57" cy="57" r="2.5" fill="#2ef2e0"/>
+      <!-- Tête royale -->
+      <ellipse cx="26" cy="54" rx="13" ry="10" fill="#38bdf8" stroke="#fef08a" stroke-width="2.2"/>
+      <circle cx="22" cy="50" r="4" fill="#fef08a"/><circle cx="21.5" cy="50" r="1.8" fill="#041321"/></svg>

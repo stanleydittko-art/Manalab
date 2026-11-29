@@ -1,0 +1,14 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="50" cy="80" rx="28" ry="6" fill="rgba(0,0,0,0.35)"/>
+      <!-- Queue enroulée -->
+      <path d="M68 62 C86 64 88 44 74 42 C66 41 66 50 72 50" stroke="#e2b45a" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <!-- Pattes -->
+      <path d="M36 52 L22 44 M38 66 L24 72 M58 54 L68 42 M58 66 L68 74" stroke="#ca9a42" stroke-width="5" stroke-linecap="round"/>
+      <!-- Corps -->
+      <path d="M30 56 Q48 44 68 62 Q48 70 30 56Z" fill="#f2c975" stroke="#fde68a" stroke-width="2"/>
+      <!-- Motifs bioluminescents -->
+      <circle cx="44" cy="55" r="3" fill="#2ef2e0"/><circle cx="54" cy="56" r="2.8" fill="#2ef2e0"/><circle cx="62" cy="59" r="2.2" fill="#2ef2e0"/>
+      <!-- Tête expressive -->
+      <ellipse cx="26" cy="54" rx="13" ry="10" fill="#f5d084" stroke="#fde68a" stroke-width="2"/>
+      <circle cx="22" cy="50" r="4.2" fill="#041321"/><circle cx="21" cy="49" r="1.6" fill="#2ef2e0"/>
+      <path d="M16 58 Q22 61 28 58" stroke="#78350f" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>

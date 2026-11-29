@@ -1,0 +1,18 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="44" fill="none" stroke="url(#gradChroma)" stroke-width="3" stroke-dasharray="6 4" opacity="0.9"/>
+       <defs><linearGradient id="gradChroma" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+         <stop offset="0%" stop-color="#ff6b9d"/><stop offset="33%" stop-color="#facc15"/>
+         <stop offset="66%" stop-color="#2ef2e0"/><stop offset="100%" stop-color="#c084fc"/>
+       </linearGradient></defs>
+      <!-- Queue -->
+      <path d="M72 50 L92 32 L86 50 L92 68 Z" fill="#ec4899" stroke="#38bdf8" stroke-width="2"/>
+      <!-- Nageoires dorsale & ventrale -->
+      <path d="M32 34 Q54 14 74 38" fill="#0ea5e9" opacity="0.85"/>
+      <path d="M36 66 Q54 84 72 62" fill="#0ea5e9" opacity="0.85"/>
+      <!-- Corps Maito -->
+      <ellipse cx="48" cy="50" rx="30" ry="20" fill="#172554" stroke="#38bdf8" stroke-width="2.5"/>
+      <!-- Rayures néon -->
+      <path d="M34 33 Q40 50 34 67 M46 31 Q52 50 46 69 M58 33 Q64 50 58 67" stroke="#2ef2e0" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M40 32 Q46 50 40 68 M52 32 Q58 50 52 68" stroke="#f472b6" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <!-- Œil -->
+      <circle cx="28" cy="46" r="5" fill="#fef08a"/><circle cx="27" cy="46" r="2.4" fill="#041321"/>
+      <path d="M18 54 L25 53" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/></svg>

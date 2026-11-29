@@ -1,0 +1,14 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <!-- Nageoires -->
+      <path d="M34 40 C16 26 10 34 18 48 C22 52 28 50 34 50Z" fill="#7e22ce" stroke="#e9d5ff" stroke-width="1.8"/>
+      <path d="M66 40 C84 26 90 34 82 48 C78 52 72 50 66 50Z" fill="#7e22ce" stroke="#e9d5ff" stroke-width="1.8"/>
+      <path d="M36 68 C26 78 30 86 42 78Z" fill="#6b21a8"/>
+      <path d="M64 68 C74 78 70 86 58 78Z" fill="#6b21a8"/>
+      <!-- Tête -->
+      <ellipse cx="50" cy="23" rx="9" ry="11" fill="#a855f7" stroke="#f3e8ff" stroke-width="2"/>
+      <circle cx="46" cy="20" r="2.4" fill="#fef08a"/><circle cx="54" cy="20" r="2.4" fill="#fef08a"/>
+      <!-- Carapace cristal facettée -->
+      <polygon points="50,30 72,44 68,70 50,78 32,70 28,44" fill="#581c87" stroke="#d8b4fe" stroke-width="2.5"/>
+      <polygon points="50,36 62,48 58,64 42,64 38,48" fill="#c084fc" opacity="0.85"/>
+      <path d="M50 30 L50 36 M72 44 L62 48 M28 44 L38 48 M68 70 L58 64 M32 70 L42 64 M50 78 L50 64" stroke="#f3e8ff" stroke-width="1.5"/>
+      <polygon points="50,43 56,52 50,60 44,52" fill="#2ef2e0"/></svg>

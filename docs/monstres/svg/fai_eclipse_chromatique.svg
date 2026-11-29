@@ -1,0 +1,17 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="44" fill="none" stroke="url(#gradChroma)" stroke-width="3" stroke-dasharray="6 4" opacity="0.9"/>
+       <defs><linearGradient id="gradChroma" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+         <stop offset="0%" stop-color="#ff6b9d"/><stop offset="33%" stop-color="#facc15"/>
+         <stop offset="66%" stop-color="#2ef2e0"/><stop offset="100%" stop-color="#c084fc"/>
+       </linearGradient></defs>
+      <!-- Queue fine -->
+      <path d="M50 72 Q54 84 48 92" stroke="#c084fc" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <!-- Ailes raie manta -->
+      <path d="M50 26 C64 28 84 36 92 48 C78 54 66 64 50 74 C34 64 22 54 8 48 C16 36 36 28 50 26Z" fill="#1e1b4b" stroke="#c084fc" stroke-width="2.5"/>
+      <!-- Cornes céphaliques -->
+      <path d="M41 28 C38 18 42 15 46 22 M59 28 C62 18 58 15 54 22" stroke="#a855f7" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      <!-- Symbole Éclipse sur le dos -->
+      <circle cx="50" cy="48" r="12" fill="#facc15"/>
+      <circle cx="53" cy="47" r="10.5" fill="#0f172a"/>
+      <!-- Étoiles sur les ailes -->
+      <circle cx="26" cy="47" r="2.2" fill="#2ef2e0"/><circle cx="74" cy="47" r="2.2" fill="#2ef2e0"/>
+      <circle cx="34" cy="55" r="1.8" fill="#fef08a"/><circle cx="66" cy="55" r="1.8" fill="#fef08a"/></svg>

@@ -1,0 +1,17 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="44" fill="none" stroke="url(#gradChroma)" stroke-width="3" stroke-dasharray="6 4" opacity="0.9"/>
+       <defs><linearGradient id="gradChroma" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+         <stop offset="0%" stop-color="#ff6b9d"/><stop offset="33%" stop-color="#facc15"/>
+         <stop offset="66%" stop-color="#2ef2e0"/><stop offset="100%" stop-color="#c084fc"/>
+       </linearGradient></defs>
+      <ellipse cx="50" cy="80" rx="30" ry="6" fill="rgba(249,115,22,0.35)"/>
+      <!-- Pattes basalte -->
+      <path d="M26 56 L12 64 L9 74 M28 65 L16 76 M74 56 L88 64 L91 74 M72 65 L84 76" stroke="#475569" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <!-- Pinces incandescentes -->
+      <path d="M28 45 C13 40 10 25 22 19 C26 26 27 32 21 36" stroke="#f97316" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+      <path d="M72 45 C87 40 90 25 78 19 C74 26 73 32 79 36" stroke="#f97316" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+      <!-- Carapace volcanique -->
+      <path d="M24 54 C24 34 76 34 76 54 C76 70 24 70 24 54Z" fill="#1e293b" stroke="#fb923c" stroke-width="2.5"/>
+      <!-- Failles de lave -->
+      <path d="M36 42 L45 54 L41 64 M62 42 L54 53 L60 63 M45 54 L54 53" stroke="#facc15" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+      <circle cx="40" cy="44" r="4.5" fill="#facc15"/><circle cx="40" cy="44" r="2" fill="#7c2d12"/>
+      <circle cx="60" cy="44" r="4.5" fill="#facc15"/><circle cx="60" cy="44" r="2" fill="#7c2d12"/></svg>

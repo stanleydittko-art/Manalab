@@ -1,0 +1,17 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="50" cy="78" rx="28" ry="6" fill="rgba(0,0,0,0.35)"/>
+      <!-- Branches de corail bioluminescent -->
+      <path d="M38 42 C32 28 28 24 22 22 M32 30 C35 22 39 18 41 14 M62 42 C68 28 73 25 78 21 M68 30 C64 21 60 17 58 13" stroke="#2ef2e0" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <circle cx="22" cy="22" r="3" fill="#ff7eb6"/><circle cx="41" cy="14" r="3" fill="#ff7eb6"/>
+      <circle cx="78" cy="21" r="3" fill="#ff7eb6"/><circle cx="58" cy="13" r="3" fill="#ff7eb6"/>
+      <!-- Pattes -->
+      <path d="M27 58 L14 66 L10 74 M28 65 L17 75 M73 58 L86 66 L90 74 M72 65 L83 75" stroke="#10b981" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <!-- Pinces -->
+      <path d="M30 48 C18 44 14 34 21 28 C25 32 26 37 22 39" stroke="#34d399" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <path d="M70 48 C82 44 86 34 79 28 C75 32 74 37 78 39" stroke="#34d399" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <!-- Carapace -->
+      <ellipse cx="50" cy="56" rx="24" ry="17" fill="#0d9488" stroke="#5eead4" stroke-width="2.5"/>
+      <path d="M36 56 Q50 47 64 56" stroke="#99f6e4" stroke-width="2" fill="none" opacity="0.7"/>
+      <!-- Yeux -->
+      <circle cx="41" cy="45" r="5" fill="#fff"/><circle cx="42" cy="45" r="2.5" fill="#041321"/>
+      <circle cx="59" cy="45" r="5" fill="#fff"/><circle cx="58" cy="45" r="2.5" fill="#041321"/></svg>
