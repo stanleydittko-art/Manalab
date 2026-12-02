@@ -4,7 +4,7 @@
    Les textes révélés sont les pages du Journal `meteor_*` (js/2-story.js).
    ========================================================================== */
 const METEOR = {
-  intro: 'Le Gardien s’écarte. Au sommet de Mou’a Ora, la Pierre qui chante pulse doucement. Pour la comprendre, réussis trois épreuves d’analyse : une par compétence.',
+  intro: 'Les trois germes brillent dans ta main. Au sommet de Mou’a Ora, la Pierre qui chante pulse doucement. Pour la comprendre, réussis trois épreuves d’analyse. Ensuite, le Gardien Alpha t’attend.',
   trials: [
     { id: 'calcul', cat: 'calcul', icon: '🧮', title: 'Épreuve du Calcul', skill: 'Calcul mental',
       intro: 'Compte les pulsations de la Pierre et décode son rythme.', frag: 'meteor_calcul' },

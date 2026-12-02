@@ -40,7 +40,7 @@ const ctx = {
 ctx.window = ctx; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 const src = scripts.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__t = { CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art };', ctx);
+vm.runInContext(src + '\n;this.__t = { CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART };', ctx);
 const T = ctx.__t;
 check('Les 13+ scripts se chargent sans erreur', true);
 
@@ -114,25 +114,26 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   check('Ancienne sauvegarde : réservoir à 0', off.reservoir === 0);
 }
 
-// --- 8. Gardien : plus de passage payant, maîtrise requise ---
+// --- 8. Boss du Lagon : plus de passage payant, maîtrise requise ---
 {
   const st = T.state();
   st.shards = 999999;
-  st.teacherMode = false; // (le mode enseignant ouvre le Gardien : testé plus bas)
-  check('Le Gardien ne s\'achète pas', typeof eng.unlockGuardianWithShards === 'undefined' && T.CONFIG.GUARDIAN_SHARD_BYPASS === undefined);
+  st.teacherMode = false; // (le mode enseignant ouvre les boss : testé plus bas)
+  check('Le boss ne s\'achète pas', typeof eng.unlockGuardianWithShards === 'undefined' && T.CONFIG.GUARDIAN_SHARD_BYPASS === undefined);
   for (const sp of T.SPECIES_LIST) st.manadex[sp.id] = { discovered: true, chromatic: false, count: 1 };
   st.stats.exercisesWon = 300;
   st.recentAnswers = [];
-  check('Gardien fermé sans réponses récentes', eng.canChallengeGuardian() === false);
+  check('Boss du Lagon fermé sans réponses récentes', eng.canChallengeBoss('lagoon') === false);
   const fill = (n, okN, hardOkN) => { st.recentAnswers = []; for (let i = 0; i < n; i++) st.recentAnswers.push({ ok: i < okN, d: i < hardOkN ? 'hard' : 'easy' }); };
   fill(20, 20, 0);
-  check('Gardien fermé sans question Difficile', eng.canChallengeGuardian() === false);
+  check('Boss du Lagon fermé sans question Difficile', eng.canChallengeBoss('lagoon') === false);
   fill(20, 13, 3);
-  check('Gardien fermé sous 70 % de réussite', eng.canChallengeGuardian() === false);
+  check('Boss du Lagon fermé sous 70 % de réussite', eng.canChallengeBoss('lagoon') === false);
   fill(20, 14, 3);
-  check('Gardien ouvert : 5 espèces, 70 %, 3 Difficiles', eng.canChallengeGuardian() === true);
+  check('Boss du Lagon ouvert : 7 espèces, 70 %, 3 Difficiles', eng.canChallengeBoss('lagoon') === true);
   fill(19, 19, 3);
-  check('Gardien fermé : moins de 20 réponses', eng.canChallengeGuardian() === false);
+  check('Boss du Lagon fermé : moins de 20 réponses', eng.canChallengeBoss('lagoon') === false);
+  check('Le Gardien Alpha (boss final) reste fermé sans les germes', eng.canChallengeGuardian() === false);
 }
 
 // --- Vivarium & mascotte ---
@@ -150,7 +151,8 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   check('Mascotte : phrases + séries configurées', T.Mascot.PHRASES.win.length > 0 && T.CONFIG.MASCOT_STREAKS.length > 0 && T.Mascot.svg().includes('<svg'));
   // --- Images 3D (Art) : fichiers présents, en cache hors-ligne, repli SVG ---
   const A = T.Art, artFiles = [];
-  T.SPECIES_LIST.forEach(d => check(`Art : image pour ${d.id}`, A.IMAGES.species.includes(d.id), 'espèce sans image'));
+  T.SPECIES_LIST.filter(d => d.biome === 'lagoon').forEach(d => check(`Art : image pour ${d.id}`, A.IMAGES.species.includes(d.id), 'espèce du Lagon sans image'));
+  T.SPECIES_LIST.filter(d => d.biome !== 'lagoon').forEach(d => check(`Art : SVG de repli pour ${d.id}`, A.species(d.id, false).includes('<svg') && A.species(d.id, false).length > 400, 'SVG manquant'));
   A.IMAGES.species.forEach(id => artFiles.push(`img/creatures/${id}.webp`));
   A.IMAGES.eggs.forEach(id => artFiles.push(`img/oeufs/${id}.webp`));
   A.IMAGES.guardian.forEach(id => artFiles.push(`img/gardien/${id}.webp`));
@@ -188,16 +190,21 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   check('Carte : chaque onglet a une section', tabs.every(t => html.includes(`id="tab-${t}"`)));
   check('Carte : tous les lieux sont placés', T.UI.PLACES.every(p => T.MapArt.spots[p.id]));
   const st = T.state();
-  st.unlocked.enclosures = false; st.unlocked.guardian = false; st.guardianDefeated = false;
-  check('Carte : lagon et volcan verrouillés au départ', T.UI.placeInfo('lagoon').status === 'locked' && T.UI.placeInfo('volcano').status === 'locked' && T.UI.placeInfo('lab').status === 'open');
-  st.unlocked.enclosures = true; st.unlocked.guardian = true;
-  check('Carte : lagon et volcan s’ouvrent avec la progression', T.UI.placeInfo('lagoon').status === 'open' && T.UI.placeInfo('volcano').status === 'open');
-  st.guardianDefeated = true;
-  check('Carte : volcan encore « ouvert » (pastille) tant que la Pierre n’est pas décodée', T.UI.placeInfo('volcano').status === 'open' && T.UI.placeInfo('volcano').badge === 1 && T.UI.placeInfo('forest').status === 'soon');
-  st.meteor.done = true;
-  check('Carte : volcan « terminé » après le message de la Pierre', T.UI.placeInfo('volcano').status === 'done');
-  st.meteor.done = false;
-  check('Carte : le SVG se génère', T.MapArt.svg({ lagoon: true, volcano: true }).includes('<svg'));
+  Object.assign(st, T.createDefaultState());
+  st.teacherMode = false;
+  const P = T.UI.placeInfo.bind(T.UI);
+  check('Carte : lagon, forêt, plaine et volcan verrouillés au départ', ['lagoon', 'forest', 'plain', 'volcano'].every(id => P(id).status === 'locked') && P('lab').status === 'open');
+  st.unlocked.enclosures = true;
+  check('Carte : le lagon s’ouvre avec les enclos', P('lagoon').status === 'open');
+  st.bosses.lagoon = true;
+  check('Carte : la forêt s’ouvre après le boss du Lagon', P('forest').status === 'open' && P('plain').status === 'locked');
+  st.bosses.forest = true; st.bosses.plain = true;
+  check('Carte : forêt terminée, volcan ouvert avec les 3 germes', P('forest').status === 'done' && P('volcano').status === 'open' && P('volcano').badge === 0);
+  for (const t of T.METEOR.trials) st.meteor.trials[t.id] = true;
+  check('Carte : pastille du volcan quand le Gardien est prêt', P('volcano').badge === 1);
+  st.guardianDefeated = true; st.ending.choice = 'keep';
+  check('Carte : volcan « terminé » après la fin', P('volcano').status === 'done');
+  check('Carte : le SVG se génère', T.MapArt.svg({ lagoon: true, forest: true, plain: true, volcano: true }).includes('<svg'));
 }
 
 // --- Guide de Tiki & quête ---
@@ -218,7 +225,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   const newG = T.Storage.migrate({ stats: { eggsHatched: 0 } });
   check('Guide : ancienne partie avancée = guide coupé', oldG.guide.off === true && newG.guide.off === false);
   const ms = T.UI.questMilestones();
-  check('Quête : 7 jalons dont le dernier verrouillé', ms.length === 7 && ms.every(m => m.label), String(ms.length));
+  check('Quête : 8 jalons (œuf, espèces, 3 boss, épreuves, Gardien, fin)', ms.length === 8 && ms.every(m => m.label), String(ms.length));
 }
 
 // --- Démarrage de l'économie (coup de pouce) ---
@@ -255,24 +262,93 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
     if (q.cat !== t.cat || q.choices.length < 2 || !q.choices[q.answerIndex] || !q.explain) bad++;
   }
   check('Météorite : forCat génère des questions valides par catégorie', bad === 0, String(bad));
-  check('Météorite : rien avant le Gardien', G.completeMeteorTrial('calcul') === false);
-  st.guardianDefeated = true; st.stats.eggsHatched = 30; st.unlocked.enclosures = true;
+  check('Météorite : rien avant les trois germes', G.completeMeteorTrial('calcul') === false);
+  st.bosses = { lagoon: true, forest: true, plain: true }; st.stats.eggsHatched = 30; st.unlocked.enclosures = true;
   for (const sp of T.SPECIES_LIST) st.manadex[sp.id] = { discovered: true, count: 1 };
-  check('Météorite : mission après le Gardien = analyser', /analyse/i.test(G.getMission().text));
+  check('Météorite : mission avec les 3 germes = analyser', /analyse/i.test(G.getMission().text));
   check('Météorite : épreuve réussie une seule fois (récompense unique)', (() => {
     const sh = st.shards; const a = G.completeMeteorTrial('calcul'); const b = G.completeMeteorTrial('calcul');
     return a === true && b === false && st.shards - sh === T.CONFIG.METEOR_TRIAL_REWARD.shards;
   })());
   check('Météorite : décodage impossible avant les 3 épreuves', G.decodeMeteor() === false && st.meteor.done === false);
   G.completeMeteorTrial('pourcentage'); G.completeMeteorTrial('proba');
-  check('Météorite : mission « décode » quand les 3 épreuves sont faites', /décode/i.test(G.getMission().text));
-  check('Météorite : décodage OK puis plus de mission', G.decodeMeteor() === true && st.meteor.done === true && G.getMission() === null);
+  check('Gardien final : accessible après les 3 épreuves', G.canChallengeGuardian() === true && /Gardien/.test(G.getMission().text));
+  check('Météorite : décodage impossible avant le Gardien', G.decodeMeteor() === false);
+  const vg = G.grantGuardianVictory();
+  check('Gardien final : 1re victoire = grosse récompense, puis plus petite', vg.firstTime === true && G.grantGuardianVictory().firstTime === false);
+  check('Météorite : mission « décode » après le Gardien', /décode/i.test(G.getMission().text));
+  check('Météorite : décodage OK', G.decodeMeteor() === true && st.meteor.done === true);
+  check('Fin A : mission « plante » puis plantation', /plante/i.test(G.getMission().text) && G.plantGerms() === true && G.plantGerms() === false);
+  check('Fin B : choix impossible hors liste, possible une fois', G.chooseEnding('nimporte') === false && G.chooseEnding('return') === true && G.chooseEnding('keep') === false && st.ending.choice === 'return');
+  check('Fin C : débloquée par le ManaDex complet, puis mission', G.secretUnlocked() === true && /message/i.test(G.getMission().text));
+  check('Fin C : accomplie une seule fois, puis plus de mission', G.completeSecret() === true && G.completeSecret() === false && G.getMission() === null);
   const ms = T.UI.questMilestones();
-  check('Météorite : dernier jalon de la quête accompli', ms[ms.length - 1].done === true && ms.every(m => m.done || m.label));
-  check('Météorite : pages du Journal débloquées', T.STORY.fragments.filter(f => f.id.startsWith('meteor_')).every(f => f.test(st)));
-  check('Maîtrise : 3 jauges avec un rang', T.UI.masteryList().length === 3 && T.UI.masteryList().every(m => typeof m.rank === 'string' && m.ratio >= 0 && m.ratio <= 1));
+  check('Météorite : tous les jalons de la quête accomplis', ms.every(m => m.done));
+  check('Météorite : pages du Journal débloquées', T.STORY.fragments.filter(f => f.id.startsWith('meteor_') || f.id.startsWith('boss_') || (f.id.startsWith('end_') && f.id !== 'end_keep')).every(f => f.test(st)));
+  check('Maîtrise : 5 jauges (Plaine ouverte) avec un rang', T.UI.masteryList().length === 5 && T.UI.masteryList().every(m => typeof m.rank === 'string' && m.ratio >= 0 && m.ratio <= 1));
   const oldM = T.Storage.migrate({ stats: { eggsHatched: 3 } });
   check('Météorite : ancienne sauvegarde = état vide sûr', oldM.meteor && oldM.meteor.done === false && Object.keys(oldM.meteor.trials).length === 0);
+}
+
+// --- Biomes : espèces, œufs, boss, exercices, migration ---
+{
+  const G = T.GameEngine, BI = T.BIOMES, mk = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; return st; };
+  const forest = T.SPECIES_LIST.filter(d => d.biome === 'forest'), plain = T.SPECIES_LIST.filter(d => d.biome === 'plain'), lagoon = T.SPECIES_LIST.filter(d => d.biome === 'lagoon');
+  check('Biomes : 11 espèces Lagon, 6 Forêt, 6 Plaine, toutes avec un biome', lagoon.length === 11 && forest.length === 6 && plain.length === 6 && T.SPECIES_LIST.every(d => d.biome));
+  check('Biomes : chaque biome a 2 communes, 2 rares, 1 épique, 1 légendaire (Forêt/Plaine)', [forest, plain].every(l => ['common', 'rare'].every(r => l.filter(d => d.rarity === r).length === 2) && l.filter(d => d.rarity === 'epic').length === 1 && l.filter(d => d.rarity === 'legendary').length === 1));
+  check('Biomes : boss SVG pour chaque biome', T.BIOME_ORDER.every(id => T.getBossSVG(BI[id].boss.id).includes('<svg')) && T.Art.boss('final').includes('<img'));
+  check('Biomes : un germe et un boss par biome', T.BIOME_ORDER.every(id => BI[id].germ.name && BI[id].boss.name && BI[id].cats.length > 0));
+  let st = mk();
+  check('Biomes : départ = Lagon seul', G.biomeOpen('lagoon') && !G.biomeOpen('forest') && !G.biomeOpen('plain') && G.getBiome() === 'lagoon' && G.setBiome('forest') === false);
+  check('Biomes : un œuf d’un biome ne donne que ses espèces', (() => {
+    for (const id of T.BIOME_ORDER) for (const r of ['common', 'rare', 'epic', 'legendary']) for (let i = 0; i < 40; i++) {
+      if ((T.ProbaEngine.rollSpeciesByRarity(r, id).biome) !== id) return false;
+    }
+    return true;
+  })());
+  st.unlocked.enclosures = true; st.stats.exercisesWon = 100; st.catStats = { proba: { ok: 10, total: 12 } };
+  const v1 = G.grantBossVictory('lagoon');
+  check('Biomes : boss du Lagon = germe, Forêt ouverte et choisie, compteurs repartent', v1.firstTime && v1.opened === 'forest' && st.bosses.lagoon && G.biomeOpen('forest') && st.biome === 'forest' && st.biomeStart.forest.wins === 100 && st.biomeStart.forest.cat.proba === 10);
+  const rq = G.getBossRequirements('forest');
+  check('Biomes : objectifs du boss de la Forêt comptés depuis l’ouverture', rq.ok === false && rq.items.find(i => i.key === 'wins').have === 0 && rq.items.find(i => i.cat === 'proba').have === 0);
+  check('Biomes : 2e victoire = récompense réduite, rien ne s’ouvre', (() => { const r = G.grantBossVictory('lagoon'); return !r.firstTime && !r.opened && r.reward.shards === T.CONFIG.BOSS_REWARD.repeat.shards; })());
+  check('Biomes : œuf de la Forêt plus cher, spécimen de la Forêt', (() => {
+    st.shards = 100000; st.mana.raw = 5; st.manaSelection = { raw: 1, pure: 0, prismatic: 0 };
+    const before = st.shards, res = G.startIncubation();
+    const paid = before - st.shards;
+    st.incubators[0].egg.remainingSec = 0;
+    const out = G.hatchEgg(0);
+    return res.ok && paid === T.CONFIG.BIOME_EGG_COST.forest && out.speciesDef.biome === 'forest';
+  })());
+  check('Biomes : focus de la compétence du biome dans les exercices', (() => {
+    st.biome = 'forest';
+    let n = 0;
+    for (let i = 0; i < 400; i++) if (T.ExerciseGenerators.generate('medium').cat === 'proba') n++;
+    return G.getFocusCats()[0] === 'proba' && n >= 180;
+  })(), 'trop peu de questions de proba');
+  check('Biomes : retour au Lagon = pas de focus', (G.setBiome('lagoon'), G.getFocusCats() === null));
+  // Exercices Stats / Proportionnalité / Probabilités : valides, entiers, positifs
+  let bad = 0, sample = '';
+  for (const cat of ['stats', 'propor', 'proba']) for (const grade of [1, 2, 3, 4]) {
+    T.ExerciseGenerators.grade = grade;
+    for (let i = 0; i < 300; i++) {
+      const q = T.ExerciseGenerators.forCat(cat, []);
+      const good = q.cat === cat && new Set(q.choices).size === 4 && q.choices.every(c => /^\d+ ?%?$/.test(String(c).replace(/\s/g, ' ').trim())) && q.explain && !/NaN|undefined|Infinity/.test(JSON.stringify(q));
+      if (!good) { bad++; sample = q.prompt + ' ' + q.choices.join('|'); }
+    }
+  }
+  T.ExerciseGenerators.grade = 4;
+  check('Exercices Biomes : stats, propor, proba valides (4 choix distincts entiers)', bad === 0, sample);
+  check('Exercices Biomes : manches de boss valides pour chaque boss', ['lagoon', 'forest', 'plain', 'final'].every(id => [1, 2, 3].every(r => { const q = T.ExerciseGenerators.forBoss(id, r); return q.choices.length === 4 && q.explain; })));
+  // Migration d'une ancienne sauvegarde
+  const olds = T.Storage.migrate({ stats: { eggsHatched: 40, exercisesWon: 250 }, unlocked: { enclosures: true, guardian: true }, guardianDefeated: true, meteor: { trials: { calcul: true }, done: true } });
+  check('Migration : l’ancien Gardien devient le boss du Lagon', olds.bosses.lagoon === true && olds.guardianDefeated === false && olds.meteor.done === false && olds.meteor.trials.calcul === true && olds.biomeStart.forest.wins === 250);
+  const news = T.Storage.migrate({});
+  check('Migration : valeurs sûres (biome, boss, fins)', news.biome === 'lagoon' && !news.bosses.lagoon && news.ending.choice === null && news.ending.planted === false);
+  // Mode enseignant : tout ouvert
+  st = mk(); G.unlockAll();
+  check('Biomes : mode enseignant ouvre tout', G.openBiomes().length === 3 && G.canChallengeBoss('plain') && G.setBiome('plain') === true);
+  st.teacherMode = false;
 }
 
 // --- Version : CONFIG.BUILD = numéro du cache du Service Worker ---
@@ -282,12 +358,12 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
 {
   Object.assign(T.state(), T.createDefaultState());
   const st = T.state();
-  check('Enseignant : Gardien fermé en mode normal', T.GameEngine.canChallengeGuardian() === false);
+  check('Enseignant : boss et Volcan fermés en mode normal', T.GameEngine.canChallengeGuardian() === false && !T.GameEngine.canChallengeBoss('forest') && !T.GameEngine.volcanoOpen());
   T.GameEngine.unlockAll();
-  check('Enseignant : Gardien accessible sans conditions', T.GameEngine.canChallengeGuardian() === true && T.GameEngine.getGuardianRequirements().ok);
+  check('Enseignant : biomes, boss et Gardien accessibles sans conditions', T.GameEngine.canChallengeGuardian() === true && T.GameEngine.getBossRequirements('plain').ok && T.GameEngine.biomeOpen('plain') && T.GameEngine.volcanoOpen());
   check('Enseignant : enclos et incubateurs tous ouverts', st.enclosures.every(e => e.unlocked) && st.incubators.every(i => i.unlocked));
   check('Enseignant : Éclats et Mana fournis', st.shards >= 100000 && st.mana.prismatic >= 10);
-  check('Enseignant : épreuves de la Pierre accessibles sans Gardien', st.guardianDefeated === false && T.GameEngine.completeMeteorTrial('calcul') === true);
+  check('Enseignant : épreuves de la Pierre accessibles sans germes', st.guardianDefeated === false && T.GameEngine.completeMeteorTrial('calcul') === true);
 }
 
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);

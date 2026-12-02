@@ -2,32 +2,41 @@
    [8. UI - CARTE]
    Écran principal : la carte de l'île de Fenua. Chaque lieu regroupe une partie
    du jeu (Labo : incubateur, exercices, fusion, ManaDex, journal ; Lagon : enclos ;
-   Volcan : Gardien). Aucune règle de jeu ici : navigation et lecture de `state`.
+   Forêt, Plaine : Expédition ; Volcan : épreuves, Gardien, fins). Aucune règle de jeu ici : navigation et lecture de `state`.
    ========================================================================== */
 Object.assign(UI, {
   // Onglet -> lieu (sert à n'afficher que la navigation du lieu courant)
-  PLACE_OF: { map: 'map', enclosures: 'lagoon', incubator: 'lab', exercises: 'lab', fusion: 'lab', manadex: 'lab', journal: 'lab' },
+  PLACE_OF: { map: 'map', enclosures: 'lagoon', biome: 'lagoon', incubator: 'lab', exercises: 'lab', fusion: 'lab', manadex: 'lab', journal: 'lab' },
   lastLabTab: null,
+  viewBiome: 'lagoon', // biome affiché dans l'onglet Expédition
   _mapSig: '',
 
   PLACES: [
     { id: 'lab', icon: '🔬', label: 'Labo' },
     { id: 'lagoon', icon: '🏝️', label: 'Lagon' },
-    { id: 'forest', icon: '🌿', label: 'Forêt', sub: '🔒 Bientôt' },
-    { id: 'plain', icon: '⛰️', label: 'Plaine', sub: '🔒 Bientôt' },
-    { id: 'volcano', icon: '🌋', label: 'Volcan', sub: 'Gardien' }
+    { id: 'forest', icon: '🌿', label: 'Forêt' },
+    { id: 'plain', icon: '⛰️', label: 'Plaine' },
+    { id: 'volcano', icon: '🌋', label: 'Volcan' }
   ],
 
-  placeOfTab(tab) { return tab === 'guardian' ? 'volcano' : (this.PLACE_OF[tab] || null); },
+  // Onglet (ou cible de mission « biome:forest ») -> lieu
+  placeOfTab(tab) {
+    if (tab === 'guardian' || tab === 'volcano') return 'volcano';
+    if (tab && tab.startsWith('biome:')) return tab.split(':')[1];
+    return this.PLACE_OF[tab] || null;
+  },
+
+  // Lieu actuellement affiché (l'onglet Expédition suit le biome visité)
+  currentPlace() { return this.activeTab === 'biome' ? this.viewBiome : (this.PLACE_OF[this.activeTab] || 'lab'); },
 
   // Appelé à chaque changement d'onglet : lieu courant pour le CSS, mémoire du dernier onglet du Labo
   applyPlace(tabName) {
-    const place = this.PLACE_OF[tabName] || 'lab';
+    const place = tabName === 'biome' ? this.viewBiome : (this.PLACE_OF[tabName] || 'lab');
     document.documentElement.dataset.place = place;
     if (place === 'lab') this.lastLabTab = tabName;
   },
 
-  // État d'un lieu : open | locked | soon | done, et pastille d'alerte
+  // État d'un lieu : open | locked | done, et pastille d'alerte
   placeInfo(id) {
     const readyEggs = state.incubators.filter(i => i.unlocked && i.egg && i.egg.remainingSec <= 0).length;
     switch (id) {
@@ -35,11 +44,22 @@ Object.assign(UI, {
       case 'lagoon': {
         const unstable = state.enclosures.filter(e => e.unlocked && e.unstable).length;
         const alert = GameEngine.isReservoirAlert() || GameEngine.isReservoirWorth() ? 1 : 0;
-        return { status: state.unlocked.enclosures ? 'open' : 'locked', badge: unstable + alert };
+        const boss = !state.bosses.lagoon && GameEngine.canChallengeBoss('lagoon') ? 1 : 0;
+        return { status: state.unlocked.enclosures ? 'open' : 'locked', badge: unstable + alert + boss, sub: state.bosses.lagoon ? BIOMES.lagoon.germ.icon + ' Germe' : '' };
       }
-      case 'volcano':
-        return { status: state.meteor.done ? 'done' : (state.unlocked.guardian ? 'open' : 'locked'), badge: state.guardianDefeated && !state.meteor.done ? 1 : 0 };
-      default: return { status: 'soon', badge: 0 };
+      case 'forest':
+      case 'plain': {
+        const open = GameEngine.biomeOpen(id);
+        const boss = open && !state.bosses[id] && GameEngine.canChallengeBoss(id) ? 1 : 0;
+        return { status: !open ? 'locked' : (state.bosses[id] ? 'done' : 'open'), badge: boss, sub: state.bosses[id] ? BIOMES[id].germ.icon + ' Germe' : '' };
+      }
+      case 'volcano': {
+        const e = state.ending, n = GameEngine.germCount();
+        const open = GameEngine.volcanoOpen();
+        const pending = open && (GameEngine.canChallengeGuardian() && !state.guardianDefeated ? 1 : 0);
+        return { status: e.choice ? 'done' : (open ? 'open' : 'locked'), badge: pending, sub: open ? '' : `🔒 ${n}/${BIOME_ORDER.length} germes` };
+      }
+      default: return { status: 'open', badge: 0 };
     }
   },
 
@@ -51,8 +71,12 @@ Object.assign(UI, {
       this.goToTab('enclosures');
     } else if (id === 'volcano') {
       this.goToTab('guardian');
-    } else if (info.status === 'soon') {
-      this.showToast('🔒 Ce biome n’est pas encore ouvert. Reviens bientôt !', 'cyan');
+    } else if (info.status === 'locked') {
+      this.showToast('🔒 Apaise d’abord le boss du biome précédent.', 'cyan');
+    } else {
+      GameEngine.setBiome(id);
+      this.viewBiome = id;
+      this.switchTab('biome');
     }
   },
 
@@ -64,11 +88,11 @@ Object.assign(UI, {
 
   renderMap() {
     const container = document.getElementById('tab-map');
-    const open = { lagoon: !!state.unlocked.enclosures, volcano: !!state.unlocked.guardian, forest: false, plain: false };
+    const open = { lagoon: !!state.unlocked.enclosures, forest: GameEngine.biomeOpen('forest'), plain: GameEngine.biomeOpen('plain'), volcano: GameEngine.volcanoOpen() };
     const spots = this.PLACES.map(p => {
       const info = this.placeInfo(p.id);
       const pos = MapArt.spots[p.id];
-      const sub = info.status === 'locked' ? '🔒' : (info.status === 'done' ? '✅ Vaincu' : (p.sub || ''));
+      const sub = info.sub || (info.status === 'locked' ? '🔒' : (info.status === 'done' ? '✅' : ''));
       return `<button class="map-spot ${info.status}" data-action="go-place" data-place="${p.id}" aria-label="${p.label}"
           style="left:${(pos.x / MapArt.W * 100).toFixed(2)}%;top:${(pos.y / MapArt.H * 100).toFixed(2)}%;">
         <span class="map-ic">${p.icon}</span>
@@ -90,14 +114,14 @@ Object.assign(UI, {
   // Fait pulser l'endroit à toucher : lieu sur la carte, bouton Carte, ou onglet du lieu courant
   pulseMissionTarget(mission) {
     document.querySelectorAll('.pulse').forEach(b => b.classList.remove('pulse'));
-    const place = this.placeOfTab(mission.tab);
+    const place = this.placeOfTab(mission.tab), base = mission.tab.split(':')[0];
     let target = null;
     if (this.activeTab === 'map') {
       target = document.querySelector(`.map-spot[data-place="${place}"]`);
-    } else if (place !== (this.PLACE_OF[this.activeTab] || 'lab')) {
+    } else if (place !== this.currentPlace()) {
       target = document.querySelector('.nav-tab[data-tab="map"]');
-    } else if (mission.tab !== this.activeTab) {
-      target = document.querySelector(`.nav-tab[data-tab="${mission.tab}"]`);
+    } else if (base !== this.activeTab) {
+      target = document.querySelector(`.nav-tab[data-tab="${base}"]`);
     }
     if (target) target.classList.add('pulse');
   }

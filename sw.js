@@ -1,6 +1,6 @@
 /* Service Worker ManaLab — cache hors-ligne complet.
    RÈGLE : incrémenter CACHE_NAME (et CONFIG.BUILD) à chaque ajout/suppression/modification notable de fichier. */
-const CACHE_NAME = 'manalab-cache-v16';
+const CACHE_NAME = 'manalab-cache-v17';
 const FILES = [
   "./",
   "index.html",
@@ -26,9 +26,12 @@ const FILES = [
   "img/oeufs/oeuf_surcharge.webp",
   "img/tiki/tiki_happy.webp",
   "js/1-config.js",
+  "js/2-data-biomes.js",
   "js/2-data.js",
   "js/2-art.js",
+  "js/2-biomes.js",
   "js/2-exercises.js",
+  "js/2-exercises-plus.js",
   "js/2-tips.js",
   "js/2-story.js",
   "js/2-story-art.js",
@@ -39,6 +42,7 @@ const FILES = [
   "js/4-utils.js",
   "js/5-engine.js",
   "js/5-engine-progress.js",
+  "js/5-engine-biomes.js",
   "js/6-bridge.js",
   "js/7-fx.js",
   "js/7-fx-vivarium.js",
@@ -50,7 +54,9 @@ const FILES = [
   "js/8-ui-story.js",
   "js/8-ui-map.js",
   "js/8-ui-help.js",
+  "js/8-ui-biome.js",
   "js/8-ui-meteor.js",
+  "js/8-ui-ending.js",
   "js/8-ui-guide.js",
   "js/8-ui-settings.js",
   "js/8-ui-events.js",

@@ -81,7 +81,7 @@ const GUIDE_STEPS = [
 
   { id: 'c1_end', kind: 'dialog',
     title: 'Chapitre 1 terminé !',
-    text: () => `Prochain objectif : découvrir ${CONFIG.GUARDIAN_SPECIES_REQ} espèces. Le bouton 💡 Aide, en haut, me fait revenir si tu hésites.`,
+    text: () => `Prochain objectif : découvrir ${CONFIG.LAGOON_BOSS.species} espèces du Lagon. Le bouton 💡 Aide, en haut, me fait revenir si tu hésites.`,
     button: 'À moi de jouer !' },
 
   // ---------- Chapitre 3 : le Labo s'agrandit ----------
@@ -109,25 +109,35 @@ const GUIDE_STEPS = [
       text: 'Avec 3 doublons, la fusion réussit à coup sûr. Avec 2 doublons, 65 % de réussite mais 35 % de risque de perdre une créature. À toi de choisir !' }),
     onDone: s => { s.seenTips.fusion = true; } },
 
-  // ---------- Chapitre 4 : vers le Volcan ----------
+  // ---------- Chapitre 4 : le boss du Lagon ----------
   { id: 'c4_guardian', kind: 'dialog', when: s => s.unlocked.guardian,
-    title: 'Le Volcan s’ouvre !',
-    text: () => `Tu as découvert ${CONFIG.GUARDIAN_SPECIES_REQ} espèces. Au sommet, le Gardien Alpha protège la Pierre qui chante. Pour l’affronter, il faut maîtriser le calcul, les pourcentages et les probabilités. Tes jauges te montrent où tu en es.`,
-    button: 'Voir la carte' },
+    title: 'Une ombre dans le lagon',
+    text: () => `Tu as découvert ${CONFIG.LAGOON_BOSS.species} espèces du Lagon. Tohorā, le Léviathan, veille sur l’eau. Pour l’apaiser, il faut maîtriser le calcul, les pourcentages et les probabilités. Tes jauges te montrent où tu en es.`,
+    button: 'Voir l’Expédition' },
 
   { id: 'c4_volcano', kind: 'spot', ok: true, when: s => s.unlocked.guardian,
-    go: 'Retourne sur la carte.',
-    aim: () => ({ tab: 'map', sel: '.map-spot[data-place="volcano"]',
-      text: 'Le Volcan est ouvert. Le Gardien se mérite : suis ta quête « Vers la météorite » pour savoir ce qui te manque.' }) },
+    go: 'Va dans l’onglet Expédition du Lagon.',
+    aim: () => ({ tab: 'biome', sel: '.boss-card',
+      text: 'Voici le Léviathan. Le défi se mérite : la liste te dit ce qu’il te manque. Chaque boss vaincu donne un germe !' }) },
 
-  // ---------- Chapitre 5 : la Pierre qui chante ----------
-  { id: 'c5_meteor', kind: 'dialog', when: s => s.guardianDefeated,
-    title: 'Le sommet t’attend',
-    text: 'Le Gardien s’écarte. Au sommet du volcan, la Pierre qui chante peut enfin être analysée. Trois épreuves, une par compétence. Tu peux recommencer autant que tu veux.',
+  // ---------- Chapitres 5 à 7 : Forêt, Plaine, Volcan ----------
+  { id: 'c5_meteor', kind: 'dialog', when: s => s.bosses && s.bosses.lagoon,
+    title: 'La Forêt s’ouvre !',
+    text: 'Le Léviathan t’a confié un germe de corail. Un nouveau chemin mène à la Forêt des Murmures : ses œufs coûtent plus cher, mais rapportent plus. Ici, on travaille les probabilités.',
     button: 'En route !' },
 
-  { id: 'c5_volcano', kind: 'spot', ok: true, when: s => s.guardianDefeated,
+  { id: 'c5_volcano', kind: 'spot', ok: true, when: s => s.bosses && s.bosses.lagoon,
     go: 'Retourne sur la carte.',
-    aim: () => ({ tab: 'map', sel: '.map-spot[data-place="volcano"]',
-      text: 'Touche le Volcan pour gravir jusqu’à la Pierre.' }) }
+    aim: () => ({ tab: 'map', sel: '.map-spot[data-place="forest"]',
+      text: 'Touche la Forêt pour explorer et choisir l’origine de tes œufs.' }) },
+
+  { id: 'c6_plain', kind: 'dialog', when: s => s.bosses && s.bosses.forest,
+    title: 'La Plaine des Vents',
+    text: 'L’Ancien Banian t’a donné sa graine. La Plaine s’ouvre : moyennes, médianes, échelles et vitesses. Les scientifiques de Fenua y comptent les oiseaux !',
+    button: 'Allons-y' },
+
+  { id: 'c7_volcano', kind: 'dialog', when: s => s.bosses && s.bosses.plain,
+    title: 'Les trois germes',
+    text: 'Le Grand Migrateur t’a confié la dernière graine. Les trois germes réunis ouvrent le Volcan : au sommet, la Pierre qui chante et le Gardien Alpha t’attendent.',
+    button: 'Gravir le Volcan' }
 ];

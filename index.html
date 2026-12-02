@@ -35,8 +35,8 @@
           <div>
             <div class="brand-title">ManaLab — Spécimens Mutants</div>
             <div class="brand-sub">
-              <span class="biome-pill">Biome 1 : Le Lagon Bioluminescent</span>
-              <span id="hud-victory-badge" style="display:none; color:#facc15; font-weight:700;">★ Gardien Vaincu</span>
+              <span id="hud-biome-pill" class="biome-pill">Biome 1 : Le Lagon Bioluminescent</span>
+              <span id="hud-victory-badge" style="display:none; color:#facc15; font-weight:700;">★ Volcan maîtrisé</span>
             </div>
           </div>
         </div>
@@ -87,8 +87,11 @@
          NAVIGATION PAR ONGLETS
          ====================================================================== -->
     <nav class="nav-bar" role="tablist">
-      <button class="nav-tab nav-map" data-tab="map" data-place="lab lagoon">
+      <button class="nav-tab nav-map" data-tab="map" data-place="lab lagoon forest plain">
         <span>🗺️ Carte</span>
+      </button>
+      <button class="nav-tab" data-tab="biome" data-place="lagoon forest plain">
+        <span>🧭 Expédition</span>
       </button>
       <button class="nav-tab" data-tab="incubator" data-place="lab">
         <span>🥚 Incubateur</span>
@@ -116,6 +119,7 @@
     <main>
       <section id="tab-map" class="tab-section active"></section>
       <section id="tab-enclosures" class="tab-section"></section>
+      <section id="tab-biome" class="tab-section"></section>
       <section id="tab-incubator" class="tab-section"></section>
       <section id="tab-exercises" class="tab-section"></section>
       <section id="tab-fusion" class="tab-section"></section>
@@ -133,9 +137,12 @@
   <div id="toast-stack" class="toast-stack"></div>
 
   <script src="js/1-config.js" defer></script>
+  <script src="js/2-data-biomes.js" defer></script>
   <script src="js/2-data.js" defer></script>
   <script src="js/2-art.js" defer></script>
+  <script src="js/2-biomes.js" defer></script>
   <script src="js/2-exercises.js" defer></script>
+  <script src="js/2-exercises-plus.js" defer></script>
   <script src="js/2-tips.js" defer></script>
   <script src="js/2-story.js" defer></script>
   <script src="js/2-story-art.js" defer></script>
@@ -146,6 +153,7 @@
   <script src="js/4-utils.js" defer></script>
   <script src="js/5-engine.js" defer></script>
   <script src="js/5-engine-progress.js" defer></script>
+  <script src="js/5-engine-biomes.js" defer></script>
   <script src="js/6-bridge.js" defer></script>
   <script src="js/7-fx.js" defer></script>
   <script src="js/7-fx-vivarium.js" defer></script>
@@ -157,7 +165,9 @@
   <script src="js/8-ui-story.js" defer></script>
   <script src="js/8-ui-map.js" defer></script>
   <script src="js/8-ui-help.js" defer></script>
+  <script src="js/8-ui-biome.js" defer></script>
   <script src="js/8-ui-meteor.js" defer></script>
+  <script src="js/8-ui-ending.js" defer></script>
   <script src="js/8-ui-guide.js" defer></script>
   <script src="js/8-ui-settings.js" defer></script>
   <script src="js/8-ui-events.js" defer></script>

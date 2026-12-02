@@ -5,7 +5,7 @@
    ========================================================================== */
 Object.assign(UI, {
   // Onglet -> clé de CONFIG.PROGRESSION (les onglets absents sont toujours ouverts)
-  TAB_LOCKS: { enclosures: 'enclosures', fusion: 'fusion', manadex: 'manadex', guardian: 'guardian' },
+  TAB_LOCKS: { enclosures: 'enclosures', fusion: 'fusion', manadex: 'manadex' },
 
   isTabLocked(tabName) {
     const key = this.TAB_LOCKS[tabName];
@@ -57,8 +57,15 @@ Object.assign(UI, {
       this.showToast(this.lockedHint(tabName), 'cyan');
       return;
     }
-    if (tabName === 'guardian') { if (state.guardianDefeated) this.openMeteorModal(); else this.openGuardianModal(); }
-    else this.switchTab(tabName);
+    if (tabName === 'guardian' || tabName === 'volcano') {
+      if (GameEngine.volcanoOpen()) this.openMeteorModal();
+      else this.showToast(`🔒 Il faut les ${BIOME_ORDER.length} germes (${GameEngine.germCount()}/${BIOME_ORDER.length}) : apaise le boss de chaque biome.`, 'cyan');
+    } else if (tabName.startsWith('biome')) {
+      const id = tabName.split(':')[1];
+      if (id && GameEngine.biomeOpen(id)) this.viewBiome = id;
+      else if (!id && !GameEngine.biomeOpen(this.viewBiome)) this.viewBiome = 'lagoon';
+      this.switchTab('biome');
+    } else this.switchTab(tabName);
   },
 
   // Liste des conditions de maîtrise d'un déblocage ('' si aucune ou déjà remplies)

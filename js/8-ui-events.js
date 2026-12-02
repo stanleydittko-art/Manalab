@@ -68,6 +68,16 @@ Object.assign(UI, {
           this.goToPlace(el.dataset.place);
           break;
 
+        case 'set-biome':
+          AudioFX.play('click');
+          this.setBiomeView(el.dataset.biome);
+          break;
+
+        case 'boss-fight':
+          AudioFX.play('click');
+          this.openBossModal(el.dataset.boss);
+          break;
+
         case 'goto-tab':
           AudioFX.play('click');
           this.switchTab(el.dataset.target);

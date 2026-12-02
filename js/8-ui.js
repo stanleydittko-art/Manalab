@@ -5,13 +5,14 @@
    ========================================================================== */
 const UI = {
   activeTab: 'enclosures',
-  dirty: { hud: true, nav: true, enclosures: true, incubator: true, exercises: true, fusion: true, manadex: true, journal: true, map: true },
+  dirty: { hud: true, nav: true, enclosures: true, incubator: true, exercises: true, fusion: true, manadex: true, journal: true, map: true, biome: true },
   _quizInterval: null,
   _modalOpen: false,
 
   markDirty(areas) {
     for (const a of areas) {
       if (a in this.dirty) this.dirty[a] = true;
+      if (a === 'manadex' || a === 'incubator') this.dirty.biome = true; // l'Expédition affiche espèces et œufs
     }
   },
 
@@ -85,6 +86,7 @@ const UI = {
     if (this.dirty.nav) { this.renderNavBadges(); this.dirty.nav = false; }
     if (this.activeTab === 'map' && (this.dirty.map || mapDirty)) { this.renderMap(); this.dirty.map = false; }
     if (this.activeTab === 'enclosures' && this.dirty.enclosures) { this.renderEnclosures(); this.dirty.enclosures = false; }
+    if (this.activeTab === 'biome' && (this.dirty.biome || mapDirty)) { this.renderBiome(); this.dirty.biome = false; }
     if (this.activeTab === 'incubator' && this.dirty.incubator) { this.renderIncubator(); this.dirty.incubator = false; }
     if (this.activeTab === 'exercises' && this.dirty.exercises) { this.renderExercises(); this.dirty.exercises = false; }
     if (this.activeTab === 'fusion' && this.dirty.fusion) { this.renderFusion(); this.dirty.fusion = false; }
@@ -107,12 +109,14 @@ const UI = {
     document.getElementById('hud-chroma-chance').textContent = `Chroma ${chromaPct}%`;
     document.getElementById('hud-streak-bonus').textContent = `(+${streakBonusPct}% Chroma)`;
 
-    document.getElementById('hud-dex-count').textContent = `${GameEngine.getDiscoveredCount()} / ${SPECIES_LIST.length}`;
+    document.getElementById('hud-dex-count').textContent = `${GameEngine.getDiscoveredCount()} / ${GameEngine.visibleSpeciesCount()}`;
+    const bm = BIOMES[GameEngine.getBiome()];
+    document.getElementById('hud-biome-pill').textContent = `Biome ${bm.order} : ${bm.name}`;
     document.getElementById('hud-dex-chroma').textContent = `(${GameEngine.getChromaticDiscoveredCount()} 🌈)`;
     document.getElementById('hud-pity-mini').textContent = `Chance ${state.pity}%`;
 
     document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊 Son : ON' : '🔇 Son : OFF';
-    document.getElementById('hud-victory-badge').style.display = state.guardianDefeated ? 'inline' : 'none';
+    document.getElementById('hud-victory-badge').style.display = state.ending.choice ? 'inline' : 'none';
   },
 
   renderNavBadges() {

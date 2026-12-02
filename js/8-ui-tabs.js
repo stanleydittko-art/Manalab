@@ -139,10 +139,11 @@ Object.assign(UI, {
     const nextLockedInc = state.incubators.find(i => !i.unlocked);
 
     // Pourquoi le bouton « Lancer » est grisé (toujours expliqué à l'élève)
-    const noShards = state.shards < CONFIG.EGG_SHARD_COST;
+    const eggCost = GameEngine.getEggCost();
+    const noShards = state.shards < eggCost;
     const startWhy = !freeInc ? 'Tes incubateurs sont occupés : ouvre d’abord un œuf prêt.'
       : totalSel === 0 ? 'Il te faut au moins 1 dose de Mana.'
-      : noShards ? `Il te faut ${CONFIG.EGG_SHARD_COST} ✦ (tu en as ${Utils.formatNum(state.shards)}).` : '';
+      : noShards ? `Il te faut ${Utils.formatNum(eggCost)} ✦ (tu en as ${Utils.formatNum(state.shards)}).` : '';
 
     const manaControls = [
       { key: 'raw', label: 'Mana Brut', badge: 'mana-raw', desc: 'Facile • -9% Commun → +Rare', stock: state.mana.raw },
@@ -238,9 +239,10 @@ Object.assign(UI, {
 
         <div class="mana-selector-grid" ${simple ? 'style="display:none;"' : ''}>${manaControls}</div>
 
+        ${this.biomeChipsHtml()}
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
           <button class="btn btn-lg btn-primary" data-action="start-incubation" ${startWhy ? 'disabled' : ''}>
-            ${simple ? '🥚 Lancer l’œuf' : '🥚 Lancer l’incubation'} (${Math.round(CONFIG.INCUBATION_BASE_SEC + totalSel * CONFIG.INCUBATION_PER_MANA_SEC)}s • ${CONFIG.EGG_SHARD_COST} ✦)
+            ${simple ? '🥚 Lancer l’œuf' : '🥚 Lancer l’incubation'} (${Math.round(CONFIG.INCUBATION_BASE_SEC + totalSel * CONFIG.INCUBATION_PER_MANA_SEC)}s • ${Utils.formatNum(eggCost)} ✦)
           </button>
           ${startWhy ? `<div class="why-disabled">👉 ${startWhy}</div>` : ''}
           ${(totalSel === 0 || noShards) ? `<button class="btn btn-sm btn-ghost" data-action="goto-tab" data-target="exercises">⚡ Faire un exercice (${totalSel === 0 ? 'du Mana' : 'des Éclats'} en récompense)</button>` : ''}
@@ -397,9 +399,9 @@ Object.assign(UI, {
   renderManaDex() {
     const container = document.getElementById('tab-manadex');
     const discovered = GameEngine.getDiscoveredCount();
-    const pct = Math.round((discovered / SPECIES_LIST.length) * 100);
+    const pct = Math.round((discovered / Math.max(1, GameEngine.visibleSpeciesCount())) * 100);
 
-    const cardsHtml = SPECIES_LIST.map(def => {
+    const cardOf = (def) => {
       const entry = state.manadex[def.id];
       const found = !!(entry && entry.discovered);
       const chroma = !!(entry && entry.chromatic);
@@ -419,21 +421,30 @@ Object.assign(UI, {
         </p>
         ${found && STORY.lore[def.id] ? `<details class="dex-lore"><summary>📖 Le savais-tu ?</summary><p>${STORY.lore[def.id]}</p></details>` : ''}
       </div>`;
+    };
+
+    const total = GameEngine.visibleSpeciesCount();
+    const groupsHtml = BIOME_ORDER.map(id => {
+      const b = BIOMES[id];
+      if (!GameEngine.biomeOpen(id)) return `<h3 class="dex-biome locked">🔒 ${b.name} <small>à découvrir</small></h3>`;
+      const list = GameEngine.biomeSpecies(id);
+      return `<h3 class="dex-biome">${b.icon} ${b.name} <small>${GameEngine.biomeDiscovered(id)} / ${list.length}</small></h3>
+        <div class="manadex-grid">${list.map(cardOf).join('')}</div>`;
     }).join('');
 
     container.innerHTML = `
       <div class="panel">
         <div class="panel-header">
           <div>
-            <div class="panel-title">📘 ManaDex — Lagon Bioluminescent</div>
-            <div class="panel-desc">Découvre les ${SPECIES_LIST.length} espèces. ${this.tipBtn('manadex')}</div>
+            <div class="panel-title">📘 ManaDex</div>
+            <div class="panel-desc">Découvre les ${total} espèces des biomes ouverts. ${this.tipBtn('manadex')}</div>
           </div>
-          <span class="biome-pill">${discovered} / ${SPECIES_LIST.length} (${pct}%)</span>
+          <span class="biome-pill">${discovered} / ${total} (${pct}%)</span>
         </div>
         <div class="progress-track" style="margin-bottom:14px;">
           <div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#22d39c,#38bdf8,#facc15);"></div>
         </div>
-        <div class="manadex-grid">${cardsHtml}</div>
+        ${groupsHtml}
         ${this.achievementsHtml()}
       </div>
     `;

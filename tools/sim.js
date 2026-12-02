@@ -72,9 +72,18 @@ for (let t = 0; t < minutes * 60; t++) {
   if (G.getDiscoveredCount() >= 3) mark('3 espèces', t);
   if (G.getDiscoveredCount() >= 5) mark('5 espèces', t);
   if (G.getDiscoveredCount() >= 11) mark('11 espèces', t);
+  if (G.getDiscoveredCount() >= 17) mark('17 espèces', t);
+  if (G.getDiscoveredCount() >= 23) mark('23 espèces', t);
   if (s.stats.exercisesWon >= C.EXERCISE_TIER_REQ.medium) mark('palier Moyen', t);
   if (s.stats.exercisesWon >= C.EXERCISE_TIER_REQ.hard) mark('palier Difficile', t);
-  if (G.canChallengeGuardian()) mark('GARDIEN prêt', t);
+  // Boss de biome : l'élève le tente dès que les conditions sont remplies, puis passe au biome suivant
+  for (const id of ['lagoon', 'forest', 'plain']) {
+    if (!s.bosses[id] && G.canChallengeBoss(id)) {
+      mark('BOSS ' + id + ' prêt', t);
+      if (Math.random() < 0.9) { G.grantBossVictory(id); mark('BOSS ' + id + ' vaincu', t); const next = G.openBiomes().slice(-1)[0]; G.setBiome(next); }
+    }
+  }
+  if (G.volcanoOpen()) mark('VOLCAN ouvert (3 germes)', t);
 }
 const s = st();
 console.log(`Minutes de jeu actif (marqueurs) — ${qPerMin} questions/min`);

@@ -72,7 +72,7 @@ const Guide = {
     if (UI.activeTab === want) return { el: aim.sel ? document.querySelector(aim.sel) : null, route: false };
     const place = UI.PLACE_OF[want];
     if (UI.activeTab === 'map') return { el: document.querySelector(`.map-spot[data-place="${place}"]`), route: true };
-    if (UI.PLACE_OF[UI.activeTab] !== place) return { el: document.querySelector('.nav-tab[data-tab="map"]'), route: true };
+    if (UI.currentPlace() !== place) return { el: document.querySelector('.nav-tab[data-tab="map"]'), route: true };
     return { el: document.querySelector(`.nav-tab[data-tab="${want}"]`), route: true };
   },
 

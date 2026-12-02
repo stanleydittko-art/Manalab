@@ -56,8 +56,12 @@ const TIPS = {
     text: 'C’est ta collection : découvre toutes les espèces, et leurs variantes Chromatiques très rares.'
   },
   guardian: {
-    title: '👑 Le Gardien Alpha',
-    text: 'Le dernier défi : 3 questions chronométrées. Pour y accéder, il faut 7 espèces, beaucoup de bonnes réponses, 70 % de réussite sur tes 20 dernières réponses et 3 questions Difficiles réussies. Il se mérite : on ne peut pas l’acheter !'
+    title: '👑 Les boss de biome',
+    text: 'Chaque biome a son boss : 3 défis chronométrés d’affilée. Il faut découvrir des espèces du biome, beaucoup de bonnes réponses et un bon taux de réussite. Chaque victoire donne un germe. Avec les 3 germes, le Volcan s’ouvre !'
+  },
+  biome: {
+    title: '🧭 L’Expédition',
+    text: 'Choisis ta zone : les œufs donnent les créatures de cette zone, et les exercices travaillent sa compétence. Les œufs des nouvelles zones coûtent plus cher, mais rapportent bien plus d’Éclats.'
   }
 };
 
@@ -75,5 +79,10 @@ const ACHIEVEMENTS = [
   { id: 'chroma', icon: '🌈', label: 'Premier Chromatique', test: s => Object.values(s.manadex).some(e => e.chromatic) },
   { id: 'fusion1', icon: '🧬', label: 'Première fusion réussie', test: s => s.stats.fusionsWon >= 1 },
   { id: 'shards1000', icon: '✦', label: '1 000 Éclats gagnés', test: s => s.totalShardsEarned >= 1000 },
-  { id: 'guardian', icon: '👑', label: 'Gardien Alpha vaincu', test: s => s.guardianDefeated }
+  { id: 'boss_lagoon', icon: '🐋', label: 'Léviathan apaisé', test: s => !!(s.bosses && s.bosses.lagoon) },
+  { id: 'boss_forest', icon: '🌳', label: 'Ancien Banian apaisé', test: s => !!(s.bosses && s.bosses.forest) },
+  { id: 'boss_plain', icon: '🪶', label: 'Grand Migrateur apaisé', test: s => !!(s.bosses && s.bosses.plain) },
+  { id: 'guardian', icon: '👑', label: 'Gardien Alpha vaincu', test: s => s.guardianDefeated },
+  { id: 'ending', icon: '🌺', label: 'Avenir de Fenua choisi', test: s => !!(s.ending && s.ending.choice) },
+  { id: 'secret', icon: '📡', label: 'Message aux expéditeurs', test: s => !!(s.ending && s.ending.secret) }
 ];

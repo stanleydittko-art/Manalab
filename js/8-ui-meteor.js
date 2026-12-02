@@ -1,6 +1,6 @@
 /* ==========================================================================
    [8. UI - ANALYSE DE LA MÉTEORITE]
-   Sommet du volcan, après le Gardien : trois épreuves (une par compétence),
+   Sommet du volcan (ouvert par les trois germes) : trois épreuves (une par compétence),
    chacune révèle une page de l'histoire, puis le message final de la Pierre.
    Scénario : js/2-meteor.js + pages `meteor_*` de js/2-story.js.
    Logique de jeu (récompenses, état) : GameEngine.completeMeteorTrial / decodeMeteor.
@@ -19,23 +19,33 @@ Object.assign(UI, {
         <button class="btn btn-sm ${ok ? 'btn-ghost' : 'btn-primary'}" data-trial="${t.id}">${ok ? 'Relire' : 'Commencer'}</button>
       </div>`;
     }).join('');
+    const guardianOk = GameEngine.canChallengeGuardian();
+    const germs = BIOME_ORDER.map(id => `<span class="germ ${state.bosses[id] || state.teacherMode ? 'on' : ''}" title="${BIOMES[id].germ.name}">${BIOMES[id].germ.icon}</span>`).join('');
+    const boss = `<button id="meteor-guardian" class="btn ${state.guardianDefeated ? 'btn-ghost' : 'btn-gold'}" style="width:100%;" ${guardianOk ? '' : 'disabled'}>👑 ${state.guardianDefeated ? 'Réaffronter le Gardien Alpha' : `Affronter le Gardien Alpha ${guardianOk ? '' : `(${p.done}/${p.total} épreuves)`}`}</button>`;
+    const decodeOk = p.allTrials && (state.guardianDefeated || state.teacherMode);
     const final = p.decoded
       ? '<button id="meteor-final" class="btn btn-ghost" style="width:100%;">📡 Relire le message de la Pierre</button>'
-      : `<button id="meteor-final" class="btn btn-gold" style="width:100%;" ${p.allTrials ? '' : 'disabled'}>📡 Décoder le message ${p.allTrials ? '' : `(${p.done}/${p.total} épreuves)`}</button>`;
+      : `<button id="meteor-final" class="btn btn-gold" style="width:100%;" ${decodeOk ? '' : 'disabled'}>📡 Décoder le message ${decodeOk ? '' : (p.allTrials ? '(bats d’abord le Gardien)' : `(${p.done}/${p.total} épreuves)`)}</button>`;
+    const ending = p.decoded
+      ? `<button id="meteor-ending" class="btn btn-gold" style="width:100%;">${state.ending.choice ? '🌺 Revoir la fin' : '🌱 Planter les trois germes'}</button>` : '';
     this.openModal(`
       <div class="help-box">
         <div class="meteor-stone">🪨</div>
         <h2>La Pierre qui chante</h2>
-        <p class="help-sub">${p.decoded ? 'Tu as décodé son message. La Forêt et la Plaine t’attendent… bientôt.' : METEOR.intro}</p>
+        <div class="germ-row">${germs}</div>
+        <p class="help-sub">${p.decoded ? 'Tu as décodé son message. Il reste une décision à prendre.' : METEOR.intro}</p>
         <div class="meteor-list">${cards}</div>
+        ${boss}
         ${final}
+        ${ending}
         <div class="story-actions">
-          <button id="meteor-guardian" class="btn btn-ghost btn-sm">⚔️ Réaffronter le Gardien</button>
           <button id="meteor-close" class="btn btn-primary">Fermer</button>
         </div>
       </div>`);
     document.getElementById('meteor-close').addEventListener('click', () => this.closeModal());
-    document.getElementById('meteor-guardian').addEventListener('click', () => this.openGuardianModal());
+    document.getElementById('meteor-guardian').addEventListener('click', () => this.openBossModal('final'));
+    const endBtn = document.getElementById('meteor-ending');
+    if (endBtn) endBtn.addEventListener('click', () => this.openEndingModal());
     document.getElementById('meteor-final').addEventListener('click', () => this.showMeteorFinal());
     document.querySelectorAll('#modal-box [data-trial]').forEach(b => b.addEventListener('click', () => {
       const t = METEOR.trials.find(x => x.id === b.dataset.trial);
@@ -127,10 +137,10 @@ Object.assign(UI, {
         <p class="meteor-text">${f.text}</p>
         <div class="story-actions">
           <button id="meteor-journal" class="btn btn-ghost">📖 Voir le Journal</button>
-          <button id="meteor-close" class="btn btn-primary">Continuer</button>
+          <button id="meteor-close" class="btn btn-primary">${state.ending.planted ? 'Continuer' : 'Planter les germes'}</button>
         </div>
       </div>`);
-    document.getElementById('meteor-close').addEventListener('click', () => { this.closeModal(); this.renderDirty(); });
+    document.getElementById('meteor-close').addEventListener('click', () => { this.renderDirty(); this.openEndingModal(); });
     document.getElementById('meteor-journal').addEventListener('click', () => { this.closeModal(); this.goToTab('journal'); });
   }
 });

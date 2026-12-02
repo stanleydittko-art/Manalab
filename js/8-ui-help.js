@@ -12,36 +12,35 @@ Object.assign(UI, {
     ['Rareté', 'Commun, Rare, Épique, Légendaire. Plus une créature est rare, plus elle produit d’Éclats.'],
     ['Chromatique 🌈', 'Une variante très rare d’une créature : elle produit trois fois plus.'],
     ['Synergie', 'Deux types différents dans le même enclos donnent un bonus de production.'],
-    ['Maîtrise', 'Tes réponses récentes. Le Gardien Alpha attend un bon taux de réussite, même aux questions Difficiles.']
+    ['Maîtrise', 'Tes réponses récentes. Les boss attendent un bon taux de réussite, même aux questions Difficiles.'],
+    ['Biome et germe', 'Chaque biome (Lagon, Forêt, Plaine) a un boss. Le vaincre donne un germe ; avec les trois, le Volcan s’ouvre.']
   ],
 
   LOOP: ['⚡ Exercice', '✨ Mana', '🥚 Œuf', '🦎 Créature', '💎 Éclats', '🔓 Améliorations'],
 
   // Jalons du chemin vers la météorite (ordre = ordre conseillé)
   questMilestones() {
-    const r = GameEngine.getGuardianRequirements();
+    const L = CONFIG.LAGOON_BOSS, m = GameEngine.getMeteorProgress();
     const list = [
       { label: 'Fais éclore ton premier œuf', have: Math.min(1, state.stats.eggsHatched), need: 1 },
-      { label: `Découvre ${r.species.need} espèces`, have: r.species.have, need: r.species.need },
-      { label: `Réussis ${r.wins.need} exercices`, have: r.wins.have, need: r.wins.need },
-      { label: `Atteins ${r.accuracy.need} % de réussite récente`, have: r.accuracy.have, need: r.accuracy.need, unit: ' %',
-        met: r.answers.have >= r.answers.need && r.accuracy.have >= r.accuracy.need },
-      { label: `Réussis ${r.hard.need} questions Difficiles récentes`, have: r.hard.have, need: r.hard.need },
+      { label: `Découvre ${L.species} espèces du Lagon`, have: GameEngine.biomeDiscovered('lagoon'), need: L.species },
+      ...BIOME_ORDER.map(id => ({ label: `Apaise ${BIOMES[id].boss.short} ${BIOMES[id].germ.icon}`, have: state.bosses[id] ? 1 : 0, need: 1 })),
+      { label: 'Réussis les 3 épreuves de la Pierre', have: m.done, need: m.total },
       { label: 'Bats le Gardien Alpha 👑', have: state.guardianDefeated ? 1 : 0, need: 1 },
-      { label: 'Analyse la météorite 🌋', have: GameEngine.getMeteorProgress().done, need: GameEngine.getMeteorProgress().total, met: state.meteor.done }
+      { label: 'Plante les germes et choisis l’avenir 🌺', have: state.ending.choice ? 1 : 0, need: 1 }
     ];
-    for (const m of list) m.done = m.met !== undefined ? m.met : m.have >= m.need;
+    for (const it of list) it.done = it.have >= it.need;
     return list;
   },
 
   // Jauges de maîtrise : une par compétence, d'après les bonnes réponses de chaque catégorie
   masteryList() {
     const ranks = CONFIG.MASTERY_RANKS, top = ranks[ranks.length - 1].at;
-    return METEOR.trials.map(t => {
-      const c = state.catStats[t.cat] || { ok: 0, total: 0 };
+    return GameEngine.getSkillCats().map(cat => {
+      const c = state.catStats[cat] || { ok: 0, total: 0 };
       let ri = 0;
       ranks.forEach((r, i) => { if (c.ok >= r.at) ri = i; });
-      return { id: t.id, icon: t.icon, label: t.skill, ok: c.ok, total: c.total,
+      return { id: cat, icon: SKILLS[cat].icon, label: SKILLS[cat].skill, ok: c.ok, total: c.total,
         pct: c.total > 0 ? Math.round((c.ok / c.total) * 100) : null,
         rank: ranks[ri].label, ratio: Math.min(1, c.ok / top), toNext: ranks[ri + 1] ? ranks[ri + 1].at - c.ok : 0 };
     });
@@ -121,7 +120,7 @@ Object.assign(UI, {
       <div class="help-box">
         <div class="tiki tiki-lg" data-mood="happy">${Art.tiki()}</div>
         <h2>🌋 Vers la météorite</h2>
-        <p class="help-sub">Au sommet du volcan Mou’a Ora, la Pierre qui chante t’attend. Voici le chemin :</p>
+        <p class="help-sub">Réunis les trois germes pour ouvrir le volcan Mou’a Ora, où la Pierre qui chante t’attend. Voici le chemin :</p>
         <ul class="quest-list">${rows}</ul>
         ${this.masteryHtml()}
         <button id="quest-close" class="btn btn-primary" style="width:100%;">Compris</button>
@@ -131,7 +130,7 @@ Object.assign(UI, {
 
   openHelpModal() {
     const mission = GameEngine.getMission();
-    const keys = { map: 'map', incubator: 'incubator', exercises: 'exercises', enclosures: 'enclosures', fusion: 'fusion', manadex: 'manadex', journal: 'journal' };
+    const keys = { biome: 'guardian', map: 'map', incubator: 'incubator', exercises: 'exercises', enclosures: 'enclosures', fusion: 'fusion', manadex: 'manadex', journal: 'journal' };
     const tip = TIPS[keys[this.activeTab]];
     const loop = this.LOOP.map(s => `<span>${s}</span>`).join('<b>→</b>');
     const gloss = this.GLOSSARY.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('');
