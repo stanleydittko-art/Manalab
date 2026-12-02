@@ -34,6 +34,11 @@ Object.assign(GameEngine, {
     state.teacherMode = true;
     for (const enc of state.enclosures) enc.unlocked = true;
     for (const inc of state.incubators) inc.unlocked = true;
+    // Toutes les espèces (et leur version Chromatique) sont découvertes, en 3 exemplaires pour les enclos
+    for (const sp of SPECIES_LIST) {
+      const d = state.manadex[sp.id] || (state.manadex[sp.id] = { discovered: true, chromatic: true, count: 0 });
+      d.discovered = true; d.chromatic = true; d.count = Math.max(d.count || 0, 3);
+    }
     // Pour tout tester : Éclats et Mana en abondance (achats d'enclos, d'incubateurs, de boosts)
     state.shards = Math.max(state.shards, 100000);
     for (const k of ['raw', 'pure', 'prismatic']) state.mana[k] = Math.max(state.mana[k], 10);
@@ -131,7 +136,8 @@ Object.assign(GameEngine, {
 
   // Message final décodé (trois épreuves réussies ET Gardien Alpha apaisé)
   decodeMeteor() {
-    if (state.meteor.done || !this.getMeteorProgress().allTrials || !(state.guardianDefeated || state.teacherMode)) return false;
+    if (state.meteor.done) return false;
+    if (!state.teacherMode && (!this.getMeteorProgress().allTrials || !state.guardianDefeated)) return false;
     state.meteor.done = true;
     AudioFX.play('chromatic');
     this.emit('fx', { kind: 'burst', rarity: 'legendary', chromatic: true });

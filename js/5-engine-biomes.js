@@ -122,7 +122,7 @@ Object.assign(GameEngine, {
 
   // --- Fins du jeu : A (planter les trois germes) + B (choix) ; C cachée ---
   plantGerms() {
-    if (state.ending.planted || !state.meteor.done) return false;
+    if (state.ending.planted || !(state.meteor.done || state.teacherMode)) return false;
     state.ending.planted = true;
     AudioFX.play('chromatic');
     this.emit('fx', { kind: 'burst', rarity: 'legendary', chromatic: true });
@@ -131,7 +131,7 @@ Object.assign(GameEngine, {
   },
 
   chooseEnding(choice) {
-    if (!state.ending.planted || state.ending.choice || !ENDINGS.choices[choice]) return false;
+    if (!(state.ending.planted || state.teacherMode) || state.ending.choice || !ENDINGS.choices[choice]) return false;
     state.ending.choice = choice;
     this.emit('stateChanged', { areas: ['hud', 'nav', 'journal', 'map'] });
     return true;
@@ -141,7 +141,7 @@ Object.assign(GameEngine, {
   secretUnlocked() {
     if (state.ending.secret) return true;
     const dex = SPECIES_LIST.every(s => state.manadex[s.id] && state.manadex[s.id].discovered);
-    return state.teacherMode ? !!state.ending.choice : (dex && !!state.ending.choice);
+    return state.teacherMode || (dex && !!state.ending.choice);
   },
 
   completeSecret() {

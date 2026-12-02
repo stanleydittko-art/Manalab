@@ -363,6 +363,8 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Enseignant : biomes, boss et Gardien accessibles sans conditions', T.GameEngine.canChallengeGuardian() === true && T.GameEngine.getBossRequirements('plain').ok && T.GameEngine.biomeOpen('plain') && T.GameEngine.volcanoOpen());
   check('Enseignant : enclos et incubateurs tous ouverts', st.enclosures.every(e => e.unlocked) && st.incubators.every(i => i.unlocked));
   check('Enseignant : Éclats et Mana fournis', st.shards >= 100000 && st.mana.prismatic >= 10);
+  check('Enseignant : toutes les espèces découvertes (Chromatique, 3 exemplaires)', Object.values(T.SPECIES).every(sp => st.manadex[sp.id] && st.manadex[sp.id].discovered && st.manadex[sp.id].chromatic && st.manadex[sp.id].count >= 3));
+  check('Enseignant : fins A/B/C et décodage sans prérequis', T.GameEngine.secretUnlocked() === true && T.GameEngine.decodeMeteor() === true && T.GameEngine.plantGerms() === true && T.GameEngine.chooseEnding('keep') === true);
   check('Enseignant : épreuves de la Pierre accessibles sans germes', st.guardianDefeated === false && T.GameEngine.completeMeteorTrial('calcul') === true);
 }
 

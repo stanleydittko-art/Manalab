@@ -19,7 +19,7 @@ const Story = {
     const silent = Object.keys(s.known).length === 0;
     let fresh = 0;
     for (const f of STORY.fragments) {
-      if (s.known[f.id] || !f.test(state)) continue;
+      if (s.known[f.id] || !(state.teacherMode || f.test(state))) continue; // enseignant : tout le Journal
       s.known[f.id] = true;
       if (silent) s.read[f.id] = true; else fresh++;
     }

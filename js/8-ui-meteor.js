@@ -22,11 +22,11 @@ Object.assign(UI, {
     const guardianOk = GameEngine.canChallengeGuardian();
     const germs = BIOME_ORDER.map(id => `<span class="germ ${state.bosses[id] || state.teacherMode ? 'on' : ''}" title="${BIOMES[id].germ.name}">${BIOMES[id].germ.icon}</span>`).join('');
     const boss = `<button id="meteor-guardian" class="btn ${state.guardianDefeated ? 'btn-ghost' : 'btn-gold'}" style="width:100%;" ${guardianOk ? '' : 'disabled'}>👑 ${state.guardianDefeated ? 'Réaffronter le Gardien Alpha' : `Affronter le Gardien Alpha ${guardianOk ? '' : `(${p.done}/${p.total} épreuves)`}`}</button>`;
-    const decodeOk = p.allTrials && (state.guardianDefeated || state.teacherMode);
+    const decodeOk = state.teacherMode || (p.allTrials && state.guardianDefeated);
     const final = p.decoded
       ? '<button id="meteor-final" class="btn btn-ghost" style="width:100%;">📡 Relire le message de la Pierre</button>'
       : `<button id="meteor-final" class="btn btn-gold" style="width:100%;" ${decodeOk ? '' : 'disabled'}>📡 Décoder le message ${decodeOk ? '' : (p.allTrials ? '(bats d’abord le Gardien)' : `(${p.done}/${p.total} épreuves)`)}</button>`;
-    const ending = p.decoded
+    const ending = (p.decoded || state.teacherMode)
       ? `<button id="meteor-ending" class="btn btn-gold" style="width:100%;">${state.ending.choice ? '🌺 Revoir la fin' : '🌱 Planter les trois germes'}</button>` : '';
     this.openModal(`
       <div class="help-box">
