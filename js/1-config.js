@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 16, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 17, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
   AUTOSAVE_MS: 15000,
@@ -40,7 +40,7 @@ const CONFIG = {
   // Chronomètres des défis
   FLASH_QUIZ_SEC: 10,
   OVERCHARGE_QUIZ_SEC: 12,
-  GUARDIAN_QUIZ_SEC: 15,
+  BOSS_QUIZ_SEC: { lagoon: 15, forest: 20, plain: 25, final: 20 }, // chrono par manche de boss
 
   // Coûts de progression du laboratoire
   ENCLOSURE_SLOTS: 3,
@@ -50,7 +50,7 @@ const CONFIG = {
 
   // Maîtrise requise EN PLUS des Éclats (D). Clés : wins = bonnes réponses au total,
   // cat = bonnes réponses par catégorie (calcul | pourcentage | proba),
-  // accuracy = % de réussite sur les dernières réponses (fenêtre GUARDIAN_MASTERY.window)
+  // accuracy = % de réussite sur les dernières réponses (fenêtre LAGOON_BOSS.window)
   ENCLOSURE_REQ: [null, { wins: 10 }, { wins: 60, cat: { pourcentage: 12 } }, { wins: 160, cat: { proba: 20, pourcentage: 20 }, accuracy: 70 }],
   INCUBATOR_REQ: [null, { wins: 30, cat: { pourcentage: 5 } }, { wins: 110, cat: { proba: 12 }, accuracy: 70 }],
   LAB_BOOST_REQ: [{ wins: 20 }, { wins: 70 }, { wins: 140 }, { wins: 240 }],
@@ -64,14 +64,31 @@ const CONFIG = {
   EARLY_SHARD_BONUS: { wins: 12, mult: 2 },
   FIRST_HATCH_RESERVOIR: 30,
   RESERVOIR_WORTH_MIN: 20,       // à partir de là, le Lagon signale « ça vaut le coup de récolter »
-  GUARDIAN_SPECIES_REQ: 7,
-  // Maîtrise requise pour défier le Gardien (plus de passage payant)
-  GUARDIAN_MASTERY: { window: 20, minAccuracy: 0.7, minHard: 3, minWins: 220 },
+  // Boss du Lagon (biome 1) : espèces du Lagon découvertes ET maîtrise sur les dernières réponses
+  LAGOON_BOSS: { species: 7, window: 20, minAccuracy: 0.7, minHard: 3, minWins: 130 },
+
+  // Biomes suivants : coût d'un œuf (puits d'Éclats), maîtrise requise pour le boss
+  // (compteurs « depuis l'ouverture du biome »), chance d'un exercice centré sur la compétence du biome
+  BIOME_EGG_COST: { lagoon: 40, forest: 400, plain: 1500 },
+  BOSS_REQ: {
+    forest: { species: 4, wins: 70, cat: { proba: 30 }, accuracy: 70 },
+    plain:  { species: 4, wins: 70, cat: { stats: 18, propor: 12 }, accuracy: 70 }
+  },
+  BIOME_FOCUS_CHANCE: 0.6,
+  // Récompenses : 1re victoire de chaque boss (germe) puis combat rejoué
+  BOSS_REWARD: {
+    lagoon: { shards: 2000, prismatic: 3 }, forest: { shards: 8000, prismatic: 3 },
+    plain: { shards: 25000, prismatic: 4 }, final: { shards: 50000, prismatic: 5 },
+    repeat: { shards: 500, prismatic: 1 }
+  },
+  // Fin cachée : message de réponse codé en probabilités (sans chrono)
+  SECRET_QUESTIONS: 5,
+  SECRET_PASS: 4,
 
   // Maîtrise par compétence (jauges) : rangs selon le nombre de bonnes réponses dans la catégorie
   MASTERY_RANKS: [{ at: 0, label: 'Novice' }, { at: 10, label: 'Apprenti' }, { at: 25, label: 'Confirmé' }, { at: 45, label: 'Maître' }],
 
-  // Analyse de la météorite (au sommet du volcan, après le Gardien)
+  // Analyse de la météorite (au sommet du volcan, avant le Gardien Alpha)
   METEOR_QUESTIONS: 5,           // questions par épreuve (une épreuve par compétence)
   METEOR_PASS: 4,                // bonnes réponses nécessaires (retentable sans limite)
   METEOR_TRIAL_REWARD: { shards: 300, prismatic: 1 },
@@ -98,7 +115,7 @@ const CONFIG = {
     producer:   { eggsHatched: 5, label: 'Production, Série et Surcharge', hint: 'Fais éclore 5 œufs' },
     manadex:    { species: 4,     label: 'ManaDex',  hint: 'Découvre 4 espèces' },
     fusion:     {                 label: 'Fusion',   hint: 'Obtiens 2 exemplaires de la même espèce' },
-    guardian:   {                 label: 'Gardien Alpha', hint: 'Découvre 7 espèces' }
+    guardian:   {                 label: 'Boss du Lagon', hint: 'Découvre 7 espèces du Lagon' }
   },
 
   // Paliers d'exercices : bonnes réponses nécessaires pour ouvrir Moyen / Difficile

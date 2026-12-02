@@ -84,9 +84,9 @@ const ProbaEngine = {
     );
   },
 
-  rollSpeciesByRarity(rarity) {
-    const pool = SPECIES_LIST.filter(s => s.rarity === rarity);
-    return Utils.randomOf(pool);
+  rollSpeciesByRarity(rarity, biome = 'lagoon') {
+    const pool = SPECIES_LIST.filter(s => s.rarity === rarity && (s.biome || 'lagoon') === biome);
+    return Utils.randomOf(pool.length ? pool : SPECIES_LIST.filter(s => s.rarity === rarity));
   }
 };
 
@@ -259,10 +259,11 @@ const GameEngine = {
       return { ok: false, msg: 'Stock de Mana insuffisant.' };
     }
 
-    if (state.shards < CONFIG.EGG_SHARD_COST) {
-      return { ok: false, msg: `Il faut ${CONFIG.EGG_SHARD_COST} ✦ pour lancer un œuf : récolte ton réservoir ou fais un exercice.` };
+    const cost = this.getEggCost();
+    if (state.shards < cost) {
+      return { ok: false, msg: `Il faut ${Utils.formatNum(cost)} ✦ pour lancer un œuf : récolte ton réservoir ou fais un exercice.` };
     }
-    state.shards -= CONFIG.EGG_SHARD_COST;
+    state.shards -= cost;
 
     // Consommer le Mana
     state.mana.raw -= sel.raw;
@@ -274,6 +275,7 @@ const GameEngine = {
     freeInc.egg = {
       durationSec: duration,
       remainingSec: duration,
+      biome: this.getBiome(), // la zone d'origine de l'œuf décide des espèces possibles
       odds,
       overchargeTried: false,
       overchargeWon: false
@@ -324,7 +326,7 @@ const GameEngine = {
     });
 
     const chromatic = Math.random() < ProbaEngine.getChromaticChance();
-    const speciesDef = ProbaEngine.rollSpeciesByRarity(rarity);
+    const speciesDef = ProbaEngine.rollSpeciesByRarity(rarity, inc.egg.biome || 'lagoon');
     const isNewDiscovery = !state.manadex[speciesDef.id]?.discovered;
 
     // Mise à jour de la Jauge de Chance Garantie (Pity)
@@ -369,9 +371,9 @@ const GameEngine = {
       state.streak = 0;
     }
 
-    // Fenêtre glissante des dernières réponses (maîtrise requise pour le Gardien)
+    // Fenêtre glissante des dernières réponses (maîtrise requise pour les boss)
     state.recentAnswers.push({ ok: !!isCorrect, d: question.difficulty || 'easy' });
-    while (state.recentAnswers.length > CONFIG.GUARDIAN_MASTERY.window) state.recentAnswers.shift();
+    while (state.recentAnswers.length > CONFIG.LAGOON_BOSS.window) state.recentAnswers.shift();
 
     // Bilan par catégorie (calcul / pourcentage / proba) pour l'enseignant
     if (question.cat) {
@@ -457,7 +459,7 @@ const GameEngine = {
       for (const c of consumed) delete state.specimens[c.uid];
 
       const chromatic = hadChromatic || (Math.random() < ProbaEngine.getChromaticChance());
-      const newDef = ProbaEngine.rollSpeciesByRarity(targetRarity);
+      const newDef = ProbaEngine.rollSpeciesByRarity(targetRarity, srcDef.biome || 'lagoon');
       const isNewDiscovery = !state.manadex[newDef.id]?.discovered;
       const created = this.createSpecimen(newDef.id, chromatic);
       state.stats.fusionsWon++;
@@ -475,46 +477,6 @@ const GameEngine = {
       this.emit('stateChanged', { areas: ['fusion', 'enclosures', 'hud', 'nav'] });
       return { ok: true, success: false, lostDef: srcDef };
     }
-  },
-
-  // --- Gardien Alpha ---
-  // Conditions du Gardien : espèces découvertes ET maîtrise sur les dernières réponses
-  getGuardianRequirements() {
-    const M = CONFIG.GUARDIAN_MASTERY;
-    const recent = state.recentAnswers;
-    const okCount = recent.filter(a => a.ok).length;
-    const hardOk = recent.filter(a => a.ok && a.d === 'hard').length;
-    const accuracy = recent.length > 0 ? Math.round((okCount / recent.length) * 100) : 0;
-    const species = { have: this.getDiscoveredCount(), need: CONFIG.GUARDIAN_SPECIES_REQ };
-    const answers = { have: recent.length, need: M.window };
-    const acc = { have: accuracy, need: Math.round(M.minAccuracy * 100) };
-    const hard = { have: hardOk, need: M.minHard };
-    const wins = { have: state.stats.exercisesWon, need: M.minWins };
-    const ok = state.teacherMode || species.have >= species.need && wins.have >= wins.need && answers.have >= answers.need
-      && acc.have >= acc.need && hard.have >= hard.need;
-    return { species, wins, answers, accuracy: acc, hard, ok };
-  },
-
-  canChallengeGuardian() {
-    return this.getGuardianRequirements().ok;
-  },
-
-  grantGuardianVictory() {
-    const firstTime = !state.guardianDefeated;
-    state.guardianDefeated = true;
-    if (firstTime) {
-      state.shards += 2000;
-      state.totalShardsEarned += 2000;
-      state.mana.prismatic += 3;
-    } else {
-      state.shards += 500;
-      state.mana.prismatic += 1;
-    }
-    AudioFX.play('hatch_legendary');
-    AudioFX.play('chromatic');
-    this.emit('fx', { kind: 'burst', rarity: 'legendary', chromatic: true });
-    this.emit('stateChanged', { areas: ['hud', 'nav', 'incubator'] });
-    return { firstTime };
   },
 
   // --- Boucle logique 1 seconde ---

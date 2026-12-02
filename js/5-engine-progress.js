@@ -12,7 +12,7 @@ Object.assign(GameEngine, {
       producer: () => state.stats.eggsHatched >= P.producer.eggsHatched,
       manadex: () => this.getDiscoveredCount() >= P.manadex.species,
       fusion: () => this.getFusableGroups().length > 0,
-      guardian: () => this.getDiscoveredCount() >= CONFIG.GUARDIAN_SPECIES_REQ
+      guardian: () => this.biomeDiscovered('lagoon') >= CONFIG.LAGOON_BOSS.species
     };
     const newly = [];
     for (const key of Object.keys(conds)) {
@@ -56,7 +56,7 @@ Object.assign(GameEngine, {
     const req = table && table[idx];
     const items = [];
     if (req) {
-      const catLabels = { calcul: 'en calcul mental', pourcentage: 'en pourcentages', proba: 'en probabilités' };
+      const catLabels = { calcul: 'en calcul mental', pourcentage: 'en pourcentages', proba: 'en probabilités', stats: 'en statistiques', propor: 'en proportionnalité' };
       if (req.wins) items.push({ label: 'bonnes réponses', have: state.stats.exercisesWon, need: req.wins });
       for (const [cat, need] of Object.entries(req.cat || {})) {
         items.push({ label: `bonnes réponses ${catLabels[cat]}`, have: (state.catStats[cat] || { ok: 0 }).ok, need });
@@ -65,7 +65,7 @@ Object.assign(GameEngine, {
         const recent = state.recentAnswers;
         const have = recent.length >= CONFIG.ACCURACY_MIN_ANSWERS
           ? Math.round((recent.filter(a => a.ok).length / recent.length) * 100) : 0;
-        items.push({ label: '% de réussite récente', have, need: req.accuracy, unit: ' %' });
+        items.push({ label: 'Réussite récente', have, need: req.accuracy, unit: ' %' });
       }
     }
     for (const it of items) it.done = it.have >= it.need;
@@ -110,7 +110,7 @@ Object.assign(GameEngine, {
     return gain;
   },
 
-  // --- Analyse de la météorite (après le Gardien) ---
+  // --- Analyse de la météorite (au Volcan, ouvert par les trois germes) ---
   getMeteorProgress() {
     const done = METEOR.trials.filter(t => state.meteor.trials[t.id]).length;
     return { done, total: METEOR.trials.length, allTrials: done === METEOR.trials.length, decoded: state.meteor.done };
@@ -118,7 +118,7 @@ Object.assign(GameEngine, {
 
   // Épreuve réussie (une seule fois) : récompense + page du Journal
   completeMeteorTrial(id) {
-    if (!(state.guardianDefeated || state.teacherMode) || state.meteor.trials[id]) return false;
+    if (!this.volcanoOpen() || state.meteor.trials[id]) return false;
     state.meteor.trials[id] = true;
     const r = CONFIG.METEOR_TRIAL_REWARD;
     state.shards += r.shards;
@@ -129,9 +129,9 @@ Object.assign(GameEngine, {
     return true;
   },
 
-  // Message final décodé (les trois épreuves doivent être réussies)
+  // Message final décodé (trois épreuves réussies ET Gardien Alpha apaisé)
   decodeMeteor() {
-    if (state.meteor.done || !this.getMeteorProgress().allTrials) return false;
+    if (state.meteor.done || !this.getMeteorProgress().allTrials || !(state.guardianDefeated || state.teacherMode)) return false;
     state.meteor.done = true;
     AudioFX.play('chromatic');
     this.emit('fx', { kind: 'burst', rarity: 'legendary', chromatic: true });
@@ -156,12 +156,18 @@ Object.assign(GameEngine, {
     return earned;
   },
 
+  // Compétences affichées (jauges, bilan) : les deux nouvelles apparaissent avec la Plaine
+  getSkillCats() {
+    const base = ['calcul', 'pourcentage', 'proba'];
+    const extra = ['stats', 'propor'].filter(k => this.biomeOpen('plain') || (state.catStats[k] && state.catStats[k].total > 0));
+    return [...base, ...extra];
+  },
+
   // Bilan enseignant : données pures (aucun DOM)
   getReport() {
-    const cats = { calcul: 'Calcul mental', pourcentage: 'Pourcentages', proba: 'Probabilités' };
-    const rows = Object.keys(cats).map(k => {
+    const rows = this.getSkillCats().map(k => {
       const c = state.catStats[k] || { ok: 0, total: 0 };
-      return { key: k, label: cats[k], ok: c.ok, total: c.total, pct: c.total > 0 ? Math.round((c.ok / c.total) * 100) : null };
+      return { key: k, label: SKILLS[k].skill, ok: c.ok, total: c.total, pct: c.total > 0 ? Math.round((c.ok / c.total) * 100) : null };
     });
     const missed = [...state.questionHistory]
       .filter(h => h.wrongCount > 0)
@@ -193,14 +199,14 @@ Object.assign(GameEngine, {
       return { text: 'Ton réservoir d’Éclats est presque plein : récolte-le !', tab: 'enclosures' };
     }
     // Plus assez d'Éclats pour relancer un œuf : montrer d'où ils viennent
-    if (hatched >= 1 && eggs.length === 0 && hatched < P.producer.eggsHatched && state.shards < CONFIG.EGG_SHARD_COST) {
+    if (hatched >= 1 && eggs.length === 0 && hatched < P.producer.eggsHatched && state.shards < this.getEggCost()) {
       if (this.isReservoirWorth()) return { text: 'Il te manque des Éclats ✦ : récolte le réservoir du Lagon !', tab: 'enclosures' };
       return { text: 'Il te manque des Éclats ✦ : fais un exercice (ou attends que le Lagon se remplisse).', tab: 'exercises' };
     }
     if (hatched < 1) {
       if (eggs.length > 0) return { text: 'Ton œuf incube… patiente quelques secondes.', tab: 'incubator' };
       if (totalMana < 1) return { text: 'Réponds à une question facile pour gagner du Mana.', tab: 'exercises' };
-      if (state.shards < CONFIG.EGG_SHARD_COST) return { text: 'Il te faut des Éclats ✦ pour lancer un œuf : fais un exercice.', tab: 'exercises' };
+      if (state.shards < this.getEggCost()) return { text: 'Il te faut des Éclats ✦ pour lancer un œuf : fais un exercice.', tab: 'exercises' };
       return { text: 'Utilise ton Mana pour lancer ton premier œuf.', tab: 'incubator' };
     }
     if (hatched < P.producer.eggsHatched) {
@@ -215,27 +221,26 @@ Object.assign(GameEngine, {
     if (discovered < P.manadex.species) {
       return { text: `Découvre ${P.manadex.species} espèces différentes (${discovered}/${P.manadex.species}).`, tab: 'incubator' };
     }
-    if (!state.guardianDefeated && discovered < CONFIG.GUARDIAN_SPECIES_REQ) {
-      return { text: `Découvre ${CONFIG.GUARDIAN_SPECIES_REQ} espèces pour défier le Gardien Alpha (${discovered}/${CONFIG.GUARDIAN_SPECIES_REQ}).`, tab: 'incubator' };
-    }
-    if (!state.guardianDefeated) {
-      const req = this.getGuardianRequirements();
+    // Biomes : un boss par biome, dans l'ordre
+    for (const id of BIOME_ORDER) {
+      if (state.bosses[id]) continue;
+      const b = BIOMES[id], tab = id === 'lagoon' ? 'biome' : `biome:${id}`;
+      const req = this.getBossRequirements(id);
       if (!req.ok) {
-        const text = req.wins.have < req.wins.need
-          ? `Prépare le Gardien : continue les exercices (${req.wins.have}/${req.wins.need} bonnes réponses).`
-          : req.answers.have < req.answers.need
-          ? `Prépare le Gardien : réponds à ${req.answers.need} questions (${req.answers.have}/${req.answers.need}).`
-          : req.hard.have < req.hard.need
-            ? `Prépare le Gardien : réussis ${req.hard.need} questions Difficiles récentes (${req.hard.have}/${req.hard.need}).`
-            : `Prépare le Gardien : atteins ${req.accuracy.need} % de réussite (${req.accuracy.have} %).`;
-        return { text, tab: 'exercises' };
+        const it = req.items.find(i => !i.done);
+        const toIncubator = it.key === 'species';
+        return { text: `Prépare ${b.boss.short} : ${it.have}${it.unit || ''} / ${it.need}${it.unit || ''} ${it.label}.`, tab: toIncubator ? 'incubator' : 'exercises' };
       }
-      return { text: 'Affronte le Gardien Alpha !', tab: 'guardian' };
+      return { text: `Affronte ${b.boss.name} !`, tab };
     }
-    if (!state.meteor.done) {
-      const m = this.getMeteorProgress();
-      return { text: m.allTrials ? 'Décode le message de la Pierre qui chante !' : `Gravis le volcan : analyse la météorite (${m.done}/${m.total} épreuves).`, tab: 'guardian' };
-    }
+    // Volcan : épreuves, Gardien Alpha, message, fins
+    const m = this.getMeteorProgress();
+    if (!m.allTrials) return { text: `Gravis le volcan : analyse la météorite (${m.done}/${m.total} épreuves).`, tab: 'guardian' };
+    if (!state.guardianDefeated) return { text: 'Affronte le Gardien Alpha, au sommet !', tab: 'guardian' };
+    if (!state.meteor.done) return { text: 'Décode le message de la Pierre qui chante !', tab: 'guardian' };
+    if (!state.ending.planted) return { text: 'Plante les trois germes au cœur du volcan !', tab: 'guardian' };
+    if (!state.ending.choice) return { text: 'Fais ton choix pour l’avenir de Fenua.', tab: 'guardian' };
+    if (this.secretUnlocked() && !state.ending.secret) return { text: 'Un message mystérieux attend ta réponse, au Volcan…', tab: 'guardian' };
     return null;
   },
 });

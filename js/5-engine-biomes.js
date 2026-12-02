@@ -1,0 +1,155 @@
+/* ==========================================================================
+   [5. ENGINE - BIOMES, BOSS ET FINS]
+   Lagon → Forêt → Plaine, un boss et un germe par biome ; les trois germes
+   ouvrent le Volcan (épreuves, Gardien Alpha, fins A + B, fin cachée C).
+   Extension de GameEngine (défini dans 5-engine.js) — ZÉRO accès au DOM.
+   ========================================================================== */
+Object.assign(GameEngine, {
+  // --- Biomes ---
+  biomeOpen(id) {
+    if (!BIOMES[id]) return false;
+    if (id === 'lagoon' || state.teacherMode) return true;
+    return id === 'forest' ? !!state.bosses.lagoon : !!state.bosses.forest;
+  },
+
+  openBiomes() { return BIOME_ORDER.filter(id => this.biomeOpen(id)); },
+
+  getBiome() { return this.biomeOpen(state.biome) ? state.biome : 'lagoon'; },
+
+  getEggCost() { return CONFIG.BIOME_EGG_COST[this.getBiome()] || CONFIG.EGG_SHARD_COST; },
+
+  // Compétences mises en avant dans les exercices du biome courant (null = tout)
+  getFocusCats() {
+    const b = this.getBiome();
+    return b === 'lagoon' || !state.unlocked.enclosures ? null : BIOMES[b].cats;
+  },
+
+  setBiome(id) {
+    if (!this.biomeOpen(id)) return false;
+    state.biome = id;
+    this.emit('stateChanged', { areas: ['hud', 'incubator', 'exercises', 'manadex', 'nav', 'map'] });
+    return true;
+  },
+
+  biomeSpecies(id) { return SPECIES_LIST.filter(s => (s.biome || 'lagoon') === id); },
+
+  biomeDiscovered(id) { return this.biomeSpecies(id).filter(s => state.manadex[s.id] && state.manadex[s.id].discovered).length; },
+
+  // Espèces connues du joueur : celles des biomes ouverts
+  visibleSpeciesCount() { return this.openBiomes().reduce((n, id) => n + this.biomeSpecies(id).length, 0); },
+
+  // --- Boss de biome ---
+  // Renvoie { items:[{label,have,need,done,cat?,unit?}], ok } (ok = conditions remplies ou mode enseignant)
+  getBossRequirements(id) {
+    const recent = state.recentAnswers;
+    const okCount = recent.filter(a => a.ok).length;
+    const accuracy = recent.length > 0 ? Math.round((okCount / recent.length) * 100) : 0;
+    const items = [];
+    if (id === 'lagoon') {
+      const M = CONFIG.LAGOON_BOSS;
+      const hardOk = recent.filter(a => a.ok && a.d === 'hard').length;
+      items.push({ key: 'species', label: 'espèces du Lagon découvertes', have: this.biomeDiscovered('lagoon'), need: M.species });
+      items.push({ key: 'wins', label: 'bonnes réponses au total', have: state.stats.exercisesWon, need: M.minWins });
+      items.push({ key: 'answers', label: 'dernières réponses données', have: recent.length, need: M.window });
+      items.push({ key: 'accuracy', label: 'Réussite récente', have: accuracy, need: Math.round(M.minAccuracy * 100), unit: ' %',
+        met: recent.length >= M.window && accuracy >= Math.round(M.minAccuracy * 100) });
+      items.push({ key: 'hard', label: 'questions Difficiles réussies récemment', have: hardOk, need: M.minHard });
+    } else {
+      const R = CONFIG.BOSS_REQ[id];
+      const start = state.biomeStart[id] || { wins: 0, cat: {} };
+      items.push({ key: 'species', label: `espèces de la ${BIOMES[id].short} découvertes`, have: this.biomeDiscovered(id), need: R.species });
+      items.push({ key: 'wins', label: 'bonnes réponses dans ce biome', have: Math.max(0, state.stats.exercisesWon - start.wins), need: R.wins });
+      for (const [cat, need] of Object.entries(R.cat)) {
+        const have = Math.max(0, ((state.catStats[cat] || { ok: 0 }).ok) - (start.cat[cat] || 0));
+        items.push({ key: 'cat', cat, label: `bonnes réponses en ${SKILLS[cat].skill.toLowerCase()}`, have, need });
+      }
+      items.push({ key: 'accuracy', label: 'Réussite récente', have: recent.length >= CONFIG.ACCURACY_MIN_ANSWERS ? accuracy : 0, need: R.accuracy, unit: ' %' });
+    }
+    for (const it of items) it.done = it.met !== undefined ? it.met : it.have >= it.need;
+    return { items, ok: state.teacherMode || items.every(it => it.done) };
+  },
+
+  canChallengeBoss(id) { return this.biomeOpen(id) && this.getBossRequirements(id).ok; },
+
+  germCount() { return BIOME_ORDER.filter(id => state.bosses[id]).length; },
+
+  // Le Volcan s'ouvre avec les trois germes (ou en mode enseignant)
+  volcanoOpen() { return state.teacherMode || this.germCount() === BIOME_ORDER.length; },
+
+  // Victoire sur le boss d'un biome. 1re fois : germe + récompense + ouverture du biome suivant
+  grantBossVictory(id) {
+    const firstTime = !state.bosses[id];
+    const r = CONFIG.BOSS_REWARD[firstTime ? id : 'repeat'];
+    state.bosses[id] = true;
+    state.shards += r.shards;
+    if (firstTime) state.totalShardsEarned += r.shards;
+    state.mana.prismatic += r.prismatic;
+    let opened = null;
+    const next = BIOME_ORDER[BIOME_ORDER.indexOf(id) + 1];
+    if (firstTime && next) {
+      opened = next;
+      state.biomeStart[next] = Storage.snapshot(state);
+      state.biome = next;
+      this.emit('toast', { text: `🧭 Nouveau biome ouvert : ${BIOMES[next].name} !`, tone: 'gold' });
+    } else if (firstTime && this.germCount() === BIOME_ORDER.length) {
+      this.emit('toast', { text: '🌋 Les trois germes sont réunis : le Volcan s’ouvre !', tone: 'gold' });
+    }
+    AudioFX.play('hatch_legendary');
+    AudioFX.play('chromatic');
+    this.emit('fx', { kind: 'burst', rarity: 'legendary', chromatic: true });
+    this.emit('stateChanged', { areas: ['hud', 'nav', 'incubator', 'manadex', 'journal', 'map'] });
+    return { firstTime, reward: r, opened };
+  },
+
+  // --- Volcan : Gardien Alpha = boss FINAL (après les trois épreuves) ---
+  canChallengeGuardian() {
+    return this.volcanoOpen() && (state.teacherMode || this.getMeteorProgress().allTrials);
+  },
+
+  grantGuardianVictory() {
+    const firstTime = !state.guardianDefeated;
+    const r = CONFIG.BOSS_REWARD[firstTime ? 'final' : 'repeat'];
+    state.guardianDefeated = true;
+    state.shards += r.shards;
+    if (firstTime) state.totalShardsEarned += r.shards;
+    state.mana.prismatic += r.prismatic;
+    AudioFX.play('hatch_legendary');
+    AudioFX.play('chromatic');
+    this.emit('fx', { kind: 'burst', rarity: 'legendary', chromatic: true });
+    this.emit('stateChanged', { areas: ['hud', 'nav', 'incubator', 'journal', 'map'] });
+    return { firstTime, reward: r };
+  },
+
+  // --- Fins du jeu : A (planter les trois germes) + B (choix) ; C cachée ---
+  plantGerms() {
+    if (state.ending.planted || !state.meteor.done) return false;
+    state.ending.planted = true;
+    AudioFX.play('chromatic');
+    this.emit('fx', { kind: 'burst', rarity: 'legendary', chromatic: true });
+    this.emit('stateChanged', { areas: ['hud', 'nav', 'journal', 'map'] });
+    return true;
+  },
+
+  chooseEnding(choice) {
+    if (!state.ending.planted || state.ending.choice || !ENDINGS.choices[choice]) return false;
+    state.ending.choice = choice;
+    this.emit('stateChanged', { areas: ['hud', 'nav', 'journal', 'map'] });
+    return true;
+  },
+
+  // Fin cachée : ManaDex complet (toutes les espèces) après la fin principale (ou mode enseignant)
+  secretUnlocked() {
+    if (state.ending.secret) return true;
+    const dex = SPECIES_LIST.every(s => state.manadex[s.id] && state.manadex[s.id].discovered);
+    return state.teacherMode ? !!state.ending.choice : (dex && !!state.ending.choice);
+  },
+
+  completeSecret() {
+    if (state.ending.secret || !this.secretUnlocked()) return false;
+    state.ending.secret = true;
+    AudioFX.play('chromatic');
+    this.emit('fx', { kind: 'burst', rarity: 'legendary', chromatic: true });
+    this.emit('stateChanged', { areas: ['hud', 'nav', 'journal', 'map', 'manadex'] });
+    return true;
+  }
+});

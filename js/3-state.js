@@ -14,7 +14,7 @@ function createDefaultState() {
     pity: 0,
     labBoostLevel: 0,
     soundEnabled: true,
-    guardianDefeated: false,
+    guardianDefeated: false, // = boss FINAL (Gardien Alpha, Volcan) depuis l'arrivée des biomes
     guardianUnlockedByShards: false,
 
     // Progression par paliers (voir CONFIG.PROGRESSION) & mode enseignant
@@ -23,6 +23,12 @@ function createDefaultState() {
     seenTips: {},
     guide: { done: {}, off: false }, // guide de Tiki : étapes terminées, désactivé ?
     meteor: { trials: {}, done: false }, // analyse de la météorite : épreuves réussies, message décodé
+
+    // Biomes : source des œufs, boss vaincus (= germes), instantané des compteurs à l'ouverture, fins
+    biome: 'lagoon',
+    bosses: { lagoon: false, forest: false, plain: false },
+    biomeStart: {},  // { forest: { wins, cat: {proba: n…} } } : bonnes réponses au moment de l'ouverture
+    ending: { planted: false, choice: null, secret: false },
     story: { introSeen: false, hero: null, known: {}, read: {} }, // histoire : intro vue, héros choisi, pages du Journal
     achievements: {},
     catStats: {},   // bilan par catégorie : { calcul: { ok, total }, pourcentage: {...}, proba: {...} }
@@ -127,6 +133,17 @@ const Storage = {
       settings: { ...def.settings, ...(saved.settings || {}) },
       version: CONFIG.SAVE_VERSION
     };
+    // Biomes : valeurs sûres par défaut ; anciennes parties = le Gardien d'alors devient le boss du Lagon
+    merged.bosses = { ...def.bosses, ...(saved.bosses || {}) };
+    merged.ending = { ...def.ending, ...(saved.ending || {}) };
+    merged.biomeStart = { ...(saved.biomeStart || {}) };
+    if (!['lagoon', 'forest', 'plain'].includes(merged.biome)) merged.biome = 'lagoon';
+    if (!saved.bosses) {
+      merged.bosses.lagoon = !!saved.guardianDefeated;
+      merged.guardianDefeated = false;
+      merged.meteor.done = false;
+      if (merged.bosses.lagoon) merged.biomeStart.forest = Storage.snapshot(merged);
+    }
     // Parties créées avant la progression par paliers : tout reste débloqué
     if (!saved.unlocked) {
       for (const k of Object.keys(merged.unlocked)) merged.unlocked[k] = true;
@@ -138,6 +155,13 @@ const Storage = {
     if (!Array.isArray(merged.questionHistory)) merged.questionHistory = [];
     if (!Array.isArray(merged.recentAnswers)) merged.recentAnswers = [];
     return merged;
+  },
+
+  // Compteurs de bonnes réponses à l'instant T (pour les objectifs « depuis l'ouverture du biome »)
+  snapshot(st) {
+    const cat = {};
+    for (const [k, v] of Object.entries(st.catStats || {})) cat[k] = v.ok;
+    return { wins: st.stats.exercisesWon, cat };
   },
 
   applyOfflineProgress(elapsedSec) {
