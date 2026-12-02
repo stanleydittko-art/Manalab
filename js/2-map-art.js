@@ -20,7 +20,9 @@ const MapArt = {
   trails(open) {
     const t = [
       { d: 'M82 450 C140 456 205 436 252 388', lit: open.lagoon },
-      { d: 'M252 388 C346 340 112 334 138 258 C152 208 218 196 192 140 C186 136 182 128 180 120', lit: open.volcano },
+      { d: 'M252 388 C346 340 112 334 138 258', lit: open.forest },
+      { d: 'M138 258 C152 208 218 196 192 140', lit: open.plain },
+      { d: 'M192 140 C186 136 182 128 180 120', lit: open.volcano },
       { d: 'M138 258 C112 252 86 258 62 268', lit: open.forest },
       { d: 'M192 140 C226 146 262 158 288 182', lit: open.plain }
     ];

@@ -2,7 +2,7 @@
    [2. DATA - EXERCICES]
    Générateurs procéduraux (calcul, pourcentages, probabilités).
    Chaque modèle de question a un niveau de classe minimum (1=6e … 4=3e) et une
-   catégorie (calcul | pourcentage | proba) utilisée par le bilan enseignant.
+   catégorie (calcul | pourcentage | proba | stats | propor) utilisée par le bilan enseignant.
    Résultats toujours entiers, 4 choix distincts, explication en français.
    ========================================================================== */
 const ExerciseGenerators = {
@@ -133,6 +133,12 @@ const ExerciseGenerators = {
 
   _byGrade(diff) {
     const list = this.KINDS[diff].filter(k => k.grade <= this.grade);
+    // Biome courant : le plus souvent, une question de la compétence du biome (GameEngine.getFocusCats)
+    const focus = typeof GameEngine !== 'undefined' && GameEngine.getFocusCats ? GameEngine.getFocusCats() : null;
+    if (focus && Math.random() < CONFIG.BIOME_FOCUS_CHANCE) {
+      const centered = list.filter(k => focus.includes(k.cat));
+      if (centered.length > 0) return centered;
+    }
     return list.length > 0 ? list : this.KINDS[diff];
   },
 
@@ -157,6 +163,9 @@ const ExerciseGenerators = {
     for (const diff of ['easy', 'medium', 'hard']) {
       for (const k of this.KINDS[diff]) if (k.cat === cat && k.grade <= this.grade) pool.push({ k, diff });
     }
+    if (pool.length === 0) { // aucune question à ce niveau : on ignore le palier plutôt que de changer de compétence
+      for (const diff of ['easy', 'medium', 'hard']) for (const k of this.KINDS[diff]) if (k.cat === cat) pool.push({ k, diff });
+    }
     if (pool.length === 0) return this.generate('medium');
     let q = null;
     for (let i = 0; i < 6; i++) {
@@ -167,6 +176,13 @@ const ExerciseGenerators = {
       if (!avoid || !avoid.includes(q.prompt)) break;
     }
     return q;
+  },
+
+  // Question d'une manche de boss (lagoon : Moyen puis Difficile ; autres : leur compétence ; final : toutes)
+  forBoss(id, round) {
+    if (id === 'lagoon') return round === 1 ? this.medium() : this.hard();
+    const cats = id === 'forest' ? ['proba'] : id === 'plain' ? ['stats', 'propor'] : ['calcul', 'pourcentage', 'proba', 'stats', 'propor'];
+    return this.forCat(this._pick(cats));
   },
 
   easy(history) { return this.generate('easy', history); },

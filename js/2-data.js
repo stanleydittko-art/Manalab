@@ -198,7 +198,7 @@ function getSpeciesSVG(speciesId, isChromatic) {
       <circle cx="62" cy="45" r="4.8" fill="#fff"/><circle cx="62" cy="45" r="2.2" fill="#0ea5e9"/>`
   };
 
-  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${aura}${art[speciesId] || ''}</svg>`;
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${aura}${art[speciesId] || (typeof EXTRA_SPECIES_ART !== 'undefined' && EXTRA_SPECIES_ART[speciesId]) || ''}</svg>`;
 }
 
 function getEggSVG(isSupercharged) {
@@ -235,51 +235,101 @@ function getGuardianSVG() {
 const SPECIES = {
   // COMMUNS (3)
   tupa_corail: {
-    id: 'tupa_corail', name: 'Tupa Corail', rarity: 'common', type: 'Faune', prod: 4,
+    id: 'tupa_corail', name: 'Tupa Corail', rarity: 'common', type: 'Faune', prod: 4, biome: 'lagoon',
     desc: 'Crabe terrestre du lagon dont la carapace nourrit un récif miniature fluorescent.'
   },
   tiare_luciole: {
-    id: 'tiare_luciole', name: 'Tiare-Luciole', rarity: 'common', type: 'Flore', prod: 5,
+    id: 'tiare_luciole', name: 'Tiare-Luciole', rarity: 'common', type: 'Flore', prod: 5, biome: 'lagoon',
     desc: 'Fleur de Tiare mutante qui libère un parfum lumineux attirant l’énergie nocturne.'
   },
   moo_sables: {
-    id: 'moo_sables', name: "Mo'o des Sables", rarity: 'common', type: 'Faune', prod: 5,
+    id: 'moo_sables', name: "Mo'o des Sables", rarity: 'common', type: 'Faune', prod: 5, biome: 'lagoon',
     desc: 'Gecko vif aux motifs tribaux cyan qui absorbe la chaleur des motu.'
   },
   // RARES (3)
   tupa_lave: {
-    id: 'tupa_lave', name: 'Tupa de Lave', rarity: 'rare', type: 'Faune', prod: 9,
+    id: 'tupa_lave', name: 'Tupa de Lave', rarity: 'rare', type: 'Faune', prod: 9, biome: 'lagoon',
     desc: 'Né près des coulées de basalte, ses pinces crépitent d’énergie volcanique.'
   },
   tiare_volt: {
-    id: 'tiare_volt', name: 'Tiare-Volt', rarity: 'rare', type: 'Flore', prod: 10,
+    id: 'tiare_volt', name: 'Tiare-Volt', rarity: 'rare', type: 'Flore', prod: 10, biome: 'lagoon',
     desc: 'Ses six pétales agissent comme des bobines électriques chargées par les alizés.'
   },
   maito_neon: {
-    id: 'maito_neon', name: 'Maito Néon', rarity: 'rare', type: 'Marin', prod: 10,
+    id: 'maito_neon', name: 'Maito Néon', rarity: 'rare', type: 'Marin', prod: 10, biome: 'lagoon',
     desc: 'Poisson chirurgien bioluminescent qui trace des sillages fluo sous la passe.'
   },
   // ÉPIQUES (3)
   honu_cristal: {
-    id: 'honu_cristal', name: 'Honu Cristal', rarity: 'epic', type: 'Marin', prod: 18,
+    id: 'honu_cristal', name: 'Honu Cristal', rarity: 'epic', type: 'Marin', prod: 18, biome: 'lagoon',
     desc: 'Tortue ancestrale à carapace d’améthyste capable de diffracter le Mana pur.'
   },
   puhi_plasma: {
-    id: 'puhi_plasma', name: 'Puhi Plasma', rarity: 'epic', type: 'Marin', prod: 20,
+    id: 'puhi_plasma', name: 'Puhi Plasma', rarity: 'epic', type: 'Marin', prod: 20, biome: 'lagoon',
     desc: 'Murène des récifs profonds entourée d’une aura de plasma instable.'
   },
   fai_eclipse: {
-    id: 'fai_eclipse', name: 'Fai Éclipse', rarity: 'epic', type: 'Marin', prod: 22,
+    id: 'fai_eclipse', name: 'Fai Éclipse', rarity: 'epic', type: 'Marin', prod: 22, biome: 'lagoon',
     desc: 'Raie manta silencieuse portant l’empreinte lumineuse d’une éclipse totale.'
   },
   // LÉGENDAIRES (2)
   moo_celeste: {
-    id: 'moo_celeste', name: "Mo'o Céleste", rarity: 'legendary', type: 'Faune', prod: 40,
+    id: 'moo_celeste', name: "Mo'o Céleste", rarity: 'legendary', type: 'Faune', prod: 40, biome: 'lagoon',
     desc: 'Spécimen mythique né directement du fragment d’étoile Te Feti’a.'
   },
   tupa_solaire: {
-    id: 'tupa_solaire', name: "Tupa d'Or Solaire", rarity: 'legendary', type: 'Faune', prod: 45,
+    id: 'tupa_solaire', name: "Tupa d'Or Solaire", rarity: 'legendary', type: 'Faune', prod: 45, biome: 'lagoon',
     desc: 'Souverain doré du lagon dont l’aura rayonne sur toute la station ManaLab.'
+  },
+  // ===== BIOME 2 : LA FORÊT (probabilités) — faune et flore réelles de Polynésie =====
+  vini_saphir: {
+    id: 'vini_saphir', name: 'Vini Saphir', rarity: 'common', type: 'Faune', prod: 8, biome: 'forest',
+    desc: 'Petit perroquet bleu saphir qui butine les fleurs et brille dans la pénombre de la forêt.'
+  },
+  fei_braise: {
+    id: 'fei_braise', name: "Fe'i Braise", rarity: 'common', type: 'Flore', prod: 9, biome: 'forest',
+    desc: 'Bananier de montagne aux régimes dressés vers le ciel, dont les fruits rougeoient comme des braises.'
+  },
+  mape_racine: {
+    id: 'mape_racine', name: 'Mape Racine-Lueur', rarity: 'rare', type: 'Flore', prod: 15, biome: 'forest',
+    desc: 'Grand châtaignier dont les racines-contreforts s’illuminent comme des veines de Mana.'
+  },
+  upe_mousse: {
+    id: 'upe_mousse', name: "'Upe Mousse", rarity: 'rare', type: 'Faune', prod: 16, biome: 'forest',
+    desc: 'Gros pigeon couvert de mousse lumineuse qui sème les graines de toute la forêt.'
+  },
+  omamao_ombre: {
+    id: 'omamao_ombre', name: "'Ōmāma'o Ombre", rarity: 'epic', type: 'Faune', prod: 30, biome: 'forest',
+    desc: 'Discret oiseau d’ombre dont le chant fait vibrer les feuilles. Un des plus rares de la forêt.'
+  },
+  apetahi_aurore: {
+    id: 'apetahi_aurore', name: "Tiare 'Apetahi Aurore", rarity: 'legendary', type: 'Flore', prod: 60, biome: 'forest',
+    desc: 'Fleur mythique qui ne s’ouvre qu’à l’aube, sur la crête d’une montagne sacrée.'
+  },
+  // ===== BIOME 3 : LA PLAINE (statistiques et proportionnalité) =====
+  puaa_herbe: {
+    id: 'puaa_herbe', name: "Pua'a des Herbes", rarity: 'common', type: 'Faune', prod: 12, biome: 'plain',
+    desc: 'Petit cochon des prairies, arrivé jadis en pirogue, dont le groin détecte le Mana sous terre.'
+  },
+  aito_vent: {
+    id: 'aito_vent', name: "'Aito Chante-Vent", rarity: 'common', type: 'Flore', prod: 13, biome: 'plain',
+    desc: 'Arbre au feuillage fin qui chante quand le vent souffle dans ses aiguilles.'
+  },
+  auti_rubis: {
+    id: 'auti_rubis', name: 'Auti Rubis', rarity: 'rare', type: 'Flore', prod: 22, biome: 'plain',
+    desc: 'Plante aux grandes feuilles rouge rubis, gardienne des anciens sentiers.'
+  },
+  tavake_comete: {
+    id: 'tavake_comete', name: 'Tavake Comète', rarity: 'rare', type: 'Faune', prod: 24, biome: 'plain',
+    desc: 'Oiseau blanc à longue queue-comète qui trace des lignes lumineuses dans le ciel.'
+  },
+  otaha_tempete: {
+    id: 'otaha_tempete', name: "'Ōtaha Tempête", rarity: 'epic', type: 'Faune', prod: 40, biome: 'plain',
+    desc: 'Immense oiseau planeur qui chevauche les orages sans jamais battre des ailes.'
+  },
+  moa_ariki: {
+    id: 'moa_ariki', name: "Moa 'Ura Ariki", rarity: 'legendary', type: 'Faune', prod: 75, biome: 'plain',
+    desc: 'Coq royal aux plumes rouges, jadis réservées aux chefs. Son chant réveille toute la plaine.'
   }
 };
 

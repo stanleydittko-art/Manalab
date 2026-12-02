@@ -44,6 +44,12 @@ const Art = {
     return this._wrap('guardian', 'gardien_alpha', 'img/gardien/gardien_alpha.webp', false, 'gardien_alpha');
   },
 
+  // Boss de biome (SVG) ; « final » / « guardian » = Gardien Alpha (image 3D + repli)
+  boss(id) {
+    if (id === 'final' || id === 'guardian') return this.guardian();
+    return `<span class="art-wrap art-boss">${typeof getBossSVG === 'function' ? getBossSVG(id) : ''}</span>`;
+  },
+
   tikiSrc(mood) {
     const m = this.IMAGES.tiki.includes(mood) ? mood : 'happy';
     return `img/tiki/tiki_${m}.webp`;
