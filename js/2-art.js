@@ -13,9 +13,10 @@ const Art = {
   IMAGES: {
     species: ['tupa_corail', 'tiare_luciole', 'moo_sables', 'tupa_lave', 'tiare_volt', 'maito_neon',
       'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'moo_celeste', 'tupa_solaire'],
-    eggs: ['oeuf', 'oeuf_surcharge'],
-    guardian: ['gardien_alpha'],
-    tiki: ['happy']          // tiki_<humeur>.webp ; l'humeur absente retombe sur « happy »
+    eggs: ['oeuf', 'oeuf_surcharge', 'oeuf_fissure1', 'oeuf_fissure2', 'oeuf_coquille'],
+    scenes: ['tupa_corail', 'tiare_luciole', 'moo_sables', 'tupa_lave', 'tiare_volt', 'maito_neon', 'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'moo_celeste', 'tupa_solaire'],   // bannières 16:9 du ManaDex (<id>_scene.webp)
+    guardian: ['gardien_alpha', 'gardien_alpha_calm', 'gardien_alpha_scene'],
+    tiki: ['happy', 'celebrate', 'think', 'sad', 'point']   // tiki_<humeur>.webp ; l'humeur absente retombe sur « happy »
   },
 
   _wrap(kind, key, src, chromatic, fallbackId) {
@@ -35,13 +36,27 @@ const Art = {
     return this._wrap('species', id, `img/creatures/${id}.webp`, !!chromatic, id);
   },
 
-  egg(supercharged) {
-    const id = supercharged ? 'oeuf_surcharge' : 'oeuf';
+  // stage : '' | 'fissure1' | 'fissure2' | 'coquille' (œuf normal uniquement)
+  egg(supercharged, stage) {
+    const id = supercharged ? 'oeuf_surcharge' : (stage ? `oeuf_${stage}` : 'oeuf');
     return this._wrap('egg', id, `img/oeufs/${id}.webp`, false, id);
   },
 
-  guardian() {
-    return this._wrap('guardian', 'gardien_alpha', 'img/gardien/gardien_alpha.webp', false, 'gardien_alpha');
+  guardian(calm) {
+    const id = calm ? 'gardien_alpha_calm' : 'gardien_alpha';
+    return this._wrap('guardian', 'gardien_alpha', `img/gardien/${id}.webp`, false, 'gardien_alpha');
+  },
+
+  // Étape d'incubation → image d'œuf (pct en %, ready = prêt à éclore)
+  eggStage(pct, ready) {
+    if (ready) return 'fissure2';
+    return pct >= CONFIG.EGG_CRACK_PCT ? 'fissure1' : '';
+  },
+
+  // Bannière ManaDex (HTML vide si la créature n'en a pas)
+  scene(id) {
+    const f = this.IMAGES.scenes.includes(id) ? `img/creatures/${id}_scene.webp` : null;
+    return f ? `<img class="dex-scene" src="${f}" alt="" draggable="false" loading="lazy" decoding="async" onerror="this.remove()">` : '';
   },
 
   // Boss de biome (SVG) ; « final » / « guardian » = Gardien Alpha (image 3D + repli)

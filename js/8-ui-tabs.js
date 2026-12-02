@@ -181,7 +181,7 @@ Object.assign(UI, {
           <span style="font-weight:800;font-size:0.92rem;">Incubateur #${inc.id + 1}</span>
           <span class="biome-pill" data-inc-timer="${inc.id}">${ready ? 'PRÊT !' : Math.ceil(inc.egg.remainingSec) + 's'}</span>
         </div>
-        <div class="egg-visual ${ready ? 'egg-wobble' : ''}">${Art.egg(inc.egg.overchargeWon)}</div>
+        <div class="egg-visual ${ready ? 'egg-wobble' : ''}">${Art.egg(inc.egg.overchargeWon, Art.eggStage(pct, ready))}</div>
         <div style="font-size:0.74rem;color:var(--text-muted);text-align:center;">
           C:${o.common}% • R:${o.rare}% • É:${o.epic}% • L:${o.legendary}%
         </div>
@@ -406,6 +406,7 @@ Object.assign(UI, {
       const found = !!(entry && entry.discovered);
       const chroma = !!(entry && entry.chromatic);
       return `<div class="dex-card ${found ? '' : 'locked'} ${chroma ? 'chromatic-card' : ''}">
+        ${found ? Art.scene(def.id) : ''}
         <div class="creature-svg-md">${Art.species(def.id, chroma)}</div>
         <div style="font-weight:800;font-size:0.94rem;">${found ? def.name : '??? Spécimen Inconnu'}</div>
         <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">

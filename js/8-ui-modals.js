@@ -163,7 +163,7 @@ Object.assign(UI, {
       <div style="text-align:center;">
         <div style="font-size:0.84rem;font-weight:800;color:var(--accent-cyan);margin-bottom:6px;">${headerText}</div>
         ${isNewDiscovery ? '<div style="margin-bottom:8px;"><span class="biome-pill" style="background:rgba(250,204,21,0.2);border-color:#facc15;color:#fef08a;">★ NOUVELLE ESPÈCE AU MANADEX !</span></div>' : ''}
-        <div class="creature-svg-lg">${Art.species(speciesDef.id, chromatic)}</div>
+        <div class="creature-svg-lg reveal-shell">${Art.egg(false, 'coquille')}${Art.species(speciesDef.id, chromatic)}</div>
         <h2 style="margin:8px 0 6px;">${speciesDef.name}</h2>
         <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;">
           <span class="rarity-pill rar-${rarity}">${CONFIG.RARITY_LABELS[rarity]}</span>

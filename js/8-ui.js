@@ -73,6 +73,12 @@ const UI = {
           const pct = Math.min(100, Math.round(((inc.egg.durationSec - inc.egg.remainingSec) / inc.egg.durationSec) * 100));
           timerEl.textContent = inc.egg.remainingSec > 0 ? `${Math.ceil(inc.egg.remainingSec)}s` : 'PRÊT !';
           barEl.style.width = `${pct}%`;
+          const eggImg = timerEl.closest('.incubator-pod').querySelector('.egg-visual img.art-img');
+          if (eggImg && !inc.egg.overchargeWon) {   // fissures progressives de l'œuf
+            const st = Art.eggStage(pct, inc.egg.remainingSec <= 0);
+            const src = `img/oeufs/${st ? 'oeuf_' + st : 'oeuf'}.webp`;
+            if (!eggImg.src.endsWith(src)) { eggImg.src = src; eggImg.dataset.id = st ? 'oeuf_' + st : 'oeuf'; }
+          }
         }
       }
     }

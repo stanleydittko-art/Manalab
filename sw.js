@@ -1,6 +1,6 @@
 /* Service Worker ManaLab — cache hors-ligne complet.
    RÈGLE : incrémenter CACHE_NAME (et CONFIG.BUILD) à chaque ajout/suppression/modification notable de fichier. */
-const CACHE_NAME = 'manalab-cache-v18';
+const CACHE_NAME = 'manalab-cache-v19';
 const FILES = [
   "./",
   "index.html",
@@ -22,9 +22,29 @@ const FILES = [
   "img/creatures/moo_celeste.webp",
   "img/creatures/tupa_solaire.webp",
   "img/gardien/gardien_alpha.webp",
+  "img/gardien/gardien_alpha_calm.webp",
+  "img/gardien/gardien_alpha_scene.webp",
+  "img/creatures/tupa_corail_scene.webp",
+  "img/creatures/tiare_luciole_scene.webp",
+  "img/creatures/moo_sables_scene.webp",
+  "img/creatures/tupa_lave_scene.webp",
+  "img/creatures/tiare_volt_scene.webp",
+  "img/creatures/maito_neon_scene.webp",
+  "img/creatures/honu_cristal_scene.webp",
+  "img/creatures/puhi_plasma_scene.webp",
+  "img/creatures/fai_eclipse_scene.webp",
+  "img/creatures/moo_celeste_scene.webp",
+  "img/creatures/tupa_solaire_scene.webp",
   "img/oeufs/oeuf.webp",
   "img/oeufs/oeuf_surcharge.webp",
+  "img/oeufs/oeuf_fissure1.webp",
+  "img/oeufs/oeuf_fissure2.webp",
+  "img/oeufs/oeuf_coquille.webp",
   "img/tiki/tiki_happy.webp",
+  "img/tiki/tiki_celebrate.webp",
+  "img/tiki/tiki_think.webp",
+  "img/tiki/tiki_sad.webp",
+  "img/tiki/tiki_point.webp",
   "js/1-config.js",
   "js/2-data-biomes.js",
   "js/2-data.js",
