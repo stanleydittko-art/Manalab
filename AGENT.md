@@ -40,6 +40,9 @@ manalab/
 └── js/
     ├── 1-config.js       # Constantes, probabilités, coûts, timers, MODE ('PEDAGO'|'COMMERCIAL')
     ├── 2-data.js         # Espèces, SVG (repli), synergies, biomes
+    ├── 2-biomes.js       # BIOMES (Lagon/Forêt/Plaine : boss, germe, compétence), SKILLS, ENDINGS
+    ├── 2-data-biomes.js  # SVG des 12 espèces Forêt/Plaine (EXTRA_SPECIES_ART) + SVG des 3 boss (getBossSVG)
+    ├── 2-exercises-plus.js # Exercices proba (extra), stats, proportionnalité (KINDS)
     ├── 2-art.js          # Art.species/egg/guardian/tiki : images WebP (img/…) + repli SVG automatique
     ├── 2-exercises.js    # Générateurs d'exercices (niveau de classe, catégories)
     ├── 2-tips.js         # Textes d'aide ❓ et liste des succès
@@ -47,6 +50,7 @@ manalab/
     ├── 4-utils.js        # RNG pondéré, formatage nombres/durées, Web Audio synthétique
     ├── 5-engine.js       # Cœur logique PUR (ProbaEngine, GameEngine, tick) — ZÉRO DOM
     ├── 5-engine-progress.js # Paliers, mission, succès, bilan (Object.assign(GameEngine, …))
+    ├── 5-engine-biomes.js # Biomes, boss, germes, volcan final, fins A/B/C (ZÉRO DOM)
     ├── 6-bridge.js       # EffortBridge : pont unique Exercices <-> futures Pubs/Gemmes
     ├── 7-fx.js           # Canvas 60 FPS (bulles, confettis, textes flottants)
     ├── 8-ui.js           # Noyau UI (objet UI, HUD, dirty flags, toasts)
@@ -54,6 +58,8 @@ manalab/
     ├── 8-ui-modals.js    # Modales (quiz, éclosion, fusion, Gardien…)
     ├── 8-ui-progress.js  # Onglets verrouillés, mission, aides ❓, code enseignant
     ├── 8-ui-settings.js  # Réglages, export/import, panneau enseignant, bilan, succès
+    ├── 8-ui-biome.js     # Onglet Expédition, puces de zone, combats de boss (openBossModal)
+    ├── 8-ui-ending.js    # Plantation des germes, choix B, épilogue, fin cachée C
     ├── 8-ui-events.js    # Événements tactiles (délégation)
     └── 9-main.js         # Point d'entrée, câblage Engine<->UI/FX, boucles tick & RAF
 ```
@@ -145,8 +151,8 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 
 ## Carte de l'île (écran principal)
 - `js/2-map-art.js` (illustration SVG, coordonnées des lieux) et `js/8-ui-map.js` (lieux, navigation, pastilles, pulsation de la mission). Le jeu s'ouvre toujours sur la carte (`UI.switchTab('map')`).
-- Lieux : Labo (incubateur, exercices, fusion, ManaDex, journal), Lagon (enclos), Volcan (Gardien), Forêt et Plaine = « Bientôt ». `UI.PLACE_OF` associe chaque onglet à un lieu ; le CSS n'affiche dans la barre que les onglets du lieu courant (`data-place` sur `<html>` et sur les boutons).
-- Nouveau biome = passer son lieu de `soon` à `open` dans `UI.placeInfo`, ajouter ses onglets/sections et `PLACE_OF`.
+- Lieux : Labo (incubateur, exercices, fusion, ManaDex, journal), Lagon / Forêt / Plaine (onglet Expédition + enclos), Volcan (hub de la Pierre : épreuves, Gardien Alpha, fins). Forêt et Plaine s'ouvrent après le boss du biome précédent ; le Volcan après les 3 germes. `UI.PLACE_OF` associe chaque onglet à un lieu ; le CSS n'affiche dans la barre que les onglets du lieu courant (`data-place` sur `<html>` et sur les boutons).
+- Nouveau biome = l'ajouter dans `BIOMES`/`BIOME_ORDER` (`js/2-biomes.js`), ses espèces avec `biome:'id'` dans `js/2-data*.js`, ses paramètres dans `CONFIG` (`BIOME_EGG_COST`, `BOSS_REQ`, `BOSS_QUIZ_SEC`, `BOSS_REWARD`), et son lieu dans `UI.placeInfo`.
 
 ## Guide de Tiki, quête & aide
 - Scénario : `js/2-guide.js` (`GUIDE_STEPS`, par chapitres). Moteur : `js/8-ui-guide.js` (`Guide` : projecteur non bloquant + dialogues plein écran). Quête « Vers la météorite », bouton 💡 Aide, glossaire : `js/8-ui-help.js`.
@@ -159,3 +165,10 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 - Jauges de maîtrise et bilan de séance : `js/8-ui-help.js` (`masteryHtml`, `openSessionModal`, base de séance prise au démarrage).
 - État : `state.meteor { trials, done }`, `state.stats.collects` (migration : valeurs vides sûres).
 - Images 3D : sprites WebP transparents dans `img/creatures|oeufs|gardien|tiki/`. **Toujours afficher via `Art.*`** (jamais `getSpeciesSVG` direct dans l'UI) ; nouvelle image = fichier + entrée dans `Art.IMAGES` + `sw.js` FILES + bump `CACHE_NAME`/`CONFIG.BUILD`. Chromatique = filtre/anneau CSS (`.art-wrap.chroma`). Brief graphique : `docs/monstres/brief_ia_images.md`.
+
+## Biomes, boss et fins (build 17)
+- Progression : Lagon → boss Tohorā (germe de corail) → Forêt (probabilités) → boss Tumu Ora → Plaine (statistiques, proportionnalité) → boss Tōrea → Volcan (3 épreuves, Gardien Alpha final, décodage, plantation = fin A, choix garder/rendre = fin B, fin cachée C = ManaDex complet des 23 espèces après la fin principale, ou mode enseignant).
+- Données : `js/2-biomes.js` (textes/ids), `CONFIG` (coûts, conditions, récompenses). Moteur : `js/5-engine-biomes.js` (`canChallengeBoss`, `grantBossVictory`, `volcanoOpen`, `plantGerms`, `chooseEnding`, `completeSecret`…). UI : `js/8-ui-biome.js`, `js/8-ui-ending.js`, `js/8-ui-meteor.js` (hub du Volcan).
+- État : `state.biome`, `state.bosses {lagoon,forest,plain}`, `state.biomeStart`, `state.ending {planted,choice,secret}` ; migration dans `Storage.migrate` (ancienne victoire du Gardien = boss du Lagon).
+- Chaque espèce porte `biome` ; les œufs sont produits pour la zone choisie (`state.biome`), le focus d'exercices (`BIOME_FOCUS_CHANCE`) suit la compétence du biome.
+- Simulateur d'économie : `node tools/sim.js 200 3` (repères : boss Lagon ≈ 55 min, Forêt ≈ 85, Plaine ≈ 115, puis Volcan ≈ 15 min).
