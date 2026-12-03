@@ -72,7 +72,7 @@ Object.assign(UI, {
 
   // --- Fiche d'un boss (biome ou « final ») ---
   _bossInfo(id) {
-    if (id === 'final') return { name: ENDINGS.finalBoss.name, short: ENDINGS.finalBoss.short, art: Art.guardian(), icon: '👑', label: 'BOSS FINAL',
+    if (id === 'final') return { name: ENDINGS.finalBoss.name, short: ENDINGS.finalBoss.short, art: Art.guardian(), calmArt: Art.guardian(true), sceneArt: Art.scene('gardien_alpha_scene'), icon: '👑', label: 'BOSS FINAL',
       sec: CONFIG.BOSS_QUIZ_SEC.final, done: state.guardianDefeated,
       desc: 'Le Gardien Alpha protège la Pierre. Il veut s’assurer que tu maîtrises toutes les compétences : calcul, pourcentages, probabilités, statistiques et proportionnalité.' };
     const b = BIOMES[id];
@@ -86,6 +86,7 @@ Object.assign(UI, {
     this.openModal(`
       <div style="text-align:center;">
         <span class="biome-pill" style="border-color:#facc15;color:#fef08a;">${info.label}</span>
+        ${info.sceneArt || ''}
         <h2 style="margin:8px 0 4px;">${info.icon} ${info.name}</h2>
         <div style="width:150px;height:125px;margin:6px auto;">${info.art}</div>
         <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;">${info.desc}<br>
@@ -170,7 +171,7 @@ Object.assign(UI, {
       <div style="text-align:center;">
         <span class="chromatic-badge" style="font-size:0.82rem;padding:4px 12px;">🏆 VICTOIRE</span>
         <h2 style="margin:12px 0 8px;color:#fef08a;">${info.name} apaisé !</h2>
-        <div style="width:130px;height:110px;margin:0 auto;">${info.art}</div>
+        <div style="width:130px;height:110px;margin:0 auto;">${info.calmArt || info.art}</div>
         ${germ ? `<div class="boss-germ-big">${germ.icon}<strong>${germ.name}</strong></div>` : ''}
         <div style="padding:10px;border-radius:var(--radius-sm);background:rgba(250,204,21,0.14);border:1px solid rgba(250,204,21,0.4);margin:12px 0;font-weight:700;color:#fef08a;">
           Récompense : +${Utils.formatNum(r.shards)} Éclats ✦ et +${r.prismatic} Mana Prismatique ★</div>

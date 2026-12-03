@@ -143,7 +143,7 @@ const Guide = {
       l.innerHTML = `
         <div class="guide-hole"></div>
         <div class="guide-bubble">
-          <span class="tiki" data-mood="happy">${Art.tiki()}</span>
+          <span class="tiki" data-mood="point">${Art.tiki('point')}</span>
           <div class="guide-msg"><p>${text}</p>
             <div class="guide-btns">${showOk ? '<button class="btn btn-sm btn-primary" data-guide="next">OK</button>' : ''}
               <button class="guide-skip" data-guide="skip">Passer le guide</button></div>

@@ -85,7 +85,7 @@ const Mascot = {
       else this.say(this._withName(this._pick(this.PHRASES.win)), 'celebrate', 2200);
       Vivarium.celebrate();
     } else if (kind === 'fail') {
-      this.say(this._pick(this.PHRASES.fail), 'think', 4200);
+      this.say(this._pick(this.PHRASES.fail), 'sad', 4200);
     } else if (kind === 'collect') {
       this.say(this._pick(this.PHRASES.collect), 'celebrate');
       Vivarium.celebrate();
