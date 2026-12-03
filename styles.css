@@ -74,7 +74,7 @@ html, body {
   z-index: 10;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 14px 14px 48px;
+  padding: 14px 14px calc(96px + env(safe-area-inset-bottom));
 }
 
 /* ========================================================================
@@ -221,37 +221,56 @@ html, body {
 /* ========================================================================
    NAVIGATION PAR ONGLETS
    ======================================================================== */
+/* Barre fixe en bas : 5 entrées, bouton central (Exercices) surélevé */
 .nav-bar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 600;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
-  align-items: center;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(4, 20, 31, 0.9), rgba(2, 10, 18, 0.98));
+  border-top: 1px solid var(--glass-border);
+  backdrop-filter: blur(10px);
 }
 
 .nav-tab {
   position: relative;
-  flex: 1 1 110px;
-  padding: 11px 12px;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 56px;
+  padding: 6px 2px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--text-muted);
   font-weight: 700;
-  font-size: 0.88rem;
+  font-size: 0.72rem;
   cursor: pointer;
   transition: all 0.2s ease;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  backdrop-filter: blur(8px);
+  gap: 2px;
 }
+.nav-ic { font-size: 1.45rem; line-height: 1; }
+.nav-lbl { white-space: nowrap; }
+/* Bouton central : plus grand, légèrement surélevé */
+.nav-tab.nav-main {
+  flex: 1.25 1 0;
+  min-height: 68px;
+  margin-top: -14px;
+  background: linear-gradient(180deg, rgba(251, 191, 36, 0.25), rgba(180, 83, 9, 0.35));
+  border-color: rgba(251, 191, 36, 0.7);
+  color: #fef3c7;
+  box-shadow: 0 -2px 14px rgba(251, 191, 36, 0.25);
+}
+.nav-tab.nav-main .nav-ic { font-size: 1.8rem; }
 
 .nav-tab:hover {
   color: #fff;
-  border-color: var(--glass-border-hover);
-  transform: translateY(-1px);
 }
 
 .nav-tab.active {
@@ -1032,7 +1051,7 @@ html, body {
 
 .toast-stack {
   position: fixed;
-  bottom: 16px;
+  bottom: calc(88px + env(safe-area-inset-bottom));
   right: 16px;
   z-index: 950;
   display: flex;
@@ -1099,12 +1118,11 @@ html, body {
 
 /* Responsive Mobile */
 @media (max-width: 640px) {
-  .app-shell { padding: 10px 10px 44px; }
+  .app-shell { padding: 10px 10px calc(92px + env(safe-area-inset-bottom)); }
   .enclosure-slots { grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .slot-box { min-height: 104px; padding: 6px 4px; }
   .creature-svg-sm { width: 44px; height: 44px; }
   .quiz-choices { grid-template-columns: 1fr; }
-  .nav-tab { flex: 1 1 44%; padding: 9px 8px; font-size: 0.82rem; }
 }
 
 /* ========================================================================
@@ -1114,7 +1132,7 @@ html, body {
   opacity: 0.5;
   filter: grayscale(0.6);
 }
-.nav-tab.locked > span:first-child::before { content: '🔒 '; }
+.nav-tab.locked .nav-ic::after { content: '🔒'; font-size: 0.7rem; margin-left: -4px; }
 
 .nav-tab.pulse {
   border-color: var(--accent-amber);
@@ -1157,7 +1175,6 @@ html, body {
   .stat-label { font-size: 0.64rem; }
   .stat-value { font-size: 1rem; }
   .hud-hint { display: none; }
-  .nav-bar { gap: 6px; margin-bottom: 12px; }
 }
 
 /* Bouton d'aide ❓ */
@@ -1215,7 +1232,7 @@ html, body {
   content: '👆';
   position: absolute;
   right: 6px;
-  bottom: -14px;
+  top: -20px;
   font-size: 1.1rem;
   animation: fingerBob 1s ease-in-out infinite;
   pointer-events: none;
@@ -1414,19 +1431,23 @@ html.high-contrast {
 /* ==========================================================================
    Carte de l'île & navigation par lieu
    ========================================================================== */
-html[data-place="map"] .nav-bar { display: none; }
-html[data-place="lab"] .nav-tab:not([data-place~="lab"]),
-html[data-place="lagoon"] .nav-tab:not([data-place~="lagoon"]),
-html[data-place="forest"] .nav-tab:not([data-place~="forest"]),
-html[data-place="plain"] .nav-tab:not([data-place~="plain"]) { display: none; }
-html[data-place="lagoon"] .nav-map, html[data-place="forest"] .nav-map, html[data-place="plain"] .nav-map { flex-basis: auto; }
-.nav-map { border-color: rgba(251, 191, 36, 0.6); color: #fde68a; }
+/* Le bouton Journal de l'en-tête porte sa pastille */
+#btn-journal { position: relative; }
+.place-switch { display: flex; gap: 8px; margin-bottom: 12px; }
+.place-switch[hidden] { display: none; }
+.place-tab {
+  flex: 1; min-height: 44px; border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border); background: var(--glass-bg);
+  color: var(--text-muted); font-weight: 700; font-size: 0.88rem; cursor: pointer;
+}
+.place-tab.active { background: linear-gradient(135deg, rgba(46, 242, 224, 0.22), rgba(14, 116, 144, 0.35)); border-color: var(--accent-cyan); color: #fff; }
+.place-tab.pulse { border-color: var(--accent-amber); animation: tabPulse 1.4s ease-in-out infinite; }
 /* Sur la carte, l'en-tête reste léger : Éclats et Mana seulement */
 html[data-place="map"] .brand { display: none; }
 html[data-place="map"] #chip-streak, html[data-place="map"] #chip-dex, html[data-place="map"] .brand-sub { display: none !important; }
 
 .map-panel { padding: 8px; }
-.map-wrap { position: relative; margin: 0 auto; width: min(100%, calc((100vh - 330px) * 0.6923)); width: min(100%, calc((100dvh - 330px) * 0.6923)); aspect-ratio: 360 / 520; border-radius: var(--radius-md); overflow: hidden; }
+.map-wrap { position: relative; margin: 0 auto; width: min(100%, calc((100vh - 400px) * 0.6923)); width: min(100%, calc((100dvh - 400px) * 0.6923)); aspect-ratio: 360 / 520; border-radius: var(--radius-md); overflow: hidden; }
 .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .map-spot {
   position: absolute; transform: translate(-50%, -50%);
@@ -1490,7 +1511,7 @@ html[data-place="map"] #chip-streak, html[data-place="map"] #chip-dex, html[data
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
   max-width: 520px; margin: 0 auto;
 }
-.guide-bubble.bottom { top: auto; bottom: calc(10px + env(safe-area-inset-bottom)); }
+.guide-bubble.bottom { top: auto; bottom: calc(86px + env(safe-area-inset-bottom)); }
 .guide-msg p { font-size: 0.95rem; font-weight: 700; line-height: 1.35; }
 .guide-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
 html.guide-on .mission-bubble { display: none !important; }
@@ -1633,3 +1654,5 @@ html.guide-on .mission-bubble { display: none !important; }
 .cross-name small { color: var(--text-muted); font-weight: 600; }
 .cross-plus { font-size: 1.2rem; font-weight: 800; color: var(--accent-cyan); }
 .cross-parent.mystery svg, .cross-parent.mystery .art-img { filter: brightness(0.15) contrast(1.4); }
+
+@media (prefers-reduced-motion: reduce) { .nav-tab, .nav-tab.pulse { transition: none; animation: none; } }

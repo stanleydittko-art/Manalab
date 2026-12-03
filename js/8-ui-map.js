@@ -115,13 +115,18 @@ Object.assign(UI, {
   pulseMissionTarget(mission) {
     document.querySelectorAll('.pulse').forEach(b => b.classList.remove('pulse'));
     const place = this.placeOfTab(mission.tab), base = mission.tab.split(':')[0];
+    const navBtn = document.querySelector(`.nav-tab[data-tab="${base}"]`);
+    const onSub = this.activeTab === 'enclosures' || this.activeTab === 'biome';
     let target = null;
-    if (this.activeTab === 'map') {
+    if (navBtn) {
+      // Onglet de la barre du bas (Œufs, Exercices, Fusion, ManaDex, Carte)
+      if (base !== this.activeTab) target = navBtn;
+    } else if (this.activeTab === 'map') {
       target = document.querySelector(`.map-spot[data-place="${place}"]`);
-    } else if (place !== this.currentPlace()) {
+    } else if (!onSub || (base === 'biome' && place !== this.currentPlace())) {
       target = document.querySelector('.nav-tab[data-tab="map"]');
     } else if (base !== this.activeTab) {
-      target = document.querySelector(`.nav-tab[data-tab="${base}"]`);
+      target = document.querySelector(`.place-tab[data-target="${base}"]`);
     }
     if (target) target.classList.add('pulse');
   }

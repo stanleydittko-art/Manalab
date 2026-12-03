@@ -41,9 +41,10 @@
           </div>
         </div>
         <div class="hud-actions">
-          <button id="btn-sound" class="btn btn-sm btn-ghost" title="Activer/Couper le son">🔊 Son : ON</button>
+          <button id="btn-journal" class="btn btn-sm btn-ghost" title="Journal de Rata et Hina" aria-label="Journal">📖<span id="badge-journal" class="tab-badge ready" style="display:none;">1</span></button>
+          <button id="btn-sound" class="btn btn-sm btn-ghost" title="Activer/Couper le son">🔊 ON</button>
           <button id="btn-help" class="btn btn-sm btn-ghost" title="Aide de Tiki">💡 Aide</button>
-          <button id="btn-settings" class="btn btn-sm btn-ghost" title="Réglages">⚙️ Réglages</button>
+          <button id="btn-settings" class="btn btn-sm btn-ghost" title="Réglages" aria-label="Réglages">⚙️</button>
         </div>
       </div>
 
@@ -86,30 +87,24 @@
     <!-- ======================================================================
          NAVIGATION PAR ONGLETS
          ====================================================================== -->
-    <nav class="nav-bar" role="tablist">
-      <button class="nav-tab nav-map" data-tab="map" data-place="lab lagoon forest plain">
-        <span>🗺️ Carte</span>
+    <!-- Barre de navigation fixe en bas (identique partout, à portée du pouce) -->
+    <nav class="nav-bar" role="tablist" aria-label="Navigation principale">
+      <button class="nav-tab nav-map" data-tab="map">
+        <span class="nav-ic" aria-hidden="true">🗺️</span><span class="nav-lbl">Carte</span>
       </button>
-      <button class="nav-tab" data-tab="biome" data-place="lagoon forest plain">
-        <span>🧭 Expédition</span>
-      </button>
-      <button class="nav-tab" data-tab="incubator" data-place="lab">
-        <span>🥚 Incubateur</span>
+      <button class="nav-tab" data-tab="incubator">
+        <span class="nav-ic" aria-hidden="true">🥚</span><span class="nav-lbl">Œufs</span>
         <span id="badge-incubator" class="tab-badge ready" style="display:none;">1</span>
       </button>
-      <button class="nav-tab" data-tab="exercises" data-place="lab">
-        <span>⚡ Exercices</span>
+      <button class="nav-tab nav-main" data-tab="exercises">
+        <span class="nav-ic" aria-hidden="true">⚡</span><span class="nav-lbl">Exercices</span>
       </button>
-      <button class="nav-tab" data-tab="fusion" data-place="lab">
-        <span>🧬 Fusion</span>
+      <button class="nav-tab" data-tab="fusion">
+        <span class="nav-ic" aria-hidden="true">🧬</span><span class="nav-lbl">Fusion</span>
         <span id="badge-fusion" class="tab-badge ready" style="display:none;">!</span>
       </button>
-      <button class="nav-tab" data-tab="manadex" data-place="lab">
-        <span>📘 ManaDex</span>
-      </button>
-      <button class="nav-tab" data-tab="journal" data-place="lab">
-        <span>📖 Journal</span>
-        <span id="badge-journal" class="tab-badge ready" style="display:none;">1</span>
+      <button class="nav-tab" data-tab="manadex">
+        <span class="nav-ic" aria-hidden="true">📘</span><span class="nav-lbl">ManaDex</span>
       </button>
     </nav>
 
@@ -117,6 +112,11 @@
          CONTENU DES ONGLETS
          ====================================================================== -->
     <main>
+      <!-- Sélecteur Enclos / Expédition (visible seulement dans ces deux écrans) -->
+      <div id="place-switch" class="place-switch" hidden>
+        <button class="place-tab" data-action="go-tab" data-target="enclosures">🏝️ Enclos</button>
+        <button class="place-tab" data-action="go-tab" data-target="biome">🧭 Expédition</button>
+      </div>
       <section id="tab-map" class="tab-section active"></section>
       <section id="tab-enclosures" class="tab-section"></section>
       <section id="tab-biome" class="tab-section"></section>

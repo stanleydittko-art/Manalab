@@ -7,8 +7,15 @@ Object.assign(UI, {
   switchTab(tabName) {
     this.activeTab = tabName;
     this.applyPlace(tabName);
+    // Enclos et Expédition sont des écrans de la carte : le bouton Carte reste allumé
+    const sub = tabName === 'enclosures' || tabName === 'biome';
+    const navTab = sub ? 'map' : tabName;
     document.querySelectorAll('.nav-tab[data-tab]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.tab === tabName);
+      btn.classList.toggle('active', btn.dataset.tab === navTab);
+    });
+    document.getElementById('place-switch').hidden = !sub;
+    document.querySelectorAll('.place-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.target === tabName);
     });
     document.querySelectorAll('.tab-section').forEach(sec => {
       sec.classList.toggle('active', sec.id === `tab-${tabName}`);
@@ -26,6 +33,11 @@ Object.assign(UI, {
       this.markDirty(['hud']);
       this.renderDirty();
       Storage.save();
+    });
+
+    document.getElementById('btn-journal').addEventListener('click', () => {
+      AudioFX.play('click');
+      this.goToTab('journal');
     });
 
     document.getElementById('btn-help').addEventListener('click', () => {
@@ -76,6 +88,11 @@ Object.assign(UI, {
         case 'boss-fight':
           AudioFX.play('click');
           this.openBossModal(el.dataset.boss);
+          break;
+
+        case 'go-tab':
+          AudioFX.play('click');
+          this.goToTab(el.dataset.target);
           break;
 
         case 'goto-tab':

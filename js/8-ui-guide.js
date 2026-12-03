@@ -70,10 +70,13 @@ const Guide = {
   resolve(aim) {
     const want = aim.tab;
     if (UI.activeTab === want) return { el: aim.sel ? document.querySelector(aim.sel) : null, route: false };
-    const place = UI.PLACE_OF[want];
+    const navBtn = document.querySelector(`.nav-tab[data-tab="${want}"]`);
+    if (navBtn) return { el: navBtn, route: true }; // barre du bas
+    const place = UI.placeOfTab(want);
     if (UI.activeTab === 'map') return { el: document.querySelector(`.map-spot[data-place="${place}"]`), route: true };
-    if (UI.currentPlace() !== place) return { el: document.querySelector('.nav-tab[data-tab="map"]'), route: true };
-    return { el: document.querySelector(`.nav-tab[data-tab="${want}"]`), route: true };
+    const onSub = UI.activeTab === 'enclosures' || UI.activeTab === 'biome';
+    if (!onSub || (want === 'biome' && UI.currentPlace() !== place)) return { el: document.querySelector('.nav-tab[data-tab="map"]'), route: true };
+    return { el: document.querySelector(`.place-tab[data-target="${want}"]`), route: true };
   },
 
   layer() {

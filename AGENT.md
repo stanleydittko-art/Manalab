@@ -154,7 +154,7 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 
 ## Carte de l'île (écran principal)
 - `js/2-map-art.js` (illustration SVG, coordonnées des lieux) et `js/8-ui-map.js` (lieux, navigation, pastilles, pulsation de la mission). Le jeu s'ouvre toujours sur la carte (`UI.switchTab('map')`).
-- Lieux : Labo (incubateur, exercices, fusion, ManaDex, journal), Lagon / Forêt / Plaine (onglet Expédition + enclos), Volcan (hub de la Pierre : épreuves, Gardien Alpha, fins). Forêt et Plaine s'ouvrent après le boss du biome précédent ; le Volcan après les 3 germes. `UI.PLACE_OF` associe chaque onglet à un lieu ; le CSS n'affiche dans la barre que les onglets du lieu courant (`data-place` sur `<html>` et sur les boutons).
+- Lieux : Labo (incubateur, exercices, fusion, ManaDex, journal), Lagon / Forêt / Plaine (onglet Expédition + enclos), Volcan (hub de la Pierre : épreuves, Gardien Alpha, fins). Forêt et Plaine s'ouvrent après le boss du biome précédent ; le Volcan après les 3 germes. `UI.PLACE_OF` associe chaque onglet à un lieu (`data-place` sur `<html>`). **Navigation (build 22) :** barre fixe en bas, identique partout : 🗺️ Carte · 🥚 Œufs · ⚡ Exercices (centre, surélevé) · 🧬 Fusion · 📘 ManaDex. Le Journal est un bouton de l'en-tête ; Enclos et Expédition (écrans de la carte) se choisissent via le sélecteur `#place-switch` (`.place-tab`, action `go-tab`), le bouton Carte restant allumé. Le contenu a une marge basse pour la barre (`safe-area`).
 - Nouveau biome = l'ajouter dans `BIOMES`/`BIOME_ORDER` (`js/2-biomes.js`), ses espèces avec `biome:'id'` dans `js/2-data*.js`, ses paramètres dans `CONFIG` (`BIOME_EGG_COST`, `BOSS_REQ`, `BOSS_QUIZ_SEC`, `BOSS_REWARD`), et son lieu dans `UI.placeInfo`.
 
 ## Guide de Tiki, quête & aide

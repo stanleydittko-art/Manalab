@@ -121,7 +121,7 @@ const UI = {
     document.getElementById('hud-dex-chroma').textContent = `(${GameEngine.getChromaticDiscoveredCount()} 🌈)`;
     document.getElementById('hud-pity-mini').textContent = `Chance ${state.pity}%`;
 
-    document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊 Son : ON' : '🔇 Son : OFF';
+    document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊 ON' : '🔇 OFF';
     document.getElementById('hud-victory-badge').style.display = state.ending.choice ? 'inline' : 'none';
   },
 
