@@ -12,9 +12,12 @@ const Art = {
   // Fichiers disponibles. Ajouter ici les futures images (autres humeurs de Tiki, etc.).
   IMAGES: {
     species: ['tupa_corail', 'tiare_luciole', 'moo_sables', 'tupa_lave', 'tiare_volt', 'maito_neon',
-      'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'moo_celeste', 'tupa_solaire'],
+      'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'moo_celeste', 'tupa_solaire',
+      'aito_vent', 'apetahi_aurore', 'auti_rubis', 'fei_braise', 'mape_racine', 'moa_ariki', 'omamao_ombre', 'otaha_tempete', 'puaa_herbe', 'tavake_comete', 'upe_mousse', 'vini_saphir'],
     eggs: ['oeuf', 'oeuf_surcharge', 'oeuf_fissure1', 'oeuf_fissure2', 'oeuf_coquille'],
-    scenes: ['tupa_corail', 'tiare_luciole', 'moo_sables', 'tupa_lave', 'tiare_volt', 'maito_neon', 'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'moo_celeste', 'tupa_solaire'],   // bannières 16:9 du ManaDex (<id>_scene.webp)
+    scenes: ['tupa_corail', 'tiare_luciole', 'moo_sables', 'tupa_lave', 'tiare_volt', 'maito_neon', 'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'moo_celeste', 'tupa_solaire',
+      'aito_vent', 'apetahi_aurore', 'auti_rubis', 'fei_braise', 'mape_racine', 'moa_ariki', 'omamao_ombre', 'otaha_tempete', 'puaa_herbe', 'tavake_comete', 'upe_mousse', 'vini_saphir'],   // bannières 16:9 du ManaDex (<id>_scene.webp)
+    boss: ['leviathan', 'banian', 'torea'],   // img/boss/<id>.webp (600×500) + <id>_scene.webp (bannière)
     guardian: ['gardien_alpha', 'gardien_alpha_calm', 'gardien_alpha_scene'],
     tiki: ['happy', 'celebrate', 'think', 'sad', 'point']   // tiki_<humeur>.webp ; l'humeur absente retombe sur « happy »
   },
@@ -28,6 +31,7 @@ const Art = {
     if (kind === 'species') return getSpeciesSVG(id, chromatic);
     if (kind === 'egg') return getEggSVG(id === 'oeuf_surcharge');
     if (kind === 'guardian') return getGuardianSVG();
+    if (kind === 'boss') return `<span class="art-wrap art-boss">${typeof getBossSVG === 'function' ? getBossSVG(id) : ''}</span>`;
     return Mascot.svg();
   },
 
@@ -55,14 +59,17 @@ const Art = {
 
   // Bannière ManaDex (HTML vide si la créature n'en a pas)
   scene(id) {
-    const f = this.IMAGES.scenes.includes(id) ? `img/creatures/${id}_scene.webp` : null;
+    const f = this.IMAGES.scenes.includes(id) ? `img/creatures/${id}_scene.webp`
+      : this.IMAGES.boss.includes(id) ? `img/boss/${id}_scene.webp`
+      : id === 'gardien_alpha' ? 'img/gardien/gardien_alpha_scene.webp' : null;
     return f ? `<img class="dex-scene" src="${f}" alt="" draggable="false" loading="lazy" decoding="async" onerror="this.remove()">` : '';
   },
 
   // Boss de biome (SVG) ; « final » / « guardian » = Gardien Alpha (image 3D + repli)
   boss(id) {
     if (id === 'final' || id === 'guardian') return this.guardian();
-    return `<span class="art-wrap art-boss">${typeof getBossSVG === 'function' ? getBossSVG(id) : ''}</span>`;
+    if (this.IMAGES.boss.includes(id)) return this._wrap('boss', id, `img/boss/${id}.webp`, false, id);
+    return this.vector('boss', id);
   },
 
   tikiSrc(mood) {

@@ -152,9 +152,12 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   // --- Images 3D (Art) : fichiers présents, en cache hors-ligne, repli SVG ---
   const A = T.Art, artFiles = [];
   T.SPECIES_LIST.filter(d => d.biome === 'lagoon').forEach(d => check(`Art : image pour ${d.id}`, A.IMAGES.species.includes(d.id), 'espèce du Lagon sans image'));
-  T.SPECIES_LIST.filter(d => d.biome !== 'lagoon').forEach(d => check(`Art : SVG de repli pour ${d.id}`, A.species(d.id, false).includes('<svg') && A.species(d.id, false).length > 400, 'SVG manquant'));
+  T.SPECIES_LIST.filter(d => d.biome !== 'lagoon').forEach(d => check(`Art : image pour ${d.id}`, A.IMAGES.species.includes(d.id) && A.IMAGES.scenes.includes(d.id), 'espèce sans image/bannière'));
+  T.SPECIES_LIST.filter(d => d.biome !== 'lagoon').forEach(d => check(`Art : SVG de repli pour ${d.id}`, A.vector('species', d.id, false).includes('<svg') && A.vector('species', d.id, false).length > 400, 'SVG manquant'));
   A.IMAGES.species.forEach(id => artFiles.push(`img/creatures/${id}.webp`));
   A.IMAGES.eggs.forEach(id => artFiles.push(`img/oeufs/${id}.webp`));
+  A.IMAGES.scenes.forEach(id => artFiles.push(`img/creatures/${id}_scene.webp`));
+  A.IMAGES.boss.forEach(id => artFiles.push(`img/boss/${id}.webp`, `img/boss/${id}_scene.webp`));
   A.IMAGES.guardian.forEach(id => artFiles.push(`img/gardien/${id}.webp`));
   A.IMAGES.tiki.forEach(m => artFiles.push(`img/tiki/tiki_${m}.webp`));
   for (const f of artFiles) {
@@ -162,7 +165,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
     check(`Art : sw.js met ${f} en cache`, cacheList.includes(f));
   }
   check('Art : une créature = <img> ; chromatique = classe chroma', A.species('moo_sables', false).includes('<img') && A.species('moo_sables', true).includes('chroma'));
-  check('Art : repli SVG pour chaque type', ['species', 'egg', 'guardian', 'tiki'].every(k => A.vector(k, k === 'species' ? 'tupa_lave' : 'oeuf', false).includes('<svg')));
+  check('Art : repli SVG pour chaque type', ['species', 'egg', 'guardian', 'tiki', 'boss'].every(k => A.vector(k, k === 'species' ? 'tupa_lave' : k === 'boss' ? 'banian' : 'oeuf', false).includes('<svg')));
   check('Art : humeur Tiki inconnue → image happy', A.tikiSrc('inconnue').endsWith('tiki_happy.webp'));
 }
 

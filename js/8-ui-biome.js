@@ -72,11 +72,11 @@ Object.assign(UI, {
 
   // --- Fiche d'un boss (biome ou « final ») ---
   _bossInfo(id) {
-    if (id === 'final') return { name: ENDINGS.finalBoss.name, short: ENDINGS.finalBoss.short, art: Art.guardian(), calmArt: Art.guardian(true), sceneArt: Art.scene('gardien_alpha_scene'), icon: '👑', label: 'BOSS FINAL',
+    if (id === 'final') return { name: ENDINGS.finalBoss.name, short: ENDINGS.finalBoss.short, art: Art.guardian(), calmArt: Art.guardian(true), sceneArt: Art.scene('gardien_alpha'), icon: '👑', label: 'BOSS FINAL',
       sec: CONFIG.BOSS_QUIZ_SEC.final, done: state.guardianDefeated,
       desc: 'Le Gardien Alpha protège la Pierre. Il veut s’assurer que tu maîtrises toutes les compétences : calcul, pourcentages, probabilités, statistiques et proportionnalité.' };
     const b = BIOMES[id];
-    return { name: b.boss.name, short: b.boss.short, art: Art.boss(b.boss.id), icon: b.icon, label: `BOSS DU BIOME ${b.order}`,
+    return { name: b.boss.name, short: b.boss.short, art: Art.boss(b.boss.id), sceneArt: Art.scene(b.boss.id), icon: b.icon, label: `BOSS DU BIOME ${b.order}`,
       sec: CONFIG.BOSS_QUIZ_SEC[id], done: !!state.bosses[id], desc: b.boss.desc };
   },
 
