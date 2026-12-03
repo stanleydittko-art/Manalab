@@ -174,7 +174,7 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 - Données : `js/2-biomes.js` (textes/ids), `CONFIG` (coûts, conditions, récompenses). Moteur : `js/5-engine-biomes.js` (`canChallengeBoss`, `grantBossVictory`, `volcanoOpen`, `plantGerms`, `chooseEnding`, `completeSecret`…). UI : `js/8-ui-biome.js`, `js/8-ui-ending.js`, `js/8-ui-meteor.js` (hub du Volcan).
 - État : `state.biome`, `state.bosses {lagoon,forest,plain}`, `state.biomeStart`, `state.ending {planted,choice,secret}` ; migration dans `Storage.migrate` (ancienne victoire du Gardien = boss du Lagon).
 - Chaque espèce porte `biome` ; les œufs sont produits pour la zone choisie (`state.biome`), le focus d'exercices (`BIOME_FOCUS_CHANCE`) suit la compétence du biome.
-- Simulateur d'économie : `node tools/sim.js 200 3` (repères : boss Lagon ≈ 55 min, Forêt ≈ 85, Plaine ≈ 115, puis Volcan ≈ 15 min).
+- Simulateur d'économie : `node tools/sim.js 200 3` (repères build 23 : boss Lagon ≈ 36 min, Plaine ≈ 80, puis Volcan ≈ 15 min).
 
 ## Fusions & hybrides (build 21)
 - Fusion simple : même espèce (3 sûr / 2 risqué 65 %), **type conservé** (Flore→Flore), jamais d'hybride. Épique→légendaire : règle historique (biome seul). Flore rare : aucun épique d'œuf, donc « croise-la ».

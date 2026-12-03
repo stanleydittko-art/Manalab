@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 22, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 23, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -52,9 +52,9 @@ const CONFIG = {
   // Maîtrise requise EN PLUS des Éclats (D). Clés : wins = bonnes réponses au total,
   // cat = bonnes réponses par catégorie (calcul | pourcentage | proba),
   // accuracy = % de réussite sur les dernières réponses (fenêtre LAGOON_BOSS.window)
-  ENCLOSURE_REQ: [null, { wins: 10 }, { wins: 60, cat: { pourcentage: 12 } }, { wins: 160, cat: { proba: 20, pourcentage: 20 }, accuracy: 70 }],
-  INCUBATOR_REQ: [null, { wins: 30, cat: { pourcentage: 5 } }, { wins: 110, cat: { proba: 12 }, accuracy: 70 }],
-  LAB_BOOST_REQ: [{ wins: 20 }, { wins: 70 }, { wins: 140 }, { wins: 240 }],
+  ENCLOSURE_REQ: [null, { wins: 8 }, { wins: 30, cat: { pourcentage: 8 } }, { wins: 70, cat: { proba: 10, pourcentage: 10 }, accuracy: 70 }],
+  INCUBATOR_REQ: [null, { wins: 18, cat: { pourcentage: 3 } }, { wins: 50, cat: { proba: 6 }, accuracy: 70 }],
+  LAB_BOOST_REQ: [{ wins: 10 }, { wins: 35 }, { wins: 70 }, { wins: 120 }],
   ACCURACY_MIN_ANSWERS: 10,      // réponses minimum pour évaluer un % de réussite
 
   // Éclats : coût d'un œuf et récompense des exercices
@@ -66,14 +66,14 @@ const CONFIG = {
   FIRST_HATCH_RESERVOIR: 30,
   RESERVOIR_WORTH_MIN: 20,       // à partir de là, le Lagon signale « ça vaut le coup de récolter »
   // Boss du Lagon (biome 1) : espèces du Lagon découvertes ET maîtrise sur les dernières réponses
-  LAGOON_BOSS: { species: 7, window: 20, minAccuracy: 0.7, minHard: 3, minWins: 130 },
+  LAGOON_BOSS: { species: 7, window: 20, minAccuracy: 0.7, minHard: 3, minWins: 85 },
 
   // Biomes suivants : coût d'un œuf (puits d'Éclats), maîtrise requise pour le boss
   // (compteurs « depuis l'ouverture du biome »), chance d'un exercice centré sur la compétence du biome
   BIOME_EGG_COST: { lagoon: 40, forest: 400, plain: 1500 },
   BOSS_REQ: {
-    forest: { species: 4, wins: 70, cat: { proba: 30 }, accuracy: 70 },
-    plain:  { species: 4, wins: 70, cat: { stats: 18, propor: 12 }, accuracy: 70 }
+    forest: { species: 4, wins: 50, cat: { proba: 22 }, accuracy: 70 },
+    plain:  { species: 4, wins: 50, cat: { stats: 14, propor: 10 }, accuracy: 70 }
   },
   BIOME_FOCUS_CHANCE: 0.6,
   // Récompenses : 1re victoire de chaque boss (germe) puis combat rejoué
