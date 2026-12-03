@@ -116,6 +116,10 @@ const STORY = {
     tavake_comete: 'Le tavake (phaéton) niche sur les falaises. Pour savoir combien il y en a, les scientifiques font un recensement des nids : on compte, puis on calcule une moyenne.',
     otaha_tempete: 'La frégate plane des heures sans battre des ailes en profitant des courants d’air chaud ascendants (thermiques). Son envergure dépasse 2 mètres.',
     moa_ariki: 'Aux îles Marquises et à Tahiti, les plumes rouges étaient réservées aux chefs. Choisir les coqs aux plus belles plumes, c’est de la sélection artificielle.',
+    tavake_magma: 'Dans la nature, le croisement de deux espèces proches donne parfois un hybride, comme le mulet (âne × jument). Il reçoit des gènes de ses deux parents, donc des caractères des deux.',
+    upe_comete: 'Une espèce, ce sont des individus qui peuvent se reproduire entre eux et avoir des descendants fertiles. Voilà pourquoi un oiseau et un crabe ne peuvent pas se croiser dans la vraie vie : ici, c’est le Mana qui fait le mélange !',
+    mape_volt: 'Les jardiniers pratiquent la greffe : ils associent deux plantes pour qu’un seul arbre porte les qualités des deux. Un citronnier peut ainsi porter des oranges !',
+    mape_rubis: 'Les feuilles sont vertes grâce à la chlorophylle. Quand d’autres pigments, comme les anthocyanes, dominent, elles deviennent rouges, c’est le cas à l’automne dans certains pays.',
     tupa_solaire: 'Il stocke l’énergie du soleil sous forme de Mana, un peu comme une feuille qui fait la photosynthèse.'
   }
 };

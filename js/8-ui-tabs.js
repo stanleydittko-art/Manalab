@@ -356,7 +356,8 @@ Object.assign(UI, {
           ${groups.map(g => {
             const def = g.speciesDef;
             const nextRar = CONFIG.RARITY_ORDER[CONFIG.RARITY_ORDER.indexOf(def.rarity) + 1];
-            const canSafe = g.list.length >= CONFIG.FUSION_SAFE_COUNT;
+            const blocked = this.fusionBlocked(def);
+            const canSafe = !blocked && g.list.length >= CONFIG.FUSION_SAFE_COUNT;
             return `<div class="fusion-card">
               <div style="display:flex;align-items:center;gap:12px;">
                 <div class="creature-svg-sm">${Art.species(def.id, false)}</div>
@@ -370,11 +371,12 @@ Object.assign(UI, {
                   </div>
                 </div>
               </div>
+              ${this.fusionOddsHtml(def)}
               <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
                 <button class="btn btn-primary" data-action="fuse" data-species="${def.id}" data-mode="safe" ${canSafe ? '' : 'disabled'}>
                   🛡️ Fusion Sûre : 3 doublons (100% réussite)
                 </button>
-                <button class="btn btn-purple" data-action="fuse" data-species="${def.id}" data-mode="risky">
+                <button class="btn btn-purple" data-action="fuse" data-species="${def.id}" data-mode="risky" ${blocked ? 'disabled' : ''}>
                   🎲 Fusion Risquée : 2 doublons (65% réussite / 35% perte)
                 </button>
               </div>
@@ -387,10 +389,11 @@ Object.assign(UI, {
         <div class="panel-header">
           <div>
             <div class="panel-title">🧬 Chambre de Fusion Probabiliste</div>
-            <div class="panel-desc">3 doublons = sûr. 2 doublons = risqué. ${this.tipBtn('fusion')}</div>
+            <div class="panel-desc">3 doublons = sûr. 2 doublons = risqué. Deux espèces du même type peuvent aussi se croiser. ${this.tipBtn('fusion')}</div>
           </div>
         </div>
         ${listHtml}
+        ${this.crossFusionHtml()}
       </div>
     `;
   },
@@ -413,12 +416,14 @@ Object.assign(UI, {
           <span class="rarity-pill rar-${def.rarity}">${CONFIG.RARITY_LABELS[def.rarity]}</span>
           <span class="type-pill">${def.type}</span>
           ${chroma ? '<span class="chromatic-badge">🌈 Chroma</span>' : ''}
+          ${def.fusionOnly ? '<span class="type-pill">🧪 Hybride</span>' : ''}
         </div>
+        ${def.parents ? `<div style="font-size:0.74rem;color:#facc15;">${def.parents.every(p => state.manadex[p] && state.manadex[p].discovered) ? `Parents : ${def.parents.map(p => SPECIES[p].name).join(' + ')}` : 'Parents : ??? + ???'}</div>` : ''}
         <div style="font-size:0.78rem;color:var(--accent-cyan);font-weight:700;">
           ${found ? `+${Utils.formatRate(Utils.specimenRate(def, false))} Éclats/s • Capturés : ${entry.count}` : 'Non découvert'}
         </div>
         <p style="font-size:0.76rem;color:var(--text-muted);line-height:1.35;">
-          ${found ? def.desc : 'Explore l’incubateur ou la fusion pour révéler ce spécimen.'}
+          ${found ? def.desc : (def.fusionOnly ? 'Ce spécimen ne sort pas des œufs : il naît d’un croisement de deux espèces.' : 'Explore l’incubateur ou la fusion pour révéler ce spécimen.')}
         </p>
         ${found && STORY.lore[def.id] ? `<details class="dex-lore"><summary>📖 Le savais-tu ?</summary><p>${STORY.lore[def.id]}</p></details>` : ''}
       </div>`;

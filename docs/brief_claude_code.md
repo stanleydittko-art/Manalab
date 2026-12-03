@@ -35,7 +35,7 @@ WORKFLOW AVEC UNE AUTRE IA (Antigravity)
 - Ne jamais travailler en parallèle avec l'autre outil.
 
 ÉTAT ACTUEL
-- Build 18. Jeu complet et jouable : 3 biomes, 23 espèces, 3 boss + Gardien Alpha, fins A/B/C, mode enseignant complet.
+- Build 21. Jeu complet et jouable : 3 biomes, 27 espèces (dont 4 hybrides par fusion croisée), 3 boss + Gardien Alpha, fins A/B/C, mode enseignant complet.
 - En attente (côté graphismes, hors code) : images 3D WebP des 12 espèces Forêt/Plaine et des boss (SVG de repli en place, voir docs/monstres/prompts_images_manquantes.md), humeurs de Tiki, œufs fissurés, bannières.
 - Pistes possibles : équilibrage après essais réels avec élèves, accessibilité, bilan enseignant, version commerciale (Gemmes/pubs via EffortBridge) plus tard.
 

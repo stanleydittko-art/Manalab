@@ -49,7 +49,7 @@ const TIPS = {
   },
   fusion: {
     title: '🧬 La fusion',
-    text: 'Avec 3 doublons, la fusion réussit à coup sûr (100 %). Avec 2 doublons, tu as 65 % de chances de réussir, mais 35 % de perdre une créature. À toi de décider !'
+    text: 'Avec 3 doublons, la fusion réussit à coup sûr (100 %). Avec 2 doublons, tu as 65 % de chances de réussir, mais 35 % de perdre une créature. À toi de décider ! Tu peux aussi croiser deux espèces du même type : le résultat est un hybride précis.'
   },
   manadex: {
     title: '📘 Le ManaDex',

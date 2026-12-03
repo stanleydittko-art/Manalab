@@ -40,7 +40,7 @@ const ctx = {
 ctx.window = ctx; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 const src = scripts.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__t = { CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART };', ctx);
+vm.runInContext(src + '\n;this.__t = { CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART };', ctx);
 const T = ctx.__t;
 check('Les 13+ scripts se chargent sans erreur', true);
 
@@ -152,7 +152,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   // --- Images 3D (Art) : fichiers présents, en cache hors-ligne, repli SVG ---
   const A = T.Art, artFiles = [];
   T.SPECIES_LIST.filter(d => d.biome === 'lagoon').forEach(d => check(`Art : image pour ${d.id}`, A.IMAGES.species.includes(d.id), 'espèce du Lagon sans image'));
-  T.SPECIES_LIST.filter(d => d.biome !== 'lagoon').forEach(d => check(`Art : image pour ${d.id}`, A.IMAGES.species.includes(d.id) && A.IMAGES.scenes.includes(d.id), 'espèce sans image/bannière'));
+  T.SPECIES_LIST.filter(d => d.biome !== 'lagoon' && !d.fusionOnly).forEach(d => check(`Art : image pour ${d.id}`, A.IMAGES.species.includes(d.id) && A.IMAGES.scenes.includes(d.id), 'espèce sans image/bannière'));
   T.SPECIES_LIST.filter(d => d.biome !== 'lagoon').forEach(d => check(`Art : SVG de repli pour ${d.id}`, A.vector('species', d.id, false).includes('<svg') && A.vector('species', d.id, false).length > 400, 'SVG manquant'));
   A.IMAGES.species.forEach(id => artFiles.push(`img/creatures/${id}.webp`));
   A.IMAGES.eggs.forEach(id => artFiles.push(`img/oeufs/${id}.webp`));
@@ -167,6 +167,43 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   check('Art : une créature = <img> ; chromatique = classe chroma', A.species('moo_sables', false).includes('<img') && A.species('moo_sables', true).includes('chroma'));
   check('Art : repli SVG pour chaque type', ['species', 'egg', 'guardian', 'tiki', 'boss'].every(k => A.vector(k, k === 'species' ? 'tupa_lave' : k === 'boss' ? 'banian' : 'oeuf', false).includes('<svg')));
   check('Art : humeur Tiki inconnue → image happy', A.tikiSrc('inconnue').endsWith('tiki_happy.webp'));
+}
+
+// --- Fusions : type conservé, hybrides, fusion croisée ---
+{
+  const G = T.GameEngine, st0 = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; return st; };
+  const hyb = T.SPECIES_LIST.filter(d => d.fusionOnly);
+  check('Hybrides : 4 espèces épiques fusion-only avec SVG de repli', hyb.length === 4 && hyb.every(d => d.rarity === 'epic' && T.Art.vector('species', d.id, false).length > 600));
+  check('Hybrides : parents existants, même type et même rareté que le résultat attendu', T.FUSION_RECIPES.every(r => { const A = T.SPECIES[r.a], B = T.SPECIES[r.b], H = T.SPECIES[r.result]; return A && B && H && A.type === B.type && A.type === H.type && A.rarity === B.rarity && A.rarity === 'rare' && H.fusionOnly && H.parents.includes(r.a) && H.parents.includes(r.b); }));
+  let leak = 0; for (const bio of ['lagoon', 'forest', 'plain']) for (const r of ['common', 'rare', 'epic', 'legendary']) for (let i = 0; i < 300; i++) if (T.ProbaEngine.rollSpeciesByRarity(r, bio).fusionOnly) leak++;
+  check('Hybrides : jamais obtenus par œuf', leak === 0, String(leak));
+  let typeOk = true, resHyb = false;
+  for (const d of T.SPECIES_LIST.filter(x => !x.fusionOnly && x.rarity !== 'legendary' && x.rarity !== 'epic')) { st0(); const fp = G.fusionPool(d); if (fp.pool.some(s => s.type !== d.type || s.fusionOnly)) typeOk = false; }
+  check('Fusion simple : type conservé, jamais d’hybride (commun/rare)', typeOk);
+  st0(); check('Fusion simple : Flore rare sans épique d’œuf => aucun résultat (croisement requis)', G.fusionPool(T.SPECIES.tiare_volt).pool.length === 0 && G.fusionPool(T.SPECIES.mape_racine).pool.length === 0);
+  check('Fusion simple : épique => légendaire du biome (règle historique)', G.fusionPool(T.SPECIES.honu_cristal).pool.every(s => s.rarity === 'legendary' && s.biome === 'lagoon'));
+  check('Fusion simple : chances affichées somment 100', [1, 2, 3, 4, 7].every(n => G.fusionOdds(Array.from({ length: n }, (_, i) => ({ id: i }))).reduce((a, o) => a + o.pct, 0) === 100));
+  {
+    const st = st0(); const mark = id => { st.manadex[id] = { discovered: true, chromatic: false, count: 1 }; };
+    check('Croisement : recette secrète tant que les parents sont inconnus', G.getCrossFusions().length === 0);
+    mark('tupa_lave'); mark('tavake_comete');
+    G.createSpecimen('tupa_lave', false); G.createSpecimen('tavake_comete', false);
+    let c = G.getCrossFusions();
+    check('Croisement : recette visible, risqué possible, sûr impossible avec 2 exemplaires', c.length === 1 && c[0].canRisky && !c[0].canSafe);
+    check('Croisement : exemplaires insuffisants refusés', G.executeCrossFusion('r_tavake_magma', 'safe').ok === false);
+    G.createSpecimen('tupa_lave', false);
+    check('Croisement : sûr possible avec 3 exemplaires dont 1 de chaque', G.getCrossFusions()[0].canSafe);
+    const r = G.executeCrossFusion('r_tavake_magma', 'safe');
+    const left = Object.values(st.specimens);
+    check('Croisement sûr : donne toujours l’hybride, consomme 3 exemplaires', r.ok && r.success && r.newDef.id === 'tavake_magma' && left.filter(x => x.speciesId === 'tavake_magma').length === 1 && !left.some(x => x.speciesId === 'tupa_lave' || x.speciesId === 'tavake_comete'));
+    check('Croisement : l’ordre des parents n’a pas d’importance', G.recipeOf('tavake_comete', 'tupa_lave') === G.recipeOf('tupa_lave', 'tavake_comete'));
+    check('Croisement : recette inconnue refusée', G.executeCrossFusion('nope', 'safe').ok === false);
+    const mr = Math.random; Math.random = () => 0.99;
+    st.specimens = {}; G.createSpecimen('tupa_lave', false); G.createSpecimen('tavake_comete', false);
+    const f = G.executeCrossFusion('r_tavake_magma', 'risky'); Math.random = mr;
+    check('Croisement risqué raté : un parent perdu, l’autre conservé', f.ok && !f.success && Object.values(st.specimens).filter(x => x.speciesId === 'tupa_lave' || x.speciesId === 'tavake_comete').length === 1);
+  }
+  { const st = st0(); G.unlockAll(); check('Enseignant : les 4 hybrides sont découverts', hyb.every(d => st.manadex[d.id] && st.manadex[d.id].discovered)); }
 }
 
 // --- Histoire & Journal ---
@@ -296,8 +333,8 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
 // --- Biomes : espèces, œufs, boss, exercices, migration ---
 {
   const G = T.GameEngine, BI = T.BIOMES, mk = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; return st; };
-  const forest = T.SPECIES_LIST.filter(d => d.biome === 'forest'), plain = T.SPECIES_LIST.filter(d => d.biome === 'plain'), lagoon = T.SPECIES_LIST.filter(d => d.biome === 'lagoon');
-  check('Biomes : 11 espèces Lagon, 6 Forêt, 6 Plaine, toutes avec un biome', lagoon.length === 11 && forest.length === 6 && plain.length === 6 && T.SPECIES_LIST.every(d => d.biome));
+  const forest = T.SPECIES_LIST.filter(d => d.biome === 'forest' && !d.fusionOnly), plain = T.SPECIES_LIST.filter(d => d.biome === 'plain' && !d.fusionOnly), lagoon = T.SPECIES_LIST.filter(d => d.biome === 'lagoon' && !d.fusionOnly);
+  check('Biomes : 11 espèces Lagon, 6 Forêt, 6 Plaine (œufs) + 4 hybrides, toutes avec un biome', lagoon.length === 11 && forest.length === 6 && plain.length === 6 && T.SPECIES_LIST.length === 27 && T.SPECIES_LIST.every(d => d.biome));
   check('Biomes : chaque biome a 2 communes, 2 rares, 1 épique, 1 légendaire (Forêt/Plaine)', [forest, plain].every(l => ['common', 'rare'].every(r => l.filter(d => d.rarity === r).length === 2) && l.filter(d => d.rarity === 'epic').length === 1 && l.filter(d => d.rarity === 'legendary').length === 1));
   check('Biomes : boss SVG pour chaque biome', T.BIOME_ORDER.every(id => T.getBossSVG(BI[id].boss.id).includes('<svg')) && T.Art.boss('final').includes('<img'));
   check('Biomes : un germe et un boss par biome', T.BIOME_ORDER.every(id => BI[id].germ.name && BI[id].boss.name && BI[id].cats.length > 0));

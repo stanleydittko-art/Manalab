@@ -196,6 +196,10 @@ Object.assign(UI, {
         case 'fuse':
           this.openFusionSuspenseModal(el.dataset.species, el.dataset.mode);
           break;
+
+        case 'fuse-cross':
+          this.openCrossFusionModal(el.dataset.recipe, el.dataset.mode);
+          break;
       }
       this.renderDirty();
     });

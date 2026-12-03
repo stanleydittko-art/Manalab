@@ -40,6 +40,7 @@ manalab/
 └── js/
     ├── 1-config.js       # Constantes, probabilités, coûts, timers, MODE ('PEDAGO'|'COMMERCIAL')
     ├── 2-data.js         # Espèces, SVG (repli), synergies, biomes
+    ├── 2-data-fusion.js  # 4 hybrides épiques fusion-only (HYBRID_SPECIES), recettes (FUSION_RECIPES), SVG (HYBRID_ART)
     ├── 2-biomes.js       # BIOMES (Lagon/Forêt/Plaine : boss, germe, compétence), SKILLS, ENDINGS
     ├── 2-data-biomes.js  # SVG des 12 espèces Forêt/Plaine (EXTRA_SPECIES_ART) + SVG des 3 boss (getBossSVG)
     ├── 2-exercises-plus.js # Exercices proba (extra), stats, proportionnalité (KINDS)
@@ -51,6 +52,7 @@ manalab/
     ├── 5-engine.js       # Cœur logique PUR (ProbaEngine, GameEngine, tick) — ZÉRO DOM
     ├── 5-engine-progress.js # Paliers, mission, succès, bilan (Object.assign(GameEngine, …))
     ├── 5-engine-biomes.js # Biomes, boss, germes, volcan final, fins A/B/C (ZÉRO DOM)
+    ├── 5-engine-fusion.js # Fusion : type conservé (fusionPool/fusionOdds) + fusion croisée d'hybrides (ZÉRO DOM)
     ├── 6-bridge.js       # EffortBridge : pont unique Exercices <-> futures Pubs/Gemmes
     ├── 7-fx.js           # Canvas 60 FPS (bulles, confettis, textes flottants)
     ├── 8-ui.js           # Noyau UI (objet UI, HUD, dirty flags, toasts)
@@ -58,6 +60,7 @@ manalab/
     ├── 8-ui-modals.js    # Modales (quiz, éclosion, fusion, Gardien…)
     ├── 8-ui-progress.js  # Onglets verrouillés, mission, aides ❓, code enseignant
     ├── 8-ui-settings.js  # Réglages, export/import, panneau enseignant, bilan, succès
+    ├── 8-ui-fusion.js    # Chances affichées + section « Fusion croisée » (onglet Fusion)
     ├── 8-ui-biome.js     # Onglet Expédition, puces de zone, combats de boss (openBossModal)
     ├── 8-ui-ending.js    # Plantation des germes, choix B, épilogue, fin cachée C
     ├── 8-ui-events.js    # Événements tactiles (délégation)
@@ -172,3 +175,9 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 - État : `state.biome`, `state.bosses {lagoon,forest,plain}`, `state.biomeStart`, `state.ending {planted,choice,secret}` ; migration dans `Storage.migrate` (ancienne victoire du Gardien = boss du Lagon).
 - Chaque espèce porte `biome` ; les œufs sont produits pour la zone choisie (`state.biome`), le focus d'exercices (`BIOME_FOCUS_CHANCE`) suit la compétence du biome.
 - Simulateur d'économie : `node tools/sim.js 200 3` (repères : boss Lagon ≈ 55 min, Forêt ≈ 85, Plaine ≈ 115, puis Volcan ≈ 15 min).
+
+## Fusions & hybrides (build 21)
+- Fusion simple : même espèce (3 sûr / 2 risqué 65 %), **type conservé** (Flore→Flore), jamais d'hybride. Épique→légendaire : règle historique (biome seul). Flore rare : aucun épique d'œuf, donc « croise-la ».
+- Fusion croisée : 2 espèces d'une recette `FUSION_RECIPES` (même type, deux rares) → toujours le même hybride. Sûr = 3 exemplaires dont 1 de chaque, risqué = 1 de chaque (65 %). Recettes visibles quand les 2 parents sont découverts.
+- Hybrides (`fusionOnly: true`, `parents: [...]`) : Tavake Magma, 'Upe Comète, Mape-Volt, Mape Rubis. Jamais dans les œufs (`rollSpeciesByRarity` les exclut). ManaDex = 27 espèces (fin C). Nouvel hybride = fiche + SVG + recette + anecdote `STORY.lore` + test.
+- Réglages : `CONFIG.FUSION_CROSS_SAFE_COUNT`, `FUSION_CROSS_RISKY_COUNT`. Images 3D des hybrides : pas encore (SVG de repli).

@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 20, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 21, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -98,6 +98,8 @@ const CONFIG = {
   FUSION_SAFE_COUNT: 3,
   FUSION_RISKY_COUNT: 2,
   FUSION_RISKY_CHANCE: 0.65,
+  FUSION_CROSS_SAFE_COUNT: 3,   // fusion croisée sûre : 3 exemplaires dont au moins 1 de chaque parent
+  FUSION_CROSS_RISKY_COUNT: 2,  // fusion croisée risquée : 1 exemplaire de chaque parent
 
   // Réservoir d'Éclats : la production remplit un réservoir plafonné, à vider avec un flash-quiz
   VIVARIUM_MAX: 12,              // créatures animées affichées dans l'enclos

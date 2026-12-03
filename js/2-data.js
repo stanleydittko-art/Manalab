@@ -333,4 +333,7 @@ const SPECIES = {
   }
 };
 
+// Hybrides fusion-only (js/2-data-fusion.js, chargé avant ce fichier)
+if (typeof HYBRID_SPECIES !== 'undefined') Object.assign(SPECIES, HYBRID_SPECIES);
+
 const SPECIES_LIST = Object.values(SPECIES);

@@ -85,8 +85,9 @@ const ProbaEngine = {
   },
 
   rollSpeciesByRarity(rarity, biome = 'lagoon') {
-    const pool = SPECIES_LIST.filter(s => s.rarity === rarity && (s.biome || 'lagoon') === biome);
-    return Utils.randomOf(pool.length ? pool : SPECIES_LIST.filter(s => s.rarity === rarity));
+    const eggs = SPECIES_LIST.filter(s => !s.fusionOnly);   // les hybrides ne sortent jamais d'un œuf
+    const pool = eggs.filter(s => s.rarity === rarity && (s.biome || 'lagoon') === biome);
+    return Utils.randomOf(pool.length ? pool : eggs.filter(s => s.rarity === rarity));
   }
 };
 
@@ -445,9 +446,9 @@ const GameEngine = {
     if (pool.length < countNeeded) return { ok: false, msg: 'Spécimens insuffisants en réserve.' };
 
     const srcDef = SPECIES[speciesId];
-    const nextIdx = CONFIG.RARITY_ORDER.indexOf(srcDef.rarity) + 1;
-    if (nextIdx >= CONFIG.RARITY_ORDER.length) return { ok: false, msg: 'Rareté maximale atteinte.' };
-    const targetRarity = CONFIG.RARITY_ORDER[nextIdx];
+    const { targetRarity, pool: outcomes } = this.fusionPool(srcDef);   // type conservé (5-engine-fusion.js)
+    if (!targetRarity) return { ok: false, msg: 'Rareté maximale atteinte.' };
+    if (!outcomes.length) return { ok: false, msg: 'Aucun résultat possible : croise-la avec une autre espèce du même type.' };
 
     const success = mode === 'safe' ? true : (Math.random() < CONFIG.FUSION_RISKY_CHANCE);
     // Privilégier la consommation des non-chromatiques en premier
@@ -459,7 +460,7 @@ const GameEngine = {
       for (const c of consumed) delete state.specimens[c.uid];
 
       const chromatic = hadChromatic || (Math.random() < ProbaEngine.getChromaticChance());
-      const newDef = ProbaEngine.rollSpeciesByRarity(targetRarity, srcDef.biome || 'lagoon');
+      const newDef = Utils.randomOf(outcomes);
       const isNewDiscovery = !state.manadex[newDef.id]?.discovered;
       const created = this.createSpecimen(newDef.id, chromatic);
       state.stats.fusionsWon++;
