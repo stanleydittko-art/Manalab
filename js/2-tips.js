@@ -7,6 +7,10 @@ const TIPS = {
     title: '🗺️ La carte',
     text: 'Touche un lieu pour y aller : le Labo pour apprendre et lancer des œufs, le Lagon pour tes créatures, le Volcan pour affronter le Gardien.'
   },
+  arena: {
+    title: '🏟️ L’Arène',
+    text: 'Tes créatures affrontent des spécimens sauvages. Chaque attaque a une chance de toucher (en %) et des dégâts : multiplie-les pour trouver la meilleure ! Victoire = Éclats, Mana et préparation du boss.'
+  },
   journal: {
     title: '📖 Le Journal',
     text: 'Il raconte l’histoire de la Pierre qui chante. De nouvelles pages se débloquent quand tu progresses.'
@@ -66,7 +70,7 @@ const TIPS = {
 };
 
 // Onglets dont l'aide s'ouvre automatiquement à la 1re visite
-const FIRST_VISIT_TIPS = ['enclosures', 'fusion', 'manadex'];
+const FIRST_VISIT_TIPS = ['enclosures', 'fusion', 'manadex', 'arena'];
 
 // Succès : { id, icon, label, test(state) }
 const ACHIEVEMENTS = [

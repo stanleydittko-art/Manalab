@@ -52,6 +52,9 @@ manalab/
     ├── 5-engine.js       # Cœur logique PUR (ProbaEngine, GameEngine, tick) — ZÉRO DOM
     ├── 5-engine-progress.js # Paliers, mission, succès, bilan (Object.assign(GameEngine, …))
     ├── 5-engine-biomes.js # Biomes, boss, germes, volcan final, fins A/B/C (ZÉRO DOM)
+    ├── 2-arena.js        # ARENA_DATA : noms d'attaques, triangle des types (textes seulement)
+    ├── 5-engine-arena.js # Arène : combats au tour par tour, récompenses (ZÉRO DOM)
+    ├── 8-ui-arena.js     # Arène : préparation, combat, résultat
     ├── 5-engine-fusion.js # Fusion : type conservé (fusionPool/fusionOdds) + fusion croisée d'hybrides (ZÉRO DOM)
     ├── 6-bridge.js       # EffortBridge : pont unique Exercices <-> futures Pubs/Gemmes
     ├── 7-fx.js           # Canvas 60 FPS (bulles, confettis, textes flottants)
@@ -181,3 +184,16 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 - Fusion croisée : 2 espèces d'une recette `FUSION_RECIPES` (même type, deux rares) → toujours le même hybride. Sûr = 3 exemplaires dont 1 de chaque, risqué = 1 de chaque (65 %). Recettes visibles quand les 2 parents sont découverts.
 - Hybrides (`fusionOnly: true`, `parents: [...]`) : Tavake Magma, 'Upe Comète, Mape-Volt, Mape Rubis. Jamais dans les œufs (`rollSpeciesByRarity` les exclut). ManaDex = 27 espèces (fin C). Nouvel hybride = fiche + SVG + recette + anecdote `STORY.lore` + test.
 - Réglages : `CONFIG.FUSION_CROSS_SAFE_COUNT`, `FUSION_CROSS_RISKY_COUNT`. Images 3D des hybrides : pas encore (SVG de repli).
+
+## Principe pédagogique : des maths appliquées (décision du propriétaire)
+- En plus des exercices chronométrés, chaque nouvelle mécanique doit faire **utiliser** les maths dans le jeu (choisir, comparer, calculer pour agir), jamais seulement répondre à un quiz plaqué. Exemples déjà en place : Arène (espérance), fusion risquée (65 %), incubateur (probabilités).
+- À venir : Marché (soldes en %, lots proportionnels), Nourriture v2 « Cuisine de Tiki » (recettes en proportionnalité, mélanges en pourcentages), énergie des créatures.
+
+## Arène des Spécimens (build 24)
+- Lieu de la carte 🏟️ + 3e bouton du sélecteur Enclos | Expédition | Arène (`UI.SUB_TABS`). Débloquée après 3 éclosions (`PROGRESSION.arena`, `state.unlocked.arena`, ouverte par `unlockAll`).
+- Données : `CONFIG.ARENA` (tous les chiffres), `ARENA_DATA` (`js/2-arena.js`). Moteur : `js/5-engine-arena.js` (`arenaStart/arenaTurn/arenaPreview…`, RNG remplaçable `_arenaRng` pour les tests). UI : `js/8-ui-arena.js` (état d'écran dans `UI._ar`, actions `data-action="arena" data-do="…"`).
+- Règles : équipe de 3 prise parmi tous les spécimens ; puissance = BASE + prod^EXP, PV = puissance × HP_MULT ; 3 attaques (Sûre 90 % ×1, Standard 70 % ×2, Risquée 30 % ×5) : espérance = chance × dégâts ; triangle de types ±25 % ; synergie d'enclos (moitié du bonus) ; critique 2e probabilité dès la Forêt ; changement de créature = un tour.
+- Pédagogie : % et dégâts sur les boutons, espérance affichée au Lagon (« 🔍 Calculer » ailleurs), ligne « Pourquoi ? » après chaque coup, moyenne/médiane/étendue des puissances, bilan final (touches observées vs attendues).
+- Économie : entrée payée en Éclats (`ENTRY_COST × BIOME_MULT`), gains à la victoire (Éclats + 1 Mana) ; `PREP_WINS`/`PREP_CAP` : les victoires comptent comme bonnes réponses pour les boss (`state.arena.prep[biome]`), plafonnées. Récompenses de combat accordées directement (le combat est lui-même l'effort) ; seule la **Concentration** facultative passe par `EffortBridge.requestAction('ARENA_BOOST', 'flash', …)`.
+- État : `state.arena { fights, wins, prep{lagoon,forest,plain} }` (migration : valeurs vides sûres). Le combat en cours n'est pas sauvegardé.
+- Équilibrage : un test simule 300 combats (équipe de 3 communs : Facile ≥ 85 %, Difficile ≤ 35 %).

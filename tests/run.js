@@ -411,5 +411,76 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Enseignant : épreuves de la Pierre accessibles sans germes', st.guardianDefeated === false && T.GameEngine.completeMeteorTrial('calcul') === true);
 }
 
+// --- Arène des Spécimens ---
+{
+  const G = T.GameEngine, A = T.CONFIG.ARENA;
+  const fresh = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; return st; };
+  let st = fresh();
+  check('Arène : verrouillée au départ, ouverte après 3 éclosions', !G.arenaOpen() && (() => { st.stats.eggsHatched = 3; G.checkUnlocks(); return G.arenaOpen() && st.unlocked.arena; })());
+  st = fresh(); G.unlockAll();
+  check('Arène : le mode enseignant l\'ouvre', G.arenaOpen() === true && ['lagoon', 'forest', 'plain'].every(b => G.arenaBiomeOpen(b)));
+  check('Arène : ancienne sauvegarde sans bloc arena chargée avec valeurs sûres', (() => { const o = T.createDefaultState(); delete o.arena; const m = T.Storage.migrate(o); return m.arena.wins === 0 && m.arena.prep.forest === 0 && m.unlocked.arena === false; })());
+  check('Arène : attaques à espérance proche, chances ≤ 100 %', Object.values(A.ATTACKS).every(a => a.hit > 0 && a.hit <= 1 && a.mult >= 1));
+  check('Arène : triangle de types (Flore > Marin > Faune > Flore)', G.arenaTypeMult('Flore', 'Marin') === 1 + A.TYPE_ADV && G.arenaTypeMult('Marin', 'Flore') === 1 - A.TYPE_ADV && G.arenaTypeMult('Faune', 'Faune') === 1);
+  const f1 = G.arenaFighter('tupa_corail', false), f2 = G.arenaFighter('tiare_luciole', false);
+  check('Arène : espérance = chance × dégâts', (() => { const i = G.arenaAttackInfo(f1, f2, 'std', {}); return Math.abs(i.expected - i.hit * i.dmg) < 1e-9 && i.dmg === Math.round(f1.power * A.ATTACKS.std.mult * G.arenaTypeMult(f1.type, f2.type)); })());
+  check('Arène : Concentration ajoute de la précision (plafonnée à 100 %)', G.arenaAttackInfo(f1, f2, 'sure', { boost: true }).hit === 1 && G.arenaAttackInfo(f1, f2, 'risky', { boost: true }).hit > A.ATTACKS.risky.hit);
+  check('Arène : statistiques moyenne / médiane / étendue', (() => { const s = G.arenaStats([{ power: 10 }, { power: 20 }, { power: 30 }, { power: 40 }]); return s.avg === 25 && s.median === 25 && s.min === 10 && s.max === 40; })());
+  check('Arène : ennemis du bon biome, nombre selon la difficulté', ['easy', 'medium', 'hard'].every(d => { const foes = G.arenaPreview('forest', d); return foes.length === A.ENEMY_COUNT[d] && foes.every(f => T.SPECIES[f.speciesId].biome === 'forest'); }));
+
+  // Combat complet avec hasard maîtrisé
+  const play = (rngVal, id) => {
+    st = fresh(); st.teacherMode = true; st.shards = 1000;
+    for (const [i, sp] of ['tupa_lave', 'tiare_volt', 'maito_neon'].entries()) st.specimens['t' + i] = { uid: 't' + i, speciesId: sp, chromatic: false, enclosureId: null };
+    G._arenaRng = () => rngVal;
+    const foes = G.arenaPreview('lagoon', 'easy');
+    const before = st.shards, f = G.arenaStart(['t0', 't1', 't2'], 'lagoon', 'easy', foes);
+    let n = 0; while (f && !f.over && n++ < 100) G.arenaTurn(f, { type: 'attack', id });
+    G._arenaRng = Math.random;
+    return { f, before, st };
+  };
+  let r = play(0.01, 'std');
+  check('Arène : l\'entrée est payée, la victoire rapporte Éclats et Mana', r.f && r.f.won === true && r.st.shards === r.before - G.arenaCost('lagoon', 'easy') + G.arenaReward('lagoon', 'easy') && r.f.result.mana === 'raw');
+  check('Arène : la victoire alimente la préparation du boss (plafonnée)', r.st.arena.wins === 1 && r.st.arena.prep.lagoon === A.PREP_WINS.easy);
+  r.st.arena.prep.lagoon = A.PREP_CAP.lagoon - 1;
+  check('Arène : plafond de préparation respecté', (() => { const rem = G.getBossRequirements('lagoon').items.find(i => i.key === 'wins').have; return rem === r.st.stats.exercisesWon + A.PREP_CAP.lagoon - 1; })());
+  r = (() => {
+    st = fresh(); st.teacherMode = true; st.shards = 1000;
+    for (let i = 0; i < 3; i++) st.specimens['t' + i] = { uid: 't' + i, speciesId: 'tupa_corail', chromatic: false, enclosureId: null };
+    const before = st.shards, f = G.arenaStart(['t0', 't1', 't2'], 'lagoon', 'easy', G.arenaPreview('lagoon', 'easy'));
+    f.team.forEach(t => { t.hp = 1; }); f.foes.forEach(x => { x.hp = 1e6; });
+    G._arenaRng = () => 0.01;
+    let n = 0; while (!f.over && n++ < 20) G.arenaTurn(f, { type: 'attack', id: 'sure' });
+    G._arenaRng = Math.random;
+    return { f, before, st };
+  })();
+  check('Arène : défaite = rien gagné, entrée perdue', r.f && r.f.won === false && r.st.shards === r.before - G.arenaCost('lagoon', 'easy') && r.st.arena.wins === 0);
+  check('Arène : bilan de touches cohérent (touches ≤ essais, espérance suit les chances)', r.f.hits <= r.f.tries && Math.abs(r.f.expHits / r.f.tries - A.ATTACKS.sure.hit) < 1e-9);
+  st = fresh(); st.shards = 5; st.teacherMode = true; st.specimens.a = { uid: 'a', speciesId: 'tupa_corail', chromatic: false, enclosureId: null };
+  check('Arène : refusée sans assez d\'Éclats', G.arenaStart(['a'], 'lagoon', 'easy', G.arenaPreview('lagoon', 'easy')) === null && st.shards === 5);
+
+  // Équilibrage : équipe de 3 communs (joueur malin) — Facile très accessible, Difficile hors de portée
+  const winRate = (ids, diff, N = 300) => {
+    let w = 0;
+    for (let k = 0; k < N; k++) {
+      st = fresh(); st.teacherMode = true; st.shards = 1e6;
+      ids.forEach((sp, i) => { st.specimens['b' + i] = { uid: 'b' + i, speciesId: sp, chromatic: false, enclosureId: null }; });
+      const f = G.arenaStart(ids.map((_, i) => 'b' + i), 'lagoon', diff, G.arenaPreview('lagoon', diff));
+      let n = 0;
+      while (!f.over && n++ < 200) {
+        const me = f.team[f.front], foe = f.foes[f.foeFront];
+        const best = ['sure', 'std', 'risky'].map(a => ({ a, i: G.arenaAttackInfo(me, foe, a, { bonus: f.bonus }) }));
+        const kill = best.filter(x => x.i.dmg >= foe.hp).sort((x, y) => y.i.hit - x.i.hit)[0];
+        G.arenaTurn(f, { type: 'attack', id: (kill || best.sort((x, y) => y.i.expected - x.i.expected)[0]).a });
+      }
+      if (f.won) w++;
+    }
+    return w / N;
+  };
+  const commons = ['tupa_corail', 'tiare_luciole', 'moo_sables'];
+  const wEasy = winRate(commons, 'easy'), wHard = winRate(commons, 'hard');
+  check('Arène : équilibrage Facile accessible, Difficile exigeant (équipe de départ)', wEasy >= 0.85 && wHard <= 0.35, `facile ${wEasy}, difficile ${wHard}`);
+}
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

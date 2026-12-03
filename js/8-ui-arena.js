@@ -1,0 +1,188 @@
+/* ==========================================================================
+   [8. UI - ARÈNE]
+   Écrans : préparation (biome, difficulté, équipe) -> combat -> résultat.
+   Aucune règle ici : tout passe par GameEngine.arena*. Le combat vit dans UI._ar.
+   ========================================================================== */
+Object.assign(UI, {
+  _ar: { view: 'prep', biome: 'lagoon', diff: 'easy', foes: null, team: [], fight: null, events: [], calc: true },
+
+  _fx(n) { return (Math.round(n * 10) / 10).toString().replace('.', ','); },
+  _hpBar(f) {
+    const pct = Math.max(0, Math.round((f.hp / f.hpMax) * 100));
+    return `<div class="progress-track arena-hp"><div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,${pct > 50 ? '#22d39c,#14b8a6' : pct > 25 ? '#facc15,#f59e0b' : '#fb7185,#e11d48'});"></div></div>
+      <small>${Math.ceil(f.hp)} / ${f.hpMax} PV</small>`;
+  },
+  _typePill(t) { return `<span class="type-pill">${ARENA_DATA.TYPE_ICON[t] || ''} ${t}</span>`; },
+  _foeCard(f, cls = '') {
+    return `<div class="arena-card foe ${cls}"><div class="arena-fig-sm">${Art.species(f.speciesId, f.chromatic)}</div>
+      <strong>${f.name}</strong>${this._typePill(f.type)}<small>Puissance ${f.power}</small></div>`;
+  },
+
+  renderArena() {
+    const c = document.getElementById('tab-arena');
+    if (!c) return;
+    const v = this._ar.view;
+    c.innerHTML = `<div class="panel arena-panel">${v === 'fight' ? this._arenaFight() : v === 'result' ? this._arenaResult() : this._arenaPrep()}</div>`;
+  },
+
+  // --- 1. Préparation ---
+  _arenaPrep() {
+    const ar = this._ar, A = CONFIG.ARENA;
+    const roster = GameEngine.arenaRoster();
+    ar.team = ar.team.filter(u => roster.some(r => r.uid === u));
+    if (ar.team.length === 0) ar.team = roster.slice(0, A.TEAM_SIZE).map(r => r.uid);
+    if (!ar.foes) ar.foes = GameEngine.arenaPreview(ar.biome, ar.diff);
+    const team = ar.team.map(u => roster.find(r => r.uid === u));
+    const sy = GameEngine.arenaSynergy(team), ts = GameEngine.arenaStats(team), fs = GameEngine.arenaStats(ar.foes);
+    const cost = GameEngine.arenaCost(ar.biome, ar.diff), can = state.shards >= cost && team.length > 0;
+
+    const biomes = BIOME_ORDER.filter(id => GameEngine.arenaBiomeOpen(id)).map(id =>
+      `<button class="place-tab ${id === ar.biome ? 'active' : ''}" data-action="arena" data-do="biome" data-id="${id}">${BIOMES[id].icon} ${BIOMES[id].short}</button>`).join('');
+    const diffs = ['easy', 'medium', 'hard'].map(d =>
+      `<button class="arena-diff ${d === ar.diff ? 'on' : ''}" data-action="arena" data-do="diff" data-id="${d}">
+        <strong>${ARENA_DATA.DIFF_LABEL[d]}</strong><small>${A.ENEMY_COUNT[d]} ennemi${A.ENEMY_COUNT[d] > 1 ? 's' : ''}</small>
+        <small>−${Utils.formatNum(GameEngine.arenaCost(ar.biome, d))} ✦ / +${Utils.formatNum(GameEngine.arenaReward(ar.biome, d))} ✦</small></button>`).join('');
+    const cards = roster.map(r => {
+      const i = ar.team.indexOf(r.uid);
+      return `<button class="arena-card pick ${i >= 0 ? 'sel' : ''}" data-action="arena" data-do="pick" data-id="${r.uid}">
+        ${i >= 0 ? `<span class="arena-order">${i + 1}</span>` : ''}<div class="arena-fig-sm">${Art.species(r.speciesId, r.chromatic)}</div>
+        <strong>${r.name}</strong>${this._typePill(r.type)}<small>Puissance ${r.power} · ${r.hpMax} PV</small></button>`;
+    }).join('');
+    const nb = n => n.toFixed(1).replace(/\.0$/, '').replace('.', ',');
+
+    return `
+      <div class="panel-header"><div><div class="panel-title">🏟️ Arène des Spécimens ${this.tipBtn('arena')}</div>
+        <div class="panel-desc">Choisis une équipe de ${A.TEAM_SIZE} créatures et affronte des spécimens sauvages. À toi de bien choisir tes attaques !</div></div></div>
+      <div class="place-switch" style="display:flex;">${biomes}</div>
+      <div class="arena-diffs">${diffs}</div>
+      <h3 class="arena-h">👾 Adversaires</h3>
+      <div class="arena-row">${ar.foes.map(f => this._foeCard(f)).join('')}</div>
+      <h3 class="arena-h">🧬 Ton équipe (ordre de combat : 1, 2, 3)</h3>
+      <div class="arena-grid">${cards}</div>
+      <div class="arena-stats">
+        <div>📊 <strong>Puissance</strong> — ton équipe : moyenne ${nb(ts.avg)}, médiane ${nb(ts.median)}, de ${ts.min} à ${ts.max}</div>
+        <div>👾 Adversaires : moyenne ${nb(fs.avg)}, médiane ${nb(fs.median)}, de ${fs.min} à ${fs.max}</div>
+        <div>${sy.syn ? `✨ Synergie <strong>${sy.syn.name}</strong> : +${Math.round(sy.bonus * 100)} % de dégâts` : '💡 Mélange des types (Faune, Flore, Marin) pour une synergie.'}</div>
+        <div>🔺 Types : 🌿 Flore bat 🌊 Marin, 🌊 Marin bat 🐾 Faune, 🐾 Faune bat 🌿 Flore (+${Math.round(A.TYPE_ADV * 100)} % / −${Math.round(A.TYPE_ADV * 100)} % de dégâts).</div>
+      </div>
+      <div class="arena-actions">
+        <button class="btn btn-ghost" data-action="arena" data-do="auto">⭐ Meilleure équipe</button>
+        <button class="btn btn-ghost" data-action="arena" data-do="reroll">🎲 Autres ennemis</button>
+        <button class="btn ${can ? 'btn-gold' : 'btn-ghost'}" data-action="arena" data-do="start" ${can ? '' : 'disabled'}>⚔️ Combattre (−${Utils.formatNum(cost)} ✦)</button>
+      </div>`;
+  },
+
+  // --- 2. Combat ---
+  _arenaLine(e) {
+    const me = e.side === 'me', ic = me ? '🟦' : '🟥';
+    if (e.t === 'swap') return `🔄 ${e.name} entre au combat.`;
+    if (e.t === 'enter') return `➡️ ${e.name} entre au combat.`;
+    if (e.t === 'ko') return `💫 ${e.name} est K.O. !`;
+    const atk = ARENA_DATA.ATTACKS[e.attackId].names[e.attType] || 'Attaque';
+    return `${ic} ${e.att} · ${atk} : ${e.hit ? (e.crit ? `💥 CRITIQUE ! −${e.dmg} PV` : `touché ! −${e.dmg} PV`) : 'raté…'}`;
+  },
+
+  _arenaFight() {
+    const ar = this._ar, f = ar.fight, me = f.team[f.front], foe = f.foes[f.foeFront];
+    const mult = GameEngine.arenaTypeMult(me.type, foe.type);
+    const pct = Math.round(Math.abs(mult - 1) * 100);
+    const banner = mult > 1 ? `<div class="arena-adv good">🔥 Avantage de type : dégâts +${pct} %</div>`
+      : mult < 1 ? `<div class="arena-adv bad">❄️ Désavantage de type : dégâts −${pct} %</div>` : '';
+    const atks = ARENA_DATA.ATTACK_ORDER.map(id => {
+      const info = GameEngine.arenaAttackInfo(me, foe, id, { bonus: f.bonus, boost: f.boostActive, crit: f.crit });
+      const d = ARENA_DATA.ATTACKS[id];
+      return `<button class="arena-atk" data-action="arena" data-do="attack" data-id="${id}">
+        <span class="atk-ic">${d.icon}</span><strong>${d.names[me.type]}</strong>
+        <span class="atk-nums">${Math.round(info.hit * 100)} % · ${info.dmg} dégâts</span>
+        ${info.crit ? `<small>critique ${Math.round(info.crit * 100)} % (×${CONFIG.ARENA.CRIT_MULT})</small>` : ''}
+        ${ar.calc ? `<small class="atk-exp">≈ ${this._fx(info.expected)} par coup</small>` : ''}</button>`;
+    }).join('');
+    const bench = f.team.map((t, i) => i === f.front ? '' :
+      `<button class="arena-bench" data-action="arena" data-do="swap" data-id="${i}" ${t.hp <= 0 ? 'disabled' : ''}>
+        <div class="arena-fig-xs">${Art.species(t.speciesId, t.chromatic)}</div><small>${t.hp <= 0 ? 'K.O.' : `${Math.ceil(t.hp)} PV`}</small></button>`).join('');
+    const lastMine = [...ar.events].reverse().find(e => e.t === 'attack' && e.side === 'me');
+    const why = lastMine ? `<div class="why-box">🔍 <strong>${ARENA_DATA.ATTACKS[lastMine.attackId].names[lastMine.attType]}</strong> : ${Math.round(lastMine.info.hit * 100)} % × ${lastMine.info.dmg} dégâts = ${this._fx(lastMine.info.hit * lastMine.info.dmg)} en moyenne par coup${lastMine.info.crit ? ' (hors critique)' : ''}.</div>` : '';
+    return `
+      <div class="arena-top">Tour ${f.turns + 1} · Ennemis restants : ${f.foes.filter(x => x.hp > 0).length}</div>
+      <div class="arena-duel">
+        <div class="arena-side foe">${this._foeCard(foe, 'big')}${this._hpBar(foe)}</div>
+        <div class="arena-vs">VS</div>
+        <div class="arena-side">
+          <div class="arena-card big"><div class="arena-fig">${Art.species(me.speciesId, me.chromatic)}</div><strong>${me.name}</strong>${this._typePill(me.type)}<small>Puissance ${me.power}</small></div>${this._hpBar(me)}</div>
+      </div>
+      ${banner}
+      <div class="arena-atks">${atks}</div>
+      <div class="arena-actions">
+        <button class="btn btn-sm btn-ghost" data-action="arena" data-do="calc">🔍 ${ar.calc ? 'Masquer' : 'Calculer'} l’espérance</button>
+        <button class="btn btn-sm btn-purple" data-action="arena" data-do="boost" ${f.boosts > 0 && !f.boostActive ? '' : 'disabled'}>🎯 Concentration (${f.boosts}) ${f.boostActive ? '✓' : ''}</button>
+        <button class="btn btn-sm btn-ghost" data-action="arena" data-do="quit">🏳️ Abandonner</button>
+      </div>
+      ${bench ? `<div class="arena-benchrow"><small>Changer de créature (prend ton tour) :</small>${bench}</div>` : ''}
+      ${why}
+      <div class="arena-log">${ar.events.slice(-6).map(e => `<div>${this._arenaLine(e)}</div>`).join('') || '<div>Choisis ton attaque !</div>'}</div>`;
+  },
+
+  // --- 3. Résultat ---
+  _arenaResult() {
+    const f = this._ar.fight, r = f.result, A = CONFIG.ARENA;
+    const obs = f.tries ? Math.round((f.hits / f.tries) * 100) : 0, exp = f.tries ? Math.round((f.expHits / f.tries) * 100) : 0;
+    const left = Math.max(0, A.PREP_CAP[f.biome] - state.arena.prep[f.biome]);
+    return `
+      <div style="text-align:center;">
+        <h2>${r.won ? '🏆 Victoire !' : '💫 Défaite…'}</h2>
+        ${r.won ? `<p>+${Utils.formatNum(r.shards)} ✦ · +1 Mana ${{ raw: 'brut', pure: 'pur', prismatic: 'prismatique' }[r.mana]}
+          ${r.prep ? `<br>🎯 Préparation du boss : +${r.prep} (${left > 0 ? `encore ${left} possible${left > 1 ? 's' : ''}` : 'plafond atteint, le reste viendra des exercices'})` : ''}</p>`
+          : '<p>Tu as perdu ton droit d’entrée. Essaie l’avantage de type, un changement de créature ou la Concentration.</p>'}
+      </div>
+      <div class="arena-stats">
+        <div>📊 <strong>Bilan de maths</strong></div>
+        <div>• Tes attaques ont touché <strong>${f.hits} fois sur ${f.tries}</strong> (${obs} %).</div>
+        <div>• Avec les attaques choisies, on attendait <strong>${exp} %</strong> de touches (${this._fx(f.expHits)} sur ${f.tries}). L’écart vient du hasard : plus on joue de coups, plus le résultat se rapproche de la probabilité.</div>
+        <div>• Dégâts moyens par tour : <strong>${this._fx(f.dmgDealt / Math.max(1, f.turns))}</strong> (en ${f.turns} tours).</div>
+      </div>
+      <div class="arena-actions">
+        <button class="btn btn-primary" data-action="arena" data-do="again">↻ Rejouer</button>
+        <button class="btn btn-ghost" data-action="arena" data-do="back">Retour</button>
+      </div>`;
+  },
+
+  // --- Actions (délégation : data-action="arena" data-do="…") ---
+  arenaAction(d) {
+    const ar = this._ar, A = CONFIG.ARENA;
+    switch (d.do) {
+      case 'biome': ar.biome = d.id; ar.foes = null; break;
+      case 'diff': ar.diff = d.id; ar.foes = null; break;
+      case 'reroll': ar.foes = null; break;
+      case 'auto': ar.team = GameEngine.arenaRoster().slice(0, A.TEAM_SIZE).map(r => r.uid); break;
+      case 'pick': {
+        const i = ar.team.indexOf(d.id);
+        if (i >= 0) ar.team.splice(i, 1);
+        else if (ar.team.length < A.TEAM_SIZE) ar.team.push(d.id);
+        else this.showToast(`Équipe complète (${A.TEAM_SIZE}) : retire une créature d’abord.`, 'cyan');
+        break;
+      }
+      case 'start': {
+        const f = GameEngine.arenaStart(ar.team, ar.biome, ar.diff, ar.foes);
+        if (!f) { this.showToast('Pas assez d’Éclats pour entrer dans l’Arène.', 'danger'); return; }
+        ar.fight = f; ar.events = []; ar.view = 'fight'; ar.calc = ar.biome === 'lagoon';
+        break;
+      }
+      case 'calc': ar.calc = !ar.calc; break;
+      case 'attack': case 'swap': {
+        const ev = GameEngine.arenaTurn(ar.fight, d.do === 'swap' ? { type: 'swap', index: Number(d.id) } : { type: 'attack', id: d.id });
+        ar.events.push(...ev);
+        if (ar.fight.over) { ar.view = 'result'; AudioFX.play(ar.fight.won ? 'correct' : 'wrong'); }
+        break;
+      }
+      case 'boost':
+        EffortBridge.requestAction('ARENA_BOOST', 'flash',
+          () => { if (GameEngine.arenaArmBoost(ar.fight)) this.showToast(`🎯 Concentration : +${Math.round(A.BOOST_ACC * 100)} points de précision au prochain coup !`, 'gold'); this.renderArena(); },
+          () => { this.showToast('Concentration manquée… pas de bonus.', 'cyan'); });
+        return;
+      case 'quit': ar.fight = null; ar.view = 'prep'; ar.foes = null; break;
+      case 'again': ar.view = 'prep'; ar.foes = null; ar.fight = null; break;
+      case 'back': ar.view = 'prep'; ar.foes = null; ar.fight = null; this.goToTab('map'); return;
+    }
+    this.renderArena();
+  }
+});

@@ -18,7 +18,7 @@ function createDefaultState() {
     guardianUnlockedByShards: false,
 
     // Progression par paliers (voir CONFIG.PROGRESSION) & mode enseignant
-    unlocked: { enclosures: false, producer: false, manadex: false, fusion: false, guardian: false },
+    unlocked: { enclosures: false, producer: false, manadex: false, fusion: false, guardian: false, arena: false },
     teacherMode: false,
     seenTips: {},
     guide: { done: {}, off: false }, // guide de Tiki : étapes terminées, désactivé ?
@@ -30,6 +30,7 @@ function createDefaultState() {
     biomeStart: {},  // { forest: { wins, cat: {proba: n…} } } : bonnes réponses au moment de l'ouverture
     ending: { planted: false, choice: null, secret: false },
     story: { introSeen: false, hero: null, known: {}, read: {} }, // histoire : intro vue, héros choisi, pages du Journal
+    arena: { fights: 0, wins: 0, prep: { lagoon: 0, forest: 0, plain: 0 } }, // Arène : combats, victoires, points de préparation des boss
     achievements: {},
     catStats: {},   // bilan par catégorie : { calcul: { ok, total }, pourcentage: {...}, proba: {...} }
     settings: { bigFont: false, contrast: false },
@@ -128,6 +129,7 @@ const Storage = {
         ? { ...def.story, ...saved.story, known: { ...(saved.story.known || {}) }, read: { ...(saved.story.read || {}) } }
         : { ...def.story, introSeen: ((saved.stats && saved.stats.eggsHatched) || 0) > 0 },
       meteor: { trials: { ...((saved.meteor && saved.meteor.trials) || {}) }, done: !!(saved.meteor && saved.meteor.done) },
+      arena: { ...def.arena, ...(saved.arena || {}), prep: { ...def.arena.prep, ...((saved.arena && saved.arena.prep) || {}) } },
       achievements: { ...(saved.achievements || {}) },
       catStats: { ...(saved.catStats || {}) },
       settings: { ...def.settings, ...(saved.settings || {}) },

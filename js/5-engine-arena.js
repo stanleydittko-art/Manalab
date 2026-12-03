@@ -1,0 +1,182 @@
+/* ==========================================================================
+   [5. ENGINE - ARÈNE]
+   Combats au tour par tour entre ton équipe de 3 créatures et des ennemis sauvages.
+   Les maths sont dans le choix : chance de toucher × dégâts = espérance.
+   Extension de GameEngine — ZÉRO accès au DOM. Le combat (`fight`) n'est pas sauvegardé.
+   ========================================================================== */
+Object.assign(GameEngine, {
+  _arenaRng: Math.random, // remplaçable dans les tests
+
+  arenaOpen() { return state.teacherMode || !!state.unlocked.arena; },
+
+  // --- Combattants ---
+  arenaPower(def, chromatic) {
+    const A = CONFIG.ARENA;
+    return Math.round((A.POWER_BASE + Math.pow(def.prod, A.POWER_EXP)) * (chromatic ? A.CHROMA_MULT : 1));
+  },
+
+  arenaFighter(speciesId, chromatic, scale = 1, uid = null) {
+    const def = SPECIES[speciesId];
+    const power = Math.max(1, Math.round(this.arenaPower(def, chromatic) * scale));
+    const hpMax = power * CONFIG.ARENA.HP_MULT;
+    return { uid, speciesId, name: def.name, type: def.type, power, hp: hpMax, hpMax, chromatic: !!chromatic };
+  },
+
+  // Tous les spécimens possédés, du plus puissant au plus faible
+  arenaRoster() {
+    return Object.values(state.specimens)
+      .map(sp => this.arenaFighter(sp.speciesId, sp.chromatic, 1, sp.uid))
+      .sort((a, b) => b.power - a.power || a.name.localeCompare(b.name));
+  },
+
+  // Synergie de l'équipe (mêmes règles qu'en enclos, bonus réduit en dégâts)
+  arenaSynergy(team) {
+    const types = new Set(team.map(f => f.type));
+    const syn = SYNERGIES.find(s => s.types.every(t => types.has(t))) || null;
+    return { syn, bonus: syn ? syn.bonus * CONFIG.ARENA.SYNERGY_FACTOR : 0 };
+  },
+
+  // Statistiques de puissance d'un groupe : moyenne, médiane, étendue
+  arenaStats(list) {
+    if (list.length === 0) return { avg: 0, median: 0, min: 0, max: 0 };
+    const v = list.map(f => f.power).sort((a, b) => a - b), n = v.length;
+    const median = n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
+    return { avg: v.reduce((s, x) => s + x, 0) / n, median, min: v[0], max: v[n - 1] };
+  },
+
+  // --- Règles de dégâts ---
+  arenaTypeMult(attType, defType) {
+    const adv = CONFIG.ARENA.TYPE_ADV;
+    if (ARENA_DATA.BEATS[attType] === defType) return 1 + adv;
+    if (ARENA_DATA.BEATS[defType] === attType) return 1 - adv;
+    return 1;
+  },
+
+  // Chiffres affichés pour une attaque : chance de toucher, dégâts, critique, espérance
+  arenaAttackInfo(att, def, attackId, opts = {}) {
+    const A = CONFIG.ARENA, at = A.ATTACKS[attackId];
+    const hit = Math.min(1, Math.max(0.05, at.hit + (opts.boost ? A.BOOST_ACC : 0)));
+    const dmg = Math.max(1, Math.round(att.power * (1 + (opts.bonus || 0)) * at.mult * this.arenaTypeMult(att.type, def.type)));
+    const crit = opts.crit || 0;
+    return { hit, dmg, crit, expected: hit * dmg * (1 + crit * (A.CRIT_MULT - 1)) };
+  },
+
+  _arenaPick(weights) {
+    const keys = Object.keys(weights), total = keys.reduce((s, k) => s + weights[k], 0);
+    let r = this._arenaRng() * total;
+    for (const k of keys) { r -= weights[k]; if (r < 0) return k; }
+    return keys[keys.length - 1];
+  },
+
+  // --- Préparation ---
+  arenaCost(biome, diff) { return CONFIG.ARENA.ENTRY_COST[diff] * CONFIG.ARENA.BIOME_MULT[biome]; },
+  arenaReward(biome, diff) { return CONFIG.ARENA.REWARD_SHARDS[diff] * CONFIG.ARENA.BIOME_MULT[biome]; },
+  arenaBiomeOpen(biome) { return biome === 'lagoon' ? true : this.biomeOpen(biome); },
+
+  // Ennemis d'un biome et d'une difficulté (tirés au sort, gardés jusqu'au combat)
+  arenaPreview(biome, diff) {
+    const A = CONFIG.ARENA;
+    const pool = SPECIES_LIST.filter(s => s.biome === biome && !s.fusionOnly);
+    const foes = [];
+    for (let i = 0; i < A.ENEMY_COUNT[diff]; i++) {
+      const rarity = this._arenaPick(A.ENEMY_RARITY[diff]);
+      const cands = pool.filter(s => s.rarity === rarity);
+      const list = cands.length ? cands : pool;
+      const sp = list[Math.floor(this._arenaRng() * list.length)];
+      foes.push(this.arenaFighter(sp.id, false, A.ENEMY_SCALE[diff]));
+    }
+    return foes;
+  },
+
+  // Lance un combat : paie l'entrée, renvoie l'objet `fight` (ou null si impossible)
+  arenaStart(uids, biome, diff, foes) {
+    const A = CONFIG.ARENA, cost = this.arenaCost(biome, diff);
+    if (!this.arenaOpen() || !this.arenaBiomeOpen(biome) || state.shards < cost) return null;
+    const team = uids.filter(u => state.specimens[u]).slice(0, A.TEAM_SIZE)
+      .map(u => this.arenaFighter(state.specimens[u].speciesId, state.specimens[u].chromatic, 1, u));
+    if (team.length === 0 || !foes || foes.length === 0) return null;
+    state.shards -= cost;
+    state.arena.fights++;
+    const sy = this.arenaSynergy(team);
+    this.emit('stateChanged', { areas: ['hud'] });
+    return {
+      biome, diff, cost, team, foes: foes.map(f => ({ ...f })), bonus: sy.bonus, syn: sy.syn,
+      front: 0, foeFront: 0, boostActive: false, boosts: A.BOOST_PER_FIGHT, crit: A.CRIT[biome] || 0,
+      tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, result: null
+    };
+  },
+
+  // --- Tour de jeu ---
+  // action : { type: 'attack', id: 'sure'|'std'|'risky' } ou { type: 'swap', index }
+  // Renvoie la liste d'événements du tour (le joueur, puis l'ennemi s'il est encore debout)
+  arenaTurn(fight, action) {
+    const ev = [];
+    if (fight.over) return ev;
+    fight.turns++;
+    if (action.type === 'swap') {
+      const t = fight.team[action.index];
+      if (!t || t.hp <= 0 || action.index === fight.front) { fight.turns--; return ev; }
+      fight.front = action.index;
+      ev.push({ t: 'swap', side: 'me', name: t.name });
+    } else {
+      this._arenaStrike(fight, 'me', action.id, ev);
+    }
+    if (!fight.over && fight.foes[fight.foeFront].hp > 0) this._arenaStrike(fight, 'foe', this._arenaFoeChoice(fight), ev);
+    if (fight.over) this._arenaFinish(fight);
+    return ev;
+  },
+
+  _arenaFoeChoice(fight) {
+    const att = fight.foes[fight.foeFront], def = fight.team[fight.front];
+    // Difficile : si l'attaque sûre achève ta créature, l'ennemi la choisit
+    if (fight.diff === 'hard' && this.arenaAttackInfo(att, def, 'sure', { crit: 0 }).dmg >= def.hp) return 'sure';
+    return this._arenaPick(CONFIG.ARENA.ENEMY_AI[fight.diff]);
+  },
+
+  _arenaStrike(fight, side, attackId, ev) {
+    const me = side === 'me';
+    const att = me ? fight.team[fight.front] : fight.foes[fight.foeFront];
+    const def = me ? fight.foes[fight.foeFront] : fight.team[fight.front];
+    const info = this.arenaAttackInfo(att, def, attackId, { bonus: me ? fight.bonus : 0, boost: me && fight.boostActive, crit: me ? fight.crit : 0 });
+    const hit = this._arenaRng() < info.hit;
+    const crit = hit && info.crit > 0 && this._arenaRng() < info.crit;
+    const dmg = hit ? info.dmg * (crit ? CONFIG.ARENA.CRIT_MULT : 1) : 0;
+    def.hp = Math.max(0, def.hp - dmg);
+    if (me) {
+      fight.tries++; if (hit) fight.hits++;
+      fight.expHits += info.hit; fight.dmgDealt += dmg; fight.boostActive = false;
+    }
+    ev.push({ t: 'attack', side, attackId, att: att.name, attType: att.type, def: def.name, hit, crit, dmg, info });
+    if (def.hp > 0) return;
+    ev.push({ t: 'ko', side: me ? 'foe' : 'me', name: def.name });
+    const arr = me ? fight.foes : fight.team;
+    const next = arr.findIndex(f => f.hp > 0);
+    if (next < 0) { fight.over = true; fight.won = me; return; }
+    if (me) fight.foeFront = next; else fight.front = next;
+    ev.push({ t: 'enter', side: me ? 'foe' : 'me', name: arr[next].name });
+  },
+
+  // Concentration (facultative) : active le bonus de précision du prochain tour
+  arenaArmBoost(fight) {
+    if (fight.over || fight.boosts <= 0 || fight.boostActive) return false;
+    fight.boosts--; fight.boostActive = true;
+    return true;
+  },
+
+  // Fin de combat : récompenses (gagnées en jouant), points de préparation des boss
+  _arenaFinish(fight) {
+    const A = CONFIG.ARENA, r = { won: fight.won, shards: 0, mana: null, prep: 0 };
+    if (fight.won) {
+      r.shards = this.arenaReward(fight.biome, fight.diff);
+      state.shards += r.shards; state.totalShardsEarned += r.shards;
+      r.mana = A.REWARD_MANA[fight.diff]; state.mana[r.mana] += 1;
+      const room = Math.max(0, A.PREP_CAP[fight.biome] - state.arena.prep[fight.biome]);
+      r.prep = Math.min(A.PREP_WINS[fight.diff], room);
+      state.arena.prep[fight.biome] += r.prep;
+      state.arena.wins++;
+      this.emit('fx', { kind: 'burst', rarity: 'rare' });
+    }
+    fight.result = r;
+    this.emit('stateChanged', { areas: ['hud', 'nav', 'biome', 'map', 'arena'] });
+  }
+});

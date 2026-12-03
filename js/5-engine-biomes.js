@@ -49,7 +49,7 @@ Object.assign(GameEngine, {
       const M = CONFIG.LAGOON_BOSS;
       const hardOk = recent.filter(a => a.ok && a.d === 'hard').length;
       items.push({ key: 'species', label: 'espèces du Lagon découvertes', have: this.biomeDiscovered('lagoon'), need: M.species });
-      items.push({ key: 'wins', label: 'bonnes réponses au total', have: state.stats.exercisesWon, need: M.minWins });
+      items.push({ key: 'wins', label: 'bonnes réponses (+ victoires d’Arène)', have: state.stats.exercisesWon + state.arena.prep.lagoon, need: M.minWins });
       items.push({ key: 'answers', label: 'dernières réponses données', have: recent.length, need: M.window });
       items.push({ key: 'accuracy', label: 'Réussite récente', have: accuracy, need: Math.round(M.minAccuracy * 100), unit: ' %',
         met: recent.length >= M.window && accuracy >= Math.round(M.minAccuracy * 100) });
@@ -58,7 +58,7 @@ Object.assign(GameEngine, {
       const R = CONFIG.BOSS_REQ[id];
       const start = state.biomeStart[id] || { wins: 0, cat: {} };
       items.push({ key: 'species', label: `espèces de la ${BIOMES[id].short} découvertes`, have: this.biomeDiscovered(id), need: R.species });
-      items.push({ key: 'wins', label: 'bonnes réponses dans ce biome', have: Math.max(0, state.stats.exercisesWon - start.wins), need: R.wins });
+      items.push({ key: 'wins', label: 'bonnes réponses (+ victoires d’Arène) dans ce biome', have: Math.max(0, state.stats.exercisesWon - start.wins) + state.arena.prep[id], need: R.wins });
       for (const [cat, need] of Object.entries(R.cat)) {
         const have = Math.max(0, ((state.catStats[cat] || { ok: 0 }).ok) - (start.cat[cat] || 0));
         items.push({ key: 'cat', cat, label: `bonnes réponses en ${SKILLS[cat].skill.toLowerCase()}`, have, need });

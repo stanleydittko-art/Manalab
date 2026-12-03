@@ -6,7 +6,9 @@
    ========================================================================== */
 Object.assign(UI, {
   // Onglet -> lieu (sert à n'afficher que la navigation du lieu courant)
-  PLACE_OF: { map: 'map', enclosures: 'lagoon', biome: 'lagoon', incubator: 'lab', exercises: 'lab', fusion: 'lab', manadex: 'lab', journal: 'lab' },
+  SUB_TABS: ['enclosures', 'biome', 'arena'], // écrans de la carte : sélecteur Enclos | Expédition | Arène
+  isSubTab(tab) { return this.SUB_TABS.includes(tab); },
+  PLACE_OF: { map: 'map', arena: 'arena', enclosures: 'lagoon', biome: 'lagoon', incubator: 'lab', exercises: 'lab', fusion: 'lab', manadex: 'lab', journal: 'lab' },
   lastLabTab: null,
   viewBiome: 'lagoon', // biome affiché dans l'onglet Expédition
   _mapSig: '',
@@ -16,6 +18,7 @@ Object.assign(UI, {
     { id: 'lagoon', icon: '🏝️', label: 'Lagon' },
     { id: 'forest', icon: '🌿', label: 'Forêt' },
     { id: 'plain', icon: '⛰️', label: 'Plaine' },
+    { id: 'arena', icon: '🏟️', label: 'Arène' },
     { id: 'volcano', icon: '🌋', label: 'Volcan' }
   ],
 
@@ -40,6 +43,7 @@ Object.assign(UI, {
   placeInfo(id) {
     const readyEggs = state.incubators.filter(i => i.unlocked && i.egg && i.egg.remainingSec <= 0).length;
     switch (id) {
+      case 'arena': return { status: GameEngine.arenaOpen() ? 'open' : 'locked', badge: 0, sub: GameEngine.arenaOpen() ? '' : '🔒 3 œufs' };
       case 'lab': return { status: 'open', badge: readyEggs + GameEngine.getFusableGroups().length + Story.unreadCount() };
       case 'lagoon': {
         const unstable = state.enclosures.filter(e => e.unlocked && e.unstable).length;
@@ -71,6 +75,8 @@ Object.assign(UI, {
       this.goToTab('enclosures');
     } else if (id === 'volcano') {
       this.goToTab('guardian');
+    } else if (id === 'arena') {
+      this.goToTab('arena');
     } else if (info.status === 'locked') {
       this.showToast('🔒 Apaise d’abord le boss du biome précédent.', 'cyan');
     } else {
@@ -116,7 +122,7 @@ Object.assign(UI, {
     document.querySelectorAll('.pulse').forEach(b => b.classList.remove('pulse'));
     const place = this.placeOfTab(mission.tab), base = mission.tab.split(':')[0];
     const navBtn = document.querySelector(`.nav-tab[data-tab="${base}"]`);
-    const onSub = this.activeTab === 'enclosures' || this.activeTab === 'biome';
+    const onSub = this.isSubTab(this.activeTab);
     let target = null;
     if (navBtn) {
       // Onglet de la barre du bas (Œufs, Exercices, Fusion, ManaDex, Carte)

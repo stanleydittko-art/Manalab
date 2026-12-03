@@ -12,7 +12,8 @@ Object.assign(GameEngine, {
       producer: () => state.stats.eggsHatched >= P.producer.eggsHatched,
       manadex: () => this.getDiscoveredCount() >= P.manadex.species,
       fusion: () => this.getFusableGroups().length > 0,
-      guardian: () => this.biomeDiscovered('lagoon') >= CONFIG.LAGOON_BOSS.species
+      guardian: () => this.biomeDiscovered('lagoon') >= CONFIG.LAGOON_BOSS.species,
+      arena: () => state.stats.eggsHatched >= P.arena.eggsHatched
     };
     const newly = [];
     for (const key of Object.keys(conds)) {
@@ -24,7 +25,7 @@ Object.assign(GameEngine, {
     }
     if (newly.length > 0) {
       AudioFX.play('correct');
-      this.emit('stateChanged', { areas: ['hud', 'nav', 'enclosures', 'fusion', 'manadex', 'incubator'] });
+      this.emit('stateChanged', { areas: ['hud', 'nav', 'enclosures', 'fusion', 'manadex', 'incubator', 'arena'] });
     }
     return newly;
   },

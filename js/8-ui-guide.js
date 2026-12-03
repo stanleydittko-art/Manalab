@@ -74,7 +74,7 @@ const Guide = {
     if (navBtn) return { el: navBtn, route: true }; // barre du bas
     const place = UI.placeOfTab(want);
     if (UI.activeTab === 'map') return { el: document.querySelector(`.map-spot[data-place="${place}"]`), route: true };
-    const onSub = UI.activeTab === 'enclosures' || UI.activeTab === 'biome';
+    const onSub = UI.isSubTab(UI.activeTab);
     if (!onSub || (want === 'biome' && UI.currentPlace() !== place)) return { el: document.querySelector('.nav-tab[data-tab="map"]'), route: true };
     return { el: document.querySelector(`.place-tab[data-target="${want}"]`), route: true };
   },

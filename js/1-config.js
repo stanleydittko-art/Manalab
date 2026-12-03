@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 23, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 24, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -82,6 +82,31 @@ const CONFIG = {
     plain: { shards: 25000, prismatic: 4 }, final: { shards: 50000, prismatic: 5 },
     repeat: { shards: 500, prismatic: 1 }
   },
+  // Arène des Spécimens : combats au tour par tour. Puissance = BASE + prod^EXP, PV = puissance × HP_MULT.
+  // Chaque attaque a une chance de toucher (hit) et un multiplicateur de dégâts (mult) : à espérance proche,
+  // c'est la situation (PV restants de l'ennemi) qui dicte le bon choix.
+  ARENA: {
+    TEAM_SIZE: 3,
+    POWER_BASE: 10, POWER_EXP: 0.8, HP_MULT: 4,
+    CHROMA_MULT: 1.2,              // un Chromatique frappe 20 % plus fort
+    TYPE_ADV: 0.25,                // avantage de type : +25 % / −25 % de dégâts
+    SYNERGY_FACTOR: 0.5,           // la synergie d'enclos donne la moitié de son bonus en dégâts
+    ATTACKS: { sure: { hit: 0.9, mult: 1 }, std: { hit: 0.7, mult: 2 }, risky: { hit: 0.3, mult: 5 } },
+    CRIT: { lagoon: 0, forest: 0.2, plain: 0.25 }, CRIT_MULT: 2, // coup critique : 2e probabilité, dès la Forêt
+    BOOST_ACC: 0.2, BOOST_PER_FIGHT: 2, // Concentration (flash-quiz facultatif) : +20 points de précision
+    ENEMY_SCALE: { easy: 0.7, medium: 1, hard: 1.25 },
+    ENEMY_COUNT: { easy: 2, medium: 2, hard: 3 },
+    ENEMY_RARITY: { easy: { common: 80, rare: 20 }, medium: { common: 35, rare: 55, epic: 10 }, hard: { rare: 35, epic: 55, legendary: 10 } },
+    ENEMY_AI: { easy: { sure: 50, std: 35, risky: 15 }, medium: { sure: 30, std: 40, risky: 30 }, hard: { sure: 20, std: 40, risky: 40 } },
+    BIOME_MULT: { lagoon: 1, forest: 5, plain: 15 }, // coûts et gains (même échelle que BIOME_EGG_COST)
+    ENTRY_COST: { easy: 20, medium: 40, hard: 80 },
+    REWARD_SHARDS: { easy: 45, medium: 100, hard: 200 },
+    REWARD_MANA: { easy: 'raw', medium: 'pure', hard: 'prismatic' },
+    // Préparation du boss : une victoire vaut quelques bonnes réponses, plafonnées par biome
+    PREP_WINS: { easy: 1, medium: 2, hard: 3 },
+    PREP_CAP: { lagoon: 40, forest: 20, plain: 20 }
+  },
+
   // Fin cachée : message de réponse codé en probabilités (sans chrono)
   SECRET_QUESTIONS: 5,
   SECRET_PASS: 4,
@@ -118,7 +143,8 @@ const CONFIG = {
     producer:   { eggsHatched: 5, label: 'Production, Série et Surcharge', hint: 'Fais éclore 5 œufs' },
     manadex:    { species: 4,     label: 'ManaDex',  hint: 'Découvre 4 espèces' },
     fusion:     {                 label: 'Fusion',   hint: 'Obtiens 2 exemplaires de la même espèce' },
-    guardian:   {                 label: 'Boss du Lagon', hint: 'Découvre 7 espèces du Lagon' }
+    guardian:   {                 label: 'Boss du Lagon', hint: 'Découvre 7 espèces du Lagon' },
+    arena:      { eggsHatched: 3, label: 'Arène',    hint: 'Fais éclore 3 œufs' }
   },
 
   // Paliers d'exercices : bonnes réponses nécessaires pour ouvrir Moyen / Difficile

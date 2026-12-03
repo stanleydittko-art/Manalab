@@ -5,7 +5,7 @@
    ========================================================================== */
 Object.assign(UI, {
   // Onglet -> clé de CONFIG.PROGRESSION (les onglets absents sont toujours ouverts)
-  TAB_LOCKS: { enclosures: 'enclosures', fusion: 'fusion', manadex: 'manadex' },
+  TAB_LOCKS: { enclosures: 'enclosures', fusion: 'fusion', manadex: 'manadex', arena: 'arena' },
 
   isTabLocked(tabName) {
     const key = this.TAB_LOCKS[tabName];

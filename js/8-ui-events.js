@@ -8,7 +8,7 @@ Object.assign(UI, {
     this.activeTab = tabName;
     this.applyPlace(tabName);
     // Enclos et Expédition sont des écrans de la carte : le bouton Carte reste allumé
-    const sub = tabName === 'enclosures' || tabName === 'biome';
+    const sub = this.isSubTab(tabName);
     const navTab = sub ? 'map' : tabName;
     document.querySelectorAll('.nav-tab[data-tab]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tab === navTab);
@@ -88,6 +88,11 @@ Object.assign(UI, {
         case 'boss-fight':
           AudioFX.play('click');
           this.openBossModal(el.dataset.boss);
+          break;
+
+        case 'arena':
+          AudioFX.play('click');
+          this.arenaAction(el.dataset);
           break;
 
         case 'go-tab':

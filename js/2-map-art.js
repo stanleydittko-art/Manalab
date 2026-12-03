@@ -13,6 +13,7 @@ const MapArt = {
     lagoon:  { x: 252, y: 388 },
     forest:  { x: 62,  y: 268 },
     plain:   { x: 288, y: 182 },
+    arena:   { x: 168, y: 284 },
     volcano: { x: 180, y: 120 }
   },
 
