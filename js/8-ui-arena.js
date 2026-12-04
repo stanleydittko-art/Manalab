@@ -84,6 +84,23 @@ Object.assign(UI, {
     return `${ic} ${e.att} · ${atk} : ${e.hit ? (e.crit ? `💥 CRITIQUE ! −${e.dmg} PV` : `touché ! −${e.dmg} PV`) : 'raté…'}`;
   },
 
+  // Scène d'arène : décor CSS (arena.css) + deux créatures face à face + boîtes de PV.
+  // Les data-side / data-uid servent aux animations (8-ui-arena-fx.js, étape suivante).
+  _arenaScene(f, me, foe) {
+    const pips = (arr, front) => arr.map((t, i) => `<i class="${t.hp <= 0 ? 'ko' : i === front ? 'on' : ''}"></i>`).join('');
+    const hud = (u, side, arr, front) => `<div class="as-hud ${side}" data-side="${side}">
+      <div class="as-name"><strong>${u.name}</strong>${this._typePill(u.type)}</div>
+      ${this._hpBar(u)}<div class="as-pips" aria-hidden="true">${pips(arr, front)}</div></div>`;
+    return `<div class="arena-scene biome-${f.biome}">
+      <div class="as-stands"></div><div class="as-light l1"></div><div class="as-light l2"></div>
+      <div class="as-floor"></div><div class="as-plat foe"></div><div class="as-plat me"></div>
+      <div class="as-turn">Tour ${f.turns + 1} · Ennemis restants : ${f.foes.filter(x => x.hp > 0).length}</div>
+      <div class="as-unit foe" data-side="foe"><div class="as-fig">${Art.species(foe.speciesId, foe.chromatic)}</div></div>
+      <div class="as-unit me" data-side="me"><div class="as-fig">${Art.species(me.speciesId, me.chromatic)}</div></div>
+      ${hud(foe, 'foe', f.foes, f.foeFront)}${hud(me, 'me', f.team, f.front)}
+    </div>`;
+  },
+
   _arenaFight() {
     const ar = this._ar, f = ar.fight, me = f.team[f.front], foe = f.foes[f.foeFront];
     const mult = GameEngine.arenaTypeMult(me.type, foe.type);
@@ -105,13 +122,7 @@ Object.assign(UI, {
     const lastMine = [...ar.events].reverse().find(e => e.t === 'attack' && e.side === 'me');
     const why = lastMine ? `<div class="why-box">🔍 <strong>${ARENA_DATA.ATTACKS[lastMine.attackId].names[lastMine.attType]}</strong> : ${Math.round(lastMine.info.hit * 100)} % × ${lastMine.info.dmg} dégâts = ${this._fx(lastMine.info.hit * lastMine.info.dmg)} en moyenne par coup${lastMine.info.crit ? ' (hors critique)' : ''}.</div>` : '';
     return `
-      <div class="arena-top">Tour ${f.turns + 1} · Ennemis restants : ${f.foes.filter(x => x.hp > 0).length}</div>
-      <div class="arena-duel">
-        <div class="arena-side foe">${this._foeCard(foe, 'big')}${this._hpBar(foe)}</div>
-        <div class="arena-vs">VS</div>
-        <div class="arena-side">
-          <div class="arena-card big"><div class="arena-fig">${Art.species(me.speciesId, me.chromatic)}</div><strong>${me.name}</strong>${this._typePill(me.type)}<small>Puissance ${me.power}</small></div>${this._hpBar(me)}</div>
-      </div>
+      ${this._arenaScene(f, me, foe)}
       ${banner}
       <div class="arena-atks">${atks}</div>
       <div class="arena-actions">

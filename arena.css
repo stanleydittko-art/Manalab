@@ -1,0 +1,105 @@
+/* ==========================================================================
+   [ARÈNE - SCÈNE DE COMBAT]
+   Décor 100 % CSS (aucune image) : gradins, projecteurs, sol, plateformes.
+   Les créatures se font face : l'ennemi en haut à droite (petit, éloigné),
+   ton Spécimen en bas à gauche (grand, proche). Thème de couleur par biome via
+   les variables --sky / --sky2 / --floor / --floor2 / --glow.
+   Les animations de combat (8-ui-arena-fx.js) agissent sur .as-unit ;
+   le « souffle » permanent vit sur .as-fig pour ne pas se mélanger.
+   ========================================================================== */
+.arena-scene {
+  --sky: #07213a; --sky2: #0e4a63; --floor: #0f5a63; --floor2: #06242e; --glow: #2ef2e0; --glow-hi: rgba(46, 242, 224, 0.55); --glow-lo: rgba(46, 242, 224, 0.25);
+  position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 62vh; overflow: hidden;
+  border-radius: var(--radius-md); border: 1px solid var(--glass-border);
+  background: radial-gradient(ellipse at 50% 30%, var(--sky2) 0%, var(--sky) 70%);
+  box-shadow: var(--shadow-card), inset 0 0 40px rgba(0, 0, 0, 0.45);
+  isolation: isolate; -webkit-user-select: none; user-select: none;
+}
+.arena-scene.biome-forest { --sky: #08240f; --sky2: #14522a; --floor: #3d6b2a; --floor2: #14240c; --glow: #86efac; --glow-hi: rgba(134, 239, 172, 0.55); --glow-lo: rgba(134, 239, 172, 0.25); }
+.arena-scene.biome-plain { --sky: #2a2145; --sky2: #8a4b3a; --floor: #a07a3c; --floor2: #3a2710; --glow: #fcd34d; --glow-hi: rgba(252, 211, 77, 0.55); --glow-lo: rgba(252, 211, 77, 0.25); }
+
+/* Gradins : rangées de sièges + silhouettes de spectateurs, estompés en haut et en bas */
+.as-stands {
+  position: absolute; left: -4%; right: -4%; top: 6%; height: 40%; z-index: 0;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+  background:
+    radial-gradient(circle at 6px 7px, rgba(255, 255, 255, 0.2) 2.6px, transparent 3.2px) 0 0 / 13px 11px,
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.45) 0 2px, transparent 2px 11px),
+    linear-gradient(180deg, rgba(5, 10, 20, 0.95), rgba(14, 22, 40, 0.9));
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 82%, transparent 100%);
+}
+.as-stands::after { /* liseré lumineux de la rambarde */
+  content: ""; position: absolute; left: 6%; right: 6%; bottom: 14%; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--glow), transparent); opacity: 0.55; box-shadow: 0 0 10px var(--glow);
+}
+
+/* Projecteurs : deux faisceaux qui balaient doucement la piste */
+.as-light {
+  position: absolute; top: -4%; width: 34%; height: 78%; z-index: 1; pointer-events: none; mix-blend-mode: screen; opacity: 0.5;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 85%);
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  transform-origin: 50% 0; animation: as-sweep 7s ease-in-out infinite alternate;
+}
+.as-light.l1 { left: 6%; --a: -9deg; --b: 12deg; }
+.as-light.l2 { right: 6%; --a: 9deg; --b: -12deg; animation-delay: -3s; }
+@keyframes as-sweep { from { transform: rotate(var(--a)); } to { transform: rotate(var(--b)); } }
+
+/* Sol de l'arène : ovale lumineux, cercle central et ligne de milieu */
+.as-floor {
+  position: absolute; left: -6%; right: -6%; bottom: -2%; height: 56%; z-index: 2;
+  border-radius: 50% 50% 0 0 / 26% 26% 0 0; border-top: 2px solid var(--glow-hi);
+  background:
+    repeating-radial-gradient(ellipse at 50% 38%, transparent 0 22px, rgba(255, 255, 255, 0.05) 22px 24px),
+    radial-gradient(ellipse at 50% 28%, var(--floor) 0%, var(--floor2) 78%);
+  box-shadow: 0 -8px 28px var(--glow-lo);
+}
+
+/* Plateformes (ellipses) sous chaque créature */
+.as-plat {
+  position: absolute; z-index: 3; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.22), rgba(0, 0, 0, 0.5) 72%);
+  border: 2px solid var(--glow-hi);
+  box-shadow: 0 0 14px var(--glow-hi), inset 0 0 10px rgba(0, 0, 0, 0.5);
+}
+.as-plat.foe { right: 6%; top: 50%; width: 36%; height: 9%; }
+.as-plat.me { left: 2%; bottom: 5%; width: 46%; height: 12%; }
+
+/* Créatures : ennemi petit et lointain, joueur grand et proche */
+.as-unit { position: absolute; z-index: 4; aspect-ratio: 1; transition: filter 0.2s; }
+.as-unit.foe { right: 9%; top: 25%; width: 28%; }
+.as-unit.me { left: 6%; bottom: 6%; width: 38%; }
+.as-fig { width: 100%; height: 100%; filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.5)); animation: as-breathe 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+.as-unit.foe .as-fig { transform: scaleX(-1); animation-name: as-breathe-flip; animation-delay: -1.2s; }
+@keyframes as-breathe { 50% { transform: translateY(-3%) scale(1.02, 0.98); } }
+@keyframes as-breathe-flip { 50% { transform: scaleX(-1) translateY(-3%) scale(1.02, 0.98); } }
+
+/* Boîtes de PV façon jeu de combat */
+.as-hud {
+  position: absolute; z-index: 6; width: 50%; box-sizing: border-box; padding: 5px 8px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px;
+  border-radius: var(--radius-sm); background: rgba(5, 14, 26, 0.82); border: 1px solid var(--glass-border);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+.as-hud.foe { left: 3%; top: 10%; border-left: 3px solid var(--accent-danger); }
+.as-hud.me { right: 3%; bottom: 4%; border-right: 3px solid var(--accent-cyan); }
+.as-name { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 0.78rem; line-height: 1.15; }
+.as-name strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.as-hud .type-pill { font-size: 0.62rem; padding: 1px 5px; flex-shrink: 0; }
+.as-hud .arena-hp { height: 9px; }
+.as-hud small { font-size: 0.66rem; color: var(--text-muted); }
+.as-pips { display: flex; gap: 4px; }
+.as-pips i { width: 9px; height: 9px; border-radius: 50%; background: var(--text-dim); opacity: 0.5; }
+.as-pips i.on { background: var(--accent-cyan); opacity: 1; box-shadow: 0 0 6px var(--accent-cyan); }
+.as-pips i.ko { background: var(--accent-danger); opacity: 0.35; }
+.as-hud.foe .as-pips i.on { background: var(--accent-danger); box-shadow: 0 0 6px var(--accent-danger); }
+
+.as-turn {
+  position: absolute; z-index: 6; left: 50%; top: 2%; transform: translateX(-50%); white-space: nowrap;
+  padding: 2px 10px; border-radius: 999px; font-size: 0.68rem; color: var(--text-main);
+  background: rgba(5, 14, 26, 0.7); border: 1px solid var(--glass-border);
+}
+
+@media (min-width: 700px) { .arena-scene { max-width: 640px; margin: 0 auto; } }
+@media (prefers-reduced-motion: reduce) {
+  .as-light, .as-fig { animation: none; }
+}
