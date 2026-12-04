@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 35, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 36, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -90,6 +90,7 @@ const CONFIG = {
     POWER_BASE: 10, POWER_EXP: 0.8, HP_MULT: 4,
     CHROMA_MULT: 1.2,              // un Chromatique frappe 20 % plus fort
     TYPE_ADV: 0.25,                // avantage de type : +25 % / −25 % de dégâts
+    MISLEAD_GAP: 0.15,             // « moyenne trompeuse » si moyenne et médiane diffèrent de plus de 15 % (≥ 3 valeurs)
     SYNERGY_FACTOR: 0.5,           // la synergie d'enclos donne la moitié de son bonus en dégâts
     ATTACKS: { sure: { hit: 0.9, mult: 1 }, std: { hit: 0.7, mult: 2 }, risky: { hit: 0.3, mult: 5 } },
     CRIT: { lagoon: 0, forest: 0.2, plain: 0.25 }, CRIT_MULT: 2, // coup critique : 2e probabilité, dès la Forêt

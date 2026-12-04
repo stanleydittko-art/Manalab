@@ -38,8 +38,7 @@ Object.assign(UI, {
     if (ar.team.length === 0 && !ar.teamSet) ar.team = roster.slice(0, A.TEAM_SIZE).map(r => r.uid);
     if (!ar.foes) ar.foes = GameEngine.arenaPreview(ar.biome, ar.diff);
     const team = ar.team.map(u => roster.find(r => r.uid === u));
-    const sy = GameEngine.arenaSynergy(team), ts = GameEngine.arenaStats(team), fs = GameEngine.arenaStats(ar.foes);
-    const cost = GameEngine.arenaCost(ar.biome, ar.diff), enough = state.shards >= cost, can = enough && team.length > 0;
+    const sy = GameEngine.arenaSynergy(team);
     const art = u => Art.species(u.speciesId, u.chromatic);
 
     const biomes = BIOME_ORDER.filter(id => GameEngine.arenaBiomeOpen(id)).map(id =>
@@ -62,7 +61,6 @@ Object.assign(UI, {
         ${i >= 0 ? `<span class="arena-order">${i + 1}</span>` : ''}<div class="afm-fig">${art(r)}</div>
         <strong>${r.name}</strong><small>${ARENA_DATA.TYPE_ICON[r.type] || ''} ⚔️ ${r.power}${r.energy < 100 ? ` · ⚡${r.energy}%` : ''}</small></button>`;
     }).join('');
-    const nb = n => n.toFixed(1).replace(/\.0$/, '').replace('.', ',');
 
     return `
       <div class="panel-header arena-head"><button class="btn btn-sm btn-ghost" data-action="arena" data-do="back" aria-label="Retour à la carte">←</button><div class="panel-title">🏟️ Arène ${this.tipBtn('arena')}</div></div>
@@ -72,12 +70,7 @@ Object.assign(UI, {
       <div class="arena-step"><h3 class="arena-h">③ Équipe <small>(ordre 1·2·3)</small> <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="auto">⭐ Auto</button></h3>
         <div class="arena-slots">${slots}</div>
         <div class="arena-roster">${cards}</div></div>
-      <div class="arena-stats">
-        <div>📊 <strong>Puissance</strong> — équipe : moyenne ${nb(ts.avg)}, médiane ${nb(ts.median)}, de ${ts.min} à ${ts.max}</div>
-        <div>👾 Adversaires : moyenne ${nb(fs.avg)}, médiane ${nb(fs.median)}, de ${fs.min} à ${fs.max}</div>
-        <div>${sy.syn ? `✨ Synergie <strong>${sy.syn.name}</strong> : +${Math.round(sy.bonus * 100)} % de dégâts` : '💡 Mélange les types pour une synergie.'}</div>
-        <div class="arena-types">🌿 › 🌊 › 🐾 › 🌿 <small>(flèche = « bat »)</small></div>
-      </div>
+      ${this._arenaAnalysis(team, ar.foes, sy)}
       <div class="arena-go-gap"></div>`;
   },
 

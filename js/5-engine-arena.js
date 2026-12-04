@@ -45,6 +45,22 @@ Object.assign(GameEngine, {
     return { avg: v.reduce((s, x) => s + x, 0) / n, median, min: v[0], max: v[n - 1] };
   },
 
+  // « Moyenne trompeuse » : une valeur extrême éloigne la moyenne de la médiane (≥ 3 valeurs, seuil CONFIG.ARENA.MISLEAD_GAP)
+  arenaMisleading(list) {
+    if (list.length < 3) return null;
+    const s = this.arenaStats(list);
+    if (s.median <= 0 || Math.abs(s.avg - s.median) / s.median <= CONFIG.ARENA.MISLEAD_GAP) return null;
+    const out = list.reduce((m, f) => (Math.abs(f.power - s.median) > Math.abs(m.power - s.median) ? f : m), list[0]);
+    return { outlier: out, above: out.power > s.median, avg: s.avg, median: s.median };
+  },
+
+  // Matrice des duels types : ligne = ta créature, colonne = ennemi ; 'win' (tes dégâts +), 'lose' (ses dégâts +), 'even'
+  arenaMatrix(team, foes) {
+    const cells = team.map(a => foes.map(d => { const m = this.arenaTypeMult(a.type, d.type); return m > 1 ? 'win' : m < 1 ? 'lose' : 'even'; }));
+    const flat = cells.flat();
+    return { cells, win: flat.filter(c => c === 'win').length, lose: flat.filter(c => c === 'lose').length, even: flat.filter(c => c === 'even').length, total: flat.length };
+  },
+
   // --- Règles de dégâts ---
   arenaTypeMult(attType, defType) {
     const adv = CONFIG.ARENA.TYPE_ADV;
