@@ -29,14 +29,6 @@ Object.assign(UI, {
 
   bindEvents() {
     // Boutons HUD
-    document.getElementById('btn-sound').addEventListener('click', () => {
-      state.soundEnabled = !state.soundEnabled;
-      if (state.soundEnabled) AudioFX.play('click');
-      this.markDirty(['hud']);
-      this.renderDirty();
-      Storage.save();
-    });
-
     document.getElementById('btn-journal').addEventListener('click', () => {
       AudioFX.play('click');
       this.goToTab('journal');

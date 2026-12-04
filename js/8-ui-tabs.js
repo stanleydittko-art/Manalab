@@ -195,8 +195,7 @@ Object.assign(UI, {
       <div class="panel">
         <div class="panel-header">
           <div>
-            <div class="panel-title">🧪 Synthèse & Probabilités en Direct</div>
-            <div class="panel-desc">${simple ? 'Tes chances d’obtenir chaque rareté.' : 'Ajoute du Mana pour changer les pourcentages.'} ${this.tipBtn(simple ? 'incubator' : 'mana')}</div>
+            <div class="panel-title">🧪 Probabilités ${this.tipBtn(simple ? 'incubator' : 'mana')}</div>
           </div>
           ${state.unlocked.producer ? `<span class="chromatic-badge">🌈 Chroma : ${chromaPct}%</span>` : ''}
         </div>
@@ -242,15 +241,13 @@ Object.assign(UI, {
             ${simple ? '🥚 Lancer l’œuf' : '🥚 Lancer l’incubation'} (${Math.round(CONFIG.INCUBATION_BASE_SEC + totalSel * CONFIG.INCUBATION_PER_MANA_SEC)}s • ${Utils.formatNum(eggCost)} ✦)
           </button>
           ${startWhy ? `<div class="why-disabled">👉 ${startWhy}</div>` : ''}
-          ${(totalSel === 0 || noShards) ? `<button class="btn btn-sm btn-ghost" data-action="goto-tab" data-target="exercises">⚡ Faire un exercice (${totalSel === 0 ? 'du Mana' : 'des Éclats'} en récompense)</button>` : ''}
         </div>
       </div>
 
       <div class="panel">
         <div class="panel-header">
           <div>
-            <div class="panel-title">🥚 Cuves d'Incubation</div>
-            <div class="panel-desc">Ouvre l’œuf quand il est prêt. ${state.unlocked.producer ? this.tipBtn('overcharge') : ''}</div>
+            <div class="panel-title">🥚 Incubateurs ${state.unlocked.producer ? this.tipBtn('overcharge') : ''}</div>
           </div>
           ${nextLockedInc ? `
             <button class="btn btn-sm btn-gold" data-action="unlock-incubator" data-inc="${nextLockedInc.id}" ${(state.shards >= CONFIG.INCUBATOR_COSTS[nextLockedInc.id] && GameEngine.getUnlockRequirement('incubator', nextLockedInc.id).met) ? '' : 'disabled'}>
@@ -276,8 +273,7 @@ Object.assign(UI, {
       <div class="panel">
         <div class="panel-header">
           <div>
-            <div class="panel-title">⚡ Extraction de Mana par Exercices</div>
-            <div class="panel-desc">Réponds juste pour gagner du Mana. ${this.tipBtn('exercises')}</div>
+            <div class="panel-title">⚡ Exercices ${this.tipBtn('exercises')}</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <span class="biome-pill">Précision : ${accuracy}%</span>
@@ -291,8 +287,6 @@ Object.assign(UI, {
           <div class="tier-card easy">
             <div>
               <span class="rarity-pill rar-common">★ Facile</span>
-              <h3 style="margin:8px 0 4px;">Calcul Mental Rapide</h3>
-              <p style="font-size:0.83rem;color:var(--text-muted);">Calcul mental.</p>
             </div>
             <div style="font-size:0.82rem;color:#a7f3d0;">
               Récompense : <strong>+1 Mana Brut ●</strong> + ${rw('easy')} ✦${early > 1 ? ' (bonus de départ ×' + early + ')' : ''}
@@ -303,8 +297,6 @@ Object.assign(UI, {
           <div class="tier-card medium">
             <div>
               <span class="rarity-pill rar-rare">★★ Moyen</span>
-              <h3 style="margin:8px 0 4px;">Pourcentages & Probas Simples</h3>
-              <p style="font-size:0.83rem;color:var(--text-muted);">Pourcentages et probabilités simples.</p>
             </div>
             <div style="font-size:0.82rem;color:#bae6fd;">
               Récompense : <strong>+1 Mana Pur ◆</strong> + ${rw('medium')} ✦${early > 1 ? ' (bonus de départ ×' + early + ')' : ''}
@@ -315,8 +307,6 @@ Object.assign(UI, {
           <div class="tier-card hard">
             <div>
               <span class="rarity-pill rar-epic">★★★ Difficile</span>
-              <h3 style="margin:8px 0 4px;">Probas Avancées & % Inverses</h3>
-              <p style="font-size:0.83rem;color:var(--text-muted);">Probabilités avancées.</p>
             </div>
             <div style="font-size:0.82rem;color:#f3e8ff;">
               Récompense : <strong>+1 Mana Prismatique ★</strong> + ${rw('hard')} ✦${early > 1 ? ' (bonus de départ ×' + early + ')' : ''}

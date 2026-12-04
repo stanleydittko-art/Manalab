@@ -16,6 +16,7 @@ Object.assign(UI, {
       <div>
         <h2 style="margin-bottom:12px;text-align:center;">⚙️ Réglages</h2>
         <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="set-sound" class="btn btn-ghost">${state.soundEnabled ? '🔊' : '🔇'} Son : ${state.soundEnabled ? 'OUI' : 'NON'}</button>
           <button id="set-font" class="btn btn-ghost">🔠 Grande police : ${st.bigFont ? 'OUI' : 'NON'}</button>
           <button id="set-contrast" class="btn btn-ghost">🌓 Contraste élevé : ${st.contrast ? 'OUI' : 'NON'}</button>
           <button id="set-save" class="btn btn-ghost">💾 Sauvegarde (export / import)</button>
@@ -27,6 +28,7 @@ Object.assign(UI, {
       </div>
     `);
     const on = (id, fn) => document.getElementById(id).addEventListener('click', fn);
+    on('set-sound', () => { state.soundEnabled = !state.soundEnabled; if (state.soundEnabled) AudioFX.play('click'); Storage.save(); this.openSettingsModal(); });
     on('set-font', () => { st.bigFont = !st.bigFont; this.applySettings(); Storage.save(); this.openSettingsModal(); });
     on('set-contrast', () => { st.contrast = !st.contrast; this.applySettings(); Storage.save(); this.openSettingsModal(); });
     on('set-save', () => this.openSaveModal());

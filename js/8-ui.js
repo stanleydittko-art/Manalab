@@ -114,7 +114,6 @@ const UI = {
     const bm = BIOMES[GameEngine.getBiome()];
     document.getElementById('hud-biome-pill').textContent = `Biome ${bm.order} : ${bm.name}`;
 
-    document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊 ON' : '🔇 OFF';
     document.getElementById('hud-victory-badge').style.display = state.ending.choice ? 'inline' : 'none';
   },
 
