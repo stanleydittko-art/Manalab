@@ -29,8 +29,8 @@ Object.assign(UI, {
       </div>`;
     }).join('');
     c.innerHTML = `<div class="panel">
-      <div class="panel-header"><div><div class="panel-title">🛖 Marché de Tiki ${this.tipBtn('market')}</div>
-        <div class="panel-desc">Dépense tes Éclats ✦ intelligemment. ${sale ? `Aujourd’hui : <strong>−${sale.pct} % sur ${MARKET_DATA.ITEMS[sale.id].name}</strong> — à toi de calculer le bon prix à la caisse !` : 'Pas de soldes aujourd’hui.'}</div></div></div>
+      <div class="panel-header"><div><div class="panel-title">🛖 Marché ${this.tipBtn('market')}</div>
+        ${sale ? `<div class="panel-desc">🏷️ <strong>−${sale.pct} % sur ${MARKET_DATA.ITEMS[sale.id].name}</strong> : calcule le prix à la caisse.</div>` : ''}</div></div>
       <div class="mk-list">${cards}</div></div>${this.kitchenHtml()}`;
   },
 

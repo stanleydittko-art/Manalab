@@ -18,8 +18,7 @@ Object.assign(UI, {
       : `<div class="why-box">${r.quality >= 1 ? '🌟 Ration parfaite !' : `🍲 Qualité du dosage : ${Math.round(r.quality * 100)} %.`} Énergie +${r.restore} % pour ${r.fed.join(', ')}.<br>
         Il fallait <strong>${r.need.a} ${I.a.icon}</strong> et <strong>${r.need.b} ${I.b.icon}</strong> : la recette est pour 2 créatures (${R.a} et ${R.b}), donc × ${kt.n / 2} pour ${kt.n} créatures.</div>`;
     return `<div class="panel" style="margin-top:12px;">
-      <div class="panel-header"><div><div class="panel-title">🍳 Cuisine de Tiki</div>
-        <div class="panel-desc">Redonne de l’énergie à tes créatures fatiguées. Respecte la recette à l’échelle : plus le dosage est juste, plus elles récupèrent !</div></div></div>
+      <div class="panel-header"><div><div class="panel-title">🍳 Cuisine</div></div></div>
       <div class="place-switch" style="display:flex;">${chips(KITCHEN_DATA_TYPES(), kt.type, 'kt-type')}</div>
       <div class="arena-stats"><div>📜 <strong>Recette de Tiki</strong> pour <strong>2 créatures</strong> : ${R.a} ${I.a.icon} ${I.a.name} + ${R.b} ${I.b.icon} ${I.b.name}.</div></div>
       <div class="arena-h">Combien de créatures nourrir ?</div>

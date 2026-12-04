@@ -375,8 +375,7 @@ Object.assign(UI, {
       <div class="panel">
         <div class="panel-header">
           <div>
-            <div class="panel-title">🧬 Chambre de Fusion Probabiliste</div>
-            <div class="panel-desc">3 doublons = sûr. 2 doublons = risqué. Deux espèces du même type peuvent aussi se croiser. ${this.tipBtn('fusion')}</div>
+            <div class="panel-title">🧬 Fusion ${this.tipBtn('fusion')}</div>
           </div>
         </div>
         ${listHtml}
@@ -429,8 +428,7 @@ Object.assign(UI, {
       <div class="panel">
         <div class="panel-header">
           <div>
-            <div class="panel-title">📘 ManaDex</div>
-            <div class="panel-desc">Découvre les ${total} espèces des biomes ouverts. ${this.tipBtn('manadex')}</div>
+            <div class="panel-title">📘 ManaDex ${this.tipBtn('manadex')}</div>
           </div>
           <span class="biome-pill">${discovered} / ${total} (${pct}%)</span>
         </div>
