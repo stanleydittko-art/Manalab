@@ -15,13 +15,17 @@ Object.assign(UI, {
   _typePill(t) { return `<span class="type-pill">${ARENA_DATA.TYPE_ICON[t] || ''} ${t}</span>`; },
   _foeCard(f, cls = '') {
     return `<div class="arena-card foe ${cls}"><div class="arena-fig-sm">${Art.species(f.speciesId, f.chromatic)}</div>
-      <strong>${f.name}</strong>${this._typePill(f.type)}<small>Puissance ${f.power}</small></div>`;
+      <strong>${f.name}</strong>${this._typePill(f.type)}<small>⚔️ ${f.power}</small></div>`;
   },
+
+  // Plein écran pendant le combat : en-tête, mission et barre du bas sont masqués par arena.css
+  _arenaChrome() { document.documentElement.dataset.arena = this.activeTab === 'arena' && this._ar.view === 'fight' ? 'fight' : ''; },
 
   renderArena() {
     const c = document.getElementById('tab-arena');
     if (!c || this._ar.busy) return; // pas de rendu pendant l'animation du tour (8-ui-arena-fx.js)
     const v = this._ar.view;
+    this._arenaChrome();
     c.innerHTML = `<div class="panel arena-panel">${v === 'fight' ? this._arenaFight() : v === 'result' ? this._arenaResult() : this._arenaPrep()}</div>`;
   },
 
@@ -46,25 +50,23 @@ Object.assign(UI, {
       const i = ar.team.indexOf(r.uid);
       return `<button class="arena-card pick ${i >= 0 ? 'sel' : ''}" data-action="arena" data-do="pick" data-id="${r.uid}">
         ${i >= 0 ? `<span class="arena-order">${i + 1}</span>` : ''}<div class="arena-fig-sm">${Art.species(r.speciesId, r.chromatic)}</div>
-        <strong>${r.name}</strong>${this._typePill(r.type)}<small>Puissance ${r.power} · ${r.hpMax} PV</small><small>⚡ ${r.energy} %</small></button>`;
+        <strong>${r.name}</strong>${this._typePill(r.type)}<small>⚔️ ${r.power} · ❤️ ${r.hpMax}</small>${r.energy < 100 ? `<small>⚡ ${r.energy} %</small>` : ''}</button>`;
     }).join('');
     const nb = n => n.toFixed(1).replace(/\.0$/, '').replace('.', ',');
 
     return `
-      <div class="panel-header"><div><div class="panel-title">🏟️ Arène des Spécimens ${this.tipBtn('arena')}</div>
-        <div class="panel-desc">Choisis une équipe de ${A.TEAM_SIZE} créatures et affronte des spécimens sauvages. À toi de bien choisir tes attaques !</div></div></div>
+      <div class="panel-header arena-head"><button class="btn btn-sm btn-ghost" data-action="arena" data-do="back" aria-label="Retour à la carte">←</button><div class="panel-title">🏟️ Arène ${this.tipBtn('arena')}</div></div>
       <div class="place-switch" style="display:flex;">${biomes}</div>
       <div class="arena-diffs">${diffs}</div>
       <h3 class="arena-h">👾 Adversaires</h3>
       <div class="arena-row">${ar.foes.map(f => this._foeCard(f)).join('')}</div>
-      <h3 class="arena-h">🧬 Ton équipe (ordre de combat : 1, 2, 3)</h3>
+      <h3 class="arena-h">🧬 Ton équipe <small>(ordre : 1 · 2 · 3)</small></h3>
       <div class="arena-grid">${cards}</div>
       <div class="arena-stats">
         <div>📊 <strong>Puissance</strong> — ton équipe : moyenne ${nb(ts.avg)}, médiane ${nb(ts.median)}, de ${ts.min} à ${ts.max}</div>
         <div>👾 Adversaires : moyenne ${nb(fs.avg)}, médiane ${nb(fs.median)}, de ${fs.min} à ${fs.max}</div>
-        <div>${sy.syn ? `✨ Synergie <strong>${sy.syn.name}</strong> : +${Math.round(sy.bonus * 100)} % de dégâts` : '💡 Mélange des types (Faune, Flore, Marin) pour une synergie.'}</div>
-        <div>⚡ Chaque combat fatigue (−${CONFIG.ENERGY.FIGHT_COST} %) : une créature fatiguée frappe moins fort. Elle récupère au repos en enclos, ou grâce à la Cuisine de Tiki 🍳.</div>
-        <div>🔺 Types : 🌿 Flore bat 🌊 Marin, 🌊 Marin bat 🐾 Faune, 🐾 Faune bat 🌿 Flore (+${Math.round(A.TYPE_ADV * 100)} % / −${Math.round(A.TYPE_ADV * 100)} % de dégâts).</div>
+        <div>${sy.syn ? `✨ Synergie <strong>${sy.syn.name}</strong> : +${Math.round(sy.bonus * 100)} % de dégâts` : '💡 Mélange les types pour une synergie.'}</div>
+        <div class="arena-types">🌿 › 🌊 › 🐾 › 🌿 <small>(flèche = « bat »)</small></div>
       </div>
       <div class="arena-actions">
         <button class="btn btn-ghost" data-action="arena" data-do="auto">⭐ Meilleure équipe</button>
@@ -113,35 +115,35 @@ Object.assign(UI, {
     const ar = this._ar, f = ar.fight, me = f.team[f.front], foe = f.foes[f.foeFront];
     const mult = GameEngine.arenaTypeMult(me.type, foe.type);
     const pct = Math.round(Math.abs(mult - 1) * 100);
-    const banner = mult > 1 ? `<div class="arena-adv good">🔥 Avantage de type : dégâts +${pct} %</div>`
-      : mult < 1 ? `<div class="arena-adv bad">❄️ Désavantage de type : dégâts −${pct} %</div>` : '';
+    const banner = mult > 1 ? `<div class="arena-adv good">🔥 Avantage de type +${pct} %</div>`
+      : mult < 1 ? `<div class="arena-adv bad">❄️ Désavantage de type −${pct} %</div>` : '';
     const atks = ARENA_DATA.ATTACK_ORDER.map(id => {
       const info = GameEngine.arenaAttackInfo(me, foe, id, { bonus: f.bonus, boost: f.boostActive, crit: f.crit });
       const d = ARENA_DATA.ATTACKS[id];
       return `<button class="arena-atk" data-action="arena" data-do="attack" data-id="${id}">
         <span class="atk-ic">${d.icon}</span><strong>${d.names[me.type]}</strong>
         <span class="atk-nums">${Math.round(info.hit * 100)} % · ${info.dmg} dégâts</span>
-        ${info.crit ? `<small>critique ${Math.round(info.crit * 100)} % (×${CONFIG.ARENA.CRIT_MULT})</small>` : ''}
+        ${info.crit && ar.calc ? `<small>critique ${Math.round(info.crit * 100)} % (×${CONFIG.ARENA.CRIT_MULT})</small>` : ''}
         ${ar.calc ? `<small class="atk-exp">≈ ${this._fx(info.expected)} par coup</small>` : ''}</button>`;
     }).join('');
     const bench = f.team.map((t, i) => i === f.front ? '' :
       `<button class="arena-bench" data-action="arena" data-do="swap" data-id="${i}" ${t.hp <= 0 ? 'disabled' : ''}>
         <div class="arena-fig-xs">${Art.species(t.speciesId, t.chromatic)}</div><small>${t.hp <= 0 ? 'K.O.' : `${Math.ceil(t.hp)} PV`}</small></button>`).join('');
     const lastMine = [...ar.events].reverse().find(e => e.t === 'attack' && e.side === 'me');
-    const why = lastMine ? `<div class="why-box">🔍 <strong>${ARENA_DATA.ATTACKS[lastMine.attackId].names[lastMine.attType]}</strong> : ${Math.round(lastMine.info.hit * 100)} % × ${lastMine.info.dmg} dégâts = ${this._fx(lastMine.info.hit * lastMine.info.dmg)} en moyenne par coup${lastMine.info.crit ? ' (hors critique)' : ''}.</div>` : '';
+    const why = ar.calc && lastMine ? `<div class="why-box">🔍 <strong>${ARENA_DATA.ATTACKS[lastMine.attackId].names[lastMine.attType]}</strong> : ${Math.round(lastMine.info.hit * 100)} % × ${lastMine.info.dmg} dégâts = ${this._fx(lastMine.info.hit * lastMine.info.dmg)} en moyenne par coup${lastMine.info.crit ? ' (hors critique)' : ''}.</div>` : '';
     return `
       ${this._arenaScene(f, me, foe)}
       ${banner}
       <div class="arena-atks">${atks}</div>
-      <div class="arena-actions">
-        <button class="btn btn-sm btn-ghost" data-action="arena" data-do="calc">🔍 ${ar.calc ? 'Masquer' : 'Calculer'} l’espérance</button>
-        <button class="btn btn-sm btn-purple" data-action="arena" data-do="boost" ${f.boosts > 0 && !f.boostActive ? '' : 'disabled'}>🎯 Concentration (${f.boosts}) ${f.boostActive ? '✓' : ''}</button>
-        <button class="btn btn-sm btn-ghost" data-action="arena" data-do="potion" ${state.market.potions > 0 && me.hp < me.hpMax ? '' : 'disabled'}>🧪 Soin (${state.market.potions})</button>
-        <button class="btn btn-sm btn-ghost" data-action="arena" data-do="quit">🏳️ Abandonner</button>
+      <div class="arena-actions compact">
+        <button class="btn btn-sm btn-ghost ${ar.calc ? 'on' : ''}" data-action="arena" data-do="calc" aria-label="Afficher ou masquer l’espérance de dégâts" aria-pressed="${!!ar.calc}">🔍 Calcul</button>
+        <button class="btn btn-sm btn-purple" data-action="arena" data-do="boost" aria-label="Concentration : plus de précision au prochain coup" ${f.boosts > 0 && !f.boostActive ? '' : 'disabled'}>🎯 ×${f.boosts} ${f.boostActive ? '✓' : ''}</button>
+        <button class="btn btn-sm btn-ghost" data-action="arena" data-do="potion" aria-label="Potion de soin" ${state.market.potions > 0 && me.hp < me.hpMax ? '' : 'disabled'}>🧪 ×${state.market.potions}</button>
+        <button class="btn btn-sm btn-ghost" data-action="arena" data-do="quit" aria-label="Abandonner le combat">🏳️</button>
       </div>
-      ${bench ? `<div class="arena-benchrow"><small>Changer de créature (prend ton tour) :</small>${bench}</div>` : ''}
+      ${bench ? `<div class="arena-benchrow"><small>🔄 Changer (prend ton tour)</small>${bench}</div>` : ''}
       ${why}
-      <div class="arena-log">${ar.events.slice(-6).map(e => `<div>${this._arenaLine(e)}</div>`).join('') || '<div>Choisis ton attaque !</div>'}</div>`;
+      <div class="arena-log">${ar.events.slice(-2).map(e => `<div>${this._arenaLine(e)}</div>`).join('') || '<div>Choisis ton attaque !</div>'}</div>`;
   },
 
   // --- 3. Résultat ---

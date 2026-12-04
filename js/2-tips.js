@@ -9,7 +9,7 @@ const TIPS = {
   },
   arena: {
     title: '🏟️ L’Arène',
-    text: 'Tes créatures affrontent des spécimens sauvages. Chaque attaque a une chance de toucher (en %) et des dégâts : multiplie-les pour trouver la meilleure ! Victoire = Éclats, Mana et préparation du boss.'
+    text: 'Tes créatures affrontent des spécimens sauvages. Chaque attaque a une chance de toucher (en %) et des dégâts : multiplie-les pour trouver la meilleure ! Victoire = Éclats, Mana et préparation du boss. Types : Flore bat Marin, Marin bat Faune, Faune bat Flore (plus de dégâts). Chaque combat fatigue tes créatures : une créature fatiguée frappe moins fort ; elle récupère au repos en enclos ou grâce à la Cuisine de Tiki.'
   },
   market: {
     title: '🛖 Le Marché de Tiki',

@@ -7,9 +7,10 @@ Object.assign(UI, {
   switchTab(tabName) {
     this.activeTab = tabName;
     this.applyPlace(tabName);
+    this._arenaChrome(); // plein écran d'Arène seulement pendant un combat
     // Enclos et Expédition sont des écrans de la carte : le bouton Carte reste allumé
     const sub = this.isSubTab(tabName);
-    const navTab = sub ? 'map' : tabName;
+    const navTab = sub || tabName === 'arena' ? 'map' : tabName; // l'Arène s'ouvre depuis la Carte : le bouton Carte reste allumé
     document.querySelectorAll('.nav-tab[data-tab]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tab === navTab);
     });

@@ -6,7 +6,7 @@
    ========================================================================== */
 Object.assign(UI, {
   // Onglet -> lieu (sert à n'afficher que la navigation du lieu courant)
-  SUB_TABS: ['enclosures', 'biome', 'arena'], // écrans de la carte : sélecteur Enclos | Expédition | Arène
+  SUB_TABS: ['enclosures', 'biome'], // écrans de la carte : sélecteur Enclos | Expédition (l'Arène est un écran à part, avec sa flèche ←)
   isSubTab(tab) { return this.SUB_TABS.includes(tab); },
   PLACE_OF: { map: 'map', arena: 'arena', market: 'lab', enclosures: 'lagoon', biome: 'lagoon', incubator: 'lab', exercises: 'lab', fusion: 'lab', manadex: 'lab', journal: 'lab' },
   lastLabTab: null,
