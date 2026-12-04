@@ -119,14 +119,13 @@ Object.assign(UI, {
       <div class="panel">
         <div class="panel-header">
           <div>
-            <div class="panel-title">📖 Journal du ManaLab</div>
-            <div class="panel-desc">L’histoire de la Pierre qui chante.</div>
+            <div class="panel-title">📖 Journal</div>
           </div>
           <span class="biome-pill">${open.length} / ${total} pages</span>
         </div>
         ${heroHtml}
-        <button id="journal-replay" class="btn btn-sm btn-ghost" style="width:100%;margin:10px 0;">↻ Revoir l’introduction</button>
         <div class="journal-list">${pagesHtml}</div>
+        <button id="journal-replay" class="btn btn-sm btn-ghost" style="width:100%;margin:10px 0;">↻ Revoir l’introduction</button>
       </div>`;
 
     document.getElementById('journal-replay').addEventListener('click', () => this.showIntro(0, true));
