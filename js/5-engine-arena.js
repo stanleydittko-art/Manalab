@@ -118,13 +118,13 @@ Object.assign(GameEngine, {
       const t = fight.team[action.index];
       if (!t || t.hp <= 0 || action.index === fight.front) { fight.turns--; return ev; }
       fight.front = action.index; this._arenaMark(fight);
-      ev.push({ t: 'swap', side: 'me', name: t.name });
+      ev.push({ t: 'swap', side: 'me', name: t.name, idx: action.index, hp: t.hp, hpMax: t.hpMax });
     } else if (action.type === 'potion') {
       const t = fight.team[fight.front], M = CONFIG.MARKET;
       if (state.market.potions <= 0 || t.hp >= t.hpMax) { fight.turns--; return ev; }
       const heal = Math.min(t.hpMax - t.hp, Math.round(t.hpMax * M.POTION_HEAL));
       state.market.potions--; t.hp += heal;
-      ev.push({ t: 'heal', side: 'me', name: t.name, amount: heal });
+      ev.push({ t: 'heal', side: 'me', name: t.name, amount: heal, idx: fight.front, hpBefore: t.hp - heal, hpAfter: t.hp, hpMax: t.hpMax });
     } else {
       this._arenaStrike(fight, 'me', action.id, ev);
     }
@@ -151,19 +151,20 @@ Object.assign(GameEngine, {
     const hit = this._arenaRng() < info.hit;
     const crit = hit && info.crit > 0 && this._arenaRng() < info.crit;
     const dmg = hit ? info.dmg * (crit ? CONFIG.ARENA.CRIT_MULT : 1) : 0;
+    const defIdx = me ? fight.foeFront : fight.front, hpBefore = def.hp;
     def.hp = Math.max(0, def.hp - dmg);
     if (me) {
       fight.tries++; if (hit) fight.hits++;
       fight.expHits += info.hit; fight.dmgDealt += dmg; fight.boostActive = false;
     }
-    ev.push({ t: 'attack', side, attackId, att: att.name, attType: att.type, def: def.name, hit, crit, dmg, info });
+    ev.push({ t: 'attack', side, attackId, att: att.name, attType: att.type, def: def.name, hit, crit, dmg, info, defIdx, hpBefore, hpAfter: def.hp, hpMax: def.hpMax });
     if (def.hp > 0) return;
-    ev.push({ t: 'ko', side: me ? 'foe' : 'me', name: def.name });
+    ev.push({ t: 'ko', side: me ? 'foe' : 'me', name: def.name, idx: defIdx });
     const arr = me ? fight.foes : fight.team;
     const next = arr.findIndex(f => f.hp > 0);
     if (next < 0) { fight.over = true; fight.won = me; return; }
     if (me) fight.foeFront = next; else { fight.front = next; this._arenaMark(fight); }
-    ev.push({ t: 'enter', side: me ? 'foe' : 'me', name: arr[next].name });
+    ev.push({ t: 'enter', side: me ? 'foe' : 'me', name: arr[next].name, idx: next, hp: arr[next].hp, hpMax: arr[next].hpMax });
   },
 
   // Concentration (facultative) : active le bonus de précision du prochain tour

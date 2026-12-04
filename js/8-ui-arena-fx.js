@@ -1,0 +1,141 @@
+/* ==========================================================================
+   [8. UI - ARÈNE : ANIMATIONS DU COMBAT]
+   Le moteur calcule tout le tour d'un coup (GameEngine.arenaTurn) et renvoie une
+   liste d'événements ; ici on les JOUE un par un sur la scène déjà affichée
+   (Web Animations API), puis arenaAction redessine l'écran avec l'état final.
+   - Aucune règle de jeu : on ne fait que montrer ce que le moteur a décidé.
+   - « Passer » (toucher la scène) : les animations sautent, l'état final s'applique.
+   - prefers-reduced-motion : pas de déplacements ni de secousses, seulement les
+     textes, les barres de PV et de courtes pauses.
+   - Pendant l'animation, ar.busy bloque les actions et renderArena().
+   ========================================================================== */
+Object.assign(UI, {
+  _asReduced() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); },
+  _asSleep(ms) { return this._ar.skip ? Promise.resolve() : new Promise(r => setTimeout(r, ms)); },
+  _asEl(sel) { return document.querySelector('#tab-arena .arena-scene' + (sel ? ' ' + sel : '')); },
+  _asUnit(side) { return this._asEl(`.as-unit.${side}`); },
+
+  // Lance une animation ; sans effet si « Passer » ou mouvement réduit (sauf opts.always)
+  _asAnim(el, kf, ms, opts = {}) {
+    if (!el || !el.animate || this._ar.skip || (this._asReduced() && !opts.always)) return Promise.resolve();
+    const { always, ...o } = opts;
+    return el.animate(kf, { duration: ms, easing: 'ease-out', ...o }).finished.catch(() => {});
+  },
+
+  // Joue la liste d'événements d'un tour, puis rend la main (ar.busy repasse à false)
+  async arenaPlay(events) {
+    const ar = this._ar, f = ar.fight, root = document.getElementById('tab-arena');
+    ar.busy = true; ar.skip = false;
+    if (root) root.classList.add('arena-busy');
+    // Unités déjà K.O. au début du tour = K.O. actuels moins ceux qui tombent dans ce tour
+    const dead = { me: new Set(), foe: new Set() };
+    f.team.forEach((t, i) => { if (t.hp <= 0) dead.me.add(i); });
+    f.foes.forEach((t, i) => { if (t.hp <= 0) dead.foe.add(i); });
+    events.forEach(e => { if (e.t === 'ko') dead[e.side].delete(e.idx); });
+    try { for (const e of events) await this._asPlayEvent(e, dead); } catch (err) { /* une animation ne doit jamais bloquer le jeu */ }
+    ar.busy = false; ar.skip = false;
+    if (root) root.classList.remove('arena-busy');
+    const sc = this._asEl(''); if (sc) sc.classList.remove('calling');
+  },
+
+  async _asPlayEvent(e, dead) {
+    const side = e.side, other = side === 'me' ? 'foe' : 'me';
+    if (e.t === 'attack') return this._asAttack(e, side, other);
+    if (e.t === 'heal') {
+      this._asPop(side, `+${e.amount} PV`, 'heal');
+      this._asSetHp(side, e.hpAfter, e.hpMax);
+      return this._asSleep(700);
+    }
+    if (e.t === 'ko') {
+      const u = this._asUnit(side);
+      dead[side].add(e.idx); this._asSetPips(side, null, dead[side]);
+      this._asPop(side, 'K.O. !', 'ko');
+      if (u) {
+        const sign = side === 'me' ? -1 : 1;
+        if (this._ar.skip || this._asReduced() || !u.animate) u.style.opacity = '0';
+        else u.animate([{ opacity: 1, transform: 'translateY(0) rotate(0)' }, { opacity: 0, transform: `translateY(28%) rotate(${sign * 18}deg)` }], { duration: 600, easing: 'ease-in', fill: 'forwards' });
+      }
+      return this._asSleep(750);
+    }
+    if (e.t === 'enter' || e.t === 'swap') return this._asEnter(e, side, dead);
+  },
+
+  // Élan de l'attaquant, impact (secousse, éclair, dégâts) ou esquive
+  async _asAttack(e, side, other) {
+    const att = this._asUnit(side), def = this._asUnit(other), sc = this._asEl('');
+    const name = (ARENA_DATA.ATTACKS[e.attackId].names[e.attType]) || 'Attaque';
+    const call = this._asEl('.as-call');
+    if (call && !this._ar.skip) { call.textContent = `${e.att} · ${name} (${Math.round(e.info.hit * 100)} %)`; if (sc) sc.classList.add('calling'); }
+    await this._asSleep(380);
+    let lunge = Promise.resolve();
+    if (att && def) {
+      const a = att.getBoundingClientRect(), d = def.getBoundingClientRect();
+      const dx = (d.left + d.width / 2 - a.left - a.width / 2) * 0.55, dy = (d.top + d.height / 2 - a.top - a.height / 2) * 0.55;
+      lunge = this._asAnim(att, [{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx}px,${dy}px) scale(1.08)`, offset: 0.45 }, { transform: 'translate(0,0) scale(1)' }], 400);
+    }
+    await this._asSleep(180); // moment de l'impact
+    if (e.hit) {
+      const fig = def && def.querySelector('.as-fig');
+      this._asAnim(def, [{ transform: 'translateX(0)' }, { transform: 'translateX(-9px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(0)' }], 340);
+      this._asAnim(fig, [{ filter: 'brightness(1)' }, { filter: 'brightness(3) saturate(0.3)' }, { filter: 'brightness(1)' }], 300, { always: true });
+      this._asPop(other, e.crit ? `💥 CRITIQUE ! −${e.dmg}` : `−${e.dmg}`, e.crit ? 'crit' : 'dmg');
+      if (e.crit) this._asAnim(sc, [{ transform: 'translate(0,0)' }, { transform: 'translate(-5px,3px)' }, { transform: 'translate(5px,-3px)' }, { transform: 'translate(-3px,0)' }, { transform: 'translate(0,0)' }], 320);
+      this._asSetHp(other, e.hpAfter, e.hpMax);
+    } else {
+      const away = side === 'me' ? 18 : -18;
+      this._asAnim(def, [{ transform: 'translateX(0)', opacity: 1 }, { transform: `translateX(${away}px)`, opacity: 0.55 }, { transform: 'translateX(0)', opacity: 1 }], 420);
+      this._asPop(other, 'Raté !', 'miss');
+    }
+    await lunge;
+    await this._asSleep(this._asReduced() ? 700 : 450);
+    const cl = this._asEl(''); if (cl) cl.classList.remove('calling');
+  },
+
+  // Une nouvelle créature entre (après un K.O. ou un changement choisi)
+  async _asEnter(e, side, dead) {
+    const f = this._ar.fight, arr = side === 'me' ? f.team : f.foes, u = arr[e.idx];
+    const unit = this._asUnit(side), hud = this._asEl(`.as-hud.${side}`);
+    if (!u || !unit || !hud) return;
+    if (unit.getAnimations) unit.getAnimations().forEach(a => a.cancel());
+    unit.style.opacity = '';
+    unit.querySelector('.as-fig').innerHTML = Art.species(u.speciesId, u.chromatic);
+    hud.innerHTML = this._asHudInner(u, { hp: e.hp, hpMax: e.hpMax }, arr, e.idx, dead[side]);
+    this._asAnim(unit, [{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 1, transform: 'scale(1.1)', offset: 0.7 }, { opacity: 1, transform: 'scale(1)' }], 450, { always: true });
+    return this._asSleep(550);
+  },
+
+  // Texte flottant au-dessus d'une créature (dégâts, Raté, K.O., soin)
+  _asPop(side, text, cls) {
+    const sc = this._asEl(''), unit = this._asUnit(side);
+    if (!sc || !unit || this._ar.skip) return;
+    const r = unit.getBoundingClientRect(), s = sc.getBoundingClientRect();
+    const n = document.createElement('div');
+    n.className = `as-pop ${cls}`; n.textContent = text;
+    n.style.left = (r.left - s.left + r.width / 2) + 'px'; n.style.top = (r.top - s.top + r.height * 0.18) + 'px';
+    sc.appendChild(n);
+    const done = () => n.remove();
+    if (!n.animate) { setTimeout(done, 900); return; }
+    const mv = this._asReduced() ? ['translate(-50%,0)', 'translate(-50%,0)', 'translate(-50%,0)', 'translate(-50%,0)'] : ['translate(-50%,0) scale(0.6)', 'translate(-50%,-14px) scale(1.15)', 'translate(-50%,-30px) scale(1)', 'translate(-50%,-42px) scale(1)'];
+    n.animate([{ opacity: 0, transform: mv[0] }, { opacity: 1, transform: mv[1], offset: 0.25 }, { opacity: 1, transform: mv[2], offset: 0.75 }, { opacity: 0, transform: mv[3] }], { duration: 1000, easing: 'ease-out' }).finished.then(done, done);
+  },
+
+  // Barre et texte de PV (la barre glisse grâce à la transition CSS)
+  _asSetHp(side, hp, hpMax) {
+    const hud = this._asEl(`.as-hud.${side}`);
+    if (!hud) return;
+    const pct = Math.max(0, Math.round((hp / hpMax) * 100)), fill = hud.querySelector('.progress-fill'), txt = hud.querySelector('small');
+    if (fill) {
+      fill.style.transition = 'width 0.5s ease';
+      fill.style.width = pct + '%';
+      fill.style.background = `linear-gradient(90deg,${pct > 50 ? '#22d39c,#14b8a6' : pct > 25 ? '#facc15,#f59e0b' : '#fb7185,#e11d48'})`;
+    }
+    if (txt) txt.textContent = `${Math.ceil(hp)} / ${hpMax} PV`;
+  },
+
+  // Pastilles d'équipe : `front` null = on ne change que les K.O.
+  _asSetPips(side, front, dead) {
+    const pips = this._asEl(`.as-hud.${side} .as-pips`);
+    if (!pips) return;
+    [...pips.children].forEach((p, i) => { p.classList.toggle('ko', dead.has(i)); if (front !== null) p.classList.toggle('on', i === front && !dead.has(i)); });
+  }
+});

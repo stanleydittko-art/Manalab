@@ -20,7 +20,7 @@ Object.assign(UI, {
 
   renderArena() {
     const c = document.getElementById('tab-arena');
-    if (!c) return;
+    if (!c || this._ar.busy) return; // pas de rendu pendant l'animation du tour (8-ui-arena-fx.js)
     const v = this._ar.view;
     c.innerHTML = `<div class="panel arena-panel">${v === 'fight' ? this._arenaFight() : v === 'result' ? this._arenaResult() : this._arenaPrep()}</div>`;
   },
@@ -87,18 +87,26 @@ Object.assign(UI, {
   // Scène d'arène : décor CSS (arena.css) + deux créatures face à face + boîtes de PV.
   // Les data-side / data-uid servent aux animations (8-ui-arena-fx.js, étape suivante).
   _arenaScene(f, me, foe) {
-    const pips = (arr, front) => arr.map((t, i) => `<i class="${t.hp <= 0 ? 'ko' : i === front ? 'on' : ''}"></i>`).join('');
-    const hud = (u, side, arr, front) => `<div class="as-hud ${side}" data-side="${side}">
-      <div class="as-name"><strong>${u.name}</strong>${this._typePill(u.type)}</div>
-      ${this._hpBar(u)}<div class="as-pips" aria-hidden="true">${pips(arr, front)}</div></div>`;
+    const hud = (u, side, arr, front) => `<div class="as-hud ${side}" data-side="${side}">${this._asHudInner(u, u, arr, front, i => arr[i].hp <= 0)}</div>`;
     return `<div class="arena-scene biome-${f.biome}">
       <div class="as-stands"></div><div class="as-light l1"></div><div class="as-light l2"></div>
       <div class="as-floor"></div><div class="as-plat foe"></div><div class="as-plat me"></div>
       <div class="as-turn">Tour ${f.turns + 1} · Ennemis restants : ${f.foes.filter(x => x.hp > 0).length}</div>
+      <div class="as-call" aria-live="polite"></div>
       <div class="as-unit foe" data-side="foe"><div class="as-fig">${Art.species(foe.speciesId, foe.chromatic)}</div></div>
       <div class="as-unit me" data-side="me"><div class="as-fig">${Art.species(me.speciesId, me.chromatic)}</div></div>
       ${hud(foe, 'foe', f.foes, f.foeFront)}${hud(me, 'me', f.team, f.front)}
+      <button class="as-skip" data-action="arena" data-do="skip" aria-label="Passer l'animation"></button>
     </div>`;
+  },
+
+  // Contenu d'une boîte de PV (réutilisé par les animations quand une créature entre).
+  // hp : { hp, hpMax } affichés ; isDead(i) : pastille K.O. de l'unité i.
+  _asHudInner(u, hp, arr, front, isDead) {
+    const dead = typeof isDead === 'function' ? isDead : i => isDead.has(i);
+    const pips = arr.map((t, i) => `<i class="${dead(i) ? 'ko' : i === front ? 'on' : ''}"></i>`).join('');
+    return `<div class="as-name"><strong>${u.name}</strong>${this._typePill(u.type)}</div>
+      ${this._hpBar({ hp: hp.hp, hpMax: hp.hpMax })}<div class="as-pips" aria-hidden="true">${pips}</div>`;
   },
 
   _arenaFight() {
@@ -164,6 +172,7 @@ Object.assign(UI, {
   // --- Actions (délégation : data-action="arena" data-do="…") ---
   arenaAction(d) {
     const ar = this._ar, A = CONFIG.ARENA;
+    if (ar.busy) { if (d.do === 'skip') ar.skip = true; return; } // animation en cours : seul « Passer » compte
     switch (d.do) {
       case 'biome': ar.biome = d.id; ar.foes = null; break;
       case 'diff': ar.diff = d.id; ar.foes = null; break;
@@ -186,8 +195,11 @@ Object.assign(UI, {
       case 'attack': case 'swap': case 'potion': {
         const ev = GameEngine.arenaTurn(ar.fight, d.do === 'swap' ? { type: 'swap', index: Number(d.id) } : d.do === 'potion' ? { type: 'potion' } : { type: 'attack', id: d.id });
         ar.events.push(...ev);
-        if (ar.fight.over) { ar.view = 'result'; AudioFX.play(ar.fight.won ? 'correct' : 'wrong'); }
-        break;
+        this.arenaPlay(ev).then(() => {
+          if (ar.fight && ar.fight.over) { ar.view = 'result'; AudioFX.play(ar.fight.won ? 'correct' : 'wrong'); }
+          this.renderArena();
+        });
+        return;
       }
       case 'boost':
         EffortBridge.requestAction('ARENA_BOOST', 'flash',

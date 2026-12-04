@@ -459,6 +459,19 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   st = fresh(); st.shards = 5; st.teacherMode = true; st.specimens.a = { uid: 'a', speciesId: 'tupa_corail', chromatic: false, enclosureId: null };
   check('Arène : refusée sans assez d\'Éclats', G.arenaStart(['a'], 'lagoon', 'easy', G.arenaPreview('lagoon', 'easy')) === null && st.shards === 5);
 
+  // Événements du tour : de quoi animer (PV avant/après, indices d'unités)
+  (() => {
+    st = fresh(); st.teacherMode = true; st.shards = 1000;
+    for (const [i, sp] of ['tupa_corail', 'tiare_luciole', 'moo_sables'].entries()) st.specimens['e' + i] = { uid: 'e' + i, speciesId: sp, chromatic: false, enclosureId: null };
+    const f = G.arenaStart(['e0', 'e1', 'e2'], 'lagoon', 'easy', G.arenaPreview('lagoon', 'easy'));
+    f.foes[0].hp = 1; G._arenaRng = () => 0.01;
+    const ev = G.arenaTurn(f, { type: 'attack', id: 'sure' });
+    G._arenaRng = Math.random;
+    const atk = ev.find(e => e.t === 'attack'), ko = ev.find(e => e.t === 'ko'), ent = ev.find(e => e.t === 'enter');
+    check('Arène : événements d\'attaque avec PV avant/après cohérents', !!atk && atk.hpAfter === Math.max(0, atk.hpBefore - atk.dmg) && atk.hpMax > 0 && atk.defIdx === 0);
+    check('Arène : K.O. et entrée suivante indiquent l\'indice de l\'unité', !!ko && ko.idx === 0 && ko.side === 'foe' && !!ent && ent.idx === 1 && ent.hp === ent.hpMax);
+  })();
+
   // Équilibrage : équipe de 3 communs (joueur malin) — Facile très accessible, Difficile hors de portée
   const winRate = (ids, diff, N = 300) => {
     let w = 0;
