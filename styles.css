@@ -1711,8 +1711,10 @@ html.guide-on .mission-bubble { display: none !important; }
 
 /* En-tête épuré (build 41) : une ligne Éclats (+ Mana sur Œufs et Exercices), boutons à droite */
 .brand { display: none; }
-.hud-header { padding: 8px 10px; margin-bottom: 10px; }
-.hud-top-row { order: 2; margin: 6px 0 0; justify-content: flex-end; }
+.hud-header { padding: 6px 10px; margin-bottom: 10px; }
+.hud-top-row { order: 2; margin: 0; margin-left: auto; flex-wrap: nowrap; justify-content: flex-end; gap: 6px; }
+.hud-actions { flex-wrap: nowrap; gap: 6px; }
+.hud-actions .btn { min-width: 44px; min-height: 44px; padding: 0 8px; }
 .hud-stats-grid { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .hud-stats-grid .stat-chip { flex-direction: row; align-items: center; padding: 4px 10px; min-height: 36px; }
 .hud-stats-grid .stat-value { font-size: 1.1rem; flex-wrap: nowrap; }
@@ -1721,4 +1723,4 @@ html.guide-on .mission-bubble { display: none !important; }
 html[data-tab="enclosures"] #hud-prod-rate, html[data-tab="market"] #hud-prod-rate { display: inline; }
 #chip-mana { display: none; }
 html[data-tab="incubator"] #chip-mana, html[data-tab="exercises"] #chip-mana { display: flex; }
-.hud-header { display: flex; flex-direction: column; }
+.hud-header { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }

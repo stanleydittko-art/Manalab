@@ -116,12 +116,8 @@
 .as-pop.miss { color: #cbd5e1; font-style: italic; }
 .as-pop.heal { color: #86efac; }
 .as-pop.ko { color: #fbbf24; font-size: 1.3rem; }
-/* Écran Arène autonome : en-tête réduit aux Éclats, plein écran pendant le combat */
-html[data-place="arena"] .hud-top-row, html[data-place="arena"] .hud-stats-grid .stat-chip:not(:first-child),
-html[data-place="arena"] .hud-stats-grid .stat-label, html[data-place="arena"] #mission-bubble { display: none !important; }
-html[data-place="arena"] .hud-header { padding: 6px 12px; margin-bottom: 8px; }
-html[data-place="arena"] .hud-stats-grid { display: block; }
-html[data-place="arena"] .hud-stats-grid .stat-chip { padding: 2px 4px; background: none; border: 0; box-shadow: none; text-align: right; }
+/* Écran Arène autonome : même en-tête minimal que les autres écrans, plein écran pendant le combat */
+html[data-place="arena"] #mission-bubble { display: none !important; }
 html[data-arena] .nav-bar, html[data-arena] #mission-bubble { display: none !important; }
 html[data-arena="fight"] .hud-header { display: none !important; }
 html[data-arena] .app-shell { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
@@ -132,7 +128,6 @@ html[data-arena] .app-shell { padding-bottom: calc(14px + env(safe-area-inset-bo
 .arena-types small { font-size: 0.7rem; color: var(--text-muted); }
 .arena-actions.compact .btn { flex: 1 1 64px; min-height: 44px; white-space: nowrap; }
 .arena-actions.compact .btn.on { border-color: var(--accent-cyan); background: rgba(46, 242, 224, 0.16); color: #fff; }
-html[data-place="arena"] .hud-stats-grid .stat-value { justify-content: flex-end; }
 .arena-adv { padding: 4px 10px; font-size: 0.8rem; }
 
 /* Particules d'effets d'attaque (8-ui-arena-vfx.js) */
