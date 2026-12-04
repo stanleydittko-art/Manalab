@@ -65,7 +65,7 @@ Object.assign(UI, {
     }).join('');
 
     return `
-      <div class="panel-header arena-head"><button class="btn btn-sm btn-ghost" data-action="arena" data-do="back" aria-label="Retour à la carte">←</button><div class="panel-title">🏟️ Arène ${this.tipBtn('arena')}</div></div>
+      <div class="panel-header arena-head"><div class="panel-title">🏟️ Arène ${this.tipBtn('arena')}</div></div>
       <div class="arena-step"><h3 class="arena-h">① Terrain</h3><div class="place-switch" style="display:flex;">${biomes}</div><div class="arena-diffs">${diffs}</div></div>
       <div class="arena-step"><h3 class="arena-h">② Adversaires <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="reroll">🎲 Autres</button></h3>
         <div class="arena-foes">${foes}</div></div>

@@ -118,9 +118,9 @@
 .as-pop.ko { color: #fbbf24; font-size: 1.3rem; }
 /* Écran Arène autonome : même en-tête minimal que les autres écrans, plein écran pendant le combat */
 html[data-place="arena"] #mission-bubble { display: none !important; }
-html[data-arena] .nav-bar, html[data-arena] #mission-bubble { display: none !important; }
+html[data-arena="fight"] .nav-bar, html[data-arena] #mission-bubble { display: none !important; } /* barre du bas visible en préparation et résultat, masquée en combat */
 html[data-arena="fight"] .hud-header { display: none !important; }
-html[data-arena] .app-shell { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+html[data-arena="fight"] .app-shell { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
 .arena-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 .arena-head .btn { min-width: 44px; min-height: 44px; }
 .arena-h small { font-weight: 400; color: var(--text-muted); font-size: 0.72rem; }
@@ -212,8 +212,8 @@ html[data-arena] .app-shell { padding-bottom: calc(14px + env(safe-area-inset-bo
 .arena-stats { margin: 8px 0; }
 .arena-go-gap { height: 74px; }
 .arena-go {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center;
-  padding: 18px 14px calc(10px + env(safe-area-inset-bottom)); pointer-events: none;
+  position: fixed; left: 0; right: 0; bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 20; display: flex; justify-content: center; /* au-dessus de la barre du bas */
+  padding: 18px 14px 8px; pointer-events: none;
   background: linear-gradient(180deg, rgba(5, 10, 24, 0), rgba(5, 10, 24, 0.92) 40%);
 }
 .arena-go .btn { pointer-events: auto; width: 100%; max-width: 440px; min-height: 52px; font-size: 1.02rem; }
