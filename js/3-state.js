@@ -30,7 +30,7 @@ function createDefaultState() {
     biomeStart: {},  // { forest: { wins, cat: {proba: n…} } } : bonnes réponses au moment de l'ouverture
     ending: { planted: false, choice: null, secret: false },
     story: { introSeen: false, hero: null, known: {}, read: {} }, // histoire : intro vue, héros choisi, pages du Journal
-    arena: { fights: 0, wins: 0, prep: { lagoon: 0, forest: 0, plain: 0 } }, // Arène : combats, victoires, points de préparation des boss
+    arena: { fights: 0, wins: 0, prep: { lagoon: 0, forest: 0, plain: 0 }, cleared: { lagoon: {}, forest: {}, plain: {} } }, // Arène : combats, victoires, points de préparation des boss
     market: { reservoir: 0, potions: 0, targetEgg: null, saleSeen: '' }, // Marché : niveau du réservoir, potions, œuf ciblé, dernier jour de soldes vu
     achievements: {},
     catStats: {},   // bilan par catégorie : { calcul: { ok, total }, pourcentage: {...}, proba: {...} }
@@ -130,7 +130,7 @@ const Storage = {
         ? { ...def.story, ...saved.story, known: { ...(saved.story.known || {}) }, read: { ...(saved.story.read || {}) } }
         : { ...def.story, introSeen: ((saved.stats && saved.stats.eggsHatched) || 0) > 0 },
       meteor: { trials: { ...((saved.meteor && saved.meteor.trials) || {}) }, done: !!(saved.meteor && saved.meteor.done) },
-      arena: { ...def.arena, ...(saved.arena || {}), prep: { ...def.arena.prep, ...((saved.arena && saved.arena.prep) || {}) } },
+      arena: { ...def.arena, ...(saved.arena || {}), prep: { ...def.arena.prep, ...((saved.arena && saved.arena.prep) || {}) }, cleared: { lagoon: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.lagoon) || {}) }, forest: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.forest) || {}) }, plain: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.plain) || {}) } } },
       market: { ...def.market, ...(saved.market || {}) },
       achievements: { ...(saved.achievements || {}) },
       catStats: { ...(saved.catStats || {}) },

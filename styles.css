@@ -1669,6 +1669,7 @@ html.guide-on .mission-bubble { display: none !important; }
 }
 .arena-diff small { font-size: 0.68rem; }
 .arena-diff.on { border-color: var(--accent-amber); color: #fff; background: rgba(251, 191, 36, 0.14); }
+.arena-diff.locked { opacity: 0.45; cursor: not-allowed; }
 .arena-stats { margin: 12px 0; padding: 10px 12px; display: grid; gap: 4px; font-size: 0.82rem; line-height: 1.4; border-radius: var(--radius-sm); background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.35); }
 .arena-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 .arena-actions .btn { flex: 1 1 140px; }

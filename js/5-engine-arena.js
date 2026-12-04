@@ -139,6 +139,13 @@ Object.assign(GameEngine, {
   // --- Préparation ---
   arenaCost(biome, diff) { return CONFIG.ARENA.ENTRY_COST[diff] * CONFIG.ARENA.BIOME_MULT[biome]; },
   arenaReward(biome, diff) { return CONFIG.ARENA.REWARD_SHARDS[diff] * CONFIG.ARENA.BIOME_MULT[biome]; },
+  // Difficulté ouverte : Facile toujours ; Moyen après une victoire en Facile, Difficile après une victoire en Moyen (par biome). Mode enseignant : tout ouvert.
+  arenaDiffOpen(biome, diff) {
+    if (state.teacherMode || diff === 'easy') return true;
+    const c = (state.arena.cleared && state.arena.cleared[biome]) || {};
+    return diff === 'medium' ? !!c.easy : diff === 'hard' ? !!c.medium : false;
+  },
+
   arenaBiomeOpen(biome) { return biome === 'lagoon' ? true : this.biomeOpen(biome); },
 
   // Ennemis d'un biome et d'une difficulté (tirés au sort, gardés jusqu'au combat)
@@ -159,7 +166,7 @@ Object.assign(GameEngine, {
   // Lance un combat : paie l'entrée, renvoie l'objet `fight` (ou null si impossible)
   arenaStart(uids, biome, diff, foes, plan = 0) {
     const A = CONFIG.ARENA, cost = this.arenaCost(biome, diff);
-    if (!this.arenaOpen() || !this.arenaBiomeOpen(biome) || state.shards < cost) return null;
+    if (!this.arenaOpen() || !this.arenaBiomeOpen(biome) || !this.arenaDiffOpen(biome, diff) || state.shards < cost) return null;
     const team = uids.filter(u => state.specimens[u]).slice(0, A.TEAM_SIZE)
       .map(u => this.arenaFighter(state.specimens[u].speciesId, state.specimens[u].chromatic, 1, u));
     if (team.length === 0 || !foes || foes.length === 0) return null;
@@ -253,6 +260,7 @@ Object.assign(GameEngine, {
       r.prep = Math.min(A.PREP_WINS[fight.diff], room);
       state.arena.prep[fight.biome] += r.prep;
       state.arena.wins++;
+      if (state.arena.cleared && state.arena.cleared[fight.biome]) state.arena.cleared[fight.biome][fight.diff] = true;
       this.emit('fx', { kind: 'burst', rarity: 'rare' });
     }
     fight.result = r;

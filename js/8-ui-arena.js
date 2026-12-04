@@ -44,7 +44,9 @@ Object.assign(UI, {
     const biomes = BIOME_ORDER.filter(id => GameEngine.arenaBiomeOpen(id)).map(id =>
       `<button class="place-tab ${id === ar.biome ? 'active' : ''}" data-action="arena" data-do="biome" data-id="${id}">${BIOMES[id].icon} ${BIOMES[id].short}</button>`).join('');
     const diffs = ['easy', 'medium', 'hard'].map(d =>
-      `<button class="arena-diff ${d === ar.diff ? 'on' : ''}" data-action="arena" data-do="diff" data-id="${d}">
+      !GameEngine.arenaDiffOpen(ar.biome, d)
+      ? `<button class="arena-diff locked" disabled aria-disabled="true"><strong>🔒 ${ARENA_DATA.DIFF_LABEL[d]}</strong><small>Gagne en ${ARENA_DATA.DIFF_LABEL[d === 'hard' ? 'medium' : 'easy']}</small></button>`
+      : `<button class="arena-diff ${d === ar.diff ? 'on' : ''}" data-action="arena" data-do="diff" data-id="${d}">
         <strong>${ARENA_DATA.DIFF_LABEL[d]}</strong><small>${A.ENEMY_COUNT[d]} ennemi${A.ENEMY_COUNT[d] > 1 ? 's' : ''}</small>
         <small>−${Utils.formatNum(GameEngine.arenaCost(ar.biome, d))} / +${Utils.formatNum(GameEngine.arenaReward(ar.biome, d))} ✦</small></button>`).join('');
     const foes = ar.foes.map(f => `<div class="arena-foe-mini"><div class="afm-fig">${art(f)}</div>
@@ -185,8 +187,8 @@ Object.assign(UI, {
     const ar = this._ar, A = CONFIG.ARENA;
     if (ar.busy) { if (d.do === 'skip') ar.skip = true; return; } // animation en cours : seul « Passer » compte
     switch (d.do) {
-      case 'biome': ar.biome = d.id; ar.foes = null; break;
-      case 'diff': ar.diff = d.id; ar.foes = null; break;
+      case 'biome': ar.biome = d.id; if (!GameEngine.arenaDiffOpen(ar.biome, ar.diff)) ar.diff = 'easy'; ar.foes = null; break;
+      case 'diff': if (!GameEngine.arenaDiffOpen(ar.biome, d.id)) break; ar.diff = d.id; ar.foes = null; break;
       case 'reroll': ar.foes = null; break;
       case 'auto': ar.teamSet = true; ar.team = GameEngine.arenaAutoTeam(GameEngine.arenaRoster(), ar.foes); break;
       case 'lead': { const i = ar.team.indexOf(d.id); if (i > 0) ar.team.unshift(ar.team.splice(i, 1)[0]); break; }

@@ -471,6 +471,16 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     const a = mk(0), b = mk(0.05), c = mk(0.9);
     return b.bonus - a.bonus === 0.05 && b.plan === 0.05 && c.plan === G.arenaPlanBonus('easy');
   })());
+  check('Arène : sans mode enseignant, Moyen/Difficile verrouillés tant que la difficulté précédente n\'est pas gagnée (par biome), biome fermé refusé', (() => {
+    st = fresh(); st.teacherMode = false; st.shards = 100000; st.bosses = { lagoon: false, forest: false, plain: false };
+    st.specimens.t0 = { uid: 't0', speciesId: 'tupa_lave', chromatic: false, enclosureId: null };
+    const go = (b, d) => G.arenaStart(['t0'], b, d, G.arenaPreview('lagoon', d));
+    const locked = !G.arenaDiffOpen('lagoon', 'medium') && !G.arenaDiffOpen('lagoon', 'hard') && go('lagoon', 'medium') === null && go('lagoon', 'hard') === null && go('forest', 'easy') === null;
+    st.arena.cleared.lagoon.easy = true;
+    const step = G.arenaDiffOpen('lagoon', 'medium') && !G.arenaDiffOpen('lagoon', 'hard') && !G.arenaDiffOpen('forest', 'medium');
+    st.arena.cleared.lagoon.medium = true;
+    return locked && step && G.arenaDiffOpen('lagoon', 'hard');
+  })());
   let r = play(0.01, 'std');
   check('Arène : l\'entrée est payée, la victoire rapporte Éclats et Mana', r.f && r.f.won === true && r.st.shards === r.before - G.arenaCost('lagoon', 'easy') + G.arenaReward('lagoon', 'easy') && r.f.result.mana === 'raw');
   check('Arène : la victoire alimente la préparation du boss (plafonnée)', r.st.arena.wins === 1 && r.st.arena.prep.lagoon === A.PREP_WINS.easy);
