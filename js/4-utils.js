@@ -95,6 +95,18 @@ const AudioFX = {
     osc.stop(now + dur + 0.02);
   },
 
+  // Souffle filtré (impacts, vent, eau) : bruit blanc qui s'éteint, coupé au-dessus de `cutoff` Hz
+  _noise(dur, gainVal = 0.08, delay = 0, cutoff = 1500) {
+    const ctx = this._ensureCtx();
+    if (!ctx) return;
+    const n = Math.floor(ctx.sampleRate * dur), buf = ctx.createBuffer(1, n, ctx.sampleRate), data = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const src = ctx.createBufferSource(), filt = ctx.createBiquadFilter(), gain = ctx.createGain();
+    src.buffer = buf; filt.type = 'lowpass'; filt.frequency.value = cutoff; gain.gain.value = gainVal;
+    src.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+    src.start(ctx.currentTime + delay);
+  },
+
   play(id) {
     try {
       switch (id) {
@@ -135,6 +147,16 @@ const AudioFX = {
           [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => this._tone(f, 0.34, 'triangle', 0.14, i * 0.08));
           this._tone(261.6, 0.7, 'sine', 0.12, 0.1);
           break;
+        // Arène : une signature par type, puis impact, raté, K.O., entrée et soin
+        case 'fx_faune': this._noise(0.09, 0.07, 0, 3000); this._tone(900, 0.1, 'sawtooth', 0.05, 0, 300); break;
+        case 'fx_flore': this._tone(500, 0.18, 'triangle', 0.07, 0, 1100); this._noise(0.14, 0.04, 0, 2500); break;
+        case 'fx_marin': this._tone(300, 0.2, 'sine', 0.09, 0, 700); this._tone(450, 0.2, 'sine', 0.07, 0.07, 900); this._noise(0.2, 0.04, 0, 1200); break;
+        case 'fx_hit': this._noise(0.12, 0.14, 0, 1200); this._tone(160, 0.12, 'square', 0.07, 0, 60); break;
+        case 'fx_hit_big': this._noise(0.25, 0.2, 0, 900); this._tone(110, 0.25, 'square', 0.09, 0, 40); this._tone(220, 0.1, 'sawtooth', 0.06, 0, 80); break;
+        case 'fx_miss': this._noise(0.16, 0.05, 0, 2500); this._tone(700, 0.16, 'sine', 0.04, 0, 250); break;
+        case 'fx_ko': this._tone(400, 0.5, 'triangle', 0.1, 0, 90); break;
+        case 'fx_enter': this._tone(330, 0.1, 'triangle', 0.08, 0, 520); this._tone(520, 0.14, 'triangle', 0.08, 0.08, 780); break;
+        case 'fx_heal': [660, 880, 1100].forEach((f, i) => this._tone(f, 0.12, 'sine', 0.09, i * 0.08)); break;
         case 'chromatic':
           [1046, 1318, 1568, 2093].forEach((f, i) => this._tone(f, 0.2, 'sine', 0.1, 0.12 + i * 0.06));
           break;

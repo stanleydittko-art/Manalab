@@ -42,14 +42,14 @@ Object.assign(UI, {
     const side = e.side, other = side === 'me' ? 'foe' : 'me';
     if (e.t === 'attack') return this._asAttack(e, side, other);
     if (e.t === 'heal') {
-      this._asPop(side, `+${e.amount} PV`, 'heal');
+      this._asSnd('fx_heal'); this._asPop(side, `+${e.amount} PV`, 'heal');
       this._asSetHp(side, e.hpAfter, e.hpMax);
       return this._asSleep(700);
     }
     if (e.t === 'ko') {
       const u = this._asUnit(side);
       dead[side].add(e.idx); this._asSetPips(side, null, dead[side]);
-      this._asPop(side, 'K.O. !', 'ko');
+      this._asSnd('fx_ko'); this._asPop(side, 'K.O. !', 'ko');
       if (u) {
         const sign = side === 'me' ? -1 : 1;
         if (this._ar.skip || this._asReduced() || !u.animate) u.style.opacity = '0';
@@ -68,15 +68,20 @@ Object.assign(UI, {
     if (call && !this._ar.skip) { call.textContent = `${e.att} · ${name} (${Math.round(e.info.hit * 100)} %)`; if (sc) sc.classList.add('calling'); }
     await this._asSleep(380);
     let lunge = Promise.resolve();
+    const ranged = this._asFxInfo(e).ranged;
     if (att && def) {
       const a = att.getBoundingClientRect(), d = def.getBoundingClientRect();
-      const dx = (d.left + d.width / 2 - a.left - a.width / 2) * 0.55, dy = (d.top + d.height / 2 - a.top - a.height / 2) * 0.55;
-      lunge = this._asAnim(att, [{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx}px,${dy}px) scale(1.08)`, offset: 0.45 }, { transform: 'translate(0,0) scale(1)' }], 400);
+      const k = ranged ? 0.15 : 0.55; // tir : petit élan pour lancer ; mêlée : on fonce sur l'adversaire
+      const dx = (d.left + d.width / 2 - a.left - a.width / 2) * k, dy = (d.top + d.height / 2 - a.top - a.height / 2) * k;
+      lunge = this._asAnim(att, [{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx}px,${dy}px) scale(${ranged ? 1.12 : 1.08})`, offset: ranged ? 0.3 : 0.45 }, { transform: 'translate(0,0) scale(1)' }], 400);
     }
-    await this._asSleep(180); // moment de l'impact
+    this._asFxLaunch(e, att, def);
+    await this._asSleep(this._asFxFlight(e)); // moment de l'impact
+    this._asFxImpact(e, def, e.crit);
     if (e.hit) {
       const fig = def && def.querySelector('.as-fig');
-      this._asAnim(def, [{ transform: 'translateX(0)' }, { transform: 'translateX(-9px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(0)' }], 340);
+      const sh = { sure: 6, std: 9, risky: 14 }[e.attackId] || 8; // la secousse grandit avec le palier
+      this._asAnim(def, [{ transform: 'translateX(0)' }, { transform: `translateX(${-sh}px)` }, { transform: `translateX(${sh - 1}px)` }, { transform: `translateX(${-sh / 2}px)` }, { transform: 'translateX(0)' }], 340);
       this._asAnim(fig, [{ filter: 'brightness(1)' }, { filter: 'brightness(3) saturate(0.3)' }, { filter: 'brightness(1)' }], 300, { always: true });
       this._asPop(other, e.crit ? `💥 CRITIQUE ! −${e.dmg}` : `−${e.dmg}`, e.crit ? 'crit' : 'dmg');
       if (e.crit) this._asAnim(sc, [{ transform: 'translate(0,0)' }, { transform: 'translate(-5px,3px)' }, { transform: 'translate(5px,-3px)' }, { transform: 'translate(-3px,0)' }, { transform: 'translate(0,0)' }], 320);
@@ -97,7 +102,7 @@ Object.assign(UI, {
     const unit = this._asUnit(side), hud = this._asEl(`.as-hud.${side}`);
     if (!u || !unit || !hud) return;
     if (unit.getAnimations) unit.getAnimations().forEach(a => a.cancel());
-    unit.style.opacity = '';
+    unit.style.opacity = ''; this._asSnd('fx_enter');
     unit.querySelector('.as-fig').innerHTML = Art.species(u.speciesId, u.chromatic);
     hud.innerHTML = this._asHudInner(u, { hp: e.hp, hpMax: e.hpMax }, arr, e.idx, dead[side]);
     this._asAnim(unit, [{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 1, transform: 'scale(1.1)', offset: 0.7 }, { opacity: 1, transform: 'scale(1)' }], 450, { always: true });
