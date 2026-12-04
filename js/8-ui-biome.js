@@ -45,17 +45,12 @@ Object.assign(UI, {
       <div class="panel">
         ${switcher}
         <div class="panel-header"><div>
-          <div class="panel-title">${b.icon} ${b.name}</div>
-          <div class="panel-desc">${b.intro}</div></div>
+          <div class="panel-title">${b.icon} ${b.name}</div></div>
           <span class="biome-pill">Compétence : ${b.skill}</span></div>
         <div class="biome-source">
           <div>🥚 Œufs de cette zone : <strong>${Utils.formatNum(cost)} ✦</strong> · ${GameEngine.biomeDiscovered(id)} / ${list.length} espèces</div>
           ${cur ? '<div class="biome-on">✅ Ta source d’œufs actuelle</div>'
             : `<button class="btn btn-sm btn-primary" data-action="set-biome" data-biome="${id}">Utiliser les œufs de cette zone</button>`}
-          <div class="biome-links">
-            <button class="btn btn-sm btn-ghost" data-action="goto-tab" data-target="incubator">🥚 Incubateur</button>
-            <button class="btn btn-sm btn-ghost" data-action="goto-tab" data-target="exercises">⚡ Exercices</button>
-          </div>
         </div>
         <div class="biome-grid">${grid}</div>
         <div class="boss-card ${defeated ? 'done' : ''}">

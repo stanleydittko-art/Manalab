@@ -90,10 +90,8 @@ Object.assign(UI, {
       <div class="panel">
         <div class="panel-header">
           <div>
-            <div class="panel-title">🏝️ Enclos du Lagon Bioluminescent</div>
-            <div class="panel-desc">Place tes créatures pour produire des Éclats. ${this.tipBtn('enclosures')}</div>
+            <div class="panel-title">🏝️ Enclos ${this.tipBtn('enclosures')}</div>
           </div>
-          <button class="btn btn-sm btn-ghost" data-action="goto-tab" data-target="exercises">⚡ Gagner du Mana</button>
         </div>
         ${Vivarium.sceneHtml()}
         ${this.reservoirHtml()}
@@ -115,8 +113,7 @@ Object.assign(UI, {
       <div class="panel">
         <div class="panel-header">
           <div>
-            <div class="panel-title">📦 Réserve du Laboratoire (${reserve.length})</div>
-            <div class="panel-desc">Créatures à placer en enclos.</div>
+            <div class="panel-title">📦 Réserve (${reserve.length})</div>
           </div>
         </div>
         ${reserveHtml}
