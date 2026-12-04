@@ -19,7 +19,7 @@ Décisions validées par le propriétaire (28-29 nov.) et **implémentées** dep
 - Ajustement de l'équilibrage après essais réels avec des élèves.
 
 ## Mécaniques ajoutées après le build 21 (faites)
-- Navigation fixe en bas (build 22) · seuils de boss allégés (23) · Arène des Spécimens (24) · Marché de Tiki et soldes (25) · énergie et Cuisine de Tiki (27).
+- Navigation fixe en bas (build 22) · seuils de boss allégés (23) · Arène des Spécimens (24) · Marché de Tiki et soldes (25) · énergie et Cuisine de Tiki (27) · Arène en scène animée : décor, animations de tours, effets et sons par type, intro VS, finale (28 à 33).
 
 ## Prochaines idées (non faites)
 - Entraînement des créatures (Éclats → niveaux, utile en Arène) et expéditions des enclos (mission en temps réel avec probabilité de succès affichée).

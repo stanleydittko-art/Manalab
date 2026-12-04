@@ -88,7 +88,7 @@ Object.assign(UI, {
   // Les data-side / data-uid servent aux animations (8-ui-arena-fx.js, étape suivante).
   _arenaScene(f, me, foe) {
     const hud = (u, side, arr, front) => `<div class="as-hud ${side}" data-side="${side}">${this._asHudInner(u, u, arr, front, i => arr[i].hp <= 0)}</div>`;
-    return `<div class="arena-scene biome-${f.biome}">
+    return `<div class="arena-scene biome-${f.biome} diff-${f.diff}">
       <div class="as-stands"></div><div class="as-light l1"></div><div class="as-light l2"></div>
       <div class="as-floor"></div><div class="as-plat foe"></div><div class="as-plat me"></div>
       <div class="as-turn">Tour ${f.turns + 1} · Ennemis restants : ${f.foes.filter(x => x.hp > 0).length}</div>
@@ -149,7 +149,9 @@ Object.assign(UI, {
     const f = this._ar.fight, r = f.result, A = CONFIG.ARENA;
     const obs = f.tries ? Math.round((f.hits / f.tries) * 100) : 0, exp = f.tries ? Math.round((f.expHits / f.tries) * 100) : 0;
     const left = Math.max(0, A.PREP_CAP[f.biome] - state.arena.prep[f.biome]);
+    const hero = f.team.find(t => t.hp > 0) || f.team[f.front];
     return `
+      <div class="arena-podium ${r.won ? 'win' : 'lose'}"><div class="ap-fig">${Art.species(hero.speciesId, hero.chromatic)}</div></div>
       <div style="text-align:center;">
         <h2>${r.won ? '🏆 Victoire !' : '💫 Défaite…'}</h2>
         ${r.won ? `<p>+${Utils.formatNum(r.shards)} ✦ · +1 Mana ${{ raw: 'brut', pure: 'pur', prismatic: 'prismatique' }[r.mana]}
@@ -189,14 +191,15 @@ Object.assign(UI, {
         const f = GameEngine.arenaStart(ar.team, ar.biome, ar.diff, ar.foes);
         if (!f) { this.showToast('Pas assez d’Éclats pour entrer dans l’Arène.', 'danger'); return; }
         ar.fight = f; ar.events = []; ar.view = 'fight'; ar.calc = ar.biome === 'lagoon';
-        break;
+        this.renderArena(); this.arenaIntro(); // écran « VS » (8-ui-arena-show.js)
+        return;
       }
       case 'calc': ar.calc = !ar.calc; break;
       case 'attack': case 'swap': case 'potion': {
         const ev = GameEngine.arenaTurn(ar.fight, d.do === 'swap' ? { type: 'swap', index: Number(d.id) } : d.do === 'potion' ? { type: 'potion' } : { type: 'attack', id: d.id });
         ar.events.push(...ev);
-        this.arenaPlay(ev).then(() => {
-          if (ar.fight && ar.fight.over) { ar.view = 'result'; AudioFX.play(ar.fight.won ? 'correct' : 'wrong'); }
+        this.arenaPlay(ev).then(() => (ar.fight && ar.fight.over ? this.arenaFinale(ar.fight.won) : null)).then(() => {
+          if (ar.fight && ar.fight.over) ar.view = 'result';
           this.renderArena();
         });
         return;

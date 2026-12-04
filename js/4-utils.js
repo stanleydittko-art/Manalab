@@ -157,6 +157,9 @@ const AudioFX = {
         case 'fx_ko': this._tone(400, 0.5, 'triangle', 0.1, 0, 90); break;
         case 'fx_enter': this._tone(330, 0.1, 'triangle', 0.08, 0, 520); this._tone(520, 0.14, 'triangle', 0.08, 0.08, 780); break;
         case 'fx_heal': [660, 880, 1100].forEach((f, i) => this._tone(f, 0.12, 'sine', 0.09, i * 0.08)); break;
+        case 'fx_vs': this._tone(196, 0.3, 'sawtooth', 0.07, 0, 190); this._tone(294, 0.5, 'sawtooth', 0.08, 0.14); this._noise(0.3, 0.05, 0.14, 2000); break;
+        case 'fx_win': [523, 659, 784, 1046].forEach((f, i) => this._tone(f, 0.22, 'triangle', 0.11, i * 0.1)); break;
+        case 'fx_lose': [392, 330, 262].forEach((f, i) => this._tone(f, 0.3, 'triangle', 0.09, i * 0.16)); break;
         case 'chromatic':
           [1046, 1318, 1568, 2093].forEach((f, i) => this._tone(f, 0.2, 'sine', 0.1, 0.12 + i * 0.06));
           break;

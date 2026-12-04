@@ -34,6 +34,7 @@ manalab/
 ├── AGENT.md              # Ce fichier (source de vérité)
 ├── index.html            # Squelette HTML minimal + balises PWA iOS/Android
 ├── styles.css            # Design system mobile-first (lagon bioluminescent)
+├── arena.css             # Arène : scène de combat 100 % CSS (décor, créatures, effets, VS)
 ├── manifest.json         # Métadonnées PWA (icône, plein écran, thème)
 ├── sw.js                 # Service Worker (cache 100 % hors-ligne)
 ├── tests/run.js          # Tests auto : `node tests/run.js` (lancés aussi par GitHub Actions)
@@ -56,6 +57,9 @@ manalab/
     ├── 2-arena.js        # ARENA_DATA : noms d'attaques, triangle des types (textes seulement)
     ├── 5-engine-arena.js # Arène : combats au tour par tour, récompenses (ZÉRO DOM)
     ├── 8-ui-arena.js     # Arène : préparation, combat, résultat
+    ├── 8-ui-arena-fx.js  # Arène : animation des tours (événements du moteur joués un par un, bouton Passer)
+    ├── 8-ui-arena-vfx.js # Arène : effets d'attaque par type/palier (particules, vagues) et éclairs
+    ├── 8-ui-arena-show.js # Arène : intro « VS » et finale victoire/défaite
     ├── 2-market.js       # MARKET_DATA : noms, icônes, descriptions des articles du Marché
     ├── 5-engine-market.js # Marché : achats, soldes du jour, question de caisse (ZÉRO DOM)
     ├── 8-ui-market.js    # Marché de Tiki (onglet `market`, bouton 🛖 de l'en-tête)
