@@ -41,9 +41,9 @@ Object.assign(UI, {
       this.goToTab('journal');
     });
 
-    document.getElementById('btn-market').addEventListener('click', () => {
+    document.getElementById('btn-manadex').addEventListener('click', () => {
       AudioFX.play('click');
-      this.goToTab('market');
+      this.goToTab('manadex');
     });
 
     document.getElementById('btn-help').addEventListener('click', () => {

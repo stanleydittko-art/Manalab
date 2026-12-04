@@ -70,7 +70,7 @@ const Guide = {
   resolve(aim) {
     const want = aim.tab;
     if (UI.activeTab === want) return { el: aim.sel ? document.querySelector(aim.sel) : null, route: false };
-    const navBtn = document.querySelector(`.nav-tab[data-tab="${want}"]`);
+    const navBtn = document.querySelector(`.nav-tab[data-tab="${want}"]`) || (want === 'manadex' ? document.getElementById('btn-manadex') : null); // ManaDex : bouton de l'en-tête
     if (navBtn) return { el: navBtn, route: true }; // barre du bas
     const place = UI.placeOfTab(want);
     if (UI.activeTab === 'map') return { el: document.querySelector(`.map-spot[data-place="${place}"]`), route: true };

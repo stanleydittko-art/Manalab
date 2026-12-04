@@ -121,7 +121,7 @@ Object.assign(UI, {
   pulseMissionTarget(mission) {
     document.querySelectorAll('.pulse').forEach(b => b.classList.remove('pulse'));
     const place = this.placeOfTab(mission.tab), base = mission.tab.split(':')[0];
-    const navBtn = document.querySelector(`.nav-tab[data-tab="${base}"]`);
+    const navBtn = document.querySelector(`.nav-tab[data-tab="${base}"]`) || (base === 'manadex' ? document.getElementById('btn-manadex') : null); // ManaDex : bouton de l'en-tête
     const onSub = this.isSubTab(this.activeTab);
     let target = null;
     if (navBtn) {

@@ -25,6 +25,9 @@ Object.assign(UI, {
       btn.classList.toggle('locked', !!tab && this.isTabLocked(tab));
     });
 
+    const dexBtn = document.getElementById('btn-manadex');
+    if (dexBtn) dexBtn.classList.toggle('locked', this.isTabLocked('manadex'));
+
     // Compteurs du HUD révélés progressivement
     const show = (id, visible, display = '') => {
       const el = document.getElementById(id);

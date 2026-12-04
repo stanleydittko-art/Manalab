@@ -228,8 +228,8 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   const tabs = [...html.matchAll(/data-tab="([^"]+)"/g)].map(m => m[1]);
   check('Carte : chaque onglet appartient à un lieu', tabs.every(t => T.UI.PLACE_OF[t]), tabs.filter(t => !T.UI.PLACE_OF[t]).join(','));
   const navTabs = [...html.match(/<nav class="nav-bar"[\s\S]*?<\/nav>/)[0].matchAll(/data-tab="([^"]+)"/g)].map(m => m[1]);
-  check('Navigation : barre fixe de 5 entrées (Exercices au centre)', navTabs.join(',') === 'map,incubator,exercises,fusion,manadex');
-  check('Navigation : Journal, Enclos et Expédition restent accessibles', html.includes('id="btn-journal"') && html.includes('data-target="enclosures"') && html.includes('data-target="biome"'));
+  check('Navigation : barre fixe de 5 entrées (Exercices au centre)', navTabs.join(',') === 'map,incubator,exercises,fusion,market');
+  check('Navigation : Journal, Enclos et Expédition restent accessibles', html.includes('id="btn-journal"') && html.includes('id="btn-manadex"') && html.includes('data-target="enclosures"') && html.includes('data-target="biome"'));
   check('Carte : chaque onglet a une section', tabs.every(t => html.includes(`id="tab-${t}"`)));
   check('Carte : tous les lieux sont placés', T.UI.PLACES.every(p => T.MapArt.spots[p.id]));
   const st = T.state();
