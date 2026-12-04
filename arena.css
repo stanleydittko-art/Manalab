@@ -122,8 +122,9 @@ html[data-place="arena"] .hud-stats-grid .stat-label, html[data-place="arena"] #
 html[data-place="arena"] .hud-header { padding: 6px 12px; margin-bottom: 8px; }
 html[data-place="arena"] .hud-stats-grid { display: block; }
 html[data-place="arena"] .hud-stats-grid .stat-chip { padding: 2px 4px; background: none; border: 0; box-shadow: none; text-align: right; }
-html[data-arena="fight"] .hud-header, html[data-arena="fight"] .nav-bar, html[data-arena="fight"] #mission-bubble { display: none !important; }
-html[data-arena="fight"] .app-shell { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+html[data-arena] .nav-bar, html[data-arena] #mission-bubble { display: none !important; }
+html[data-arena="fight"] .hud-header { display: none !important; }
+html[data-arena] .app-shell { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
 .arena-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 .arena-head .btn { min-width: 44px; min-height: 44px; }
 .arena-h small { font-weight: 400; color: var(--text-muted); font-size: 0.72rem; }
@@ -184,3 +185,41 @@ html[data-place="arena"] .hud-stats-grid .stat-value { justify-content: flex-end
 @media (prefers-reduced-motion: reduce) {
   .as-light, .as-fig { animation: none; }
 }
+
+/* Préparation en 3 gestes : terrain, adversaires, équipe + bouton Combattre collant */
+.arena-step { margin-bottom: 6px; }
+.arena-step .arena-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 6px; }
+.arena-step .place-switch { margin-bottom: 6px; }
+.arena-diffs { margin: 6px 0; }
+.arena-mini-btn { min-height: 36px; padding: 4px 10px; font-size: 0.78rem; }
+.arena-foes, .arena-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.arena-foes { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.arena-foe-mini, .arena-slot, .arena-pick {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0;
+  padding: 6px 3px; text-align: center; color: inherit; font-size: 0.74rem; line-height: 1.2; box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); border-radius: var(--radius-sm);
+}
+.arena-foe-mini { background: rgba(251, 113, 133, 0.08); border-color: rgba(251, 113, 133, 0.35); }
+.arena-foe-mini strong, .arena-slot strong, .arena-pick strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arena-foe-mini small, .arena-slot small, .arena-pick small { color: var(--text-muted); font-size: 0.68rem; }
+.afm-fig { width: 46px; height: 46px; }
+.arena-slot { min-height: 88px; justify-content: center; border-style: dashed; }
+.arena-slot.full { border-style: solid; border-color: var(--accent-cyan); background: rgba(46, 242, 224, 0.1); cursor: pointer; }
+.arena-plus { font-size: 1.5rem; color: var(--text-muted); line-height: 1; }
+.arena-order {
+  position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--accent-cyan); color: #04141f; font-weight: 800; font-size: 0.75rem;
+}
+.arena-slot:not(.full) .arena-order { background: rgba(255, 255, 255, 0.18); color: var(--text-muted); }
+.arena-roster { display: flex; gap: 6px; overflow-x: auto; margin: 8px -4px 0; padding: 4px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.arena-pick { flex: 0 0 74px; min-height: 44px; cursor: pointer; scroll-snap-align: start; }
+.arena-pick.sel { border-color: var(--accent-cyan); box-shadow: 0 0 12px rgba(46, 242, 224, 0.3); background: rgba(46, 242, 224, 0.1); }
+.arena-stats { margin: 8px 0; }
+.arena-go-gap { height: 74px; }
+.arena-go {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center;
+  padding: 18px 14px calc(10px + env(safe-area-inset-bottom)); pointer-events: none;
+  background: linear-gradient(180deg, rgba(5, 10, 24, 0), rgba(5, 10, 24, 0.92) 40%);
+}
+.arena-go .btn { pointer-events: auto; width: 100%; max-width: 440px; min-height: 52px; font-size: 1.02rem; }
+html:not([data-arena="prep"]) .arena-go { display: none; }

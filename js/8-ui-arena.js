@@ -13,66 +13,79 @@ Object.assign(UI, {
       <small>${Math.ceil(f.hp)} / ${f.hpMax} PV</small>`;
   },
   _typePill(t) { return `<span class="type-pill">${ARENA_DATA.TYPE_ICON[t] || ''} ${t}</span>`; },
-  _foeCard(f, cls = '') {
-    return `<div class="arena-card foe ${cls}"><div class="arena-fig-sm">${Art.species(f.speciesId, f.chromatic)}</div>
-      <strong>${f.name}</strong>${this._typePill(f.type)}<small>⚔️ ${f.power}</small></div>`;
+  // Écran autonome : la barre du bas et la mission sont masquées dans toute l'Arène, l'en-tête aussi en combat (arena.css)
+  _arenaChrome() {
+    if (this.activeTab === 'arena') document.documentElement.dataset.arena = this._ar.view;
+    else delete document.documentElement.dataset.arena;
   },
-
-  // Plein écran pendant le combat : en-tête, mission et barre du bas sont masqués par arena.css
-  _arenaChrome() { document.documentElement.dataset.arena = this.activeTab === 'arena' && this._ar.view === 'fight' ? 'fight' : ''; },
 
   renderArena() {
     const c = document.getElementById('tab-arena');
     if (!c || this._ar.busy) return; // pas de rendu pendant l'animation du tour (8-ui-arena-fx.js)
     const v = this._ar.view;
     this._arenaChrome();
-    c.innerHTML = `<div class="panel arena-panel">${v === 'fight' ? this._arenaFight() : v === 'result' ? this._arenaResult() : this._arenaPrep()}</div>`;
+    const old = c.querySelector('.arena-roster'), sl = old ? old.scrollLeft : 0; // garde la position du carrousel
+    c.innerHTML = `<div class="panel arena-panel">${v === 'fight' ? this._arenaFight() : v === 'result' ? this._arenaResult() : this._arenaPrep()}</div>${v === 'prep' ? this._arenaGo() : ''}`;
+    const nw = c.querySelector('.arena-roster');
+    if (nw && sl) nw.scrollLeft = sl;
   },
 
-  // --- 1. Préparation ---
+  // --- 1. Préparation : 3 gestes (terrain, adversaires, équipe) + bouton Combattre toujours visible ---
   _arenaPrep() {
     const ar = this._ar, A = CONFIG.ARENA;
     const roster = GameEngine.arenaRoster();
     ar.team = ar.team.filter(u => roster.some(r => r.uid === u));
-    if (ar.team.length === 0) ar.team = roster.slice(0, A.TEAM_SIZE).map(r => r.uid);
+    if (ar.team.length === 0 && !ar.teamSet) ar.team = roster.slice(0, A.TEAM_SIZE).map(r => r.uid);
     if (!ar.foes) ar.foes = GameEngine.arenaPreview(ar.biome, ar.diff);
     const team = ar.team.map(u => roster.find(r => r.uid === u));
     const sy = GameEngine.arenaSynergy(team), ts = GameEngine.arenaStats(team), fs = GameEngine.arenaStats(ar.foes);
-    const cost = GameEngine.arenaCost(ar.biome, ar.diff), can = state.shards >= cost && team.length > 0;
+    const cost = GameEngine.arenaCost(ar.biome, ar.diff), enough = state.shards >= cost, can = enough && team.length > 0;
+    const art = u => Art.species(u.speciesId, u.chromatic);
 
     const biomes = BIOME_ORDER.filter(id => GameEngine.arenaBiomeOpen(id)).map(id =>
       `<button class="place-tab ${id === ar.biome ? 'active' : ''}" data-action="arena" data-do="biome" data-id="${id}">${BIOMES[id].icon} ${BIOMES[id].short}</button>`).join('');
     const diffs = ['easy', 'medium', 'hard'].map(d =>
       `<button class="arena-diff ${d === ar.diff ? 'on' : ''}" data-action="arena" data-do="diff" data-id="${d}">
         <strong>${ARENA_DATA.DIFF_LABEL[d]}</strong><small>${A.ENEMY_COUNT[d]} ennemi${A.ENEMY_COUNT[d] > 1 ? 's' : ''}</small>
-        <small>−${Utils.formatNum(GameEngine.arenaCost(ar.biome, d))} ✦ / +${Utils.formatNum(GameEngine.arenaReward(ar.biome, d))} ✦</small></button>`).join('');
+        <small>−${Utils.formatNum(GameEngine.arenaCost(ar.biome, d))} / +${Utils.formatNum(GameEngine.arenaReward(ar.biome, d))} ✦</small></button>`).join('');
+    const foes = ar.foes.map(f => `<div class="arena-foe-mini"><div class="afm-fig">${art(f)}</div>
+      <strong>${f.name}</strong><small>${ARENA_DATA.TYPE_ICON[f.type] || ''} ⚔️ ${f.power}</small></div>`).join('');
+    const slots = Array.from({ length: A.TEAM_SIZE }, (_, i) => {
+      const u = team[i];
+      return u ? `<button class="arena-slot full" data-action="arena" data-do="pick" data-id="${u.uid}" aria-label="Retirer ${u.name}">
+          <span class="arena-order">${i + 1}</span><div class="afm-fig">${art(u)}</div><strong>${u.name}</strong><small>${ARENA_DATA.TYPE_ICON[u.type] || ''} ⚔️ ${u.power} · ❤️ ${u.hpMax}</small></button>`
+        : `<div class="arena-slot"><span class="arena-order">${i + 1}</span><div class="arena-plus">＋</div><small>Choisis</small></div>`;
+    }).join('');
     const cards = roster.map(r => {
       const i = ar.team.indexOf(r.uid);
-      return `<button class="arena-card pick ${i >= 0 ? 'sel' : ''}" data-action="arena" data-do="pick" data-id="${r.uid}">
-        ${i >= 0 ? `<span class="arena-order">${i + 1}</span>` : ''}<div class="arena-fig-sm">${Art.species(r.speciesId, r.chromatic)}</div>
-        <strong>${r.name}</strong>${this._typePill(r.type)}<small>⚔️ ${r.power} · ❤️ ${r.hpMax}</small>${r.energy < 100 ? `<small>⚡ ${r.energy} %</small>` : ''}</button>`;
+      return `<button class="arena-pick ${i >= 0 ? 'sel' : ''}" data-action="arena" data-do="pick" data-id="${r.uid}">
+        ${i >= 0 ? `<span class="arena-order">${i + 1}</span>` : ''}<div class="afm-fig">${art(r)}</div>
+        <strong>${r.name}</strong><small>${ARENA_DATA.TYPE_ICON[r.type] || ''} ⚔️ ${r.power}${r.energy < 100 ? ` · ⚡${r.energy}%` : ''}</small></button>`;
     }).join('');
     const nb = n => n.toFixed(1).replace(/\.0$/, '').replace('.', ',');
 
     return `
       <div class="panel-header arena-head"><button class="btn btn-sm btn-ghost" data-action="arena" data-do="back" aria-label="Retour à la carte">←</button><div class="panel-title">🏟️ Arène ${this.tipBtn('arena')}</div></div>
-      <div class="place-switch" style="display:flex;">${biomes}</div>
-      <div class="arena-diffs">${diffs}</div>
-      <h3 class="arena-h">👾 Adversaires</h3>
-      <div class="arena-row">${ar.foes.map(f => this._foeCard(f)).join('')}</div>
-      <h3 class="arena-h">🧬 Ton équipe <small>(ordre : 1 · 2 · 3)</small></h3>
-      <div class="arena-grid">${cards}</div>
+      <div class="arena-step"><h3 class="arena-h">① Terrain</h3><div class="place-switch" style="display:flex;">${biomes}</div><div class="arena-diffs">${diffs}</div></div>
+      <div class="arena-step"><h3 class="arena-h">② Adversaires <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="reroll">🎲 Autres</button></h3>
+        <div class="arena-foes">${foes}</div></div>
+      <div class="arena-step"><h3 class="arena-h">③ Équipe <small>(ordre 1·2·3)</small> <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="auto">⭐ Auto</button></h3>
+        <div class="arena-slots">${slots}</div>
+        <div class="arena-roster">${cards}</div></div>
       <div class="arena-stats">
-        <div>📊 <strong>Puissance</strong> — ton équipe : moyenne ${nb(ts.avg)}, médiane ${nb(ts.median)}, de ${ts.min} à ${ts.max}</div>
+        <div>📊 <strong>Puissance</strong> — équipe : moyenne ${nb(ts.avg)}, médiane ${nb(ts.median)}, de ${ts.min} à ${ts.max}</div>
         <div>👾 Adversaires : moyenne ${nb(fs.avg)}, médiane ${nb(fs.median)}, de ${fs.min} à ${fs.max}</div>
         <div>${sy.syn ? `✨ Synergie <strong>${sy.syn.name}</strong> : +${Math.round(sy.bonus * 100)} % de dégâts` : '💡 Mélange les types pour une synergie.'}</div>
         <div class="arena-types">🌿 › 🌊 › 🐾 › 🌿 <small>(flèche = « bat »)</small></div>
       </div>
-      <div class="arena-actions">
-        <button class="btn btn-ghost" data-action="arena" data-do="auto">⭐ Meilleure équipe</button>
-        <button class="btn btn-ghost" data-action="arena" data-do="reroll">🎲 Autres ennemis</button>
-        <button class="btn ${can ? 'btn-gold' : 'btn-ghost'}" data-action="arena" data-do="start" ${can ? '' : 'disabled'}>⚔️ Combattre (−${Utils.formatNum(cost)} ✦)</button>
-      </div>`;
+      <div class="arena-go-gap"></div>`;
+  },
+
+  // Bouton collant hors du .panel (backdrop-filter casserait position:fixed/sticky) : toujours visible
+  _arenaGo() {
+    const ar = this._ar, cost = GameEngine.arenaCost(ar.biome, ar.diff), enough = state.shards >= cost, n = ar.team.length;
+    return `<div class="arena-go"><button class="btn ${enough && n ? 'btn-gold' : 'btn-ghost'}" data-action="arena" data-do="start" ${enough && n ? '' : 'disabled'}>${
+      !n ? 'Choisis une créature' : !enough ? `Il manque ${Utils.formatNum(cost - state.shards)} ✦` : `⚔️ Combattre (−${Utils.formatNum(cost)} ✦)`}</button></div>`;
   },
 
   // --- 2. Combat ---
@@ -181,8 +194,9 @@ Object.assign(UI, {
       case 'biome': ar.biome = d.id; ar.foes = null; break;
       case 'diff': ar.diff = d.id; ar.foes = null; break;
       case 'reroll': ar.foes = null; break;
-      case 'auto': ar.team = GameEngine.arenaRoster().slice(0, A.TEAM_SIZE).map(r => r.uid); break;
+      case 'auto': ar.teamSet = true; ar.team = GameEngine.arenaRoster().slice(0, A.TEAM_SIZE).map(r => r.uid); break;
       case 'pick': {
+        ar.teamSet = true;
         const i = ar.team.indexOf(d.id);
         if (i >= 0) ar.team.splice(i, 1);
         else if (ar.team.length < A.TEAM_SIZE) ar.team.push(d.id);
