@@ -35,8 +35,6 @@ Object.assign(UI, {
     };
     show('badge-mana-pure', state.unlocked.enclosures, 'inline-flex');
     show('badge-mana-prismatic', state.unlocked.fusion, 'inline-flex');
-    show('chip-streak', state.unlocked.producer);
-    show('chip-dex', state.unlocked.manadex);
 
     // Mission du moment + pulsation de l'onglet à ouvrir
     const mission = GameEngine.getMission();

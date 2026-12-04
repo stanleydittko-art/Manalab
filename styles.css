@@ -1708,3 +1708,17 @@ html.guide-on .mission-bubble { display: none !important; }
 .mk-sale { color: var(--rar-legendary); }
 .kt-row { display: grid; grid-template-columns: 1fr 44px 36px 44px; gap: 6px; align-items: center; margin: 6px 0; font-size: 0.9rem; }
 .kt-row strong { text-align: center; font-size: 1.1rem; }
+
+/* En-tête épuré (build 41) : une ligne Éclats (+ Mana sur Œufs et Exercices), boutons à droite */
+.brand { display: none; }
+.hud-header { padding: 8px 10px; margin-bottom: 10px; }
+.hud-top-row { order: 2; margin: 6px 0 0; justify-content: flex-end; }
+.hud-stats-grid { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hud-stats-grid .stat-chip { flex-direction: row; align-items: center; padding: 4px 10px; min-height: 36px; }
+.hud-stats-grid .stat-value { font-size: 1.1rem; flex-wrap: nowrap; }
+.shard-ic { font-size: 0.85rem; color: #2ef2e0; }
+#hud-prod-rate { display: none; }
+html[data-tab="enclosures"] #hud-prod-rate, html[data-tab="market"] #hud-prod-rate { display: inline; }
+#chip-mana { display: none; }
+html[data-tab="incubator"] #chip-mana, html[data-tab="exercises"] #chip-mana { display: flex; }
+.hud-header { display: flex; flex-direction: column; }

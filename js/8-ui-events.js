@@ -6,6 +6,7 @@ Object.assign(UI, {
   // --- LIAISON DES ÉVÉNEMENTS (Délégation propre) ---
   switchTab(tabName) {
     this.activeTab = tabName;
+    document.documentElement.dataset.tab = tabName; // l'en-tête s'adapte à l'écran (Mana seulement sur Œufs/Exercices)
     this.applyPlace(tabName);
     this._arenaChrome(); // plein écran d'Arène seulement pendant un combat
     // Enclos et Expédition sont des écrans de la carte : le bouton Carte reste allumé

@@ -111,17 +111,8 @@ const UI = {
     document.getElementById('hud-mana-pure').textContent = state.mana.pure;
     document.getElementById('hud-mana-prismatic').textContent = state.mana.prismatic;
 
-    const chromaPct = Math.round(ProbaEngine.getChromaticChance() * 100);
-    const streakBonusPct = Math.round((ProbaEngine.getChromaticChance() - CONFIG.CHROMATIC_CHANCE) * 100);
-    document.getElementById('hud-streak').textContent = state.streak;
-    document.getElementById('hud-chroma-chance').textContent = `Chroma ${chromaPct}%`;
-    document.getElementById('hud-streak-bonus').textContent = `(+${streakBonusPct}% Chroma)`;
-
-    document.getElementById('hud-dex-count').textContent = `${GameEngine.getDiscoveredCount()} / ${GameEngine.visibleSpeciesCount()}`;
     const bm = BIOMES[GameEngine.getBiome()];
     document.getElementById('hud-biome-pill').textContent = `Biome ${bm.order} : ${bm.name}`;
-    document.getElementById('hud-dex-chroma').textContent = `(${GameEngine.getChromaticDiscoveredCount()} 🌈)`;
-    document.getElementById('hud-pity-mini').textContent = `Chance ${state.pity}%`;
 
     document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊 ON' : '🔇 OFF';
     document.getElementById('hud-victory-badge').style.display = state.ending.choice ? 'inline' : 'none';
