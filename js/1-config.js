@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 24, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 25, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -107,6 +107,15 @@ const CONFIG = {
     PREP_CAP: { lagoon: 40, forest: 20, plain: 20 }
   },
 
+  // Marché de Tiki : prix en Éclats (multiples de 20 : les soldes tombent juste), réservoir par niveaux
+  MARKET: {
+    PRICES: { reservoir: [500, 1500, 4000], egg: 160, potion: 60, potion3: 200 },
+    LOT_SIZE: 4,                   // potions dans le lot
+    RESERVOIR_BONUS: 0.25,         // +25 % de capacité par niveau
+    POTION_HEAL: 0.4, POTION_MAX: 9, // soin = 40 % des PV max ; stock maximal
+    SALE_PCTS: [10, 20, 25, 30, 40, 50] // remises possibles des soldes du jour
+  },
+
   // Fin cachée : message de réponse codé en probabilités (sans chrono)
   SECRET_QUESTIONS: 5,
   SECRET_PASS: 4,
@@ -144,7 +153,8 @@ const CONFIG = {
     manadex:    { species: 4,     label: 'ManaDex',  hint: 'Découvre 4 espèces' },
     fusion:     {                 label: 'Fusion',   hint: 'Obtiens 2 exemplaires de la même espèce' },
     guardian:   {                 label: 'Boss du Lagon', hint: 'Découvre 7 espèces du Lagon' },
-    arena:      { eggsHatched: 3, label: 'Arène',    hint: 'Fais éclore 3 œufs' }
+    arena:      { eggsHatched: 3, label: 'Arène',    hint: 'Fais éclore 3 œufs' },
+    market:     { eggsHatched: 4, label: 'Marché',   hint: 'Fais éclore 4 œufs' }
   },
 
   // Paliers d'exercices : bonnes réponses nécessaires pour ouvrir Moyen / Difficile

@@ -5,7 +5,7 @@
    ========================================================================== */
 const UI = {
   activeTab: 'enclosures',
-  dirty: { hud: true, nav: true, enclosures: true, incubator: true, exercises: true, fusion: true, manadex: true, journal: true, map: true, biome: true, arena: true },
+  dirty: { hud: true, nav: true, enclosures: true, incubator: true, exercises: true, fusion: true, manadex: true, journal: true, map: true, biome: true, arena: true, market: true },
   _quizInterval: null,
   _modalOpen: false,
 
@@ -93,6 +93,7 @@ const UI = {
     if (this.activeTab === 'map' && (this.dirty.map || mapDirty)) { this.renderMap(); this.dirty.map = false; }
     if (this.activeTab === 'enclosures' && this.dirty.enclosures) { this.renderEnclosures(); this.dirty.enclosures = false; }
     if (this.activeTab === 'biome' && (this.dirty.biome || mapDirty)) { this.renderBiome(); this.dirty.biome = false; }
+    if (this.activeTab === 'market' && this.dirty.market) { this.renderMarket(); this.dirty.market = false; }
     if (this.activeTab === 'arena' && this.dirty.arena) { this.renderArena(); this.dirty.arena = false; }
     if (this.activeTab === 'incubator' && this.dirty.incubator) { this.renderIncubator(); this.dirty.incubator = false; }
     if (this.activeTab === 'exercises' && this.dirty.exercises) { this.renderExercises(); this.dirty.exercises = false; }
@@ -138,6 +139,8 @@ const UI = {
     bFus.textContent = fusableCount;
 
     const unread = Story.unreadCount();
+    document.getElementById('badge-market').style.display = GameEngine.marketSaleIsNew() ? 'grid' : 'none';
+
     const bJou = document.getElementById('badge-journal');
     bJou.style.display = unread > 0 ? 'grid' : 'none';
     bJou.textContent = unread;

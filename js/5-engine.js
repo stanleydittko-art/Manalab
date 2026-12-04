@@ -84,9 +84,20 @@ const ProbaEngine = {
     );
   },
 
-  rollSpeciesByRarity(rarity, biome = 'lagoon') {
+  rollSpeciesByRarity(rarity, biome = 'lagoon', type = null) {
     const eggs = SPECIES_LIST.filter(s => !s.fusionOnly);   // les hybrides ne sortent jamais d'un œuf
-    const pool = eggs.filter(s => s.rarity === rarity && (s.biome || 'lagoon') === biome);
+    const typed = type ? eggs.filter(s => s.type === type) : eggs; // Œuf ciblé (Marché) : type imposé si possible
+    const pool = typed.filter(s => s.rarity === rarity && (s.biome || 'lagoon') === biome);
+    if (!pool.length && type) {
+      // Ce type n'existe pas dans cette rareté : on prend la rareté la plus proche, vers le haut d'abord
+      const i = CONFIG.RARITY_ORDER.indexOf(rarity);
+      const order = [...CONFIG.RARITY_ORDER.slice(i), ...CONFIG.RARITY_ORDER.slice(0, i).reverse()];
+      for (const r of order) {
+        const alt = typed.filter(s => s.rarity === r && (s.biome || 'lagoon') === biome) || [];
+        const any = alt.length ? alt : typed.filter(s => s.rarity === r);
+        if (any.length) return Utils.randomOf(any);
+      }
+    }
     return Utils.randomOf(pool.length ? pool : eggs.filter(s => s.rarity === rarity));
   }
 };
@@ -319,7 +330,7 @@ const GameEngine = {
     const inc = state.incubators[incId];
     if (!inc || !inc.egg || inc.egg.remainingSec > 0) return null;
     const odds = inc.egg.odds;
-    const rarity = Utils.rollWeighted({
+    let rarity = Utils.rollWeighted({
       common: odds.common,
       rare: odds.rare,
       epic: odds.epic,
@@ -327,7 +338,9 @@ const GameEngine = {
     });
 
     const chromatic = Math.random() < ProbaEngine.getChromaticChance();
-    const speciesDef = ProbaEngine.rollSpeciesByRarity(rarity, inc.egg.biome || 'lagoon');
+    const speciesDef = ProbaEngine.rollSpeciesByRarity(rarity, inc.egg.biome || 'lagoon', state.market.targetEgg);
+    state.market.targetEgg = null; // l'Œuf ciblé est consommé par cette éclosion
+    rarity = speciesDef.rarity;    // (peut différer du tirage si le type n'existe pas dans cette rareté)
     const isNewDiscovery = !state.manadex[speciesDef.id]?.discovered;
 
     // Mise à jour de la Jauge de Chance Garantie (Pity)

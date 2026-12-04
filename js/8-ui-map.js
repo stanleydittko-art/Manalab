@@ -8,7 +8,7 @@ Object.assign(UI, {
   // Onglet -> lieu (sert à n'afficher que la navigation du lieu courant)
   SUB_TABS: ['enclosures', 'biome', 'arena'], // écrans de la carte : sélecteur Enclos | Expédition | Arène
   isSubTab(tab) { return this.SUB_TABS.includes(tab); },
-  PLACE_OF: { map: 'map', arena: 'arena', enclosures: 'lagoon', biome: 'lagoon', incubator: 'lab', exercises: 'lab', fusion: 'lab', manadex: 'lab', journal: 'lab' },
+  PLACE_OF: { map: 'map', arena: 'arena', market: 'lab', enclosures: 'lagoon', biome: 'lagoon', incubator: 'lab', exercises: 'lab', fusion: 'lab', manadex: 'lab', journal: 'lab' },
   lastLabTab: null,
   viewBiome: 'lagoon', // biome affiché dans l'onglet Expédition
   _mapSig: '',

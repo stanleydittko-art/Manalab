@@ -75,6 +75,7 @@ Object.assign(UI, {
   // --- 2. Combat ---
   _arenaLine(e) {
     const me = e.side === 'me', ic = me ? '🟦' : '🟥';
+    if (e.t === 'heal') return `🧪 ${e.name} récupère ${e.amount} PV.`;
     if (e.t === 'swap') return `🔄 ${e.name} entre au combat.`;
     if (e.t === 'enter') return `➡️ ${e.name} entre au combat.`;
     if (e.t === 'ko') return `💫 ${e.name} est K.O. !`;
@@ -115,6 +116,7 @@ Object.assign(UI, {
       <div class="arena-actions">
         <button class="btn btn-sm btn-ghost" data-action="arena" data-do="calc">🔍 ${ar.calc ? 'Masquer' : 'Calculer'} l’espérance</button>
         <button class="btn btn-sm btn-purple" data-action="arena" data-do="boost" ${f.boosts > 0 && !f.boostActive ? '' : 'disabled'}>🎯 Concentration (${f.boosts}) ${f.boostActive ? '✓' : ''}</button>
+        <button class="btn btn-sm btn-ghost" data-action="arena" data-do="potion" ${state.market.potions > 0 && me.hp < me.hpMax ? '' : 'disabled'}>🧪 Soin (${state.market.potions})</button>
         <button class="btn btn-sm btn-ghost" data-action="arena" data-do="quit">🏳️ Abandonner</button>
       </div>
       ${bench ? `<div class="arena-benchrow"><small>Changer de créature (prend ton tour) :</small>${bench}</div>` : ''}
@@ -168,8 +170,8 @@ Object.assign(UI, {
         break;
       }
       case 'calc': ar.calc = !ar.calc; break;
-      case 'attack': case 'swap': {
-        const ev = GameEngine.arenaTurn(ar.fight, d.do === 'swap' ? { type: 'swap', index: Number(d.id) } : { type: 'attack', id: d.id });
+      case 'attack': case 'swap': case 'potion': {
+        const ev = GameEngine.arenaTurn(ar.fight, d.do === 'swap' ? { type: 'swap', index: Number(d.id) } : d.do === 'potion' ? { type: 'potion' } : { type: 'attack', id: d.id });
         ar.events.push(...ev);
         if (ar.fight.over) { ar.view = 'result'; AudioFX.play(ar.fight.won ? 'correct' : 'wrong'); }
         break;

@@ -13,7 +13,8 @@ Object.assign(GameEngine, {
       manadex: () => this.getDiscoveredCount() >= P.manadex.species,
       fusion: () => this.getFusableGroups().length > 0,
       guardian: () => this.biomeDiscovered('lagoon') >= CONFIG.LAGOON_BOSS.species,
-      arena: () => state.stats.eggsHatched >= P.arena.eggsHatched
+      arena: () => state.stats.eggsHatched >= P.arena.eggsHatched,
+      market: () => state.stats.eggsHatched >= P.market.eggsHatched
     };
     const newly = [];
     for (const key of Object.keys(conds)) {
@@ -25,7 +26,7 @@ Object.assign(GameEngine, {
     }
     if (newly.length > 0) {
       AudioFX.play('correct');
-      this.emit('stateChanged', { areas: ['hud', 'nav', 'enclosures', 'fusion', 'manadex', 'incubator', 'arena'] });
+      this.emit('stateChanged', { areas: ['hud', 'nav', 'enclosures', 'fusion', 'manadex', 'incubator', 'arena', 'market'] });
     }
     return newly;
   },
@@ -80,7 +81,7 @@ Object.assign(GameEngine, {
 
   // --- Réservoir d'Éclats ---
   getReservoirCap() {
-    return Math.max(0, this.getTotalProductionPerSec() * CONFIG.RESERVOIR_CAP_SEC);
+    return Math.max(0, this.getTotalProductionPerSec() * CONFIG.RESERVOIR_CAP_SEC * (1 + state.market.reservoir * CONFIG.MARKET.RESERVOIR_BONUS));
   },
 
   getReservoirRatio() {

@@ -55,6 +55,9 @@ manalab/
     ├── 2-arena.js        # ARENA_DATA : noms d'attaques, triangle des types (textes seulement)
     ├── 5-engine-arena.js # Arène : combats au tour par tour, récompenses (ZÉRO DOM)
     ├── 8-ui-arena.js     # Arène : préparation, combat, résultat
+    ├── 2-market.js       # MARKET_DATA : noms, icônes, descriptions des articles du Marché
+    ├── 5-engine-market.js # Marché : achats, soldes du jour, question de caisse (ZÉRO DOM)
+    ├── 8-ui-market.js    # Marché de Tiki (onglet `market`, bouton 🛖 de l'en-tête)
     ├── 5-engine-fusion.js # Fusion : type conservé (fusionPool/fusionOdds) + fusion croisée d'hybrides (ZÉRO DOM)
     ├── 6-bridge.js       # EffortBridge : pont unique Exercices <-> futures Pubs/Gemmes
     ├── 7-fx.js           # Canvas 60 FPS (bulles, confettis, textes flottants)
@@ -187,7 +190,7 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 
 ## Principe pédagogique : des maths appliquées (décision du propriétaire)
 - En plus des exercices chronométrés, chaque nouvelle mécanique doit faire **utiliser** les maths dans le jeu (choisir, comparer, calculer pour agir), jamais seulement répondre à un quiz plaqué. Exemples déjà en place : Arène (espérance), fusion risquée (65 %), incubateur (probabilités).
-- À venir : Marché (soldes en %, lots proportionnels), Nourriture v2 « Cuisine de Tiki » (recettes en proportionnalité, mélanges en pourcentages), énergie des créatures.
+- À venir : Nourriture v2 « Cuisine de Tiki » (recettes en proportionnalité, mélanges en pourcentages), énergie des créatures.
 
 ## Arène des Spécimens (build 24)
 - Lieu de la carte 🏟️ + 3e bouton du sélecteur Enclos | Expédition | Arène (`UI.SUB_TABS`). Débloquée après 3 éclosions (`PROGRESSION.arena`, `state.unlocked.arena`, ouverte par `unlockAll`).
@@ -197,3 +200,10 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 - Économie : entrée payée en Éclats (`ENTRY_COST × BIOME_MULT`), gains à la victoire (Éclats + 1 Mana) ; `PREP_WINS`/`PREP_CAP` : les victoires comptent comme bonnes réponses pour les boss (`state.arena.prep[biome]`), plafonnées. Récompenses de combat accordées directement (le combat est lui-même l'effort) ; seule la **Concentration** facultative passe par `EffortBridge.requestAction('ARENA_BOOST', 'flash', …)`.
 - État : `state.arena { fights, wins, prep{lagoon,forest,plain} }` (migration : valeurs vides sûres). Le combat en cours n'est pas sauvegardé.
 - Équilibrage : un test simule 300 combats (équipe de 3 communs : Facile ≥ 85 %, Difficile ≤ 35 %).
+
+## Marché de Tiki (build 25)
+- Onglet `market` ouvert par le bouton 🛖 de l'en-tête (pastille 🏷️ à chaque nouveau jour de soldes), débloqué après 4 éclosions (`PROGRESSION.market`, ouvert par `unlockAll`). Tout en Éclats, un seul prix.
+- Données : `CONFIG.MARKET` (prix multiples de 20 pour que les remises tombent juste, `RESERVOIR_BONUS`, `POTION_*`, `SALE_PCTS`), textes `MARKET_DATA` (`js/2-market.js`). Moteur : `js/5-engine-market.js`. UI : `js/8-ui-market.js` (actions `data-action="market"`).
+- Articles : Réservoir XL (3 niveaux, +25 % de capacité chacun, pris en compte par `getReservoirCap` et le calcul hors-ligne) ; Œuf ciblé (`state.market.targetEgg`, consommé à la prochaine éclosion ; sans ce type dans la rareté tirée, rareté la plus proche) ; Potion de soin et Lot de 4 (prix à l'unité affiché), utilisées en Arène (action `potion`, prend le tour).
+- **Soldes du jour** (article et % dérivés de la date, `marketSale`) : l'article soldé se paie « à la caisse » via `EffortBridge.requestAction('MARKET_DISCOUNT', …, { question })` (nouveau 5e paramètre `opts.question`). Bon calcul = prix remisé ; erreur = prix normal (il faut donc ≥ le prix normal pour tenter). La question compte comme réponse en pourcentages.
+- État : `state.market { reservoir, potions, targetEgg, saleSeen }` (migration : valeurs vides sûres).

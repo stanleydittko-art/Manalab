@@ -482,5 +482,40 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Arène : équilibrage Facile accessible, Difficile exigeant (équipe de départ)', wEasy >= 0.85 && wHard <= 0.35, `facile ${wEasy}, difficile ${wHard}`);
 }
 
+// --- Marché de Tiki ---
+{
+  const G = T.GameEngine, M = T.CONFIG.MARKET;
+  const fresh = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; return st; };
+  let st = fresh();
+  check('Marché : verrouillé au départ, ouvert après 4 éclosions', !G.marketOpen() && (() => { st.stats.eggsHatched = 4; G.checkUnlocks(); return G.marketOpen(); })());
+  check('Marché : ancienne sauvegarde chargée avec valeurs sûres', (() => { const o = T.createDefaultState(); delete o.market; const m = T.Storage.migrate(o); return m.market.reservoir === 0 && m.market.potions === 0 && m.market.targetEgg === null; })());
+  check('Marché : prix multiples de 20 (les soldes tombent juste, sans décimale)', [...M.PRICES.reservoir, M.PRICES.egg, M.PRICES.potion, M.PRICES.potion3].every(p => p % 20 === 0)
+    && M.SALE_PCTS.every(pc => [...M.PRICES.reservoir, M.PRICES.egg, M.PRICES.potion, M.PRICES.potion3].every(p => Number.isInteger(p * pc / 100))));
+  check('Marché : soldes stables dans la journée, remise autorisée', (() => { const a = G.marketSale('2026-12-4'), b = G.marketSale('2026-12-4'); return a.id === b.id && a.pct === b.pct && M.SALE_PCTS.includes(a.pct); })());
+  check('Marché : les soldes varient selon les jours', new Set(Array.from({ length: 30 }, (_, i) => G.marketSale('2026-12-' + (i + 1)).id)).size > 1);
+  check('Marché : question de caisse — 4 choix distincts, bonne réponse = prix remisé', (() => {
+    for (const id of ['reservoir', 'egg', 'potion', 'potion3']) for (const pct of M.SALE_PCTS) {
+      const q = G.marketQuestion(id, pct), right = G.marketSalePrice(G.marketPrice(id), pct);
+      if (new Set(q.choices).size !== 4 || q.choices[q.answerIndex] !== `${right} ✦` || q.cat !== 'pourcentage') return false;
+    } return true; })());
+  st = fresh(); st.teacherMode = true; st.shards = 100000;
+  check('Marché : Réservoir XL monte de niveau et agrandit le réservoir', (() => { st.enclosures[0].slots = ['sp_init_1', null, null]; const c0 = G.getReservoirCap(); const r = G.marketBuy('reservoir'); return r.ok && st.market.reservoir === 1 && Math.abs(G.getReservoirCap() - c0 * (1 + M.RESERVOIR_BONUS)) < 1e-6 && st.shards === 100000 - M.PRICES.reservoir[0]; })());
+  G.marketBuy('reservoir'); G.marketBuy('reservoir');
+  check('Marché : niveau maximal du réservoir, plus d\'achat', G.marketPrice('reservoir') === null && G.marketBuy('reservoir').ok === false);
+  check('Marché : remise appliquée au bon prix', (() => { const b = st.shards, r = G.marketBuy('potion', { pct: 25 }); return r.ok && b - st.shards === 45; })());
+  check('Marché : lot de potions et stock plafonné', (() => { st.market.potions = 0; G.marketBuy('potion3'); const ok1 = st.market.potions === M.LOT_SIZE; st.market.potions = M.POTION_MAX - 1; return ok1 && G.marketBuy('potion3').ok === false; })());
+  check('Marché : refusé sans assez d\'Éclats', (() => { st.shards = 10; const r = G.marketBuy('potion'); return !r.ok && st.shards === 10; })());
+  check('Marché : Œuf ciblé exige un type, un seul en attente', (() => { st.shards = 1000; return !G.marketBuy('egg').ok && G.marketBuy('egg', { type: 'Flore' }).ok && st.market.targetEgg === 'Flore' && !G.marketBuy('egg', { type: 'Marin' }).ok; })());
+  check('Marché : l\'éclosion donne le type ciblé puis consomme l\'œuf ciblé', (() => {
+    st.market.targetEgg = 'Marin'; st.incubators[0].egg = { durationSec: 1, remainingSec: 0, biome: 'lagoon', odds: { common: 100, rare: 0, epic: 0, legendary: 0 } };
+    const r = G.hatchEgg(0); return r && r.speciesDef.type === 'Marin' && st.market.targetEgg === null; })());
+  check('Marché : potion en Arène rend des PV (et prend un tour)', (() => {
+    st.market.potions = 2; st.specimens.p1 = { uid: 'p1', speciesId: 'tupa_corail', chromatic: false, enclosureId: null }; st.shards = 1000;
+    const f = G.arenaStart(['p1'], 'lagoon', 'easy', G.arenaPreview('lagoon', 'easy')); const max = f.team[0].hpMax;
+    f.team[0].hp = 10; f.foes.forEach(x => { x.power = 1; x.hp = 1e6; });
+    const ev = G.arenaTurn(f, { type: 'potion' }); const healed = ev.find(e => e.t === 'heal');
+    return healed && healed.amount === Math.min(max - 10, Math.round(max * M.POTION_HEAL)) && st.market.potions === 1 && ev.some(e => e.t === 'attack' && e.side === 'foe'); })());
+}
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

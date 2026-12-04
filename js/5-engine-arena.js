@@ -118,6 +118,12 @@ Object.assign(GameEngine, {
       if (!t || t.hp <= 0 || action.index === fight.front) { fight.turns--; return ev; }
       fight.front = action.index;
       ev.push({ t: 'swap', side: 'me', name: t.name });
+    } else if (action.type === 'potion') {
+      const t = fight.team[fight.front], M = CONFIG.MARKET;
+      if (state.market.potions <= 0 || t.hp >= t.hpMax) { fight.turns--; return ev; }
+      const heal = Math.min(t.hpMax - t.hp, Math.round(t.hpMax * M.POTION_HEAL));
+      state.market.potions--; t.hp += heal;
+      ev.push({ t: 'heal', side: 'me', name: t.name, amount: heal });
     } else {
       this._arenaStrike(fight, 'me', action.id, ev);
     }

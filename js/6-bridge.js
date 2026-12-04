@@ -17,7 +17,7 @@ const EffortBridge = {
    * @param {Function} onSuccess
    * @param {Function} onFail
    */
-  requestAction(actionType, difficulty, onSuccess, onFail) {
+  requestAction(actionType, difficulty, onSuccess, onFail, opts = {}) {
     if (CONFIG.MODE === 'COMMERCIAL') {
       // ===================================================================
       // POINT DE BRANCHEMENT VERSION COMMERCIALE (Grand Public)
@@ -34,7 +34,11 @@ const EffortBridge = {
     let timeLimitSec = null;
     let title = 'Défi ManaLab';
 
-    if (difficulty === 'flash' || actionType === 'STABILIZE' || actionType === 'ACCELERATE' || actionType === 'COLLECT' || actionType === 'ARENA_BOOST') {
+    if (opts.question) {
+      // Question fournie par l'appelant (ex. calcul d'une remise au Marché), sans chrono
+      question = opts.question;
+      title = opts.title || title;
+    } else if (difficulty === 'flash' || actionType === 'STABILIZE' || actionType === 'ACCELERATE' || actionType === 'COLLECT' || actionType === 'ARENA_BOOST') {
       question = ExerciseGenerators.flashcard(state.questionHistory);
       timeLimitSec = CONFIG.FLASH_QUIZ_SEC;
       title = actionType === 'STABILIZE' ? '🧬 Stabilisation ADN (Flash-Quiz Mémoire)'

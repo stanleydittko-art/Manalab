@@ -40,6 +40,11 @@ Object.assign(UI, {
       this.goToTab('journal');
     });
 
+    document.getElementById('btn-market').addEventListener('click', () => {
+      AudioFX.play('click');
+      this.goToTab('market');
+    });
+
     document.getElementById('btn-help').addEventListener('click', () => {
       AudioFX.play('click');
       this.openHelpModal();
@@ -88,6 +93,11 @@ Object.assign(UI, {
         case 'boss-fight':
           AudioFX.play('click');
           this.openBossModal(el.dataset.boss);
+          break;
+
+        case 'market':
+          AudioFX.play('click');
+          this.marketAction(el.dataset);
           break;
 
         case 'arena':

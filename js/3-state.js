@@ -18,7 +18,7 @@ function createDefaultState() {
     guardianUnlockedByShards: false,
 
     // Progression par paliers (voir CONFIG.PROGRESSION) & mode enseignant
-    unlocked: { enclosures: false, producer: false, manadex: false, fusion: false, guardian: false, arena: false },
+    unlocked: { enclosures: false, producer: false, manadex: false, fusion: false, guardian: false, arena: false, market: false },
     teacherMode: false,
     seenTips: {},
     guide: { done: {}, off: false }, // guide de Tiki : étapes terminées, désactivé ?
@@ -31,6 +31,7 @@ function createDefaultState() {
     ending: { planted: false, choice: null, secret: false },
     story: { introSeen: false, hero: null, known: {}, read: {} }, // histoire : intro vue, héros choisi, pages du Journal
     arena: { fights: 0, wins: 0, prep: { lagoon: 0, forest: 0, plain: 0 } }, // Arène : combats, victoires, points de préparation des boss
+    market: { reservoir: 0, potions: 0, targetEgg: null, saleSeen: '' }, // Marché : niveau du réservoir, potions, œuf ciblé, dernier jour de soldes vu
     achievements: {},
     catStats: {},   // bilan par catégorie : { calcul: { ok, total }, pourcentage: {...}, proba: {...} }
     settings: { bigFont: false, contrast: false },
@@ -130,6 +131,7 @@ const Storage = {
         : { ...def.story, introSeen: ((saved.stats && saved.stats.eggsHatched) || 0) > 0 },
       meteor: { trials: { ...((saved.meteor && saved.meteor.trials) || {}) }, done: !!(saved.meteor && saved.meteor.done) },
       arena: { ...def.arena, ...(saved.arena || {}), prep: { ...def.arena.prep, ...((saved.arena && saved.arena.prep) || {}) } },
+      market: { ...def.market, ...(saved.market || {}) },
       achievements: { ...(saved.achievements || {}) },
       catStats: { ...(saved.catStats || {}) },
       settings: { ...def.settings, ...(saved.settings || {}) },
@@ -193,7 +195,7 @@ const Storage = {
       rate += encBase * boostMult;
     }
     // La production hors-ligne remplit le réservoir (plafonné) : il faudra le récolter avec un flash-quiz
-    const cap = rate * CONFIG.RESERVOIR_CAP_SEC;
+    const cap = rate * CONFIG.RESERVOIR_CAP_SEC * (1 + (state.market.reservoir || 0) * CONFIG.MARKET.RESERVOIR_BONUS);
     const before = state.reservoir;
     state.reservoir = Math.min(cap, state.reservoir + rate * cappedSec);
     const gained = Math.max(0, Math.floor(state.reservoir - before));

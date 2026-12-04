@@ -11,6 +11,10 @@ const TIPS = {
     title: '🏟️ L’Arène',
     text: 'Tes créatures affrontent des spécimens sauvages. Chaque attaque a une chance de toucher (en %) et des dégâts : multiplie-les pour trouver la meilleure ! Victoire = Éclats, Mana et préparation du boss.'
   },
+  market: {
+    title: '🛖 Le Marché de Tiki',
+    text: 'Dépense tes Éclats : réservoir plus grand, œuf ciblé, potions pour l’Arène. Chaque jour, un article est en soldes : calcule la remise à la caisse pour payer le bon prix !'
+  },
   journal: {
     title: '📖 Le Journal',
     text: 'Il raconte l’histoire de la Pierre qui chante. De nouvelles pages se débloquent quand tu progresses.'
@@ -70,7 +74,7 @@ const TIPS = {
 };
 
 // Onglets dont l'aide s'ouvre automatiquement à la 1re visite
-const FIRST_VISIT_TIPS = ['enclosures', 'fusion', 'manadex', 'arena'];
+const FIRST_VISIT_TIPS = ['enclosures', 'fusion', 'manadex', 'arena', 'market'];
 
 // Succès : { id, icon, label, test(state) }
 const ACHIEVEMENTS = [

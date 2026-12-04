@@ -1716,3 +1716,15 @@ html.guide-on .mission-bubble { display: none !important; }
 .arena-bench:disabled { opacity: 0.4; }
 .arena-log { margin-top: 8px; padding: 8px 10px; display: grid; gap: 3px; font-size: 0.8rem; border-radius: var(--radius-sm); background: rgba(0, 0, 0, 0.3); }
 @media (prefers-reduced-motion: reduce) { .arena-atk:active { transform: none; } }
+
+/* Marché de Tiki */
+.mk-list { display: grid; gap: 10px; }
+.mk-card { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); background: var(--glass-bg); }
+.mk-card.sale { border-color: var(--accent-amber); background: rgba(251, 191, 36, 0.1); }
+.mk-card > .btn { grid-column: 1 / -1; }
+.mk-ic { font-size: 2rem; }
+.mk-body { display: grid; gap: 2px; font-size: 0.86rem; }
+.mk-body small, .mk-note { font-size: 0.76rem; color: var(--text-muted); }
+.mk-price { font-weight: 800; color: #fde68a; }
+.mk-price s { color: var(--text-muted); font-weight: 600; }
+.mk-sale { color: var(--rar-legendary); }
