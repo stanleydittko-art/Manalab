@@ -31,7 +31,7 @@ Object.assign(UI, {
     c.innerHTML = `<div class="panel">
       <div class="panel-header"><div><div class="panel-title">🛖 Marché de Tiki ${this.tipBtn('market')}</div>
         <div class="panel-desc">Dépense tes Éclats ✦ intelligemment. ${sale ? `Aujourd’hui : <strong>−${sale.pct} % sur ${MARKET_DATA.ITEMS[sale.id].name}</strong> — à toi de calculer le bon prix à la caisse !` : 'Pas de soldes aujourd’hui.'}</div></div></div>
-      <div class="mk-list">${cards}</div></div>`;
+      <div class="mk-list">${cards}</div></div>${this.kitchenHtml()}`;
   },
 
   _mkToast(r, pct) {
@@ -41,6 +41,7 @@ Object.assign(UI, {
   },
 
   marketAction(d) {
+    if (d.do.startsWith('kt-')) return this.kitchenAction(d);
     if (d.do === 'type') { this.closeModal(); this._mkCheckout('egg', d.type); return; }
     if (d.do !== 'buy') return;
     if (d.id === 'egg') {

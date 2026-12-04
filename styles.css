@@ -1728,3 +1728,5 @@ html.guide-on .mission-bubble { display: none !important; }
 .mk-price { font-weight: 800; color: #fde68a; }
 .mk-price s { color: var(--text-muted); font-weight: 600; }
 .mk-sale { color: var(--rar-legendary); }
+.kt-row { display: grid; grid-template-columns: 1fr 44px 36px 44px; gap: 6px; align-items: center; margin: 6px 0; font-size: 0.9rem; }
+.kt-row strong { text-align: center; font-size: 1.1rem; }

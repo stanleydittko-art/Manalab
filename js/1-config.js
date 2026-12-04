@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 26, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 27, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -114,6 +114,15 @@ const CONFIG = {
     RESERVOIR_BONUS: 0.25,         // +25 % de capacité par niveau
     POTION_HEAL: 0.4, POTION_MAX: 9, // soin = 40 % des PV max ; stock maximal
     SALE_PCTS: [10, 20, 25, 30, 40, 50] // remises possibles des soldes du jour
+  },
+
+  // Énergie des créatures (Arène) : un combat fatigue, le repos et la Cuisine de Tiki la rendent.
+  // Une créature fatiguée frappe moins fort (jamais en dessous de POWER_FLOOR) ; aucune pénalité d'absence.
+  ENERGY: { FIGHT_COST: 25, REGEN_PER_MIN: { enclosure: 10, reserve: 4 }, POWER_FLOOR: 0.7 },
+  // Cuisine de Tiki : recettes en proportionnalité (quantités pour 2 créatures), à mettre à l'échelle
+  KITCHEN: {
+    RECIPES: { Faune: { a: 3, b: 2 }, Flore: { a: 2, b: 3 }, Marin: { a: 5, b: 2 } },
+    GROUPS: [2, 4, 6, 8], INGREDIENT_COST: 5, MIN_RESTORE: 40, MAX_QTY: 40
   },
 
   // Fin cachée : message de réponse codé en probabilités (sans chrono)

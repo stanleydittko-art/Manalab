@@ -16,10 +16,11 @@ Object.assign(GameEngine, {
   },
 
   arenaFighter(speciesId, chromatic, scale = 1, uid = null) {
-    const def = SPECIES[speciesId];
-    const power = Math.max(1, Math.round(this.arenaPower(def, chromatic) * scale));
+    const def = SPECIES[speciesId], sp = uid && state.specimens[uid];
+    const energy = sp ? Math.round(this.specimenEnergy(sp)) : 100; // la fatigue réduit la puissance de tes créatures
+    const power = Math.max(1, Math.round(this.arenaPower(def, chromatic) * scale * this.energyFactor(energy)));
     const hpMax = power * CONFIG.ARENA.HP_MULT;
-    return { uid, speciesId, name: def.name, type: def.type, power, hp: hpMax, hpMax, chromatic: !!chromatic };
+    return { uid, speciesId, name: def.name, type: def.type, power, hp: hpMax, hpMax, chromatic: !!chromatic, energy };
   },
 
   // Tous les spécimens possédés, du plus puissant au plus faible
@@ -101,7 +102,7 @@ Object.assign(GameEngine, {
     this.emit('stateChanged', { areas: ['hud'] });
     return {
       biome, diff, cost, team, foes: foes.map(f => ({ ...f })), bonus: sy.bonus, syn: sy.syn,
-      front: 0, foeFront: 0, boostActive: false, boosts: A.BOOST_PER_FIGHT, crit: A.CRIT[biome] || 0,
+      front: 0, foeFront: 0, fought: [team[0].uid], boostActive: false, boosts: A.BOOST_PER_FIGHT, crit: A.CRIT[biome] || 0,
       tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, result: null
     };
   },
@@ -116,7 +117,7 @@ Object.assign(GameEngine, {
     if (action.type === 'swap') {
       const t = fight.team[action.index];
       if (!t || t.hp <= 0 || action.index === fight.front) { fight.turns--; return ev; }
-      fight.front = action.index;
+      fight.front = action.index; this._arenaMark(fight);
       ev.push({ t: 'swap', side: 'me', name: t.name });
     } else if (action.type === 'potion') {
       const t = fight.team[fight.front], M = CONFIG.MARKET;
@@ -131,6 +132,9 @@ Object.assign(GameEngine, {
     if (fight.over) this._arenaFinish(fight);
     return ev;
   },
+
+  // Note qui a combattu (ces créatures seront fatiguées en fin de combat)
+  _arenaMark(fight) { const u = fight.team[fight.front].uid; if (u && !fight.fought.includes(u)) fight.fought.push(u); },
 
   _arenaFoeChoice(fight) {
     const att = fight.foes[fight.foeFront], def = fight.team[fight.front];
@@ -158,7 +162,7 @@ Object.assign(GameEngine, {
     const arr = me ? fight.foes : fight.team;
     const next = arr.findIndex(f => f.hp > 0);
     if (next < 0) { fight.over = true; fight.won = me; return; }
-    if (me) fight.foeFront = next; else fight.front = next;
+    if (me) fight.foeFront = next; else { fight.front = next; this._arenaMark(fight); }
     ev.push({ t: 'enter', side: me ? 'foe' : 'me', name: arr[next].name });
   },
 
@@ -171,7 +175,8 @@ Object.assign(GameEngine, {
 
   // Fin de combat : récompenses (gagnées en jouant), points de préparation des boss
   _arenaFinish(fight) {
-    const A = CONFIG.ARENA, r = { won: fight.won, shards: 0, mana: null, prep: 0 };
+    const A = CONFIG.ARENA, r = { won: fight.won, shards: 0, mana: null, prep: 0, tired: 0 };
+    for (const u of fight.fought) { const sp = state.specimens[u]; if (sp) { this.setSpecimenEnergy(sp, this.specimenEnergy(sp) - CONFIG.ENERGY.FIGHT_COST); r.tired++; } }
     if (fight.won) {
       r.shards = this.arenaReward(fight.biome, fight.diff);
       state.shards += r.shards; state.totalShardsEarned += r.shards;

@@ -46,7 +46,7 @@ Object.assign(UI, {
       const i = ar.team.indexOf(r.uid);
       return `<button class="arena-card pick ${i >= 0 ? 'sel' : ''}" data-action="arena" data-do="pick" data-id="${r.uid}">
         ${i >= 0 ? `<span class="arena-order">${i + 1}</span>` : ''}<div class="arena-fig-sm">${Art.species(r.speciesId, r.chromatic)}</div>
-        <strong>${r.name}</strong>${this._typePill(r.type)}<small>Puissance ${r.power} · ${r.hpMax} PV</small></button>`;
+        <strong>${r.name}</strong>${this._typePill(r.type)}<small>Puissance ${r.power} · ${r.hpMax} PV</small><small>⚡ ${r.energy} %</small></button>`;
     }).join('');
     const nb = n => n.toFixed(1).replace(/\.0$/, '').replace('.', ',');
 
@@ -63,6 +63,7 @@ Object.assign(UI, {
         <div>📊 <strong>Puissance</strong> — ton équipe : moyenne ${nb(ts.avg)}, médiane ${nb(ts.median)}, de ${ts.min} à ${ts.max}</div>
         <div>👾 Adversaires : moyenne ${nb(fs.avg)}, médiane ${nb(fs.median)}, de ${fs.min} à ${fs.max}</div>
         <div>${sy.syn ? `✨ Synergie <strong>${sy.syn.name}</strong> : +${Math.round(sy.bonus * 100)} % de dégâts` : '💡 Mélange des types (Faune, Flore, Marin) pour une synergie.'}</div>
+        <div>⚡ Chaque combat fatigue (−${CONFIG.ENERGY.FIGHT_COST} %) : une créature fatiguée frappe moins fort. Elle récupère au repos en enclos, ou grâce à la Cuisine de Tiki 🍳.</div>
         <div>🔺 Types : 🌿 Flore bat 🌊 Marin, 🌊 Marin bat 🐾 Faune, 🐾 Faune bat 🌿 Flore (+${Math.round(A.TYPE_ADV * 100)} % / −${Math.round(A.TYPE_ADV * 100)} % de dégâts).</div>
       </div>
       <div class="arena-actions">
@@ -137,6 +138,7 @@ Object.assign(UI, {
           : '<p>Tu as perdu ton droit d’entrée. Essaie l’avantage de type, un changement de créature ou la Concentration.</p>'}
       </div>
       <div class="arena-stats">
+        <div>⚡ ${r.tired} créature${r.tired > 1 ? 's' : ''} fatiguée${r.tired > 1 ? 's' : ''} (−${CONFIG.ENERGY.FIGHT_COST} % d’énergie).</div>
         <div>📊 <strong>Bilan de maths</strong></div>
         <div>• Tes attaques ont touché <strong>${f.hits} fois sur ${f.tries}</strong> (${obs} %).</div>
         <div>• Avec les attaques choisies, on attendait <strong>${exp} %</strong> de touches (${this._fx(f.expHits)} sur ${f.tries}). L’écart vient du hasard : plus on joue de coups, plus le résultat se rapproche de la probabilité.</div>

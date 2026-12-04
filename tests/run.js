@@ -517,5 +517,39 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     return healed && healed.amount === Math.min(max - 10, Math.round(max * M.POTION_HEAL)) && st.market.potions === 1 && ev.some(e => e.t === 'attack' && e.side === 'foe'); })());
 }
 
+// --- Énergie & Cuisine de Tiki ---
+{
+  const G = T.GameEngine, E = T.CONFIG.ENERGY, K = T.CONFIG.KITCHEN;
+  const fresh = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = true; st.shards = 10000; return st; };
+  let st = fresh();
+  const mk = (uid, id, enc = null) => (st.specimens[uid] = { uid, speciesId: id, chromatic: false, enclosureId: enc });
+  check('Énergie : créature neuve à 100 %, ancienne sauvegarde sans champ chargée sans erreur', G.specimenEnergy(mk('e1', 'tupa_corail')) === 100);
+  check('Énergie : la fatigue baisse la puissance (jamais sous le plancher)', G.energyFactor(100) === 1 && G.energyFactor(0) === E.POWER_FLOOR && G.energyFactor(50) > E.POWER_FLOOR);
+  check('Énergie : régénération plus rapide en enclos qu\'en réserve, plafonnée à 100', (() => {
+    const a = mk('e2', 'tupa_corail', 0), b = mk('e3', 'tupa_corail', null);
+    G.setSpecimenEnergy(a, 0); G.setSpecimenEnergy(b, 0); a.energyTs -= 60000; b.energyTs -= 60000;
+    const ea = G.specimenEnergy(a), eb = G.specimenEnergy(b); a.energyTs -= 3600000;
+    return Math.abs(ea - E.REGEN_PER_MIN.enclosure) < 0.5 && Math.abs(eb - E.REGEN_PER_MIN.reserve) < 0.5 && G.specimenEnergy(a) === 100; })());
+  check('Énergie : un combat fatigue ceux qui ont combattu, une créature fatiguée frappe moins fort', (() => {
+    st = fresh(); mk('f1', 'tupa_corail'); mk('f2', 'tiare_luciole');
+    const full = G.arenaFighter('tupa_corail', false, 1, 'f1').power;
+    const f = G.arenaStart(['f1', 'f2'], 'lagoon', 'easy', G.arenaPreview('lagoon', 'easy'));
+    f.foes.forEach(x => { x.hp = 1; }); G._arenaRng = () => 0.01; for (let i = 0; i < 6 && !f.over; i++) G.arenaTurn(f, { type: 'attack', id: 'sure' }); G._arenaRng = Math.random;
+    const e1 = G.specimenEnergy(st.specimens.f1), e2 = G.specimenEnergy(st.specimens.f2);
+    return f.over && Math.round(e1) === 100 - E.FIGHT_COST && e2 > 99 && G.arenaFighter('tupa_corail', false, 1, 'f1').power < full; })());
+  st = fresh(); mk('k1', 'tupa_corail'); mk('k2', 'moo_sables'); mk('k3', 'tiare_luciole');
+  check('Cuisine : quantités mises à l\'échelle (recette pour 2 créatures)', (() => { const n = G.kitchenNeeds('Faune', 6); return n.a === 9 && n.b === 6; })());
+  check('Cuisine : qualité 1 si dosage exact, plus faible sinon, jamais négative', G.kitchenQuality('Faune', 6, 9, 6) === 1 && G.kitchenQuality('Faune', 6, 3, 2) < G.kitchenQuality('Faune', 6, 8, 5) && G.kitchenQuality('Faune', 2, 40, 0) >= 0);
+  check('Cuisine : refusée si personne n\'a faim ou sans ingrédients', !G.kitchenCook('Faune', 2, 3, 2).ok && !G.kitchenCook('Faune', 2, 0, 0).ok);
+  check('Cuisine : ration parfaite = énergie pleine, ingrédients payés, plus fatigués d\'abord', (() => {
+    G.setSpecimenEnergy(st.specimens.k1, 0); G.setSpecimenEnergy(st.specimens.k2, 50);
+    const before = st.shards, r = G.kitchenCook('Faune', 2, 3, 2);
+    return r.ok && r.quality === 1 && r.restore === 100 && before - st.shards === 5 * K.INGREDIENT_COST && G.specimenEnergy(st.specimens.k1) === 100 && G.specimenEnergy(st.specimens.k2) === 100 && G.specimenEnergy(st.specimens.k3) === 100; })());
+  check('Cuisine : dosage approximatif = restauration partielle (au moins le minimum)', (() => {
+    G.setSpecimenEnergy(st.specimens.k1, 0); const r = G.kitchenCook('Faune', 2, 2, 2);
+    return r.ok && r.quality < 1 && r.restore >= K.MIN_RESTORE && r.restore < 100; })());
+  check('Cuisine : refusée sans assez d\'Éclats', (() => { st.shards = 3; G.setSpecimenEnergy(st.specimens.k1, 0); const r = G.kitchenCook('Faune', 2, 3, 2); return !r.ok && st.shards === 3; })());
+}
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

@@ -59,6 +59,8 @@ manalab/
     ├── 2-market.js       # MARKET_DATA : noms, icônes, descriptions des articles du Marché
     ├── 5-engine-market.js # Marché : achats, soldes du jour, question de caisse (ZÉRO DOM)
     ├── 8-ui-market.js    # Marché de Tiki (onglet `market`, bouton 🛖 de l'en-tête)
+    ├── 5-engine-kitchen.js # Énergie des créatures, Cuisine de Tiki (ZÉRO DOM)
+    ├── 8-ui-kitchen.js   # Section Cuisine de l'onglet Marché
     ├── 5-engine-fusion.js # Fusion : type conservé (fusionPool/fusionOdds) + fusion croisée d'hybrides (ZÉRO DOM)
     ├── 6-bridge.js       # EffortBridge : pont unique Exercices <-> futures Pubs/Gemmes
     ├── 7-fx.js           # Canvas 60 FPS (bulles, confettis, textes flottants)
@@ -191,7 +193,7 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 
 ## Principe pédagogique : des maths appliquées (décision du propriétaire)
 - En plus des exercices chronométrés, chaque nouvelle mécanique doit faire **utiliser** les maths dans le jeu (choisir, comparer, calculer pour agir), jamais seulement répondre à un quiz plaqué. Exemples déjà en place : Arène (espérance), fusion risquée (65 %), incubateur (probabilités).
-- À venir : Nourriture v2 « Cuisine de Tiki » (recettes en proportionnalité, mélanges en pourcentages), énergie des créatures.
+- À venir : mélanges en pourcentages (Cuisine v3), entraînement et expéditions.
 
 ## Arène des Spécimens (build 24)
 - Lieu de la carte 🏟️ + 3e bouton du sélecteur Enclos | Expédition | Arène (`UI.SUB_TABS`). Débloquée après 3 éclosions (`PROGRESSION.arena`, `state.unlocked.arena`, ouverte par `unlockAll`).
@@ -208,3 +210,8 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 - Articles : Réservoir XL (3 niveaux, +25 % de capacité chacun, pris en compte par `getReservoirCap` et le calcul hors-ligne) ; Œuf ciblé (`state.market.targetEgg`, consommé à la prochaine éclosion ; sans ce type dans la rareté tirée, rareté la plus proche) ; Potion de soin et Lot de 4 (prix à l'unité affiché), utilisées en Arène (action `potion`, prend le tour).
 - **Soldes du jour** (article et % dérivés de la date, `marketSale`) : l'article soldé se paie « à la caisse » via `EffortBridge.requestAction('MARKET_DISCOUNT', …, { question })` (nouveau 5e paramètre `opts.question`). Bon calcul = prix remisé ; erreur = prix normal (il faut donc ≥ le prix normal pour tenter). La question compte comme réponse en pourcentages.
 - État : `state.market { reservoir, potions, targetEgg, saleSeen }` (migration : valeurs vides sûres).
+
+## Énergie des créatures & Cuisine de Tiki (build 27)
+- Énergie 0-100 par spécimen (`sp.energy`, `sp.energyTs` ; absent = 100, aucune migration nécessaire). Calculée à la demande dans `GameEngine.specimenEnergy` (pas de tick) : régénération `CONFIG.ENERGY.REGEN_PER_MIN` (plus rapide en enclos qu'en réserve), jamais de pénalité d'absence.
+- Arène : un combat fatigue (`FIGHT_COST`) les créatures qui ont combattu ; la puissance est multipliée par `energyFactor` (plancher `POWER_FLOOR`). Affichée dans l'écran de préparation.
+- Cuisine (section de l'onglet Marché, `js/5-engine-kitchen.js`, `js/8-ui-kitchen.js`) : recette pour **2 créatures** (`CONFIG.KITCHEN.RECIPES`, 2 ingrédients par type), à mettre à l'échelle pour 2/4/6/8 créatures avec des compteurs. `kitchenQuality` = écart relatif à la bonne quantité (1 = parfait) ; restauration = `MIN_RESTORE` + (100 − `MIN_RESTORE`) × qualité, appliquée aux créatures du type les plus fatiguées. Après cuisson, l'explication de la proportionnalité est affichée (« × 3 »). Pas de quiz : le joueur applique le calcul directement (pas d'`EffortBridge`).

@@ -13,3 +13,12 @@ const MARKET_DATA = {
   },
   TYPES: ['Faune', 'Flore', 'Marin']
 };
+
+// Cuisine de Tiki : deux ingrédients par type de créature
+const KITCHEN_DATA = {
+  INGREDIENTS: {
+    Faune: { a: { icon: '🐟', name: 'poissons séchés' }, b: { icon: '🫐', name: 'baies' } },
+    Flore: { a: { icon: '🍎', name: 'fruits' },          b: { icon: '🌿', name: 'herbes' } },
+    Marin: { a: { icon: '🦐', name: 'crevettes' },       b: { icon: '🌊', name: 'algues' } }
+  }
+};
