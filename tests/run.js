@@ -427,7 +427,32 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Arène : Concentration ajoute de la précision (plafonnée à 100 %)', G.arenaAttackInfo(f1, f2, 'sure', { boost: true }).hit === 1 && G.arenaAttackInfo(f1, f2, 'risky', { boost: true }).hit > A.ATTACKS.risky.hit);
   check('Arène : statistiques moyenne / médiane / étendue', (() => { const s = G.arenaStats([{ power: 10 }, { power: 20 }, { power: 30 }, { power: 40 }]); return s.avg === 25 && s.median === 25 && s.min === 10 && s.max === 40; })());
   check('Arène : moyenne trompeuse détectée avec une valeur extrême (≥ 3 valeurs), pas sinon', (() => { const m = G.arenaMisleading([{ power: 10 }, { power: 12 }, { power: 40 }]); return m && m.above && m.outlier.power === 40 && G.arenaMisleading([{ power: 10 }, { power: 11 }, { power: 12 }]) === null && G.arenaMisleading([{ power: 10 }, { power: 40 }]) === null; })());
-  check('Arène : matrice des types (✓ avantage, ✗ désavantage, neutre) et totaux', (() => { const m = G.arenaMatrix([{ type: 'Flore' }, { type: 'Faune' }], [{ type: 'Marin' }, { type: 'Faune' }]); return m.cells[0][0] === 'win' && m.cells[0][1] === 'lose' && m.cells[1][0] === 'lose' && m.cells[1][1] === 'even' && m.win === 1 && m.lose === 2 && m.even === 1 && m.total === 4; })());
+  check('Arène : questions du Plan de bataille justes pour chaque niveau (réponse correcte parmi 4 choix distincts)', (() => {
+    const mkF = ps => ps.map((power, i) => ({ power, type: ['Faune', 'Flore', 'Marin'][i % 3], name: 'F' + i }));
+    const cases = [['easy', [9, 10]], ['easy', [12, 20]], ['medium', [14, 22]], ['hard', [10, 12, 40]], ['hard', [20, 22, 24]], ['hard', [18, 21, 27]]];
+    return cases.every(([d, ps]) => Array.from({ length: 30 }, () => G.arenaPlanQuestion(mkF(ps), mkF([30, 14, 22]), d)).every(q => {
+      const right = q.choices[q.answerIndex], set = new Set(q.choices), txt = q.explain;
+      return q.choices.length === 4 && set.size === 4 && q.cat === 'stats' && q.difficulty === d && txt.length > 10 && right !== undefined;
+    }));
+  })());
+  check('Arène : valeurs de la question (moyenne, étendue, valeur manquante, médiane)', (() => {
+    const F = ps => ps.map(power => ({ power, type: 'Faune', name: 'x' })), seen = {};
+    for (let i = 0; i < 200; i++) {
+      const q = G.arenaPlanQuestion(F([12, 20]), F([30, 14, 22]), 'easy'), a = q.choices[q.answerIndex];
+      if (q.key.includes('_avg_')) seen.avg = a === '16'; else seen.range = a === '8';
+      const m = G.arenaPlanQuestion(F([12, 20]), F([30, 14, 22]), 'medium'), b = m.choices[m.answerIndex];
+      if (m.key.includes('_miss2_')) seen.miss = b === '20'; else seen.med = b === '22';
+      const h = G.arenaPlanQuestion(F([10, 12, 41]), F([30, 14, 22]), 'hard'), c = h.choices[h.answerIndex];
+      if (h.key.includes('_mislead_')) seen.mis = c === '12'; else if (h.key.includes('_avg3_')) seen.avg3 = c === '21'; else seen.miss3 = c === '41';
+    }
+    return ['avg', 'range', 'miss', 'med', 'mis', 'avg3', 'miss3'].every(k => seen[k] === true);
+  })());
+  check('Arène : bonus du Plan de bataille croissant avec la difficulté et appliqué (plafonné) au combat', (() => { const b = ['easy', 'medium', 'hard'].map(d => G.arenaPlanBonus(d)); return b[0] < b[1] && b[1] < b[2]; })());
+  check('Arène : conseil de type (1er ennemi) et équipe auto avec avantage en tête', (() => {
+    const T3 = [{ uid: 'a', type: 'Faune', power: 30 }, { uid: 'b', type: 'Flore', power: 20 }, { uid: 'c', type: 'Marin', power: 10 }];
+    const ad = G.arenaLeadAdvice(T3, [{ type: 'Marin', power: 5 }]); // Flore bat Marin
+    return ad.state === 'move' && ad.idx === 1 && G.arenaAutoTeam(T3, [{ type: 'Marin', power: 5 }])[0] === 'b' && G.arenaLeadAdvice(T3, [{ type: 'Flore', power: 5 }]).state === 'ok' && G.arenaLeadAdvice([T3[1]], [{ type: 'Faune', power: 5 }]).state === 'none';
+  })());
   check('Arène : ennemis du bon biome, nombre selon la difficulté', ['easy', 'medium', 'hard'].every(d => { const foes = G.arenaPreview('forest', d); return foes.length === A.ENEMY_COUNT[d] && foes.every(f => T.SPECIES[f.speciesId].biome === 'forest'); }));
 
   // Combat complet avec hasard maîtrisé
@@ -441,6 +466,11 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     G._arenaRng = Math.random;
     return { f, before, st };
   };
+  check('Arène : le plan de bataille ajoute son bonus aux dégâts (plafonné par difficulté)', (() => {
+    const mk = pl => { st = fresh(); st.teacherMode = true; st.shards = 1000; st.specimens.t0 = { uid: 't0', speciesId: 'tupa_lave', chromatic: false, enclosureId: null }; return G.arenaStart(['t0'], 'lagoon', 'easy', G.arenaPreview('lagoon', 'easy'), pl); };
+    const a = mk(0), b = mk(0.05), c = mk(0.9);
+    return b.bonus - a.bonus === 0.05 && b.plan === 0.05 && c.plan === G.arenaPlanBonus('easy');
+  })());
   let r = play(0.01, 'std');
   check('Arène : l\'entrée est payée, la victoire rapporte Éclats et Mana', r.f && r.f.won === true && r.st.shards === r.before - G.arenaCost('lagoon', 'easy') + G.arenaReward('lagoon', 'easy') && r.f.result.mana === 'raw');
   check('Arène : la victoire alimente la préparation du boss (plafonnée)', r.st.arena.wins === 1 && r.st.arena.prep.lagoon === A.PREP_WINS.easy);

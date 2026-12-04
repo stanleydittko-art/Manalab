@@ -26,25 +26,31 @@ Object.assign(UI, {
     return m ? `<div class="ac-alert">⚠️ <strong>Moyenne trompeuse</strong> — ${m.outlier.name} (${m.outlier.power}) tire la moyenne ${m.above ? 'vers le haut' : 'vers le bas'} (${this._nb(m.avg)}) pour ${who}. La médiane (${this._nb(m.median)}) est plus fiable.</div>` : '';
   },
 
-  _acMatrix(team, foes) {
-    if (!team.length || !foes.length) return '';
-    const mx = GameEngine.arenaMatrix(team, foes), ic = t => ARENA_DATA.TYPE_ICON[t] || '';
-    const head = foes.map(f => `<div class="ac-mh foe"><div class="ac-mfig">${Art.species(f.speciesId, f.chromatic)}</div>${ic(f.type)}</div>`).join('');
-    const sym = { win: '✓', lose: '✗', even: '·' };
-    const rows = team.map((a, i) => `<div class="ac-mh"><div class="ac-mfig">${Art.species(a.speciesId, a.chromatic)}</div>${ic(a.type)}</div>` +
-      mx.cells[i].map(c => `<div class="ac-cell ${c}">${sym[c]}</div>`).join('')).join('');
-    return `<div class="ac-matrix" style="grid-template-columns:44px repeat(${foes.length},minmax(0,1fr))"><div class="ac-corner">⚔️</div>${head}${rows}</div>
-      <div class="ac-sum">🎯 <strong>${mx.win} duel${mx.win > 1 ? 's' : ''} sur ${mx.total}</strong> en ta faveur (✓), ${mx.lose} contre toi (✗), ${mx.even} neutre${mx.even > 1 ? 's' : ''}.</div>`;
+  // Conseil de type pour le 1er duel (le calcul est fait par le moteur)
+  _acAdvice(team, foes) {
+    const ad = GameEngine.arenaLeadAdvice(team, foes), ic = t => ARENA_DATA.TYPE_ICON[t] || '';
+    if (!ad) return '';
+    if (ad.state === 'ok') return `<div class="ac-tip">✅ Ton n°1 a l'avantage de type sur ${ad.foe.name} ${ic(ad.foe.type)} (+${ad.pct} % de dégâts).</div>`;
+    if (ad.state === 'none') return `<div class="ac-tip">💡 Aucun avantage de type contre ${ad.foe.name} ${ic(ad.foe.type)} : compte sur la puissance.</div>`;
+    const t = team[ad.idx];
+    return `<div class="ac-tip">💡 ${t.name} ${ic(t.type)} a l'avantage de type sur ${ad.foe.name} ${ic(ad.foe.type)} (+${ad.pct} %).
+      <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="lead" data-id="${t.uid}">⬆️ En 1er</button></div>`;
   },
 
-  _arenaAnalysis(team, foes, sy) {
+  // Carte « Plan de bataille » : calcul sur les ennemis -> bonus de dégâts ; graphique (correction) une fois répondu
+  _arenaPlan(team, foes, sy) {
+    const ar = this._ar, pl = ar.plan, pct = Math.round(GameEngine.arenaPlanBonus(ar.diff) * 100);
     const max = Math.max(1, ...team.map(f => f.power), ...foes.map(f => f.power));
+    const body = !pl
+      ? `<p class="ac-help">Réponds à un calcul sur les ennemis : <strong>+${pct} % de dégâts</strong> pendant tout le combat (niveau ${ARENA_DATA.DIFF_LABEL[ar.diff]}).</p>
+         <button class="btn btn-purple ac-go" data-action="arena" data-do="plan">🧮 Calculer · +${pct} %</button>`
+      : pl.ok ? `<div class="ac-ok">✅ Plan réussi : <strong>+${pct} % de dégâts</strong> pour ce combat !</div>`
+        : `<div class="ac-alert">❌ Plan raté : pas de bonus. Avec « 🎲 Autres », tu as de nouveaux ennemis et un nouveau calcul.</div>`;
+    const chart = !pl ? '' : `<button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="chart">📈 ${ar.chart ? 'Masquer' : 'Voir'} le graphique (moyenne, médiane)</button>
+      ${ar.chart ? `<div class="ac-axis"><small>Puissance ⚔️ (0 → ${max})</small></div>${this._acRow('Équipe', team, max, 'me')}${this._acRow('Ennemis', foes, max, 'foe')}${this._acAlert('ton équipe', team)}${this._acAlert('les ennemis', foes)}` : ''}`;
     return `<div class="arena-stats arena-analysis">
-      <h3 class="arena-h">📊 Analyse avant combat ${this.tipBtn('arenaStats')}</h3>
-      <div class="ac-axis"><small>Puissance ⚔️ (0 → ${max})</small></div>
-      ${this._acRow('Équipe', team, max, 'me')}${this._acRow('Ennemis', foes, max, 'foe')}
-      ${this._acAlert('ton équipe', team)}${this._acAlert('les ennemis', foes)}
-      ${this._acMatrix(team, foes)}
+      <h3 class="arena-h">🧮 Plan de bataille ${this.tipBtn('arenaStats')}</h3>${body}${chart}
+      ${this._acAdvice(team, foes)}
       <div class="ac-syn">${sy.syn ? `✨ Synergie <strong>${sy.syn.name}</strong> : +${Math.round(sy.bonus * 100)} % de dégâts` : '💡 Mélange les types pour une synergie.'}</div>
     </div>`;
   }

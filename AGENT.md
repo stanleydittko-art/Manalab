@@ -60,7 +60,7 @@ manalab/
     ├── 8-ui-arena-fx.js  # Arène : animation des tours (événements du moteur joués un par un, bouton Passer)
     ├── 8-ui-arena-vfx.js # Arène : effets d'attaque par type/palier (particules, vagues) et éclairs
     ├── 8-ui-arena-show.js # Arène : intro « VS » et finale victoire/défaite
-    ├── 8-ui-arena-analysis.js # Arène : carte « Analyse avant combat » (graphique moyenne/médiane/étendue, alerte, matrice des types)
+    ├── 8-ui-arena-analysis.js # Arène : carte « Plan de bataille » (calcul → bonus de dégâts, graphique moyenne/médiane/étendue, conseil de type)
     ├── 2-market.js       # MARKET_DATA : noms, icônes, descriptions des articles du Marché
     ├── 5-engine-market.js # Marché : achats, soldes du jour, question de caisse (ZÉRO DOM)
     ├── 8-ui-market.js    # Marché de Tiki (onglet `market`, bouton 🛖 de l'en-tête)

@@ -36,7 +36,7 @@ Object.assign(UI, {
     const roster = GameEngine.arenaRoster();
     ar.team = ar.team.filter(u => roster.some(r => r.uid === u));
     if (ar.team.length === 0 && !ar.teamSet) ar.team = roster.slice(0, A.TEAM_SIZE).map(r => r.uid);
-    if (!ar.foes) ar.foes = GameEngine.arenaPreview(ar.biome, ar.diff);
+    if (!ar.foes) { ar.foes = GameEngine.arenaPreview(ar.biome, ar.diff); ar.plan = null; ar.chart = false; } // nouveaux ennemis = nouveau calcul
     const team = ar.team.map(u => roster.find(r => r.uid === u));
     const sy = GameEngine.arenaSynergy(team);
     const art = u => Art.species(u.speciesId, u.chromatic);
@@ -70,7 +70,7 @@ Object.assign(UI, {
       <div class="arena-step"><h3 class="arena-h">③ Équipe <small>(ordre 1·2·3)</small> <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="auto">⭐ Auto</button></h3>
         <div class="arena-slots">${slots}</div>
         <div class="arena-roster">${cards}</div></div>
-      ${this._arenaAnalysis(team, ar.foes, sy)}
+      ${this._arenaPlan(team, ar.foes, sy)}
       <div class="arena-go-gap"></div>`;
   },
 
@@ -121,8 +121,9 @@ Object.assign(UI, {
     const ar = this._ar, f = ar.fight, me = f.team[f.front], foe = f.foes[f.foeFront];
     const mult = GameEngine.arenaTypeMult(me.type, foe.type);
     const pct = Math.round(Math.abs(mult - 1) * 100);
-    const banner = mult > 1 ? `<div class="arena-adv good">🔥 Avantage de type +${pct} %</div>`
-      : mult < 1 ? `<div class="arena-adv bad">❄️ Désavantage de type −${pct} %</div>` : '';
+    const plan = f.plan ? `<div class="arena-adv good">🧮 Plan de bataille : +${Math.round(f.plan * 100)} % de dégâts</div>` : '';
+    const banner = plan + (mult > 1 ? `<div class="arena-adv good">🔥 Avantage de type +${pct} %</div>`
+      : mult < 1 ? `<div class="arena-adv bad">❄️ Désavantage de type −${pct} %</div>` : '');
     const atks = ARENA_DATA.ATTACK_ORDER.map(id => {
       const info = GameEngine.arenaAttackInfo(me, foe, id, { bonus: f.bonus, boost: f.boostActive, crit: f.crit });
       const d = ARENA_DATA.ATTACKS[id];
@@ -187,7 +188,17 @@ Object.assign(UI, {
       case 'biome': ar.biome = d.id; ar.foes = null; break;
       case 'diff': ar.diff = d.id; ar.foes = null; break;
       case 'reroll': ar.foes = null; break;
-      case 'auto': ar.teamSet = true; ar.team = GameEngine.arenaRoster().slice(0, A.TEAM_SIZE).map(r => r.uid); break;
+      case 'auto': ar.teamSet = true; ar.team = GameEngine.arenaAutoTeam(GameEngine.arenaRoster(), ar.foes); break;
+      case 'lead': { const i = ar.team.indexOf(d.id); if (i > 0) ar.team.unshift(ar.team.splice(i, 1)[0]); break; }
+      case 'chart': ar.chart = !ar.chart; break;
+      case 'plan': {
+        const roster = GameEngine.arenaRoster(), team = ar.team.map(u => roster.find(r => r.uid === u)).filter(Boolean), bonus = GameEngine.arenaPlanBonus(ar.diff);
+        EffortBridge.requestAction('ARENA_PLAN', ar.diff,
+          () => { ar.plan = { ok: true, bonus }; this.renderArena(); },
+          () => { ar.plan = { ok: false, bonus: 0 }; this.renderArena(); },
+          { question: GameEngine.arenaPlanQuestion(ar.foes, team, ar.diff), title: '🧮 Plan de bataille' });
+        return;
+      }
       case 'pick': {
         ar.teamSet = true;
         const i = ar.team.indexOf(d.id);
@@ -197,7 +208,7 @@ Object.assign(UI, {
         break;
       }
       case 'start': {
-        const f = GameEngine.arenaStart(ar.team, ar.biome, ar.diff, ar.foes);
+        const f = GameEngine.arenaStart(ar.team, ar.biome, ar.diff, ar.foes, ar.plan && ar.plan.ok ? ar.plan.bonus : 0);
         if (!f) { this.showToast('Pas assez d’Éclats pour entrer dans l’Arène.', 'danger'); return; }
         ar.fight = f; ar.events = []; ar.view = 'fight'; ar.calc = ar.biome === 'lagoon';
         this.renderArena(); this.arenaIntro(); // écran « VS » (8-ui-arena-show.js)

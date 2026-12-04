@@ -12,8 +12,8 @@ const TIPS = {
     text: 'Tes créatures affrontent des spécimens sauvages. Chaque attaque a une chance de toucher (en %) et des dégâts : multiplie-les pour trouver la meilleure ! Victoire = Éclats, Mana et préparation du boss. Types : Flore bat Marin, Marin bat Faune, Faune bat Flore (plus de dégâts). Chaque combat fatigue tes créatures : une créature fatiguée frappe moins fort ; elle récupère au repos en enclos ou grâce à la Cuisine de Tiki.'
   },
   arenaStats: {
-    title: '📊 Analyse avant combat',
-    text: 'Chaque point est la puissance d’une créature. ▼ = moyenne (on additionne tout, puis on divise), ┃ = médiane (la valeur du milieu quand on range par ordre), barre = étendue (plus grand − plus petit). Si une créature est très forte ou très faible, elle tire la moyenne : la médiane est alors plus fiable. Tableau des types : ✓ = tes dégâts augmentent de 25 %, ✗ = ceux de l’ennemi augmentent. Flore bat Marin, Marin bat Faune, Faune bat Flore. Compte les ✓ pour choisir l’ordre de ton équipe !'
+    title: '🧮 Plan de bataille',
+    text: 'Avant le combat, résous un calcul sur la puissance des ennemis : si tu as juste, tes créatures font plus de dégâts pendant tout le combat (+5 % Facile, +10 % Moyen, +20 % Difficile). Moyenne = on additionne tout puis on divise par le nombre de valeurs. Médiane = la valeur du milieu quand on range par ordre. Étendue = plus grand − plus petit. Si un ennemi est très fort ou très faible, il tire la moyenne : la médiane est alors plus fiable. Le graphique apparaît après ta réponse pour vérifier. Conseil de type : Flore bat Marin, Marin bat Faune, Faune bat Flore (+25 % de dégâts).'
   },
   market: {
     title: '🛖 Le Marché de Tiki',

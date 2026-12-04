@@ -54,11 +54,62 @@ Object.assign(GameEngine, {
     return { outlier: out, above: out.power > s.median, avg: s.avg, median: s.median };
   },
 
-  // Matrice des duels types : ligne = ta créature, colonne = ennemi ; 'win' (tes dégâts +), 'lose' (ses dégâts +), 'even'
-  arenaMatrix(team, foes) {
-    const cells = team.map(a => foes.map(d => { const m = this.arenaTypeMult(a.type, d.type); return m > 1 ? 'win' : m < 1 ? 'lose' : 'even'; }));
-    const flat = cells.flat();
-    return { cells, win: flat.filter(c => c === 'win').length, lose: flat.filter(c => c === 'lose').length, even: flat.filter(c => c === 'even').length, total: flat.length };
+  // --- Plan de bataille : un calcul sur les puissances (moyenne, médiane, étendue) qui rapporte un bonus de dégâts ---
+  arenaPlanBonus(diff) { return CONFIG.ARENA.PLAN_BONUS[diff] || 0; },
+
+  // Question adaptée à la difficulté des ennemis (facile : moyenne/étendue ; moyen : valeur manquante/médiane ; difficile : 3 ennemis).
+  // foes/team : combattants ({ power, ... }). Format = question de quiz classique (cat « stats »).
+  arenaPlanQuestion(foes, team, diff) {
+    const r1 = x => Math.round(x * 10) / 10, fmt = x => String(r1(x)).replace('.', ','), pick = a => a[Math.floor(Math.random() * a.length)];
+    const fp = foes.map(f => f.power), n = fp.length, sum = fp.reduce((a, b) => a + b, 0), avg = sum / n, tp = team.map(f => f.power);
+    const sorted = v => v.slice().sort((a, b) => a - b), med = v => this.arenaStats(v.map(power => ({ power }))).median;
+    const mk = (type, prompt, right, wrongs, explain) => {
+      right = r1(right);
+      const w = [];
+      wrongs.map(r1).forEach(x => { if (x !== right && x >= 0 && !w.includes(x)) w.push(x); });
+      for (let k = 1; w.length < 3; k++) [right + k, right - k].forEach(x => { if (x >= 0 && x !== right && !w.includes(x) && w.length < 3) w.push(x); });
+      const all = [right, ...w.slice(0, 3)];
+      for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+      return { key: `arena_plan_${type}_${fp.join('-')}_${tp.join('-')}`, cat: 'stats', difficulty: diff, prompt, choices: all.map(fmt), answerIndex: all.indexOf(right), explain };
+    };
+    const list = fp.join(', '), pool = [];
+    if (n >= 3 && diff === 'hard') {
+      const mis = this.arenaMisleading(foes), m = med(fp);
+      pool.push(() => mk('avg3', `🧮 Les 3 ennemis ont pour puissances ${list}. Quelle est leur puissance <strong>moyenne</strong> (arrondie au dixième) ?`, avg, [sum, m, Math.floor(avg), Math.ceil(avg)],
+        `Moyenne = somme ÷ nombre de valeurs = ${fp.join(' + ')} = ${sum}, puis ${sum} ÷ ${n} ≈ ${fmt(avg)}.`));
+      if (sum % 3 === 0) pool.push(() => mk('miss3', `🧮 Trois ennemis ont une puissance <strong>moyenne de ${fmt(avg)}</strong>. Deux ont ${fp[0]} et ${fp[1]}. Quelle est la puissance du 3ᵉ ?`, fp[2], [avg, sum, fp[0] + fp[1], fp[2] + 2],
+        `La somme est ${fmt(avg)} × 3 = ${sum}. Donc le 3ᵉ vaut ${sum} − ${fp[0]} − ${fp[1]} = ${fp[2]}.`));
+      if (mis) { const q = () => mk('mislead', `🧮 Les 3 ennemis ont pour puissances ${list}. L'un d'eux est très éloigné des autres. Quelle valeur représente le mieux un ennemi « typique » ?`, med(fp), [avg, mis.outlier.power, Math.max(...fp) - Math.min(...fp)],
+          `La moyenne (${fmt(avg)}) est tirée par ${mis.outlier.name} (${mis.outlier.power}). La médiane (${fmt(med(fp))}), valeur du milieu de ${sorted(fp).join(' ≤ ')}, est plus fiable ici.`);
+        pool.push(q, q); }
+    } else if (diff === 'easy' || n < 2) {
+      pool.push(() => mk('avg', `🧮 Les ${n} ennemis ont pour puissances ${list}. Quelle est leur puissance <strong>moyenne</strong> ?`, avg, [sum, Math.max(...fp), Math.min(...fp)],
+        `Moyenne = somme ÷ nombre de valeurs = ${fp.join(' + ')} = ${sum}, puis ${sum} ÷ ${n} = ${fmt(avg)}.`));
+      pool.push(() => mk('range', `🧮 Les ${n} ennemis ont pour puissances ${list}. Quelle est l'<strong>étendue</strong> (écart entre la plus grande et la plus petite) ?`, Math.max(...fp) - Math.min(...fp), [sum, Math.max(...fp), Math.min(...fp)],
+        `Étendue = plus grande − plus petite = ${Math.max(...fp)} − ${Math.min(...fp)} = ${Math.max(...fp) - Math.min(...fp)}.`));
+    } else {
+      pool.push(() => mk('miss2', `🧮 Deux ennemis ont une puissance <strong>moyenne de ${fmt(avg)}</strong>. L'un a ${fp[0]}. Quelle est la puissance de l'autre ?`, fp[1], [avg, fp[0], sum, fp[1] + 1],
+        `La somme est ${fmt(avg)} × 2 = ${sum}. Donc l'autre vaut ${sum} − ${fp[0]} = ${fp[1]}.`));
+      if (tp.length >= 3) pool.push(() => mk('med3', `🧮 Les puissances de ton équipe sont ${tp.slice(0, 3).join(', ')}. Quelle est la <strong>médiane</strong> ?`, med(tp.slice(0, 3)), [tp.reduce((a, b) => a + b, 0) / tp.length, Math.min(...tp), Math.max(...tp)],
+        `On range par ordre : ${sorted(tp.slice(0, 3)).join(' ≤ ')}. La médiane est la valeur du milieu : ${med(tp.slice(0, 3))}.`));
+    }
+    return pick(pool)();
+  },
+
+  // Conseil de type pour le 1er duel : qui, dans l'équipe, a l'avantage sur le 1er ennemi ?
+  arenaLeadAdvice(team, foes) {
+    if (!team.length || !foes.length) return null;
+    const foe = foes[0], mults = team.map(t => this.arenaTypeMult(t.type, foe.type));
+    let best = -1;
+    mults.forEach((m, i) => { if (m > 1 && (best < 0 || team[i].power > team[best].power)) best = i; });
+    return { foe, state: mults[0] > 1 ? 'ok' : best >= 0 ? 'move' : 'none', idx: best, pct: Math.round(CONFIG.ARENA.TYPE_ADV * 100) };
+  },
+
+  // Meilleure équipe : les plus puissantes, celle qui a l'avantage de type sur le 1er ennemi passe en premier
+  arenaAutoTeam(roster, foes) {
+    const team = roster.slice(0, CONFIG.ARENA.TEAM_SIZE), adv = this.arenaLeadAdvice(team, foes || []);
+    if (adv && adv.state === 'move') team.unshift(team.splice(adv.idx, 1)[0]);
+    return team.map(r => r.uid);
   },
 
   // --- Règles de dégâts ---
@@ -106,7 +157,7 @@ Object.assign(GameEngine, {
   },
 
   // Lance un combat : paie l'entrée, renvoie l'objet `fight` (ou null si impossible)
-  arenaStart(uids, biome, diff, foes) {
+  arenaStart(uids, biome, diff, foes, plan = 0) {
     const A = CONFIG.ARENA, cost = this.arenaCost(biome, diff);
     if (!this.arenaOpen() || !this.arenaBiomeOpen(biome) || state.shards < cost) return null;
     const team = uids.filter(u => state.specimens[u]).slice(0, A.TEAM_SIZE)
@@ -114,10 +165,10 @@ Object.assign(GameEngine, {
     if (team.length === 0 || !foes || foes.length === 0) return null;
     state.shards -= cost;
     state.arena.fights++;
-    const sy = this.arenaSynergy(team);
+    const sy = this.arenaSynergy(team), pl = Math.min(plan || 0, this.arenaPlanBonus(diff)); // plan de bataille : bonus plafonné par difficulté
     this.emit('stateChanged', { areas: ['hud'] });
     return {
-      biome, diff, cost, team, foes: foes.map(f => ({ ...f })), bonus: sy.bonus, syn: sy.syn,
+      biome, diff, cost, team, foes: foes.map(f => ({ ...f })), bonus: sy.bonus + pl, plan: pl, syn: sy.syn,
       front: 0, foeFront: 0, fought: [team[0].uid], boostActive: false, boosts: A.BOOST_PER_FIGHT, crit: A.CRIT[biome] || 0,
       tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, result: null
     };
