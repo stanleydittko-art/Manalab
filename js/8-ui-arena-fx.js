@@ -32,7 +32,7 @@ Object.assign(UI, {
     f.team.forEach((t, i) => { if (t.hp <= 0) dead.me.add(i); });
     f.foes.forEach((t, i) => { if (t.hp <= 0) dead.foe.add(i); });
     events.forEach(e => { if (e.t === 'ko') dead[e.side].delete(e.idx); });
-    try { for (const e of events) await this._asPlayEvent(e, dead); } catch (err) { /* une animation ne doit jamais bloquer le jeu */ }
+    try { for (const e of events) await this._asPlayEvent(e, dead); } catch (err) { console.warn('Arène : animation interrompue', err); } // une animation ne doit jamais bloquer le jeu
     ar.busy = false; ar.skip = false;
     if (root) root.classList.remove('arena-busy');
     const sc = this._asEl(''); if (sc) sc.classList.remove('calling');

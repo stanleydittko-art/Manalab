@@ -1,6 +1,6 @@
 /* Service Worker ManaLab — cache hors-ligne complet.
    RÈGLE : incrémenter CACHE_NAME (et CONFIG.BUILD) à chaque ajout/suppression/modification notable de fichier. */
-const CACHE_NAME = 'manalab-cache-v30';
+const CACHE_NAME = 'manalab-cache-v32';
 const FILES = [
   "./",
   "index.html",
@@ -129,7 +129,9 @@ const FILES = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: 'reload' : on ignore le cache HTTP du navigateur (GitHub Pages garde ~10 min), sinon une
+  // ancienne copie d'un fichier pourrait être figée dans le nouveau cache et casser la mise à jour
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => Promise.all(FILES.map((f) => c.add(new Request(f, { cache: 'reload' }))))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
