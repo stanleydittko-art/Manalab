@@ -1,0 +1,144 @@
+/* ==========================================================================
+   [5. ENGINE - ŒUFS]
+   Incubation, Stop ou Encore (Surcharge), accélération et éclosion des œufs.
+   Extension de GameEngine (défini dans 5-engine.js) — ZÉRO accès au DOM.
+   ========================================================================== */
+Object.assign(GameEngine, {
+  // --- Incubation & Stop ou Encore ---
+  adjustManaSelection(manaType, delta) {
+    const cur = state.manaSelection[manaType] || 0;
+    const total = state.manaSelection.raw + state.manaSelection.pure + state.manaSelection.prismatic;
+    const next = cur + delta;
+    if (next < 0) return;
+    if (delta > 0 && (next > state.mana[manaType] || total >= CONFIG.MAX_MANA_PER_EGG)) return;
+    state.manaSelection[manaType] = next;
+    AudioFX.play('click');
+    this.emit('stateChanged', { areas: ['incubator'] });
+  },
+
+  unlockIncubator(incId) {
+    const inc = state.incubators[incId];
+    const cost = CONFIG.INCUBATOR_COSTS[incId];
+    if (!inc || inc.unlocked || state.shards < cost || !this.getUnlockRequirement('incubator', incId).met) return false;
+    state.shards -= cost;
+    inc.unlocked = true;
+    AudioFX.play('correct');
+    this.emit('toast', { text: `🥚 Incubateur #${incId + 1} activé !`, tone: 'gold' });
+    this.emit('stateChanged', { areas: ['incubator', 'hud'] });
+    return true;
+  },
+
+  startIncubation() {
+    const freeInc = state.incubators.find(i => i.unlocked && !i.egg);
+    if (!freeInc) return { ok: false, msg: 'Aucun incubateur libre.' };
+
+    const sel = state.manaSelection;
+    const totalDoses = sel.raw + sel.pure + sel.prismatic;
+    if (totalDoses <= 0) return { ok: false, msg: 'Injecte au moins 1 dose de Mana.' };
+    if (sel.raw > state.mana.raw || sel.pure > state.mana.pure || sel.prismatic > state.mana.prismatic) {
+      return { ok: false, msg: 'Stock de Mana insuffisant.' };
+    }
+
+    const cost = this.getEggCost();
+    if (state.shards < cost) {
+      return { ok: false, msg: `Il faut ${Utils.formatNum(cost)} ✦ pour lancer un œuf : récolte ton réservoir ou fais un exercice.` };
+    }
+    state.shards -= cost;
+
+    // Consommer le Mana
+    state.mana.raw -= sel.raw;
+    state.mana.pure -= sel.pure;
+    state.mana.prismatic -= sel.prismatic;
+
+    const odds = ProbaEngine.computeOdds(sel);
+    const duration = Math.round(CONFIG.INCUBATION_BASE_SEC + totalDoses * CONFIG.INCUBATION_PER_MANA_SEC);
+    freeInc.egg = {
+      durationSec: duration,
+      remainingSec: duration,
+      biome: this.getBiome(), // la zone d'origine de l'œuf décide des espèces possibles
+      odds,
+      overchargeTried: false,
+      overchargeWon: false
+    };
+
+    // Réajuster la sélection pour ne pas dépasser le stock restant
+    state.manaSelection.raw = Math.min(state.manaSelection.raw, state.mana.raw);
+    state.manaSelection.pure = Math.min(state.manaSelection.pure, state.mana.pure);
+    state.manaSelection.prismatic = Math.min(state.manaSelection.prismatic, state.mana.prismatic);
+
+    AudioFX.play('incubate');
+    this.emit('stateChanged', { areas: ['incubator', 'hud', 'nav'] });
+    return { ok: true, incubatorId: freeInc.id };
+  },
+
+  accelerateEgg(incId) {
+    const inc = state.incubators[incId];
+    if (!inc || !inc.egg || inc.egg.remainingSec <= 0) return;
+    inc.egg.remainingSec = 0;
+    this.emit('toast', { text: '⚡ Incubation terminée instantanément !', tone: 'gold' });
+    this.emit('stateChanged', { areas: ['incubator', 'nav'] });
+  },
+
+  applyOverchargeResult(incId, won) {
+    const inc = state.incubators[incId];
+    if (!inc || !inc.egg) return null;
+    inc.egg.overchargeTried = true;
+    if (won) {
+      inc.egg.overchargeWon = true;
+      inc.egg.odds = ProbaEngine.computeOverchargedOdds(inc.egg.odds);
+    } else {
+      inc.egg.overchargeWon = false;
+      inc.egg.odds = { ...CONFIG.BASE_ODDS, pityTriggered: false, overcharged: false };
+    }
+    this.emit('stateChanged', { areas: ['incubator'] });
+    return inc.egg.odds;
+  },
+
+  hatchEgg(incId) {
+    const inc = state.incubators[incId];
+    if (!inc || !inc.egg || inc.egg.remainingSec > 0) return null;
+    const odds = inc.egg.odds;
+    let rarity = Utils.rollWeighted({
+      common: odds.common,
+      rare: odds.rare,
+      epic: odds.epic,
+      legendary: odds.legendary
+    });
+
+    const chromatic = Math.random() < ProbaEngine.getChromaticChance();
+    const speciesDef = ProbaEngine.rollSpeciesByRarity(rarity, inc.egg.biome || 'lagoon', state.market.targetEgg);
+    state.market.targetEgg = null; // l'Œuf ciblé est consommé par cette éclosion
+    rarity = speciesDef.rarity;    // (peut différer du tirage si le type n'existe pas dans cette rareté)
+    const isNewDiscovery = !state.manadex[speciesDef.id]?.discovered;
+
+    // Mise à jour de la Jauge de Chance Garantie (Pity)
+    if (odds.pityTriggered || rarity === 'epic' || rarity === 'legendary') {
+      state.pity = 0;
+    } else if (rarity === 'common') {
+      state.pity = Math.min(CONFIG.PITY_THRESHOLD, state.pity + CONFIG.PITY_STEP);
+    }
+
+    const specimen = this.createSpecimen(speciesDef.id, chromatic);
+    state.stats.eggsHatched++;
+    if (state.stats.eggsHatched === 1) state.reservoir += CONFIG.FIRST_HATCH_RESERVOIR;
+    inc.egg = null;
+
+    // Placer automatiquement s'il y a une place libre dans un enclos débloqué
+    let autoPlacedEnc = null;
+    for (const enc of state.enclosures) {
+      if (enc.unlocked && enc.slots.includes(null)) {
+        this.assignSpecimenToEnclosure(specimen.uid, enc.id);
+        autoPlacedEnc = enc.name;
+        break;
+      }
+    }
+
+    this.checkUnlocks();
+    AudioFX.play('hatch_' + rarity);
+    if (chromatic) AudioFX.play('chromatic');
+    this.emit('fx', { kind: 'burst', rarity, chromatic });
+    this.emit('stateChanged', { areas: ['incubator', 'enclosures', 'fusion', 'manadex', 'hud', 'nav'] });
+
+    return { specimen, speciesDef, rarity, chromatic, isNewDiscovery, autoPlacedEnc, chance: odds[rarity], pityTriggered: !!odds.pityTriggered };
+  }
+});

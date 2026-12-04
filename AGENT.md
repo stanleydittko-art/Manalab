@@ -50,6 +50,7 @@ manalab/
     ├── 3-state.js        # État vivant (state), localStorage, migration, gains hors-ligne
     ├── 4-utils.js        # RNG pondéré, formatage nombres/durées, Web Audio synthétique
     ├── 5-engine.js       # Cœur logique PUR (ProbaEngine, GameEngine, tick) — ZÉRO DOM
+    ├── 5-engine-eggs.js  # Incubation, Surcharge, accélération, éclosion (Object.assign(GameEngine, …))
     ├── 5-engine-progress.js # Paliers, mission, succès, bilan (Object.assign(GameEngine, …))
     ├── 5-engine-biomes.js # Biomes, boss, germes, volcan final, fins A/B/C (ZÉRO DOM)
     ├── 2-arena.js        # ARENA_DATA : noms d'attaques, triangle des types (textes seulement)
