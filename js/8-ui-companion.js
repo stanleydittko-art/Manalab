@@ -87,9 +87,7 @@ Object.assign(UI, {
     const days = sp.born ? Math.max(0, Math.floor((Date.now() - sp.born) / 86400000)) : 0;
     const fights = sp.fights || 0, wins = sp.wins || 0;
     const canChange = !state.companion.changed && !state.companion.quest;
-    let line = GameEngine.companionLineOf(sp.speciesId), banner = line ? Art.scene(C.LINES[line][0]) : '';
-    const stg = line ? C.LINES[line].indexOf(sp.speciesId) : 2, cut = stg < 2 && C.REVEAL[line] ? C.REVEAL[line][stg] : 100;
-    if (banner && cut < 100) banner = `<div style="position:relative;width:calc(100% + 24px);margin:-12px -12px 0;overflow:hidden;border-radius:var(--radius-md) var(--radius-md) 0 0;background:#0b1a24"><div style="-webkit-mask-image:linear-gradient(90deg,#000 ${cut - 8}%,transparent ${cut}%);mask-image:linear-gradient(90deg,#000 ${cut - 8}%,transparent ${cut}%)">${banner.replace('class="dex-scene"', 'class="dex-scene" style="width:100%;margin:0;border-radius:0"')}</div><div style="position:absolute;right:10%;top:50%;transform:translateY(-50%);font-size:2.2rem;opacity:.35">❓</div></div>`;
+    const line = GameEngine.companionLineOf(sp.speciesId), banner = line ? Art.companionScene(C.LINES[line][0], C.LINES[line].indexOf(sp.speciesId) + 1) : '';
     return `${quest}${this.companionExtraHtml()}<div class="hero-box" style="flex-direction:column;align-items:stretch;gap:6px;">
       ${banner}<div style="display:flex;gap:10px;align-items:center;"><div class="hero-ic" style="width:56px;height:56px;">${Art.species(sp.speciesId, sp.chromatic)}</div>
         <div><strong>💞 ${nick || d.name}</strong>${nick ? ` <em>(${d.name})</em>` : ''}<br>

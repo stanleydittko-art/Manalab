@@ -157,6 +157,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   A.IMAGES.species.forEach(id => artFiles.push(`img/creatures/${id}.webp`));
   A.IMAGES.eggs.forEach(id => artFiles.push(`img/oeufs/${id}.webp`));
   A.IMAGES.scenes.forEach(id => artFiles.push(`img/creatures/${id}_scene.webp`));
+  A.IMAGES.mystery.forEach(id => artFiles.push(`img/creatures/${id}_scene_s1.webp`, `img/creatures/${id}_scene_s2.webp`));
   A.IMAGES.boss.forEach(id => artFiles.push(`img/boss/${id}.webp`, `img/boss/${id}_scene.webp`));
   A.IMAGES.guardian.forEach(id => artFiles.push(`img/gardien/${id}.webp`));
   A.IMAGES.tiki.forEach(m => artFiles.push(`img/tiki/tiki_${m}.webp`));

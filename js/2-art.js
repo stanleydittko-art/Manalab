@@ -18,6 +18,7 @@ const Art = {
     eggs: ['oeuf', 'oeuf_surcharge', 'oeuf_fissure1', 'oeuf_fissure2', 'oeuf_coquille', 'oeuf_veri', 'oeuf_mao', 'oeuf_haari'],   // + œufs de départ des compagnons
     scenes: ['tupa_corail', 'tiare_luciole', 'moo_sables', 'tupa_lave', 'tiare_volt', 'maito_neon', 'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'moo_celeste', 'tupa_solaire',
       'aito_vent', 'apetahi_aurore', 'auti_rubis', 'fei_braise', 'mape_racine', 'moa_ariki', 'omamao_ombre', 'otaha_tempete', 'puaa_herbe', 'tavake_comete', 'upe_mousse', 'vini_saphir', 'veri_braise', 'mao_lagon', 'haari_mutant'],   // bannières 16:9 du ManaDex (<id>_scene.webp)
+    mystery: ['veri_braise', 'mao_lagon', 'haari_mutant'],   // bannières « mystère » des compagnons : <id>_scene_s1.webp (stade 1) et _s2.webp (stade 2)
     boss: ['leviathan', 'banian', 'torea'],   // img/boss/<id>.webp (600×500) + <id>_scene.webp (bannière)
     guardian: ['gardien_alpha', 'gardien_alpha_calm', 'gardien_alpha_scene'],
     tiki: ['happy', 'celebrate', 'think', 'sad', 'point']   // tiki_<humeur>.webp ; l'humeur absente retombe sur « happy »
@@ -71,6 +72,12 @@ const Art = {
       : this.IMAGES.boss.includes(id) ? `img/boss/${id}_scene.webp`
       : id === 'gardien_alpha' ? 'img/gardien/gardien_alpha_scene.webp' : null;
     return f ? `<img class="dex-scene" src="${f}" alt="" draggable="false" loading="lazy" decoding="async" onerror="this.remove()">` : '';
+  },
+
+  // Bannière d'un compagnon selon son stade (1, 2 ou 3) : aux stades 1 et 2 les évolutions suivantes restent cachées
+  companionScene(firstId, stage) {
+    if (stage >= 3 || !this.IMAGES.mystery.includes(firstId)) return this.scene(firstId);
+    return `<img class="dex-scene" src="img/creatures/${firstId}_scene_s${stage}.webp" alt="" draggable="false" loading="lazy" decoding="async" onerror="this.remove()">`;
   },
 
   // Boss de biome (SVG) ; « final » / « guardian » = Gardien Alpha (image 3D + repli)

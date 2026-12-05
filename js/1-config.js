@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 54, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 55, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -145,7 +145,6 @@ const CONFIG = {
       tiare_luciole: { bonus: 'luck', value: 0.01 },
       moo_sables:    { bonus: 'rest', value: 0.5 }
     },
-    REVEAL: { veri: [23, 48], mao: [26, 55], haari: [26, 56] },   // % de la bannière visible aux stades 1 et 2 (le stade 3 : tout), pour garder le suspense
     LINES: { veri: ['veri_braise', 'veri_brasier', 'veri_magma'], mao: ['mao_lagon', 'mao_recif', 'mao_ariki'], haari: ['haari_mutant', 'haari_pousse', 'haari_ora'] },
     // Évolution : stade 2 = victoires d'Arène avec lui + 1 question de probabilités ; stade 3 = boss de la Plaine + Plans de bataille réussis avec lui
     EVO: { S2_WINS: 8, S3_PLANS: 3, S3_BOSS: 'plain', QUIZ_PROBAS: [50, 60, 70, 80, 90] },
