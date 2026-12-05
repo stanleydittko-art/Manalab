@@ -41,3 +41,7 @@ Décisions validées par le propriétaire (28-29 nov.) et **implémentées** dep
 - Cuisine v3 : mélanges en pourcentages ; Arène : statistiques d'équipe plus poussées en Plaine, duel entre élèves par code d'équipe.
 - Rééquilibrer prix, fatigue et récompenses après essais réels (`CONFIG.ARENA`, `MARKET`, `ENERGY`, `KITCHEN`).
 - Rappel : chaque nouveauté doit faire utiliser les maths (choisir, comparer, calculer), pas seulement répondre à un quiz.
+
+## Pack visuel Phase 2 (build 49)
+- `docs/monstres/manalab_pack_ia_phase2.zip` : brief, prompts, références et liste de contrôle pour l'IA graphique (23 images : 9 sprites des 3 compagnons à 3 stades, 3 œufs de départ, 4 hybrides, 7 fiches ManaDex). Prompts aussi dans `docs/monstres/prompts_phase2_compagnons_hybrides.md`.
+- Noms de fichiers attendus : `veri_braise/brasier/magma`, `mao_lagon/recif/ariki`, `haari_mutant/pousse/ora`, `oeuf_veri/mao/haari`, hybrides `tavake_magma, upe_comete, mape_volt, mape_rubis`, bannières `<id>_scene`. Noms des stades 2 et 3 provisoires. Intégration : déposer dans `img/…`, `Art.IMAGES`, `sw.js` FILES, bump `CACHE_NAME`/`CONFIG.BUILD`.
