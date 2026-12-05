@@ -37,6 +37,22 @@ Object.assign(UI, {
       <button class="btn btn-sm btn-primary" data-comp-do="trial" ${c.ready ? '' : 'disabled'}>${c.ready ? '✨ Réveiller l’œuf' : '🔒 Termine les deux premières étapes'}</button></div>`;
   },
 
+  // Évolution (Journal) : progression vers le stade suivant, validée par l'état du jeu
+  companionEvoHtml() {
+    const ev = GameEngine.companionEvolution();
+    if (!ev) return '';
+    const E = CONFIG.COMPANION.EVO, mark = ok => (ok ? '✅' : '⬜'), stageTxt = `Stade ${ev.stage} / 3`;
+    if (!ev.next) return `<small>🌟 ${stageTxt} : forme finale atteinte !</small>`;
+    const next = SPECIES[ev.next].name;
+    const lines = ev.stage === 1
+      ? `<small>${mark(ev.wins >= ev.winsNeed)} ${ev.winsNeed} victoires en Arène avec lui (${Math.min(ev.wins, ev.winsNeed)} / ${ev.winsNeed})</small>
+         <small>${mark(false)} Une question de probabilités à réussir</small>`
+      : `<small>${mark(ev.boss)} Vaincre le boss de la Plaine</small>
+         <small>${mark(ev.plans >= ev.plansNeed)} ${ev.plansNeed} « Plans de bataille » réussis avec lui (${Math.min(ev.plans, ev.plansNeed)} / ${ev.plansNeed})</small>`;
+    return `<small><strong>🌱 ${stageTxt}</strong> · prochaine forme : <strong>${next}</strong></small>${lines}
+      <button class="btn btn-sm btn-gold" data-comp-do="evolve" ${ev.ready ? '' : 'disabled'}>${ev.ready ? '✨ Faire évoluer' : '🔒 Conditions à remplir'}</button>`;
+  },
+
   // Fiche du compagnon (Journal)
   companionCardHtml() {
     const sp = GameEngine.companionSpecimen(), quest = this.companionQuestHtml();
@@ -54,6 +70,7 @@ Object.assign(UI, {
         <div><strong>💞 ${nick || d.name}</strong>${nick ? ` <em>(${d.name})</em>` : ''}<br>
         <small>${this.companionBonusText(sp.speciesId)}</small></div></div>
       <small>⚔️ ${fights} combat${fights > 1 ? 's' : ''} · 🏆 ${wins} victoire${wins > 1 ? 's' : ''}${days ? ` · 🗓️ ${days} jour${days > 1 ? 's' : ''} ensemble` : ''}</small>
+      ${this.companionEvoHtml()}
       <div style="display:flex;gap:8px;">
         <button class="btn btn-sm btn-ghost" data-comp-do="nick" style="flex:1;">✏️ Surnom</button>
         <button class="btn btn-sm btn-ghost" data-comp-do="change" style="flex:1;" ${canChange ? '' : 'disabled'}>🔁 Changer${state.companion.changed ? ' (déjà fait)' : ` (${C.CHANGE_COST} ✦)`}</button>
@@ -70,6 +87,7 @@ Object.assign(UI, {
         GameEngine.setCompanionNick(v);
         Storage.save(); this.markDirty(['journal']); this.renderDirty();
       } else if (act === 'trial') this.runCompanionTrial(0, 0, []);
+      else if (act === 'evolve') this.startCompanionEvolution();
       else this.openCompanionPicker(act === 'change');
     }));
   },
@@ -80,7 +98,7 @@ Object.assign(UI, {
     this.openModal(`<div class="story-slide">
       <h2 class="story-title">${isChange ? 'Changer de compagnon' : 'Ton œuf de départ'}</h2>
       <p class="story-text">${isChange ? `Un seul changement possible, pour ${C.CHANGE_COST} ✦. Ton compagnon actuel reste avec toi jusqu’à l’éclosion du nouvel œuf, puis devient un spécimen ordinaire.` : 'Il faudra le chauffer, le nourrir et le réveiller. Ton compagnon ne pourra pas être fusionné.'}</p>
-      ${this.companionPickHtml(null, cur && cur.speciesId)}
+      ${this.companionPickHtml(null, cur && C.LINES[GameEngine.companionLineOf(cur.speciesId)] ? C.LINES[GameEngine.companionLineOf(cur.speciesId)][0] : null)}
       <div class="story-actions"><button id="comp-cancel" class="btn btn-ghost">Annuler</button></div></div>`);
     document.getElementById('comp-cancel').addEventListener('click', () => this.closeModal());
     document.querySelectorAll('.hero-card[data-comp]').forEach(btn => btn.addEventListener('click', () => {
@@ -132,5 +150,47 @@ Object.assign(UI, {
       <div class="story-actions"><button id="comp-retry" class="btn btn-primary">Réessayer</button><button id="comp-close" class="btn btn-ghost">Plus tard</button></div></div>`);
     document.getElementById('comp-retry').addEventListener('click', () => this.runCompanionTrial(0, 0, []));
     document.getElementById('comp-close').addEventListener('click', () => { this.closeModal(); this.renderDirty(); });
+  },
+
+  // Évolution : stade 1 → 2 passe par une question de probabilités ; stade 2 → 3 est directe
+  startCompanionEvolution() {
+    const ev = GameEngine.companionEvolution();
+    if (!ev || !ev.ready) return;
+    if (ev.needsQuiz) return this.runCompanionEvoQuestion();
+    this.finishCompanionEvolution(true);
+  },
+
+  runCompanionEvoQuestion() {
+    const q = GameEngine.companionEvoQuestion();
+    this.openModal(`
+      <div class="meteor-head"><span>🌱 Évolution</span><span class="biome-pill">Sans chrono</span></div>
+      <div class="quiz-question-box">${q.prompt}</div>
+      <div class="quiz-choices">${q.choices.map((c, k) => `<button class="quiz-choice-btn" data-choice="${k}">${c}</button>`).join('')}</div>
+      <div id="quiz-feedback" class="quiz-feedback"></div>
+      <button id="comp-evo-next" class="btn btn-primary" style="display:none;width:100%;margin-top:10px;"></button>`);
+    let answered = false;
+    document.querySelectorAll('#modal-box .quiz-choice-btn').forEach(btn => btn.addEventListener('click', () => {
+      if (answered) return;
+      answered = true;
+      const ok = Number(btn.dataset.choice) === q.answerIndex;
+      GameEngine.recordQuestionResult(q, ok);
+      document.querySelectorAll('#modal-box .quiz-choice-btn').forEach((b, idx) => { b.disabled = true; if (idx === q.answerIndex) b.classList.add('correct'); });
+      if (!ok) btn.classList.add('wrong');
+      const fb = document.getElementById('quiz-feedback');
+      fb.className = `quiz-feedback show ${ok ? 'ok' : 'ko'}`;
+      fb.innerHTML = `${ok ? '✅ <strong>Exact !</strong>' : '❌ <strong>Pas tout à fait.</strong>'} ${q.explain}`;
+      AudioFX.play(ok ? 'correct' : 'wrong');
+      const next = document.getElementById('comp-evo-next');
+      next.textContent = ok ? '✨ Faire évoluer' : 'Réessayer avec une autre question';
+      next.style.display = '';
+      next.addEventListener('click', () => (ok ? this.finishCompanionEvolution(true) : this.runCompanionEvoQuestion()));
+    }));
+  },
+
+  finishCompanionEvolution(quizOk) {
+    const res = GameEngine.evolveCompanion(quizOk);
+    if (!res.ok) { this.closeModal(); Mascot.say(res.msg, 'sad', 3000); return; }
+    Storage.save(); this.markDirty(['journal', 'hud', 'nav', 'enclosures']);
+    this.showSpecimenRevealModal(res, '🌟 Ton compagnon a évolué !');
   }
 });

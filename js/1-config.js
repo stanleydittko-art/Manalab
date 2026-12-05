@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 49, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 50, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -136,11 +136,18 @@ const CONFIG = {
       veri_braise:   { bonus: 'dmg',  value: 0.05 }, // Faune : +5 % de dégâts en Arène quand il est dans l'équipe
       haari_mutant:  { bonus: 'luck', value: 0.01 }, // Flore : +1 point de chance de Chromatique (porte-bonheur)
       mao_lagon:     { bonus: 'rest', value: 0.5 },  // Marin : se fatigue 50 % moins en combat
+      // Stades d'évolution 2 et 3 : bonus qui monte, toujours plafonné
+      veri_brasier:  { bonus: 'dmg',  value: 0.075 }, veri_magma:  { bonus: 'dmg',  value: 0.10 },
+      haari_pousse:  { bonus: 'luck', value: 0.015 }, haari_ora:   { bonus: 'luck', value: 0.02 },
+      mao_recif:     { bonus: 'rest', value: 0.65 },  mao_ariki:   { bonus: 'rest', value: 0.8 },
       // Anciens compagnons (builds 48) : leur bonus est conservé
       tupa_corail:   { bonus: 'dmg',  value: 0.05 },
       tiare_luciole: { bonus: 'luck', value: 0.01 },
       moo_sables:    { bonus: 'rest', value: 0.5 }
     },
+    LINES: { veri: ['veri_braise', 'veri_brasier', 'veri_magma'], mao: ['mao_lagon', 'mao_recif', 'mao_ariki'], haari: ['haari_mutant', 'haari_pousse', 'haari_ora'] },
+    // Évolution : stade 2 = victoires d'Arène avec lui + 1 question de probabilités ; stade 3 = boss de la Plaine + Plans de bataille réussis avec lui
+    EVO: { S2_WINS: 8, S3_PLANS: 3, S3_BOSS: 'plain', QUIZ_PROBAS: [50, 60, 70, 80, 90] },
     // Quête de l'œuf de départ : 3 étapes (chauffer, nourrir, réveiller)
     QUEST: { WARM: 5, RARE_MIN: 40, TRIAL_QUESTIONS: 3, TRIAL_PASS: 2 }
   },

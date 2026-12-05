@@ -175,6 +175,7 @@ Object.assign(GameEngine, {
     state.arena.fights++;
     const sy = this.arenaSynergy(team), pl = Math.min(plan || 0, this.arenaPlanBonus(diff)); // plan de bataille : bonus plafonné par difficulté
     const cb = team.some(f => f.companion) ? this.companionBonus('dmg') : 0; // lien avec le compagnon présent dans l'équipe
+    if (pl > 0 && team.some(f => f.companion)) { const csp = this.companionSpecimen(); csp.plans = (csp.plans || 0) + 1; } // Plan de bataille réussi avec lui
     this.emit('stateChanged', { areas: ['hud'] });
     return {
       biome, diff, cost, team, foes: foes.map(f => ({ ...f })), bonus: sy.bonus + pl + cb, plan: pl, link: cb, syn: sy.syn,

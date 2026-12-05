@@ -176,7 +176,7 @@ Object.assign(UI, {
           Production : +${Utils.formatRate(Utils.specimenRate(speciesDef, chromatic))} Éclats/s
         </div>
         <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:16px;">
-          ${autoPlacedEnc ? `🏝️ Placé automatiquement dans <strong>${autoPlacedEnc}</strong>.` : '📦 Envoyé dans ta <strong>Réserve</strong> (enclos pleins).'}
+          ${res.evolved ? '💞 Il garde sa place, son surnom et ses statistiques.' : autoPlacedEnc ? `🏝️ Placé automatiquement dans <strong>${autoPlacedEnc}</strong>.` : '📦 Envoyé dans ta <strong>Réserve</strong> (enclos pleins).'}
         </div>
         <button id="btn-reveal-ok" class="btn btn-lg btn-primary" style="width:100%;">Super !</button>
       </div>

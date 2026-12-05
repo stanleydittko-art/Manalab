@@ -14,6 +14,12 @@ Object.assign(GameEngine, {
     return c && c.bonus === kind ? c.value : 0;
   },
 
+  // Lignée d'évolution d'une espèce ('veri' | 'mao' | 'haari'), null pour une espèce ordinaire
+  companionLineOf(speciesId) {
+    const d = SPECIES[speciesId];
+    return d && d.companionOnly ? d.line : null;
+  },
+
   // Réserve disponible pour les fusions : le compagnon n'en fait jamais partie
   fusionReserve() { return this.getReserveSpecimens().filter(s => !this.isCompanion(s.uid)); },
 
@@ -47,7 +53,7 @@ Object.assign(GameEngine, {
     if (!cur) return this.chooseCompanion(eggId);
     if (state.companion.changed) return { ok: false, msg: 'Tu as déjà changé de compagnon une fois.' };
     if (state.companion.quest) return { ok: false, msg: 'Un œuf attend déjà d’être réveillé.' };
-    if (cur.speciesId === eggId) return { ok: false, msg: 'C’est déjà ton compagnon.' };
+    if (this.companionLineOf(cur.speciesId) === this.companionLineOf(eggId)) return { ok: false, msg: 'C’est déjà ton compagnon.' };
     if (state.shards < C.CHANGE_COST) return { ok: false, msg: 'Pas assez d’Éclats.' };
     const r = this._startQuest(eggId);
     if (!r.ok) return r;
@@ -87,5 +93,41 @@ Object.assign(GameEngine, {
     if (!this.companionSpecimen()) return false;
     state.companion.nick = String(text || '').replace(/[<>&"]/g, '').trim().slice(0, CONFIG.COMPANION.NICK_MAX);
     return true;
+  },
+
+  // --- Évolution (3 stades, une espèce par stade) ---
+  // État de l'évolution du compagnon, null s'il n'en a pas ou s'il est une espèce ordinaire (ancien compagnon)
+  companionEvolution() {
+    const sp = this.companionSpecimen(), line = sp && this.companionLineOf(sp.speciesId);
+    if (!line) return null;
+    const E = CONFIG.COMPANION.EVO, ids = CONFIG.COMPANION.LINES[line], idx = ids.indexOf(sp.speciesId), stage = idx + 1;
+    const wins = sp.wins || 0, plans = sp.plans || 0, boss = !!state.bosses[E.S3_BOSS];
+    const out = { stage, next: ids[idx + 1] || null, wins, winsNeed: E.S2_WINS, plans, plansNeed: E.S3_PLANS, boss, bossId: E.S3_BOSS, needsQuiz: stage === 1, ready: false };
+    if (stage === 1) out.ready = wins >= E.S2_WINS;
+    else if (stage === 2) out.ready = boss && plans >= E.S3_PLANS;
+    return out;
+  },
+
+  // Question de probabilités du stade 2 : deux victoires d'affilée (probabilités composées), sans chrono
+  companionEvoQuestion() {
+    const E = CONFIG.COMPANION.EVO, p = Utils.randomOf(E.QUIZ_PROBAS), ans = Math.round(p * p / 100);
+    const wrong = [p, 100 - ans, Math.round(p / 2), 2 * ans, ans + 10].filter((v, i, a) => v !== ans && v > 0 && v <= 100 && a.indexOf(v) === i).slice(0, 3);
+    const vals = [ans, ...wrong].sort(() => Math.random() - 0.5);
+    return { key: `E:evo:${p}`, difficulty: 'medium', cat: 'proba', isReview: false, answerIndex: vals.indexOf(ans), choices: vals.map(v => v + ' %'),
+      prompt: `Ton compagnon a ${p} % de chances de gagner chaque combat. Quelle est la probabilité qu’il en gagne 2 d’affilée ?`,
+      explain: `On multiplie les probabilités : ${p} % × ${p} % = ${p / 100} × ${p / 100} = ${(p * p / 10000).toFixed(2).replace('.', ',')} soit ${ans} %. Deux événements successifs sont moins probables qu’un seul.` };
+  },
+
+  // Fait évoluer le compagnon (stade 2 : la question doit avoir été réussie, `quizOk`)
+  evolveCompanion(quizOk) {
+    const ev = this.companionEvolution();
+    if (!ev || !ev.next) return { ok: false, msg: 'Ton compagnon ne peut pas évoluer.' };
+    if (!ev.ready) return { ok: false, msg: 'Les conditions ne sont pas réunies.' };
+    if (ev.needsQuiz && !quizOk) return { ok: false, msg: 'Réponds juste à la question pour évoluer.' };
+    const sp = this.companionSpecimen();
+    sp.speciesId = ev.next;
+    this.emit('fx', { kind: 'burst', rarity: 'epic', chromatic: false });
+    this.emit('stateChanged', { areas: ['enclosures', 'hud', 'journal', 'nav', 'arena'] });
+    return { ok: true, specimen: sp, speciesDef: SPECIES[ev.next], rarity: SPECIES[ev.next].rarity, chromatic: false, isNewDiscovery: false, evolved: true };
   }
 });

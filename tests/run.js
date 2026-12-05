@@ -680,5 +680,47 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     return st.companion.nick.length <= C.NICK_MAX && !/[<>]/.test(st.companion.nick); })());
 }
 
+// --- Compagnon : évolution en 3 stades (build 50) ---
+{
+  const G = T.GameEngine, C = T.CONFIG.COMPANION, E = C.EVO;
+  const fresh = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; return st; };
+  const hatch = (st, egg) => { G.chooseCompanion(egg); st.stats.exercisesWon += C.QUEST.WARM; G.companionQuestHatch({ rare: C.QUEST.RARE_MIN }); return G.finishCompanionQuest(C.QUEST.TRIAL_PASS).specimen; };
+  const minEpic = Math.min(...T.SPECIES_LIST.filter(d => d.rarity === 'epic').map(d => d.prod));
+  check('Évolution : 3 lignées de 3 stades, réservées, avec bonus croissant et production sous l\'épique', Object.entries(C.LINES).every(([line, ids]) => ids.length === 3 && ids.every((id, i) => {
+    const d = T.SPECIES[id], b = C.CHOICES[id]; return d && d.companionOnly && d.line === line && d.stage === i + 1 && b && !T.SPECIES_LIST.some(x => x.id === id) && d.prod < minEpic && (i === 0 || (b.value > C.CHOICES[ids[i - 1]].value && d.prod > T.SPECIES[ids[i - 1]].prod)); })));
+  check('Évolution : le dessin de repli existe pour chaque stade', Object.values(C.LINES).flat().every(id => T.Art.species(id, false).length > 400));
+  let st = fresh();
+  check('Évolution : aucun compagnon ou ancien compagnon ordinaire = pas d\'évolution', G.companionEvolution() === null && (() => { st.companion.uid = 'sp_init_1'; return G.companionEvolution() === null && !G.evolveCompanion(true).ok; })());
+  check('Évolution stade 2 : exige les victoires ET la bonne réponse', (() => {
+    st = fresh(); const sp = hatch(st, 'veri_braise'); G.setCompanionNick('Zozo');
+    const a = G.companionEvolution(); sp.wins = E.S2_WINS - 1; const b = G.companionEvolution(); sp.wins = E.S2_WINS; const c = G.companionEvolution();
+    const noQuiz = !G.evolveCompanion(false).ok && sp.speciesId === 'veri_braise';
+    const r = G.evolveCompanion(true);
+    return a.stage === 1 && !a.ready && !b.ready && c.ready && c.needsQuiz && noQuiz && r.ok && sp.speciesId === 'veri_brasier' && G.isCompanion(sp.uid) && st.companion.nick === 'Zozo' && r.speciesDef.name === 'Véri Brasier'; })());
+  check('Évolution stade 3 : boss de la Plaine ET Plans de bataille réussis avec lui', (() => {
+    st = fresh(); const sp = hatch(st, 'mao_lagon'); sp.wins = E.S2_WINS; G.evolveCompanion(true);
+    sp.plans = E.S3_PLANS; const noBoss = !G.companionEvolution().ready && !G.evolveCompanion(false).ok;
+    st.bosses[E.S3_BOSS] = true; sp.plans = E.S3_PLANS - 1; const fewPlans = !G.companionEvolution().ready;
+    sp.plans = E.S3_PLANS; const r = G.evolveCompanion(false);
+    return noBoss && fewPlans && r.ok && sp.speciesId === 'mao_ariki' && G.companionEvolution().next === null && !G.evolveCompanion(true).ok; })());
+  check('Évolution : le bonus de lien et la production suivent le stade', (() => {
+    st = fresh(); const sp = hatch(st, 'veri_braise'); const b1 = G.companionBonus('dmg'); sp.wins = E.S2_WINS; G.evolveCompanion(true);
+    return b1 === C.CHOICES.veri_braise.value && G.companionBonus('dmg') === C.CHOICES.veri_brasier.value && G.companionBonus('dmg') > b1; })());
+  check('Évolution : un Plan de bataille compte seulement avec le compagnon dans l\'équipe', (() => {
+    st = fresh(); st.teacherMode = true; st.shards = 999; const c = hatch(st, 'veri_braise');
+    st.specimens.o = { uid: 'o', speciesId: 'moo_sables', chromatic: false, enclosureId: null };
+    const foes = G.arenaPreview('lagoon', 'easy');
+    G.arenaStart(['o'], 'lagoon', 'easy', foes, 0.05); const none = !c.plans;
+    G.arenaStart([c.uid, 'o'], 'lagoon', 'easy', foes, 0); const noPlan = !c.plans;
+    G.arenaStart([c.uid, 'o'], 'lagoon', 'easy', foes, 0.05); return none && noPlan && c.plans === 1; })());
+  check('Évolution : la question de probabilités est juste et ses choix sont distincts', (() => {
+    for (let i = 0; i < 60; i++) { const q = G.companionEvoQuestion(), p = Number(/(\d+) %/.exec(q.prompt)[1]), ans = Math.round(p * p / 100);
+      if (q.choices[q.answerIndex] !== ans + ' %' || new Set(q.choices).size !== q.choices.length || q.choices.length < 3) return false; }
+    return true; })());
+  check('Évolution : changer d\'œuf refusé pour la même lignée, même évolué', (() => {
+    st = fresh(); const sp = hatch(st, 'veri_braise'); sp.wins = E.S2_WINS; G.evolveCompanion(true); st.shards = 999;
+    return !G.changeCompanion('veri_braise').ok && G.changeCompanion('haari_mutant').ok; })());
+}
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);
