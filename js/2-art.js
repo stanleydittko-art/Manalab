@@ -46,6 +46,9 @@ const Art = {
     return this._wrap('egg', id, `img/oeufs/${id}.webp`, false, id);
   },
 
+  // Œuf de départ du compagnon (SVG, un par animal)
+  companionEgg(id) { return `<span class="art-wrap">${getCompanionEggSVG(id)}</span>`; },
+
   guardian(calm) {
     const id = calm ? 'gardien_alpha_calm' : 'gardien_alpha';
     return this._wrap('guardian', 'gardien_alpha', `img/gardien/${id}.webp`, false, 'gardien_alpha');

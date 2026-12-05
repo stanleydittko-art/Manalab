@@ -406,7 +406,7 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Enseignant : biomes, boss et Gardien accessibles sans conditions', T.GameEngine.canChallengeGuardian() === true && T.GameEngine.getBossRequirements('plain').ok && T.GameEngine.biomeOpen('plain') && T.GameEngine.volcanoOpen());
   check('Enseignant : enclos et incubateurs tous ouverts', st.enclosures.every(e => e.unlocked) && st.incubators.every(i => i.unlocked));
   check('Enseignant : Éclats et Mana fournis', st.shards >= 100000 && st.mana.prismatic >= 10);
-  check('Enseignant : toutes les espèces découvertes (Chromatique, 3 exemplaires)', Object.values(T.SPECIES).every(sp => st.manadex[sp.id] && st.manadex[sp.id].discovered && st.manadex[sp.id].chromatic && st.manadex[sp.id].count >= 3));
+  check('Enseignant : toutes les espèces du ManaDex découvertes (Chromatique, 3 exemplaires)', T.SPECIES_LIST.every(sp => st.manadex[sp.id] && st.manadex[sp.id].discovered && st.manadex[sp.id].chromatic && st.manadex[sp.id].count >= 3));
   check('Enseignant : fins A/B/C et décodage sans prérequis', T.GameEngine.secretUnlocked() === true && T.GameEngine.decodeMeteor() === true && T.GameEngine.plantGerms() === true && T.GameEngine.chooseEnding('keep') === true);
   check('Enseignant : épreuves de la Pierre accessibles sans germes', st.guardianDefeated === false && T.GameEngine.completeMeteorTrial('calcul') === true);
 }
@@ -606,49 +606,77 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Cuisine : refusée sans assez d\'Éclats', (() => { st.shards = 3; G.setSpecimenEnergy(st.specimens.k1, 0); const r = G.kitchenCook('Faune', 2, 3, 2); return !r.ok && st.shards === 3; })());
 }
 
-// --- Compagnon de départ (build 48) ---
+// --- Compagnon de départ : œuf, quête, bonus de lien (builds 48-49) ---
 {
-  const G = T.GameEngine, C = T.CONFIG.COMPANION;
+  const G = T.GameEngine, C = T.CONFIG.COMPANION, Q = C.QUEST;
   const fresh = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; return st; };
+  // Mène la quête de l'œuf jusqu'à l'éclosion (étapes 1 et 2 simulées, épreuve réussie)
+  const hatchComp = (st, egg) => { G.chooseCompanion(egg); st.stats.exercisesWon += Q.WARM; G.companionQuestHatch({ rare: Q.RARE_MIN }); return G.finishCompanionQuest(Q.TRIAL_PASS); };
   let st = fresh();
-  check('Compagnon : aucun par défaut, ancienne sauvegarde sans compagnon chargée sans crash', st.companion.uid === null && T.Storage.migrate({ stats: { eggsHatched: 3 } }).companion.uid === null);
-  check('Compagnon : un compagnon disparu est ignoré à la migration', T.Storage.migrate({ companion: { uid: 'fantome', nick: 'x', changed: false } }).companion.uid === null);
-  check('Compagnon : choix refusé hors liste, accepté pour les 3 candidats', !G.chooseCompanion('honu_cristal').ok && G.chooseCompanion('moo_sables').ok && !!G.companionSpecimen());
-  check('Compagnon : un seul compagnon à la fois', !G.chooseCompanion('tupa_corail').ok);
-  check('Compagnon : jamais dans les fusions (réserve, groupes, croisée)', (() => {
-    st = fresh(); const r = G.chooseCompanion('tupa_corail'); const sp = r.specimen; G.removeSpecimenFromEnclosure(sp.uid);
-    st.specimens.x = { uid: 'x', speciesId: 'tupa_corail', chromatic: false, enclosureId: null };
+  check('Compagnon : aucun par défaut, ancienne sauvegarde chargée sans crash', st.companion.uid === null && st.companion.quest === null && T.Storage.migrate({ stats: { eggsHatched: 3 } }).companion.uid === null);
+  check('Compagnon : compagnon disparu ou quête invalide ignorés à la migration', (() => { const m = T.Storage.migrate({ companion: { uid: 'fantome', nick: 'x', changed: false, quest: { egg: 'tupa_corail' } } }); return m.companion.uid === null && m.companion.quest === null; })());
+  check('Compagnon : les 3 monstres sont réservés (hors SPECIES_LIST, œufs, fusions, ManaDex)', C.EGGS.length === 3 && C.EGGS.every(id => T.SPECIES[id] && T.SPECIES[id].companionOnly && !T.SPECIES_LIST.some(s => s.id === id) && C.CHOICES[id]));
+  check('Compagnon : jamais tiré d\'un œuf, même avec 400 tirages par rareté', (() => {
+    for (const biome of ['lagoon', 'forest', 'plain']) for (const r of ['common', 'rare', 'epic', 'legendary']) for (let i = 0; i < 100; i++) if (C.EGGS.includes(T.ProbaEngine.rollSpeciesByRarity(r, biome).id)) return false;
+    return true; })());
+  check('Compagnon : choix d\'un œuf refusé hors liste, accepté pour les 3 œufs, pas de spécimen avant l\'éclosion', (() => {
+    st = fresh(); const bad = !G.chooseCompanion('honu_cristal').ok && !G.chooseCompanion('tupa_corail').ok;
+    return bad && G.chooseCompanion('mao_lagon').ok && !!st.companion.quest && st.companion.uid === null && !G.companionSpecimen() && Object.keys(st.specimens).length === 1; })());
+  check('Compagnon : un seul œuf à la fois', !G.chooseCompanion('veri_braise').ok);
+  check('Quête : étape « chauffer » compte les exercices réussis depuis le choix de l\'œuf', (() => {
+    st = fresh(); st.stats.exercisesWon = 10; G.chooseCompanion('veri_braise'); const a = G.companionQuest().warm; st.stats.exercisesWon += 3; const b = G.companionQuest().warm; st.stats.exercisesWon += 20;
+    return a === 0 && b === 3 && G.companionQuest().warm === Q.WARM && G.companionQuest().warmed; })());
+  check('Quête : « nourrir » exige assez de chances de Rare ; l\'épreuve exige les 2 étapes', (() => {
+    st = fresh(); G.chooseCompanion('haari_mutant'); st.stats.exercisesWon += Q.WARM;
+    G.companionQuestHatch({ rare: Q.RARE_MIN - 1 }); const low = !G.companionQuest().fed && !G.finishCompanionQuest(3).ok;
+    G.companionQuestHatch({ rare: Q.RARE_MIN }); return low && G.companionQuest().fed && G.companionQuestReady(); })());
+  check('Quête : « nourrir » est atteignable avec du Mana (≥ 40 % de Rare)', (() => {
+    st = fresh(); return [{ raw: 3, pure: 0, prismatic: 0 }, { raw: 0, pure: 2, prismatic: 0 }, { raw: 5, pure: 0, prismatic: 0 }].some(sel => T.ProbaEngine.computeOdds(sel, { ignorePity: true }).rare >= Q.RARE_MIN); })());
+  check('Quête : épreuve ratée = l\'œuf reste endormi ; réussie = le compagnon naît, placé en enclos', (() => {
+    st = fresh(); G.chooseCompanion('mao_lagon'); st.stats.exercisesWon += Q.WARM; G.companionQuestHatch({ rare: 50 });
+    const fail = !G.finishCompanionQuest(Q.TRIAL_PASS - 1).ok && !!st.companion.quest;
+    const r = G.finishCompanionQuest(Q.TRIAL_PASS);
+    return fail && r.ok && r.speciesDef.id === 'mao_lagon' && st.companion.quest === null && G.isCompanion(r.specimen.uid) && r.autoPlacedEnc !== null; })());
+  check('Compagnon : n\'entre pas dans le ManaDex (ni dans son compte)', (() => {
+    st = fresh(); const before = G.getDiscoveredCount(); hatchComp(st, 'veri_braise'); return !st.manadex.veri_braise && G.getDiscoveredCount() === before; })());
+  check('Compagnon : jamais dans les fusions (réserve, groupes)', (() => {
+    st = fresh(); const sp = hatchComp(st, 'veri_braise').specimen; G.removeSpecimenFromEnclosure(sp.uid);
+    st.specimens.x = { uid: 'x', speciesId: 'veri_braise', chromatic: false, enclosureId: null };
     const noGroup = G.getFusableGroups().length === 0;
-    st.specimens.y = { uid: 'y', speciesId: 'tupa_corail', chromatic: false, enclosureId: null };
-    G.executeFusion('tupa_corail', 'safe');
+    st.specimens.y = { uid: 'y', speciesId: 'veri_braise', chromatic: false, enclosureId: null };
+    G.executeFusion('veri_braise', 'safe');
     return noGroup && !!st.specimens[sp.uid]; })());
   check('Compagnon : bonus de lien limité à son type, nul sans compagnon', (() => {
-    st = fresh(); const none = G.companionBonus('dmg') === 0; G.chooseCompanion('tupa_corail');
-    return none && G.companionBonus('dmg') === C.CHOICES.tupa_corail.value && G.companionBonus('luck') === 0 && G.companionBonus('rest') === 0; })());
+    st = fresh(); const none = G.companionBonus('dmg') === 0; hatchComp(st, 'veri_braise');
+    return none && G.companionBonus('dmg') === C.CHOICES.veri_braise.value && G.companionBonus('luck') === 0 && G.companionBonus('rest') === 0; })());
+  check('Compagnon : un ancien compagnon (espèce ordinaire) garde son bonus', (() => {
+    st = fresh(); st.companion.uid = 'sp_init_1'; return G.companionBonus('dmg') === C.CHOICES.tupa_corail.value; })());
   check('Compagnon : le bonus de chance de Chromatique s\'ajoute (jamais au-delà du plafond)', (() => {
-    st = fresh(); const base = T.ProbaEngine.getChromaticChance(); G.chooseCompanion('tiare_luciole');
+    st = fresh(); const base = T.ProbaEngine.getChromaticChance(); hatchComp(st, 'haari_mutant');
     const withLuck = T.ProbaEngine.getChromaticChance(); st.streak = 999;
-    return Math.abs(withLuck - base - C.CHOICES.tiare_luciole.value) < 1e-9 && T.ProbaEngine.getChromaticChance() <= T.CONFIG.MAX_CHROMATIC_CHANCE; })());
+    return Math.abs(withLuck - base - C.CHOICES.haari_mutant.value) < 1e-9 && T.ProbaEngine.getChromaticChance() <= T.CONFIG.MAX_CHROMATIC_CHANCE; })());
   check('Compagnon : bonus de dégâts en Arène seulement s\'il est dans l\'équipe', (() => {
-    st = fresh(); st.teacherMode = true; st.shards = 999; const c = G.chooseCompanion('tupa_corail').specimen;
+    st = fresh(); st.teacherMode = true; st.shards = 999; const c = hatchComp(st, 'veri_braise').specimen;
     st.specimens.o = { uid: 'o', speciesId: 'moo_sables', chromatic: false, enclosureId: null };
     const foes = G.arenaPreview('lagoon', 'easy');
     const withC = G.arenaStart([c.uid, 'o'], 'lagoon', 'easy', foes), without = G.arenaStart(['o'], 'lagoon', 'easy', foes);
-    return Math.abs(withC.link - C.CHOICES.tupa_corail.value) < 1e-9 && without.link === 0 && withC.bonus >= withC.link; })());
-  check('Compagnon : se fatigue moins (Mo\'o) et les statistiques de vie progressent', (() => {
-    st = fresh(); st.teacherMode = true; st.shards = 999; const c = G.chooseCompanion('moo_sables').specimen;
+    return Math.abs(withC.link - C.CHOICES.veri_braise.value) < 1e-9 && without.link === 0 && withC.bonus >= withC.link; })());
+  check('Compagnon : se fatigue moins (Marin) et les statistiques de vie progressent', (() => {
+    st = fresh(); st.teacherMode = true; st.shards = 999; const c = hatchComp(st, 'mao_lagon').specimen;
     st.specimens.o = { uid: 'o', speciesId: 'tupa_corail', chromatic: false, enclosureId: null };
     const f = G.arenaStart([c.uid, 'o'], 'lagoon', 'easy', G.arenaPreview('lagoon', 'easy')); f.fought.push('o');
     f.foes.forEach(x => { x.hp = 1; }); G._arenaRng = () => 0.01; for (let i = 0; i < 8 && !f.over; i++) G.arenaTurn(f, { type: 'attack', id: 'sure' }); G._arenaRng = Math.random;
     const lost = u => 100 - G.specimenEnergy(st.specimens[u]);
-    return f.over && Math.abs(lost(c.uid) - T.CONFIG.ENERGY.FIGHT_COST * (1 - C.CHOICES.moo_sables.value)) < 0.1 && Math.abs(lost('o') - T.CONFIG.ENERGY.FIGHT_COST) < 0.1 && c.fights === 1 && c.wins === (f.won ? 1 : 0); })());
-  check('Compagnon : changement unique payant, l\'ancien devient ordinaire', (() => {
-    st = fresh(); const a = G.chooseCompanion('tupa_corail').specimen; st.shards = C.CHANGE_COST - 1;
-    const poor = !G.changeCompanion('moo_sables').ok; st.shards = C.CHANGE_COST + 5;
-    const ok = G.changeCompanion('moo_sables').ok, twice = !G.changeCompanion('tiare_luciole').ok;
-    return poor && ok && twice && st.shards === 5 && st.companion.changed && st.companion.uid !== a.uid && !G.isCompanion(a.uid); })());
+    return f.over && Math.abs(lost(c.uid) - T.CONFIG.ENERGY.FIGHT_COST * (1 - C.CHOICES.mao_lagon.value)) < 0.1 && Math.abs(lost('o') - T.CONFIG.ENERGY.FIGHT_COST) < 0.1 && c.fights === 1 && c.wins === (f.won ? 1 : 0); })());
+  check('Compagnon : changement unique payant ; l\'ancien reste actif jusqu\'à l\'éclosion du nouvel œuf', (() => {
+    st = fresh(); const a = hatchComp(st, 'veri_braise').specimen; st.shards = C.CHANGE_COST - 1;
+    const poor = !G.changeCompanion('mao_lagon').ok; st.shards = C.CHANGE_COST + 5;
+    const same = !G.changeCompanion('veri_braise').ok, ok = G.changeCompanion('mao_lagon').ok, twice = !G.changeCompanion('haari_mutant').ok;
+    const stillOld = G.isCompanion(a.uid) && st.shards === 5 && st.companion.changed;
+    st.stats.exercisesWon += Q.WARM; G.companionQuestHatch({ rare: 99 }); const r = G.finishCompanionQuest(Q.TRIAL_PASS);
+    return poor && same && ok && twice && stillOld && r.ok && G.isCompanion(r.specimen.uid) && !G.isCompanion(a.uid) && !!st.specimens[a.uid]; })());
   check('Compagnon : surnom nettoyé et limité en longueur', (() => {
-    st = fresh(); G.chooseCompanion('tupa_corail'); G.setCompanionNick('  <b>Un surnom beaucoup trop long</b> ');
+    st = fresh(); hatchComp(st, 'veri_braise'); G.setCompanionNick('  <b>Un surnom beaucoup trop long</b> ');
     return st.companion.nick.length <= C.NICK_MAX && !/[<>]/.test(st.companion.nick); })());
 }
 

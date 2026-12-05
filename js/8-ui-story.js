@@ -9,7 +9,8 @@ const Story = {
   heroName() { const h = this.hero(); return h ? h.name : ''; },
 
   unreadCount() {
-    return STORY.fragments.filter(f => state.story.known[f.id] && !state.story.read[f.id]).length;
+    const quest = GameEngine.companionQuestReady() ? 1 : 0; // l'épreuve de l'œuf de départ est prête
+    return quest + STORY.fragments.filter(f => state.story.known[f.id] && !state.story.read[f.id]).length;
   },
 
   // Repère les pages débloquées. Silencieux au tout premier passage (anciennes parties, prologue).
@@ -48,7 +49,7 @@ Object.assign(UI, {
     const dots = Array.from({ length: total }, (_, i) => `<span class="${i === step ? 'on' : ''}"></span>`).join('');
     const body = isComp
       ? `<h2 class="story-title">Ton compagnon</h2>
-         <p class="story-text">Choisis l’œuf qui éclora pour toi. Il restera à tes côtés : on ne peut pas le fusionner.</p>
+         <p class="story-text">Choisis un œuf mystérieux. Pour le faire éclore, il faudra le chauffer, le nourrir et le réveiller. Ton compagnon restera à tes côtés : on ne peut pas le fusionner.</p>
          ${this.companionPickHtml(this._compPick)}`
       : isHero
       ? `<h2 class="story-title">Qui es-tu ?</h2>

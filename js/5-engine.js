@@ -118,6 +118,7 @@ const GameEngine = {
     const uid = 'sp_' + state.nextSpecimenUid++;
     const sp = { uid, speciesId, chromatic: !!chromatic, enclosureId: null, born: Date.now() };
     state.specimens[uid] = sp;
+    if (SPECIES[speciesId].companionOnly) return sp; // les compagnons n'entrent pas dans le ManaDex
     if (!state.manadex[speciesId]) {
       state.manadex[speciesId] = { discovered: true, chromatic: !!chromatic, count: 1 };
     } else {

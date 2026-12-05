@@ -120,6 +120,7 @@ Object.assign(GameEngine, {
 
     const specimen = this.createSpecimen(speciesDef.id, chromatic);
     state.stats.eggsHatched++;
+    this.companionQuestHatch(odds);
     if (state.stats.eggsHatched === 1) state.reservoir += CONFIG.FIRST_HATCH_RESERVOIR;
     inc.egg = null;
 

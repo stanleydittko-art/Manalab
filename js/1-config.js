@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 48, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 49, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -131,11 +131,18 @@ const CONFIG = {
   COMPANION: {
     CHANGE_COST: 200,   // changer de compagnon (une seule fois), en Éclats
     NICK_MAX: 14,       // longueur maximale du surnom
+    EGGS: ['veri_braise', 'mao_lagon', 'haari_mutant'], // les 3 œufs de départ proposés (espèces `companionOnly`, js/2-data-companion.js)
     CHOICES: {
-      tupa_corail:   { bonus: 'dmg',  value: 0.05 }, // +5 % de dégâts en Arène quand il est dans l'équipe
-      tiare_luciole: { bonus: 'luck', value: 0.01 }, // +1 point de chance de Chromatique (porte-bonheur)
-      moo_sables:    { bonus: 'rest', value: 0.5 }   // se fatigue 50 % moins en combat
-    }
+      veri_braise:   { bonus: 'dmg',  value: 0.05 }, // Faune : +5 % de dégâts en Arène quand il est dans l'équipe
+      haari_mutant:  { bonus: 'luck', value: 0.01 }, // Flore : +1 point de chance de Chromatique (porte-bonheur)
+      mao_lagon:     { bonus: 'rest', value: 0.5 },  // Marin : se fatigue 50 % moins en combat
+      // Anciens compagnons (builds 48) : leur bonus est conservé
+      tupa_corail:   { bonus: 'dmg',  value: 0.05 },
+      tiare_luciole: { bonus: 'luck', value: 0.01 },
+      moo_sables:    { bonus: 'rest', value: 0.5 }
+    },
+    // Quête de l'œuf de départ : 3 étapes (chauffer, nourrir, réveiller)
+    QUEST: { WARM: 5, RARE_MIN: 40, TRIAL_QUESTIONS: 3, TRIAL_PASS: 2 }
   },
 
   // Fin cachée : message de réponse codé en probabilités (sans chrono)

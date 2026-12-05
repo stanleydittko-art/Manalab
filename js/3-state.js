@@ -31,7 +31,7 @@ function createDefaultState() {
     ending: { planted: false, choice: null, secret: false },
     story: { introSeen: false, hero: null, known: {}, read: {} }, // histoire : intro vue, héros choisi, pages du Journal
     arena: { fights: 0, wins: 0, prep: { lagoon: 0, forest: 0, plain: 0 }, cleared: { lagoon: {}, forest: {}, plain: {} } }, // Arène : combats, victoires, points de préparation des boss
-    companion: { uid: null, nick: '', changed: false }, // compagnon de départ : spécimen, surnom, déjà changé ?
+    companion: { uid: null, nick: '', changed: false, quest: null }, // compagnon : spécimen, surnom, déjà changé ?, quête de l'œuf { egg, base, fed }
     market: { reservoir: 0, potions: 0, targetEgg: null, saleSeen: '' }, // Marché : niveau du réservoir, potions, œuf ciblé, dernier jour de soldes vu
     achievements: {},
     catStats: {},   // bilan par catégorie : { calcul: { ok, total }, pourcentage: {...}, proba: {...} }
@@ -159,6 +159,8 @@ const Storage = {
     if (!merged.specimens || typeof merged.specimens !== 'object') merged.specimens = def.specimens;
     if (!merged.manadex || typeof merged.manadex !== 'object') merged.manadex = def.manadex;
     if (merged.companion.uid && !merged.specimens[merged.companion.uid]) merged.companion.uid = null; // compagnon disparu : aucun
+    const cq = merged.companion.quest;
+    merged.companion.quest = cq && CONFIG.COMPANION.EGGS.includes(cq.egg) ? { egg: cq.egg, base: Number(cq.base) || 0, fed: !!cq.fed } : null;
     if (!Array.isArray(merged.questionHistory)) merged.questionHistory = [];
     if (!Array.isArray(merged.recentAnswers)) merged.recentAnswers = [];
     return merged;

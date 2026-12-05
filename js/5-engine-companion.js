@@ -17,20 +17,39 @@ Object.assign(GameEngine, {
   // Réserve disponible pour les fusions : le compagnon n'en fait jamais partie
   fusionReserve() { return this.getReserveSpecimens().filter(s => !this.isCompanion(s.uid)); },
 
-  // Première attribution (intro ou ancienne partie) : crée le compagnon et le place en enclos si possible
-  chooseCompanion(speciesId) {
-    if (state.companion.uid && state.specimens[state.companion.uid]) return { ok: false, msg: 'Tu as déjà un compagnon.' };
-    return this._makeCompanion(speciesId);
+  // --- Quête de l'œuf de départ : chauffer (exercices), nourrir (éclosion à forte chance de Rare), réveiller (épreuve) ---
+  companionQuest() {
+    const q = state.companion.quest;
+    if (!q) return null;
+    const Q = CONFIG.COMPANION.QUEST, warm = Math.max(0, Math.min(Q.WARM, state.stats.exercisesWon - q.base));
+    return { egg: q.egg, warm, warmNeed: Q.WARM, warmed: warm >= Q.WARM, fed: q.fed, ready: warm >= Q.WARM && q.fed };
   },
 
-  // Changement unique, contre des Éclats ; l'ancien compagnon devient un spécimen ordinaire
-  changeCompanion(speciesId) {
+  companionQuestReady() { const c = this.companionQuest(); return !!(c && c.ready); },
+
+  _startQuest(eggId) {
+    if (!CONFIG.COMPANION.EGGS.includes(eggId)) return { ok: false, msg: 'Œuf inconnu.' };
+    if (state.companion.quest) return { ok: false, msg: 'Un œuf attend déjà d’être réveillé.' };
+    state.companion.quest = { egg: eggId, base: state.stats.exercisesWon, fed: false };
+    this.emit('stateChanged', { areas: ['journal', 'nav'] });
+    return { ok: true };
+  },
+
+  // Première attribution (intro ou ancienne partie sans compagnon) : démarre la quête de l'œuf
+  chooseCompanion(eggId) {
+    if (state.companion.uid && state.specimens[state.companion.uid]) return { ok: false, msg: 'Tu as déjà un compagnon.' };
+    return this._startQuest(eggId);
+  },
+
+  // Changement unique, contre des Éclats : démarre la quête d'un nouvel œuf ; l'ancien compagnon reste actif jusqu'à l'éclosion
+  changeCompanion(eggId) {
     const C = CONFIG.COMPANION, cur = this.companionSpecimen();
-    if (!cur) return this.chooseCompanion(speciesId);
+    if (!cur) return this.chooseCompanion(eggId);
     if (state.companion.changed) return { ok: false, msg: 'Tu as déjà changé de compagnon une fois.' };
-    if (cur.speciesId === speciesId) return { ok: false, msg: 'C’est déjà ton compagnon.' };
+    if (state.companion.quest) return { ok: false, msg: 'Un œuf attend déjà d’être réveillé.' };
+    if (cur.speciesId === eggId) return { ok: false, msg: 'C’est déjà ton compagnon.' };
     if (state.shards < C.CHANGE_COST) return { ok: false, msg: 'Pas assez d’Éclats.' };
-    const r = this._makeCompanion(speciesId);
+    const r = this._startQuest(eggId);
     if (!r.ok) return r;
     state.shards -= C.CHANGE_COST;
     state.companion.changed = true;
@@ -38,15 +57,30 @@ Object.assign(GameEngine, {
     return r;
   },
 
-  _makeCompanion(speciesId) {
-    if (!CONFIG.COMPANION.CHOICES[speciesId] || !SPECIES[speciesId]) return { ok: false, msg: 'Compagnon inconnu.' };
+  // Appelé à chaque éclosion d'œuf ordinaire : valide l'étape « nourrir » si la chance de Rare était assez haute
+  companionQuestHatch(odds) {
+    const q = state.companion.quest;
+    if (!q || q.fed || !odds || odds.rare < CONFIG.COMPANION.QUEST.RARE_MIN) return;
+    q.fed = true;
+    this.emit('toast', { text: '🥚 Ton œuf de départ est nourri !', tone: 'gold' });
+  },
+
+  // Épreuve finale (probabilités) : si réussie et les 2 premières étapes faites, l'œuf éclot
+  finishCompanionQuest(score) {
+    const c = this.companionQuest(), Q = CONFIG.COMPANION.QUEST;
+    if (!c || !c.ready) return { ok: false, msg: 'L’œuf n’est pas encore prêt.' };
+    if (score < Q.TRIAL_PASS) return { ok: false, msg: 'Épreuve non réussie.' };
+    const speciesId = c.egg;
+    state.companion.quest = null;
     const sp = this.createSpecimen(speciesId, false);
     state.companion.uid = sp.uid;
     state.companion.nick = '';
+    let autoPlacedEnc = null;
     const enc = state.enclosures.find(e => e.unlocked && e.slots.includes(null));
-    if (enc) this.assignSpecimenToEnclosure(sp.uid, enc.id);
+    if (enc && this.assignSpecimenToEnclosure(sp.uid, enc.id)) autoPlacedEnc = enc.name;
+    this.emit('fx', { kind: 'burst', rarity: 'epic', chromatic: false });
     this.emit('stateChanged', { areas: ['enclosures', 'hud', 'nav', 'journal', 'arena'] });
-    return { ok: true, specimen: sp };
+    return { ok: true, specimen: sp, speciesDef: SPECIES[speciesId], rarity: 'rare', chromatic: false, isNewDiscovery: false, autoPlacedEnc };
   },
 
   setCompanionNick(text) {
