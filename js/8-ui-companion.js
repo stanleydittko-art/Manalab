@@ -53,6 +53,28 @@ Object.assign(UI, {
       <button class="btn btn-sm btn-gold" data-comp-do="evolve" ${ev.ready ? '' : 'disabled'}>${ev.ready ? '✨ Faire évoluer' : '🔒 Conditions à remplir'}</button>`;
   },
 
+  // Quête de fin de partie : œufs du cratère à réveiller, et collection des compagnons (un seul actif)
+  companionExtraHtml() {
+    const X = CONFIG.COMPANION.EXTRA, skill = { propor: 'proportionnalité', stats: 'statistiques', proba: 'probabilités' };
+    const eggs = GameEngine.extraEggs().map(id => {
+      const d = SPECIES[id];
+      return `<div style="display:flex;gap:10px;align-items:center;"><div class="hero-ic" style="width:48px;height:48px;">${Art.companionEgg(id)}</div>
+        <div style="flex:1;"><strong>Œuf ${ARENA_DATA.TYPE_ICON[d.type] || ''} ${d.type}</strong><br><small>${d.eggHint}<br>Épreuve de ${skill[X.CAT[d.line]]} : ${X.PASS} bonnes réponses sur ${X.QUESTIONS}</small></div>
+        <button class="btn btn-sm btn-primary" data-comp-do="extra" data-egg="${id}">Réveiller</button></div>`;
+    }).join('');
+    const mine = GameEngine.allCompanions();
+    const coll = mine.length > 1 ? mine.map((sp, i) => {
+      const d = SPECIES[sp.speciesId];
+      return `<div style="display:flex;gap:10px;align-items:center;"><div class="hero-ic" style="width:44px;height:44px;">${Art.species(sp.speciesId, false)}</div>
+        <div style="flex:1;"><strong>${i === 0 ? '💞 ' : ''}${sp.nick || d.name}</strong><br><small>Stade ${d.stage || 1} / 3 · ${this.companionBonusText(sp.speciesId)}</small></div>
+        ${i === 0 ? '<small>Actif</small>' : `<button class="btn btn-sm btn-ghost" data-comp-do="activate" data-uid="${sp.uid}">Choisir</button>`}</div>`;
+    }).join('') : '';
+    return (eggs ? `<div class="hero-box" style="flex-direction:column;align-items:stretch;gap:8px;"><strong>🌋 Les œufs du cratère</strong>
+        <small>Après la grande aventure, deux autres œufs dorment près de la Pierre. Un seul compagnon est actif à la fois.</small>${eggs}</div>` : '')
+      + (coll ? `<div class="hero-box" style="flex-direction:column;align-items:stretch;gap:8px;"><strong>🤝 Tes compagnons</strong>
+        <small>Le compagnon actif donne son bonus. Tu peux en changer quand tu veux, gratuitement : chacun garde son stade.</small>${coll}</div>` : '');
+  },
+
   // Fiche du compagnon (Journal)
   companionCardHtml() {
     const sp = GameEngine.companionSpecimen(), quest = this.companionQuestHtml();
@@ -61,11 +83,11 @@ Object.assign(UI, {
         <small>Un œuf à choisir : il faudra le chauffer, le nourrir et le réveiller. Il reste ensuite à tes côtés (non fusionnable).</small>
         <button class="btn btn-sm btn-primary" data-comp-do="choose" style="margin-top:8px;">Choisir mon œuf</button></div>`;
     }
-    const d = SPECIES[sp.speciesId], C = CONFIG.COMPANION, nick = state.companion.nick;
+    const d = SPECIES[sp.speciesId], C = CONFIG.COMPANION, nick = sp.nick || '';
     const days = sp.born ? Math.max(0, Math.floor((Date.now() - sp.born) / 86400000)) : 0;
     const fights = sp.fights || 0, wins = sp.wins || 0;
     const canChange = !state.companion.changed && !state.companion.quest;
-    return `${quest}<div class="hero-box" style="flex-direction:column;align-items:stretch;gap:6px;">
+    return `${quest}${this.companionExtraHtml()}<div class="hero-box" style="flex-direction:column;align-items:stretch;gap:6px;">
       <div style="display:flex;gap:10px;align-items:center;"><div class="hero-ic" style="width:56px;height:56px;">${Art.species(sp.speciesId, sp.chromatic)}</div>
         <div><strong>💞 ${nick || d.name}</strong>${nick ? ` <em>(${d.name})</em>` : ''}<br>
         <small>${this.companionBonusText(sp.speciesId)}</small></div></div>
@@ -82,11 +104,16 @@ Object.assign(UI, {
       AudioFX.play('click');
       const act = btn.dataset.compDo;
       if (act === 'nick') {
-        const v = window.prompt(`Surnom de ton compagnon (${CONFIG.COMPANION.NICK_MAX} lettres max) :`, state.companion.nick || '');
+        const v = window.prompt(`Surnom de ton compagnon (${CONFIG.COMPANION.NICK_MAX} lettres max) :`, (GameEngine.companionSpecimen() || {}).nick || '');
         if (v === null) return;
         GameEngine.setCompanionNick(v);
         Storage.save(); this.markDirty(['journal']); this.renderDirty();
       } else if (act === 'trial') this.runCompanionTrial(0, 0, []);
+      else if (act === 'extra') this.runExtraTrial(btn.dataset.egg);
+      else if (act === 'activate') {
+        const r = GameEngine.setActiveCompanion(btn.dataset.uid);
+        if (r.ok) { Storage.save(); this.markDirty(['journal', 'hud']); this.renderDirty(); }
+      }
       else if (act === 'evolve') this.startCompanionEvolution();
       else this.openCompanionPicker(act === 'change');
     }));
@@ -109,11 +136,12 @@ Object.assign(UI, {
   },
 
   // Épreuve finale de l'œuf : questions de probabilités, sans chrono, explication après chaque réponse
-  runCompanionTrial(i, score, seen) {
-    const Q = CONFIG.COMPANION.QUEST, n = Q.TRIAL_QUESTIONS, q = ExerciseGenerators.forCat('proba', seen);
+  runCompanionTrial(i, score, seen, ctx) {
+    ctx = ctx || { cat: 'proba', title: '🥚 Réveiller l’œuf', n: CONFIG.COMPANION.QUEST.TRIAL_QUESTIONS, end: s => this.endCompanionTrial(s) };
+    const n = ctx.n, q = ExerciseGenerators.forCat(ctx.cat, seen);
     const dots = Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'on' : (k === i ? 'now' : '')}"></i>`).join('');
     this.openModal(`
-      <div class="meteor-head"><span>🥚 Réveiller l’œuf</span><span class="biome-pill">${i + 1} / ${n}</span></div>
+      <div class="meteor-head"><span>${ctx.title}</span><span class="biome-pill">${i + 1} / ${n}</span></div>
       <div class="quest-dots meteor-dots">${dots}</div>
       <div class="quiz-question-box">${q.prompt}</div>
       <div class="quiz-choices">${q.choices.map((c, k) => `<button class="quiz-choice-btn" data-choice="${k}">${c}</button>`).join('')}</div>
@@ -134,7 +162,7 @@ Object.assign(UI, {
       const total = score + (ok ? 1 : 0), last = i + 1 >= n, next = document.getElementById('comp-next');
       next.textContent = last ? 'Réveiller l’œuf' : 'Question suivante →';
       next.style.display = '';
-      next.addEventListener('click', () => (last ? this.endCompanionTrial(total) : this.runCompanionTrial(i + 1, total, [...seen, q.prompt])));
+      next.addEventListener('click', () => (last ? ctx.end(total) : this.runCompanionTrial(i + 1, total, [...seen, q.prompt], ctx)));
     }));
   },
 
@@ -192,5 +220,25 @@ Object.assign(UI, {
     if (!res.ok) { this.closeModal(); Mascot.say(res.msg, 'sad', 3000); return; }
     Storage.save(); this.markDirty(['journal', 'hud', 'nav', 'enclosures']);
     this.showSpecimenRevealModal(res, '🌟 Ton compagnon a évolué !');
+  },
+
+  // Épreuve d'un œuf du cratère : 3 questions dans la compétence de son animal
+  runExtraTrial(eggId) {
+    const X = CONFIG.COMPANION.EXTRA, d = SPECIES[eggId];
+    this.runCompanionTrial(0, 0, [], { cat: X.CAT[d.line], title: `🥚 Œuf ${d.type}`, n: X.QUESTIONS, end: s => this.endExtraTrial(eggId, s) });
+  },
+
+  endExtraTrial(eggId, score) {
+    const X = CONFIG.COMPANION.EXTRA, res = GameEngine.finishExtraEgg(eggId, score);
+    if (res.ok) {
+      Storage.save(); this.markDirty(['journal', 'hud', 'nav', 'enclosures']);
+      return this.showSpecimenRevealModal(res, '🥚 Un nouveau compagnon !');
+    }
+    this.openModal(`<div style="text-align:center;">
+      <h2>L’œuf reste endormi</h2>
+      <p class="help-sub">${score} bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} sur ${X.QUESTIONS}. Il en faut ${X.PASS}. Tu peux retenter autant de fois que tu veux.</p>
+      <div class="story-actions"><button id="comp-retry" class="btn btn-primary">Réessayer</button><button id="comp-close" class="btn btn-ghost">Plus tard</button></div></div>`);
+    document.getElementById('comp-retry').addEventListener('click', () => this.runExtraTrial(eggId));
+    document.getElementById('comp-close').addEventListener('click', () => { this.closeModal(); this.renderDirty(); });
   }
 });

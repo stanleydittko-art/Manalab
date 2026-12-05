@@ -677,7 +677,7 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     return poor && same && ok && twice && stillOld && r.ok && G.isCompanion(r.specimen.uid) && !G.isCompanion(a.uid) && !!st.specimens[a.uid]; })());
   check('Compagnon : surnom nettoyé et limité en longueur', (() => {
     st = fresh(); hatchComp(st, 'veri_braise'); G.setCompanionNick('  <b>Un surnom beaucoup trop long</b> ');
-    return st.companion.nick.length <= C.NICK_MAX && !/[<>]/.test(st.companion.nick); })());
+    return st.specimens[st.companion.uid].nick.length <= C.NICK_MAX && !/[<>]/.test(st.specimens[st.companion.uid].nick); })());
 }
 
 // --- Compagnon : évolution en 3 stades (build 50) ---
@@ -696,7 +696,7 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     const a = G.companionEvolution(); sp.wins = E.S2_WINS - 1; const b = G.companionEvolution(); sp.wins = E.S2_WINS; const c = G.companionEvolution();
     const noQuiz = !G.evolveCompanion(false).ok && sp.speciesId === 'veri_braise';
     const r = G.evolveCompanion(true);
-    return a.stage === 1 && !a.ready && !b.ready && c.ready && c.needsQuiz && noQuiz && r.ok && sp.speciesId === 'veri_brasier' && G.isCompanion(sp.uid) && st.companion.nick === 'Zozo' && r.speciesDef.name === 'Véri Brasier'; })());
+    return a.stage === 1 && !a.ready && !b.ready && c.ready && c.needsQuiz && noQuiz && r.ok && sp.speciesId === 'veri_brasier' && G.isCompanion(sp.uid) && sp.nick === 'Zozo' && r.speciesDef.name === 'Véri Brasier'; })());
   check('Évolution stade 3 : boss de la Plaine ET Plans de bataille réussis avec lui', (() => {
     st = fresh(); const sp = hatch(st, 'mao_lagon'); sp.wins = E.S2_WINS; G.evolveCompanion(true);
     sp.plans = E.S3_PLANS; const noBoss = !G.companionEvolution().ready && !G.evolveCompanion(false).ok;
@@ -720,6 +720,48 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Évolution : changer d\'œuf refusé pour la même lignée, même évolué', (() => {
     st = fresh(); const sp = hatch(st, 'veri_braise'); sp.wins = E.S2_WINS; G.evolveCompanion(true); st.shards = 999;
     return !G.changeCompanion('veri_braise').ok && G.changeCompanion('haari_mutant').ok; })());
+}
+
+// --- Compagnon : quête de fin de partie et collection (build 51) ---
+{
+  const G = T.GameEngine, C = T.CONFIG.COMPANION, E = C.EVO, X = C.EXTRA;
+  const fresh = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; return st; };
+  const hatch = (st, egg) => { G.chooseCompanion(egg); st.stats.exercisesWon += C.QUEST.WARM; G.companionQuestHatch({ rare: C.QUEST.RARE_MIN }); return G.finishCompanionQuest(C.QUEST.TRIAL_PASS).specimen; };
+  const toStage3 = (st, sp) => { sp.wins = E.S2_WINS; G.evolveCompanion(true); st.bosses[E.S3_BOSS] = true; sp.plans = E.S3_PLANS; G.evolveCompanion(false); };
+  let st = fresh();
+  check('Fin de partie : œufs du cratère fermés sans fin A/B ou sans stade 3', (() => {
+    const sp = hatch(st, 'veri_braise'); const a = G.extraEggs().length === 0; st.ending.planted = true; const b = G.extraEggs().length === 0;
+    toStage3(st, sp); return a && b && G.extraEggs().length === 2; })());
+  check('Fin de partie : fin B (choix) suffit aussi ; les 2 autres lignées sont proposées', (() => {
+    st = fresh(); const sp = hatch(st, 'mao_lagon'); toStage3(st, sp); st.ending.choice = 'keep';
+    return G.extraEggs().sort().join() === 'haari_mutant,veri_braise'; })());
+  check('Fin de partie : catégories d\'épreuve par animal (proportionnalité, statistiques, probabilités)', X.CAT.veri === 'propor' && X.CAT.mao === 'stats' && X.CAT.haari === 'proba' && Object.values(X.CAT).every(c => T.ExerciseGenerators.forCat(c).prompt));
+  check('Fin de partie : épreuve ratée = rien ; réussie = nouveau compagnon en collection, non fusionnable', (() => {
+    st = fresh(); const sp = hatch(st, 'mao_lagon'); toStage3(st, sp); st.ending.planted = true;
+    const fail = !G.finishExtraEgg('veri_braise', X.PASS - 1).ok && G.allCompanions().length === 1;
+    const bad = !G.finishExtraEgg('mao_lagon', X.QUESTIONS).ok; // lignée déjà possédée
+    const r = G.finishExtraEgg('veri_braise', X.PASS);
+    return fail && bad && r.ok && G.allCompanions().length === 2 && G.isCompanionAny(r.specimen.uid) && !G.isCompanion(r.specimen.uid) && G.extraEggs().join() === 'haari_mutant'; })());
+  check('Collection : jamais dans les fusions, même en réserve', (() => {
+    st = fresh(); const sp = hatch(st, 'mao_lagon'); toStage3(st, sp); st.ending.planted = true;
+    const n = G.finishExtraEgg('veri_braise', X.PASS).specimen; G.removeSpecimenFromEnclosure(n.uid);
+    st.specimens.x = { uid: 'x', speciesId: 'veri_braise', chromatic: false, enclosureId: null };
+    return G.getFusableGroups().length === 0 && !G.fusionReserve().some(s => s.uid === n.uid); })());
+  check('Collection : changer d\'actif est gratuit ; le bonus et le stade suivent l\'actif', (() => {
+    st = fresh(); const a = hatch(st, 'mao_lagon'); toStage3(st, a); st.ending.planted = true;
+    const b = G.finishExtraEgg('haari_mutant', X.PASS).specimen; const shards = st.shards;
+    const rest = G.companionBonus('rest'), luck0 = G.companionBonus('luck');
+    const ok = G.setActiveCompanion(b.uid).ok;
+    return ok && st.shards === shards && luck0 === 0 && rest === C.CHOICES.mao_ariki.value && G.companionBonus('luck') === C.CHOICES.haari_mutant.value && G.companionBonus('rest') === 0
+      && G.isCompanion(b.uid) && G.isCompanionAny(a.uid) && !G.isCompanion(a.uid) && G.companionEvolution().stage === 1 && !G.setActiveCompanion('inconnu').ok; })());
+  check('Collection : surnom propre à chaque compagnon, ancien surnom migré vers le spécimen', (() => {
+    st = fresh(); const a = hatch(st, 'mao_lagon'); G.setCompanionNick('Requi'); toStage3(st, a); st.ending.planted = true;
+    const b = G.finishExtraEgg('veri_braise', X.PASS).specimen; G.setActiveCompanion(b.uid); G.setCompanionNick('Bouba');
+    const m = T.Storage.migrate({ specimens: { s1: { uid: 's1', speciesId: 'moo_sables', chromatic: false, enclosureId: null } }, companion: { uid: 's1', nick: 'Ancien', changed: false } });
+    return a.nick === 'Requi' && b.nick === 'Bouba' && m.specimens.s1.nick === 'Ancien' && m.companion.nick === '' && Array.isArray(m.companion.owned); })());
+  check('Collection : un changement d\'œuf (200 ✦) refuse une lignée déjà possédée', (() => {
+    st = fresh(); const a = hatch(st, 'mao_lagon'); toStage3(st, a); st.ending.planted = true; G.finishExtraEgg('veri_braise', X.PASS); st.shards = 999;
+    return !G.changeCompanion('veri_braise').ok && !G.changeCompanion('mao_lagon').ok && G.changeCompanion('haari_mutant').ok; })());
 }
 
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);

@@ -4,7 +4,10 @@
    Extension de GameEngine — ZÉRO accès au DOM.
    ========================================================================== */
 Object.assign(GameEngine, {
+  // Le compagnon ACTIF (bonus de lien, 💞)
   isCompanion(uid) { return !!uid && state.companion.uid === uid; },
+  // Actif ou secondaire : aucun des deux ne se fusionne
+  isCompanionAny(uid) { return this.isCompanion(uid) || state.companion.owned.includes(uid); },
 
   companionSpecimen() { return state.companion.uid ? state.specimens[state.companion.uid] || null : null; },
 
@@ -21,7 +24,7 @@ Object.assign(GameEngine, {
   },
 
   // Réserve disponible pour les fusions : le compagnon n'en fait jamais partie
-  fusionReserve() { return this.getReserveSpecimens().filter(s => !this.isCompanion(s.uid)); },
+  fusionReserve() { return this.getReserveSpecimens().filter(s => !this.isCompanionAny(s.uid)); },
 
   // --- Quête de l'œuf de départ : chauffer (exercices), nourrir (éclosion à forte chance de Rare), réveiller (épreuve) ---
   companionQuest() {
@@ -53,7 +56,7 @@ Object.assign(GameEngine, {
     if (!cur) return this.chooseCompanion(eggId);
     if (state.companion.changed) return { ok: false, msg: 'Tu as déjà changé de compagnon une fois.' };
     if (state.companion.quest) return { ok: false, msg: 'Un œuf attend déjà d’être réveillé.' };
-    if (this.companionLineOf(cur.speciesId) === this.companionLineOf(eggId)) return { ok: false, msg: 'C’est déjà ton compagnon.' };
+    if (this.ownedLines().includes(this.companionLineOf(eggId))) return { ok: false, msg: 'Tu as déjà ce compagnon.' };
     if (state.shards < C.CHANGE_COST) return { ok: false, msg: 'Pas assez d’Éclats.' };
     const r = this._startQuest(eggId);
     if (!r.ok) return r;
@@ -80,7 +83,6 @@ Object.assign(GameEngine, {
     state.companion.quest = null;
     const sp = this.createSpecimen(speciesId, false);
     state.companion.uid = sp.uid;
-    state.companion.nick = '';
     let autoPlacedEnc = null;
     const enc = state.enclosures.find(e => e.unlocked && e.slots.includes(null));
     if (enc && this.assignSpecimenToEnclosure(sp.uid, enc.id)) autoPlacedEnc = enc.name;
@@ -91,7 +93,7 @@ Object.assign(GameEngine, {
 
   setCompanionNick(text) {
     if (!this.companionSpecimen()) return false;
-    state.companion.nick = String(text || '').replace(/[<>&"]/g, '').trim().slice(0, CONFIG.COMPANION.NICK_MAX);
+    this.companionSpecimen().nick = String(text || '').replace(/[<>&"]/g, '').trim().slice(0, CONFIG.COMPANION.NICK_MAX);
     return true;
   },
 
@@ -129,5 +131,53 @@ Object.assign(GameEngine, {
     this.emit('fx', { kind: 'burst', rarity: 'epic', chromatic: false });
     this.emit('stateChanged', { areas: ['enclosures', 'hud', 'journal', 'nav', 'arena'] });
     return { ok: true, specimen: sp, speciesDef: SPECIES[ev.next], rarity: SPECIES[ev.next].rarity, chromatic: false, isNewDiscovery: false, evolved: true };
+  },
+
+  // --- Quête de fin de partie : les 2 autres œufs, puis collection (un seul compagnon actif) ---
+  // Tous les compagnons possédés (actif en premier)
+  allCompanions() { return [state.companion.uid, ...state.companion.owned].map(u => state.specimens[u]).filter(Boolean); },
+
+  ownedLines() { return this.allCompanions().map(sp => this.companionLineOf(sp.speciesId)).filter(Boolean); },
+
+  // Ouverte après la fin A ou B, quand un de tes compagnons a atteint le stade 3 (enseignant : toujours, s'il a un compagnon)
+  extraQuestOpen() {
+    if (!this.companionSpecimen()) return false;
+    if (state.teacherMode) return true;
+    const ended = state.ending.planted || !!state.ending.choice;
+    const final = this.allCompanions().some(sp => (SPECIES[sp.speciesId].stage || 0) >= 3);
+    return ended && final;
+  },
+
+  // Œufs encore à réveiller (lignées que tu ne possèdes pas)
+  extraEggs() {
+    if (!this.extraQuestOpen()) return [];
+    const have = this.ownedLines();
+    return CONFIG.COMPANION.EGGS.filter(id => !have.includes(this.companionLineOf(id)));
+  },
+
+  // Épreuve réussie (score sur QUESTIONS) : l'œuf éclot, le compagnon rejoint ta collection
+  finishExtraEgg(eggId, score) {
+    const X = CONFIG.COMPANION.EXTRA;
+    if (!this.extraEggs().includes(eggId)) return { ok: false, msg: 'Cet œuf n’est pas disponible.' };
+    if (score < X.PASS) return { ok: false, msg: 'Épreuve non réussie.' };
+    const sp = this.createSpecimen(eggId, false);
+    state.companion.owned.push(sp.uid);
+    let autoPlacedEnc = null;
+    const enc = state.enclosures.find(e => e.unlocked && e.slots.includes(null));
+    if (enc && this.assignSpecimenToEnclosure(sp.uid, enc.id)) autoPlacedEnc = enc.name;
+    this.emit('fx', { kind: 'burst', rarity: 'epic', chromatic: false });
+    this.emit('stateChanged', { areas: ['enclosures', 'hud', 'nav', 'journal', 'arena'] });
+    return { ok: true, specimen: sp, speciesDef: SPECIES[eggId], rarity: 'rare', chromatic: false, isNewDiscovery: false, autoPlacedEnc };
+  },
+
+  // Change de compagnon actif, gratuitement : l'ancien actif rejoint la collection
+  setActiveCompanion(uid) {
+    const o = state.companion.owned, i = o.indexOf(uid);
+    if (i < 0 || !state.specimens[uid]) return { ok: false, msg: 'Ce compagnon n’est pas dans ta collection.' };
+    o.splice(i, 1);
+    if (state.companion.uid) o.push(state.companion.uid);
+    state.companion.uid = uid;
+    this.emit('stateChanged', { areas: ['journal', 'arena', 'hud'] });
+    return { ok: true };
   }
 });

@@ -21,7 +21,7 @@ Object.assign(GameEngine, {
     const power = Math.max(1, Math.round(this.arenaPower(def, chromatic) * scale * this.energyFactor(energy)));
     const hpMax = power * CONFIG.ARENA.HP_MULT;
     const companion = !!uid && this.isCompanion(uid);
-    return { uid, speciesId, name: (companion && state.companion.nick) || def.name, type: def.type, power, hp: hpMax, hpMax, chromatic: !!chromatic, energy, companion };
+    return { uid, speciesId, name: (sp && this.isCompanionAny(uid) && sp.nick) || def.name, type: def.type, power, hp: hpMax, hpMax, chromatic: !!chromatic, energy, companion };
   },
 
   // Tous les spécimens possédés, du plus puissant au plus faible
