@@ -39,7 +39,7 @@ Object.assign(GameEngine, {
 
   // Recettes dont les deux parents sont découverts (les autres restent secrètes)
   getCrossFusions() {
-    const reserve = this.getReserveSpecimens();
+    const reserve = this.fusionReserve();
     const have = id => reserve.filter(s => s.speciesId === id).length;
     const known = id => !!(state.manadex[id] && state.manadex[id].discovered);
     return FUSION_RECIPES.filter(r => known(r.a) && known(r.b)).map(r => {
@@ -55,7 +55,7 @@ Object.assign(GameEngine, {
     const r = FUSION_RECIPES.find(x => x.id === recipeId);
     if (!r) return { ok: false, msg: 'Recette inconnue.' };
     const need = mode === 'safe' ? CONFIG.FUSION_CROSS_SAFE_COUNT : CONFIG.FUSION_CROSS_RISKY_COUNT;
-    const reserve = this.getReserveSpecimens();
+    const reserve = this.fusionReserve();
     const byChroma = (a, b) => Number(a.chromatic) - Number(b.chromatic);   // non-chromatiques d'abord
     const poolA = reserve.filter(s => s.speciesId === r.a).sort(byChroma);
     const poolB = reserve.filter(s => s.speciesId === r.b).sort(byChroma);

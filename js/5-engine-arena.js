@@ -20,7 +20,8 @@ Object.assign(GameEngine, {
     const energy = sp ? Math.round(this.specimenEnergy(sp)) : 100; // la fatigue réduit la puissance de tes créatures
     const power = Math.max(1, Math.round(this.arenaPower(def, chromatic) * scale * this.energyFactor(energy)));
     const hpMax = power * CONFIG.ARENA.HP_MULT;
-    return { uid, speciesId, name: def.name, type: def.type, power, hp: hpMax, hpMax, chromatic: !!chromatic, energy };
+    const companion = !!uid && this.isCompanion(uid);
+    return { uid, speciesId, name: (companion && state.companion.nick) || def.name, type: def.type, power, hp: hpMax, hpMax, chromatic: !!chromatic, energy, companion };
   },
 
   // Tous les spécimens possédés, du plus puissant au plus faible
@@ -173,9 +174,10 @@ Object.assign(GameEngine, {
     state.shards -= cost;
     state.arena.fights++;
     const sy = this.arenaSynergy(team), pl = Math.min(plan || 0, this.arenaPlanBonus(diff)); // plan de bataille : bonus plafonné par difficulté
+    const cb = team.some(f => f.companion) ? this.companionBonus('dmg') : 0; // lien avec le compagnon présent dans l'équipe
     this.emit('stateChanged', { areas: ['hud'] });
     return {
-      biome, diff, cost, team, foes: foes.map(f => ({ ...f })), bonus: sy.bonus + pl, plan: pl, syn: sy.syn,
+      biome, diff, cost, team, foes: foes.map(f => ({ ...f })), bonus: sy.bonus + pl + cb, plan: pl, link: cb, syn: sy.syn,
       front: 0, foeFront: 0, fought: [team[0].uid], boostActive: false, boosts: A.BOOST_PER_FIGHT, crit: A.CRIT[biome] || 0,
       tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, result: null
     };
@@ -251,7 +253,14 @@ Object.assign(GameEngine, {
   // Fin de combat : récompenses (gagnées en jouant), points de préparation des boss
   _arenaFinish(fight) {
     const A = CONFIG.ARENA, r = { won: fight.won, shards: 0, mana: null, prep: 0, tired: 0 };
-    for (const u of fight.fought) { const sp = state.specimens[u]; if (sp) { this.setSpecimenEnergy(sp, this.specimenEnergy(sp) - CONFIG.ENERGY.FIGHT_COST); r.tired++; } }
+    for (const u of fight.fought) {
+      const sp = state.specimens[u];
+      if (!sp) continue;
+      const cost = CONFIG.ENERGY.FIGHT_COST * (this.isCompanion(u) ? 1 - this.companionBonus('rest') : 1);
+      this.setSpecimenEnergy(sp, this.specimenEnergy(sp) - cost); r.tired++;
+      sp.fights = (sp.fights || 0) + 1; // statistiques de vie de la créature
+      if (fight.won) sp.wins = (sp.wins || 0) + 1;
+    }
     if (fight.won) {
       r.shards = this.arenaReward(fight.biome, fight.diff);
       state.shards += r.shards; state.totalShardsEarned += r.shards;

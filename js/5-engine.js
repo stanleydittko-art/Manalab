@@ -80,7 +80,7 @@ const ProbaEngine = {
   getChromaticChance() {
     return Math.min(
       CONFIG.MAX_CHROMATIC_CHANCE,
-      CONFIG.CHROMATIC_CHANCE + state.streak * CONFIG.STREAK_CHROMATIC_BONUS
+      CONFIG.CHROMATIC_CHANCE + state.streak * CONFIG.STREAK_CHROMATIC_BONUS + GameEngine.companionBonus('luck')
     );
   },
 
@@ -116,7 +116,7 @@ const GameEngine = {
   // --- Spécimens & ManaDex ---
   createSpecimen(speciesId, chromatic) {
     const uid = 'sp_' + state.nextSpecimenUid++;
-    const sp = { uid, speciesId, chromatic: !!chromatic, enclosureId: null };
+    const sp = { uid, speciesId, chromatic: !!chromatic, enclosureId: null, born: Date.now() };
     state.specimens[uid] = sp;
     if (!state.manadex[speciesId]) {
       state.manadex[speciesId] = { discovered: true, chromatic: !!chromatic, count: 1 };
@@ -302,7 +302,7 @@ const GameEngine = {
 
   // --- Fusion Risquée ---
   getFusableGroups() {
-    const reserve = this.getReserveSpecimens();
+    const reserve = this.fusionReserve();
     const groups = {};
     for (const sp of reserve) {
       const def = SPECIES[sp.speciesId];
@@ -317,7 +317,7 @@ const GameEngine = {
 
   executeFusion(speciesId, mode) {
     const countNeeded = mode === 'safe' ? CONFIG.FUSION_SAFE_COUNT : CONFIG.FUSION_RISKY_COUNT;
-    const pool = this.getReserveSpecimens().filter(s => s.speciesId === speciesId);
+    const pool = this.fusionReserve().filter(s => s.speciesId === speciesId);
     if (pool.length < countNeeded) return { ok: false, msg: 'Spécimens insuffisants en réserve.' };
 
     const srcDef = SPECIES[speciesId];

@@ -31,6 +31,7 @@ function createDefaultState() {
     ending: { planted: false, choice: null, secret: false },
     story: { introSeen: false, hero: null, known: {}, read: {} }, // histoire : intro vue, héros choisi, pages du Journal
     arena: { fights: 0, wins: 0, prep: { lagoon: 0, forest: 0, plain: 0 }, cleared: { lagoon: {}, forest: {}, plain: {} } }, // Arène : combats, victoires, points de préparation des boss
+    companion: { uid: null, nick: '', changed: false }, // compagnon de départ : spécimen, surnom, déjà changé ?
     market: { reservoir: 0, potions: 0, targetEgg: null, saleSeen: '' }, // Marché : niveau du réservoir, potions, œuf ciblé, dernier jour de soldes vu
     achievements: {},
     catStats: {},   // bilan par catégorie : { calcul: { ok, total }, pourcentage: {...}, proba: {...} }
@@ -132,6 +133,7 @@ const Storage = {
       meteor: { trials: { ...((saved.meteor && saved.meteor.trials) || {}) }, done: !!(saved.meteor && saved.meteor.done) },
       arena: { ...def.arena, ...(saved.arena || {}), prep: { ...def.arena.prep, ...((saved.arena && saved.arena.prep) || {}) }, cleared: { lagoon: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.lagoon) || {}) }, forest: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.forest) || {}) }, plain: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.plain) || {}) } } },
       market: { ...def.market, ...(saved.market || {}) },
+      companion: { ...def.companion, ...(saved.companion || {}) },
       achievements: { ...(saved.achievements || {}) },
       catStats: { ...(saved.catStats || {}) },
       settings: { ...def.settings, ...(saved.settings || {}) },
@@ -156,6 +158,7 @@ const Storage = {
     if (!Array.isArray(merged.incubators) || merged.incubators.length < 3) merged.incubators = def.incubators;
     if (!merged.specimens || typeof merged.specimens !== 'object') merged.specimens = def.specimens;
     if (!merged.manadex || typeof merged.manadex !== 'object') merged.manadex = def.manadex;
+    if (merged.companion.uid && !merged.specimens[merged.companion.uid]) merged.companion.uid = null; // compagnon disparu : aucun
     if (!Array.isArray(merged.questionHistory)) merged.questionHistory = [];
     if (!Array.isArray(merged.recentAnswers)) merged.recentAnswers = [];
     return merged;

@@ -606,5 +606,51 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Cuisine : refusée sans assez d\'Éclats', (() => { st.shards = 3; G.setSpecimenEnergy(st.specimens.k1, 0); const r = G.kitchenCook('Faune', 2, 3, 2); return !r.ok && st.shards === 3; })());
 }
 
+// --- Compagnon de départ (build 48) ---
+{
+  const G = T.GameEngine, C = T.CONFIG.COMPANION;
+  const fresh = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; return st; };
+  let st = fresh();
+  check('Compagnon : aucun par défaut, ancienne sauvegarde sans compagnon chargée sans crash', st.companion.uid === null && T.Storage.migrate({ stats: { eggsHatched: 3 } }).companion.uid === null);
+  check('Compagnon : un compagnon disparu est ignoré à la migration', T.Storage.migrate({ companion: { uid: 'fantome', nick: 'x', changed: false } }).companion.uid === null);
+  check('Compagnon : choix refusé hors liste, accepté pour les 3 candidats', !G.chooseCompanion('honu_cristal').ok && G.chooseCompanion('moo_sables').ok && !!G.companionSpecimen());
+  check('Compagnon : un seul compagnon à la fois', !G.chooseCompanion('tupa_corail').ok);
+  check('Compagnon : jamais dans les fusions (réserve, groupes, croisée)', (() => {
+    st = fresh(); const r = G.chooseCompanion('tupa_corail'); const sp = r.specimen; G.removeSpecimenFromEnclosure(sp.uid);
+    st.specimens.x = { uid: 'x', speciesId: 'tupa_corail', chromatic: false, enclosureId: null };
+    const noGroup = G.getFusableGroups().length === 0;
+    st.specimens.y = { uid: 'y', speciesId: 'tupa_corail', chromatic: false, enclosureId: null };
+    G.executeFusion('tupa_corail', 'safe');
+    return noGroup && !!st.specimens[sp.uid]; })());
+  check('Compagnon : bonus de lien limité à son type, nul sans compagnon', (() => {
+    st = fresh(); const none = G.companionBonus('dmg') === 0; G.chooseCompanion('tupa_corail');
+    return none && G.companionBonus('dmg') === C.CHOICES.tupa_corail.value && G.companionBonus('luck') === 0 && G.companionBonus('rest') === 0; })());
+  check('Compagnon : le bonus de chance de Chromatique s\'ajoute (jamais au-delà du plafond)', (() => {
+    st = fresh(); const base = T.ProbaEngine.getChromaticChance(); G.chooseCompanion('tiare_luciole');
+    const withLuck = T.ProbaEngine.getChromaticChance(); st.streak = 999;
+    return Math.abs(withLuck - base - C.CHOICES.tiare_luciole.value) < 1e-9 && T.ProbaEngine.getChromaticChance() <= T.CONFIG.MAX_CHROMATIC_CHANCE; })());
+  check('Compagnon : bonus de dégâts en Arène seulement s\'il est dans l\'équipe', (() => {
+    st = fresh(); st.teacherMode = true; st.shards = 999; const c = G.chooseCompanion('tupa_corail').specimen;
+    st.specimens.o = { uid: 'o', speciesId: 'moo_sables', chromatic: false, enclosureId: null };
+    const foes = G.arenaPreview('lagoon', 'easy');
+    const withC = G.arenaStart([c.uid, 'o'], 'lagoon', 'easy', foes), without = G.arenaStart(['o'], 'lagoon', 'easy', foes);
+    return Math.abs(withC.link - C.CHOICES.tupa_corail.value) < 1e-9 && without.link === 0 && withC.bonus >= withC.link; })());
+  check('Compagnon : se fatigue moins (Mo\'o) et les statistiques de vie progressent', (() => {
+    st = fresh(); st.teacherMode = true; st.shards = 999; const c = G.chooseCompanion('moo_sables').specimen;
+    st.specimens.o = { uid: 'o', speciesId: 'tupa_corail', chromatic: false, enclosureId: null };
+    const f = G.arenaStart([c.uid, 'o'], 'lagoon', 'easy', G.arenaPreview('lagoon', 'easy')); f.fought.push('o');
+    f.foes.forEach(x => { x.hp = 1; }); G._arenaRng = () => 0.01; for (let i = 0; i < 8 && !f.over; i++) G.arenaTurn(f, { type: 'attack', id: 'sure' }); G._arenaRng = Math.random;
+    const lost = u => 100 - G.specimenEnergy(st.specimens[u]);
+    return f.over && Math.abs(lost(c.uid) - T.CONFIG.ENERGY.FIGHT_COST * (1 - C.CHOICES.moo_sables.value)) < 0.1 && Math.abs(lost('o') - T.CONFIG.ENERGY.FIGHT_COST) < 0.1 && c.fights === 1 && c.wins === (f.won ? 1 : 0); })());
+  check('Compagnon : changement unique payant, l\'ancien devient ordinaire', (() => {
+    st = fresh(); const a = G.chooseCompanion('tupa_corail').specimen; st.shards = C.CHANGE_COST - 1;
+    const poor = !G.changeCompanion('moo_sables').ok; st.shards = C.CHANGE_COST + 5;
+    const ok = G.changeCompanion('moo_sables').ok, twice = !G.changeCompanion('tiare_luciole').ok;
+    return poor && ok && twice && st.shards === 5 && st.companion.changed && st.companion.uid !== a.uid && !G.isCompanion(a.uid); })());
+  check('Compagnon : surnom nettoyé et limité en longueur', (() => {
+    st = fresh(); G.chooseCompanion('tupa_corail'); G.setCompanionNick('  <b>Un surnom beaucoup trop long</b> ');
+    return st.companion.nick.length <= C.NICK_MAX && !/[<>]/.test(st.companion.nick); })());
+}
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

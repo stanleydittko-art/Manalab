@@ -41,23 +41,30 @@ Object.assign(UI, {
   // --- Introduction (étapes 0..N-1 = histoire, étape N = choix du héros) ---
   showIntro(step, replay) {
     const n = STORY.intro.length;
-    const isHero = step >= n;
-    const dots = Array.from({ length: n + 1 }, (_, i) => `<span class="${i === step ? 'on' : ''}"></span>`).join('');
-    const body = isHero
+    const needComp = !state.companion.uid;               // étape « compagnon » seulement si tu n'en as pas encore
+    const total = n + 1 + (needComp ? 1 : 0);
+    const isComp = needComp && step === n + 1;
+    const isHero = step === n;
+    const dots = Array.from({ length: total }, (_, i) => `<span class="${i === step ? 'on' : ''}"></span>`).join('');
+    const body = isComp
+      ? `<h2 class="story-title">Ton compagnon</h2>
+         <p class="story-text">Choisis l’œuf qui éclora pour toi. Il restera à tes côtés : on ne peut pas le fusionner.</p>
+         ${this.companionPickHtml(this._compPick)}`
+      : isHero
       ? `<h2 class="story-title">Qui es-tu ?</h2>
          <p class="story-text">Choisis ton nom de chercheur, inspiré des légendes polynésiennes.</p>
          <div class="hero-grid">${Object.keys(STORY.heroes).map(k => this.heroCardHtml(k)).join('')}</div>`
       : `<div class="story-scene">${StoryArt.scene(step)}</div>
          <h2 class="story-title">${STORY.intro[step].title}</h2>
          <p class="story-text">${STORY.intro[step].text}</p>`;
-    const last = isHero;
+    const last = step === total - 1;
     this.openModal(`
       <div class="story-slide">
         ${body}
         <div class="story-dots">${dots}</div>
         <div class="story-actions">
           <button id="story-skip" class="btn btn-ghost">${replay ? 'Fermer' : 'Passer'}</button>
-          <button id="story-next" class="btn btn-primary" ${last && !state.story.hero ? 'disabled' : ''}>
+          <button id="story-next" class="btn btn-primary" ${(isHero && !state.story.hero) || (isComp && !this._compPick) ? 'disabled' : ''}>
             ${last ? 'Entrer au ManaLab ▶' : 'Suivant ▶'}
           </button>
         </div>
@@ -67,8 +74,13 @@ Object.assign(UI, {
       AudioFX.play('click');
       if (last) this.finishIntro(replay); else this.showIntro(step + 1, replay);
     });
-    document.querySelectorAll('.hero-card').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.hero-card[data-hero]').forEach(btn => btn.addEventListener('click', () => {
       state.story.hero = btn.dataset.hero;
+      AudioFX.play('click');
+      this.showIntro(step, replay);
+    }));
+    document.querySelectorAll('.hero-card[data-comp]').forEach(btn => btn.addEventListener('click', () => {
+      this._compPick = btn.dataset.comp;
       AudioFX.play('click');
       this.showIntro(step, replay);
     }));
@@ -82,6 +94,8 @@ Object.assign(UI, {
 
   finishIntro(replay) {
     state.story.introSeen = true;
+    if (this._compPick && !state.companion.uid) GameEngine.chooseCompanion(this._compPick);
+    this._compPick = null;
     this.closeModal();
     Story.checkNew();
     this.markDirty(['journal', 'nav', 'hud']);
@@ -124,12 +138,14 @@ Object.assign(UI, {
           <span class="biome-pill">${open.length} / ${total} pages</span>
         </div>
         ${heroHtml}
+        ${this.companionCardHtml()}
         <div class="journal-list">${pagesHtml}</div>
         <button id="journal-replay" class="btn btn-sm btn-ghost" style="width:100%;margin:10px 0;">↻ Revoir l’introduction</button>
       </div>`;
 
     document.getElementById('journal-replay').addEventListener('click', () => this.showIntro(0, true));
-    c.querySelectorAll('.hero-card').forEach(btn => btn.addEventListener('click', () => {
+    this.bindCompanionCard(c);
+    c.querySelectorAll('.hero-card[data-hero]').forEach(btn => btn.addEventListener('click', () => {
       state.story.hero = btn.dataset.hero;
       AudioFX.play('click');
       Storage.save();

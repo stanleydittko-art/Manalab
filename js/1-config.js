@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 47, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 48, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -125,6 +125,17 @@ const CONFIG = {
   KITCHEN: {
     RECIPES: { Faune: { a: 3, b: 2 }, Flore: { a: 2, b: 3 }, Marin: { a: 5, b: 2 } },
     GROUPS: [2, 4, 6, 8], INGREDIENT_COST: 5, MIN_RESTORE: 40, MAX_QTY: 40
+  },
+
+  // Compagnon de départ : un seul spécimen, non fusionnable, avec un petit bonus de « lien » (jamais de la puissance brute)
+  COMPANION: {
+    CHANGE_COST: 200,   // changer de compagnon (une seule fois), en Éclats
+    NICK_MAX: 14,       // longueur maximale du surnom
+    CHOICES: {
+      tupa_corail:   { bonus: 'dmg',  value: 0.05 }, // +5 % de dégâts en Arène quand il est dans l'équipe
+      tiare_luciole: { bonus: 'luck', value: 0.01 }, // +1 point de chance de Chromatique (porte-bonheur)
+      moo_sables:    { bonus: 'rest', value: 0.5 }   // se fatigue 50 % moins en combat
+    }
   },
 
   // Fin cachée : message de réponse codé en probabilités (sans chrono)

@@ -54,14 +54,14 @@ Object.assign(UI, {
     const slots = Array.from({ length: A.TEAM_SIZE }, (_, i) => {
       const u = team[i];
       return u ? `<button class="arena-slot full" data-action="arena" data-do="pick" data-id="${u.uid}" aria-label="Retirer ${u.name}">
-          <span class="arena-order">${i + 1}</span><div class="afm-fig">${art(u)}</div><strong>${u.name}</strong><small>${ARENA_DATA.TYPE_ICON[u.type] || ''} ⚔️ ${u.power} · ❤️ ${u.hpMax}</small></button>`
+          <span class="arena-order">${i + 1}</span><div class="afm-fig">${art(u)}</div><strong>${u.companion ? '💞 ' : ''}${u.name}</strong><small>${ARENA_DATA.TYPE_ICON[u.type] || ''} ⚔️ ${u.power} · ❤️ ${u.hpMax}</small></button>`
         : `<div class="arena-slot"><span class="arena-order">${i + 1}</span><div class="arena-plus">＋</div><small>Choisis</small></div>`;
     }).join('');
     const cards = roster.map(r => {
       const i = ar.team.indexOf(r.uid);
       return `<button class="arena-pick ${i >= 0 ? 'sel' : ''}" data-action="arena" data-do="pick" data-id="${r.uid}">
         ${i >= 0 ? `<span class="arena-order">${i + 1}</span>` : ''}<div class="afm-fig">${art(r)}</div>
-        <strong>${r.name}</strong><small>${ARENA_DATA.TYPE_ICON[r.type] || ''} ⚔️ ${r.power}${r.energy < 100 ? ` · ⚡${r.energy}%` : ''}</small></button>`;
+        <strong>${r.companion ? '💞 ' : ''}${r.name}</strong><small>${ARENA_DATA.TYPE_ICON[r.type] || ''} ⚔️ ${r.power}${r.energy < 100 ? ` · ⚡${r.energy}%` : ''}</small></button>`;
     }).join('');
 
     return `
