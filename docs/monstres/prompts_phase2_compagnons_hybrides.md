@@ -202,32 +202,36 @@ Carapace de basalte sombre aux fissures de lave orange, pattes de crabe robustes
 longue queue de comète incandescente (blanc, cyan, or) qui traîne derrière lui, petit cristal bleu Mana, yeux expressifs et nobles.
 Il file dans le ciel, pose dynamique. Rareté épique : riche en détails et en lumière. Regard vers la droite. Fond transparent, pas de texte.
 ```
-#### C2. `upe_comete.webp` — 'Upe Comète (Faune, épique)
-Parents : 'Upe Mousse (`upe_mousse.webp`) + Tavake Comète (`tavake_comete.webp`). Joindre aussi `upe_comete_svg_actuel.png`.
+#### C2. `upe_frondaison.webp` — 'Upe Frondaison (Flore, épique) — fusion CROISÉE Faune + Flore
+Parents : 'Upe Mousse (`upe_mousse.webp`) + Mape Racine-Lueur (`mape_racine.webp`).
 ```
-Dessine en 3D stylisée (même style que les références) "'Upe Comète" : un pigeon des forêts moussu devenu aussi rapide qu'une comète,
-hybride des deux créatures jointes upe_mousse (pigeon couvert de mousse verte) et tavake_comete (oiseau blanc à longue queue-comète).
-Plumage vert mousse et blanc, longue queue-comète lumineuse (cyan, blanc, or), petites graines lumineuses qui s'envolent de ses plumes,
-cristal bleu Mana, yeux vifs et sympathiques. Pose en plein vol. Rareté épique : riche en détails et en lumière.
-Regard vers la droite. Fond transparent, pas de texte.
+Dessine en 3D stylisée (même style que les références) "'Upe Frondaison" : un grand oiseau (silhouette de pigeon majestueux) qui porte
+des feuilles à la place des plumes et dont la queue est faite de longues racines lumineuses qui traînent derrière lui.
+Hybride des deux créatures jointes upe_mousse (pigeon moussu) et mape_racine (arbre aux racines lumineuses).
+Feuilles vertes et dorées en guise de plumage (grandes feuilles sur les ailes), petites racines brun-doré lumineuses qui forment la queue,
+quelques graines lumineuses et brins d'herbe qui s'envolent de lui, cristal bleu Mana, yeux vifs et sympathiques.
+Pose posée, ailes à moitié ouvertes, la forêt qui repousse sous ses pattes. Regard vers la droite.
+Rareté épique : riche en détails et en lumière. Fond transparent, pas de texte.
 ```
-#### C3. `mape_volt.webp` — Mape-Volt (Flore, épique)
-Parents : Tiare-Volt (`tiare_volt.webp`) + Mape Racine-Lueur (`mape_racine.webp`). Joindre aussi `mape_volt_svg_actuel.png`.
+#### C3. `tiare_lanterne.webp` — Tiare Lanterne (Flore, épique) — fusion CROISÉE Flore + Marin
+Parents : Tiare-Volt (`tiare_volt.webp`) + Maito Néon (`maito_neon.webp`).
 ```
-Dessine en 3D stylisée (même style que les références) "Mape-Volt" : un châtaignier de Tahiti (mape) couronné d'une immense tiare électrique,
-hybride des deux créatures jointes tiare_volt (fleur de tiare électrique) et mape_racine (arbre aux racines lumineuses).
-Tronc noueux brun avec un visage doux dans l'écorce, racines lumineuses qui rampent au sol, couronne : grande fleur-tiare aux pétales bleu-blanc
-parcourus d'arcs électriques cyan et jaunes, feuillage vert autour, petits éclairs qui chargent le sol de Mana, cristal bleu Mana.
-Rareté épique : riche en détails et en lumière. Vue de face légèrement 3/4, regard vers la droite. Fond transparent, pas de texte.
+Dessine en 3D stylisée (même style que les références) "Tiare Lanterne" : un poisson des grandes profondeurs, de type baudroie (poisson-lanterne),
+dont la lanterne au bout de sa « canne » est une fleur de tiare électrique qui éclaire l'obscurité.
+Hybride des deux créatures jointes tiare_volt (fleur de tiare électrique) et maito_neon (poisson néon).
+Corps bleu nuit avec des motifs néon cyan, nageoires translucides, gueule rieuse avec quelques petites dents (mignon, pas effrayant),
+la tiare : pétales bleu-blanc parcourus d'arcs électriques cyan et jaunes, qui éclaire alentour, bulles, cristal bleu Mana.
+Rareté épique : riche en détails et en lumière. Vue 3/4, regard vers la droite. Fond transparent, pas de texte.
 ```
-#### C4. `mape_rubis.webp` — Mape Rubis (Flore, épique)
-Parents : Mape Racine-Lueur (`mape_racine.webp`) + Auti Rubis (`auti_rubis.webp`). Joindre aussi `mape_rubis_svg_actuel.png`.
+#### C4. `maito_zephyr.webp` — Maito Zéphyr (Marin, épique) — fusion CROISÉE Faune + Marin
+Parents : Tavake Comète (`tavake_comete.webp`) + Maito Néon (`maito_neon.webp`).
 ```
-Dessine en 3D stylisée (même style que les références) "Mape Rubis" : un arbre-gardien au feuillage rouge rubis, planté jadis le long des sentiers sacrés,
-hybride des deux créatures jointes mape_racine (arbre aux racines lumineuses) et auti_rubis (plante aux grandes feuilles rouge rubis).
-Tronc brun-doré avec un visage doux et sage dans l'écorce, racines puissantes qui rayonnent d'une lueur rose-rouge, couronne en éventail de grandes feuilles
-rouge rubis et pourpre brillantes aux nervures lumineuses, quelques pétales roses qui flottent, cristal bleu Mana dans le tronc.
-Rareté épique : riche en détails et en lumière. Vue de face légèrement 3/4, regard vers la droite. Fond transparent, pas de texte.
+Dessine en 3D stylisée (même style que les références) "Maito Zéphyr" : un poisson volant néon qui jaillit de l'eau et plane sur le vent
+grâce à de grandes ailes blanches de tavake, avec une longue queue-comète lumineuse. Il doit se distinguer nettement de Tiare Lanterne (autre poisson) :
+silhouette fine, élancée, en plein saut, vif et aérien.
+Hybride des deux créatures jointes tavake_comete (oiseau blanc à longue queue-comète) et maito_neon (poisson néon).
+Corps cyan-turquoise avec rayures néon cyan et magenta, grandes ailes blanches aux bouts noirs, éclaboussures d'eau, cristal bleu Mana,
+yeux vifs et sympathiques. Rareté épique : riche en détails et en lumière. Regard vers la droite. Fond transparent, pas de texte.
 ```
 
 ---
@@ -249,9 +253,9 @@ Aucun texte, logo, cadre ni interface.
 | Fichier | `[CRÉATURE]` | `[DÉCOR]` |
 |---|---|---|
 | `tavake_magma_scene.webp` | Tavake Magma | ciel de plaine au-dessus d'un volcan, sa queue de comète traverse un ciel étoilé, coulée de lave au loin |
-| `upe_comete_scene.webp` | 'Upe Comète | canopée d'une forêt nocturne, traînée de comète entre les arbres, graines lumineuses qui s'envolent |
-| `mape_volt_scene.webp` | Mape-Volt | clairière de forêt sous un ciel d'orage, arcs électriques bleus entre les feuilles, racines lumineuses |
-| `mape_rubis_scene.webp` | Mape Rubis | sentier sacré bordé de pierres dans la plaine au crépuscule, pétales rubis qui flottent, lueurs roses |
+| `upe_frondaison_scene.webp` | 'Upe Frondaison | clairière de forêt à l'aube, jeunes pousses qui sortent du sol là où il se pose, feuilles dorées qui tombent |
+| `tiare_lanterne_scene.webp` | Tiare Lanterne | grotte sous-marine sombre du lagon, la tiare électrique éclaire des coraux et de petits poissons curieux |
+| `maito_zephyr_scene.webp` | Maito Zéphyr | rivière de plaine au crépuscule, il jaillit de l'eau, embruns dorés, herbes hautes et ciel rose |
 
 **Modèle pour un compagnon : les 3 stades ensemble** (« portrait de famille de l'évolution »). Joindre les **3 sprites validés** du lot A :
 ```

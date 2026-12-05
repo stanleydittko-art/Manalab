@@ -158,6 +158,12 @@ const Storage = {
     if (!Array.isArray(merged.incubators) || merged.incubators.length < 3) merged.incubators = def.incubators;
     if (!merged.specimens || typeof merged.specimens !== 'object') merged.specimens = def.specimens;
     if (!merged.manadex || typeof merged.manadex !== 'object') merged.manadex = def.manadex;
+    // Hybrides renommés au build 54 (nouvelles recettes de fusion croisée) : on convertit les anciens exemplaires et le ManaDex
+    for (const [oldId, newId] of Object.entries({ upe_comete: 'upe_frondaison', mape_volt: 'tiare_lanterne', mape_rubis: 'maito_zephyr' })) {
+      for (const sp of Object.values(merged.specimens)) if (sp && sp.speciesId === oldId) sp.speciesId = newId;
+      const d = merged.manadex[oldId];
+      if (d) { const n = merged.manadex[newId]; merged.manadex[newId] = n ? { discovered: true, chromatic: !!(n.chromatic || d.chromatic), count: (n.count || 0) + (d.count || 0) } : d; delete merged.manadex[oldId]; }
+    }
     if (merged.companion.uid && !merged.specimens[merged.companion.uid]) merged.companion.uid = null; // compagnon disparu : aucun
     merged.companion.owned = (Array.isArray(merged.companion.owned) ? merged.companion.owned : []).filter(u => merged.specimens[u] && u !== merged.companion.uid);
     if (merged.companion.nick && merged.companion.uid) { merged.specimens[merged.companion.uid].nick = merged.specimens[merged.companion.uid].nick || merged.companion.nick; } // le surnom est désormais sur le spécimen

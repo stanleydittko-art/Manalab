@@ -45,7 +45,7 @@ Object.assign(UI, {
         </div>
       </div>`;
     }).join('');
-    return `<h3 class="dex-biome" style="margin-top:16px;">🧪 Fusion croisée <small>deux espèces du même type donnent un hybride</small></h3>
+    return `<h3 class="dex-biome" style="margin-top:16px;">🧪 Fusion croisée <small>deux espèces rares, parfois de types différents, donnent un hybride</small></h3>
       <div class="fusion-grid">${cards}</div>`;
   },
 

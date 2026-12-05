@@ -117,9 +117,9 @@ const STORY = {
     otaha_tempete: 'La frégate plane des heures sans battre des ailes en profitant des courants d’air chaud ascendants (thermiques). Son envergure dépasse 2 mètres.',
     moa_ariki: 'Aux îles Marquises et à Tahiti, les plumes rouges étaient réservées aux chefs. Choisir les coqs aux plus belles plumes, c’est de la sélection artificielle.',
     tavake_magma: 'Dans la nature, le croisement de deux espèces proches donne parfois un hybride, comme le mulet (âne × jument). Il reçoit des gènes de ses deux parents, donc des caractères des deux.',
-    upe_comete: 'Une espèce, ce sont des individus qui peuvent se reproduire entre eux et avoir des descendants fertiles. Voilà pourquoi un oiseau et un crabe ne peuvent pas se croiser dans la vraie vie : ici, c’est le Mana qui fait le mélange !',
-    mape_volt: 'Les jardiniers pratiquent la greffe : ils associent deux plantes pour qu’un seul arbre porte les qualités des deux. Un citronnier peut ainsi porter des oranges !',
-    mape_rubis: 'Les feuilles sont vertes grâce à la chlorophylle. Quand d’autres pigments, comme les anthocyanes, dominent, elles deviennent rouges, c’est le cas à l’automne dans certains pays.',
+    upe_frondaison: 'Beaucoup d’oiseaux dispersent les graines : elles voyagent dans leur ventre ou collées à leurs plumes, puis germent loin de l’arbre d’origine. C’est une des façons dont les forêts se déplacent !',
+    tiare_lanterne: 'Au fond de l’océan, la baudroie agite au bout d’une « canne » une lanterne vivante : des bactéries lumineuses y fabriquent de la lumière. Cette lumière attire ses proies dans l’obscurité !',
+    maito_zephyr: 'Le poisson volant ne vole pas vraiment : il prend de l’élan sous l’eau, jaillit hors de l’eau et plane grâce à ses grandes nageoires. Il peut parcourir plusieurs dizaines de mètres pour échapper aux prédateurs !',
     tupa_solaire: 'Il stocke l’énergie du soleil sous forme de Mana, un peu comme une feuille qui fait la photosynthèse.'
   }
 };

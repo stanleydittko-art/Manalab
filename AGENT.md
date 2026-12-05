@@ -192,9 +192,9 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 
 ## Fusions & hybrides (build 21)
 - Fusion simple : même espèce (3 sûr / 2 risqué 65 %), **type conservé** (Flore→Flore), jamais d'hybride. Épique→légendaire : règle historique (biome seul). Flore rare : aucun épique d'œuf, donc « croise-la ».
-- Fusion croisée : 2 espèces d'une recette `FUSION_RECIPES` (même type, deux rares) → toujours le même hybride. Sûr = 3 exemplaires dont 1 de chaque, risqué = 1 de chaque (65 %). Recettes visibles quand les 2 parents sont découverts.
-- Hybrides (`fusionOnly: true`, `parents: [...]`) : Tavake Magma, 'Upe Comète, Mape-Volt, Mape Rubis. Jamais dans les œufs (`rollSpeciesByRarity` les exclut). ManaDex = 27 espèces (fin C). Nouvel hybride = fiche + SVG + recette + anecdote `STORY.lore` + test.
-- Réglages : `CONFIG.FUSION_CROSS_SAFE_COUNT`, `FUSION_CROSS_RISKY_COUNT`. Images 3D des hybrides : pas encore (SVG de repli).
+- Fusion croisée : 2 espèces d'une recette `FUSION_RECIPES` (deux rares, types identiques ou croisés depuis le build 54) → toujours le même hybride. Sûr = 3 exemplaires dont 1 de chaque, risqué = 1 de chaque (65 %). Recettes visibles quand les 2 parents sont découverts.
+- Hybrides (`fusionOnly: true`, `parents: [...]`) : Tavake Magma (Faune+Faune), 'Upe Frondaison (Faune+Flore → Flore, forêt), Tiare Lanterne (Flore+Marin → Flore, lagon), Maito Zéphyr (Faune+Marin → Marin, plaine). Le type du résultat est celui qui manque le plus à sa famille ; `maito_neon` (seule Marin rare) sert à 2 recettes. Anciens ids `upe_comete`/`mape_volt`/`mape_rubis` convertis par `Storage.migrate` (build 54). Jamais dans les œufs (`rollSpeciesByRarity` les exclut). ManaDex = 27 espèces (fin C). Nouvel hybride = fiche + SVG + recette + anecdote `STORY.lore` + test.
+- Réglages : `CONFIG.FUSION_CROSS_SAFE_COUNT`, `FUSION_CROSS_RISKY_COUNT`. Images 3D des hybrides : pas encore (SVG de repli) ; pack à donner à l'autre IA : `docs/monstres/manalab_pack_ia_hybrides_v2.zip`.
 
 ## Principe pédagogique : des maths appliquées (décision du propriétaire)
 - En plus des exercices chronométrés, chaque nouvelle mécanique doit faire **utiliser** les maths dans le jeu (choisir, comparer, calculer pour agir), jamais seulement répondre à un quiz plaqué. Exemples déjà en place : Arène (espérance), fusion risquée (65 %), incubateur (probabilités).

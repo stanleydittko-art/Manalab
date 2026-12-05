@@ -151,7 +151,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   check('Mascotte : phrases + séries configurées', T.Mascot.PHRASES.win.length > 0 && T.CONFIG.MASCOT_STREAKS.length > 0 && T.Mascot.svg().includes('<svg'));
   // --- Images 3D (Art) : fichiers présents, en cache hors-ligne, repli SVG ---
   const A = T.Art, artFiles = [];
-  T.SPECIES_LIST.filter(d => d.biome === 'lagoon').forEach(d => check(`Art : image pour ${d.id}`, A.IMAGES.species.includes(d.id), 'espèce du Lagon sans image'));
+  T.SPECIES_LIST.filter(d => d.biome === 'lagoon' && !d.fusionOnly).forEach(d => check(`Art : image pour ${d.id}`, A.IMAGES.species.includes(d.id), 'espèce du Lagon sans image'));
   T.SPECIES_LIST.filter(d => d.biome !== 'lagoon' && !d.fusionOnly).forEach(d => check(`Art : image pour ${d.id}`, A.IMAGES.species.includes(d.id) && A.IMAGES.scenes.includes(d.id), 'espèce sans image/bannière'));
   T.SPECIES_LIST.filter(d => d.biome !== 'lagoon').forEach(d => check(`Art : SVG de repli pour ${d.id}`, A.vector('species', d.id, false).includes('<svg') && A.vector('species', d.id, false).length > 400, 'SVG manquant'));
   A.IMAGES.species.forEach(id => artFiles.push(`img/creatures/${id}.webp`));
@@ -174,7 +174,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   const G = T.GameEngine, st0 = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; return st; };
   const hyb = T.SPECIES_LIST.filter(d => d.fusionOnly);
   check('Hybrides : 4 espèces épiques fusion-only avec SVG de repli', hyb.length === 4 && hyb.every(d => d.rarity === 'epic' && T.Art.vector('species', d.id, false).length > 600));
-  check('Hybrides : parents existants, même type et même rareté que le résultat attendu', T.FUSION_RECIPES.every(r => { const A = T.SPECIES[r.a], B = T.SPECIES[r.b], H = T.SPECIES[r.result]; return A && B && H && A.type === B.type && A.type === H.type && A.rarity === B.rarity && A.rarity === 'rare' && H.fusionOnly && H.parents.includes(r.a) && H.parents.includes(r.b); }));
+  check('Hybrides : parents rares existants, type du résultat = type d’un des parents, croisements de types autorisés', T.FUSION_RECIPES.every(r => { const A = T.SPECIES[r.a], B = T.SPECIES[r.b], H = T.SPECIES[r.result]; return A && B && H && (H.type === A.type || H.type === B.type) && A.rarity === B.rarity && A.rarity === 'rare' && H.fusionOnly && H.parents.includes(r.a) && H.parents.includes(r.b); }));
   let leak = 0; for (const bio of ['lagoon', 'forest', 'plain']) for (const r of ['common', 'rare', 'epic', 'legendary']) for (let i = 0; i < 300; i++) if (T.ProbaEngine.rollSpeciesByRarity(r, bio).fusionOnly) leak++;
   check('Hybrides : jamais obtenus par œuf', leak === 0, String(leak));
   let typeOk = true, resHyb = false;
@@ -203,6 +203,9 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
     const f = G.executeCrossFusion('r_tavake_magma', 'risky'); Math.random = mr;
     check('Croisement risqué raté : un parent perdu, l’autre conservé', f.ok && !f.success && Object.values(st.specimens).filter(x => x.speciesId === 'tupa_lave' || x.speciesId === 'tavake_comete').length === 1);
   }
+  check('Hybrides croisés : 3 recettes entre types différents, Flore épique et Marin hors lagon comblés', T.FUSION_RECIPES.filter(r => T.SPECIES[r.a].type !== T.SPECIES[r.b].type).length === 3 && hyb.some(d => d.type === 'Flore') && hyb.some(d => d.type === 'Marin' && d.biome !== 'lagoon'));
+  { const old = { version: T.CONFIG.SAVE_VERSION, specimens: { x1: { uid: 'x1', speciesId: 'upe_comete', chromatic: false, enclosureId: 0 }, x2: { uid: 'x2', speciesId: 'mape_rubis', chromatic: false, enclosureId: 0 } }, manadex: { upe_comete: { discovered: true, chromatic: false, count: 2 }, mape_rubis: { discovered: true, chromatic: true, count: 1 } } };
+    const m = T.Storage.migrate(old); check('Migration : anciens hybrides renommés (exemplaires et ManaDex)', m.specimens.x1.speciesId === 'upe_frondaison' && m.specimens.x2.speciesId === 'maito_zephyr' && m.manadex.upe_frondaison.count === 2 && m.manadex.maito_zephyr.chromatic === true && !m.manadex.upe_comete && !m.manadex.mape_rubis); }
   { const st = st0(); G.unlockAll(); check('Enseignant : les 4 hybrides sont découverts', hyb.every(d => st.manadex[d.id] && st.manadex[d.id].discovered)); }
 }
 
