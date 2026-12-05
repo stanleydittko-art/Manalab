@@ -688,7 +688,7 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   const minEpic = Math.min(...T.SPECIES_LIST.filter(d => d.rarity === 'epic').map(d => d.prod));
   check('Évolution : 3 lignées de 3 stades, réservées, avec bonus croissant et production sous l\'épique', Object.entries(C.LINES).every(([line, ids]) => ids.length === 3 && ids.every((id, i) => {
     const d = T.SPECIES[id], b = C.CHOICES[id]; return d && d.companionOnly && d.line === line && d.stage === i + 1 && b && !T.SPECIES_LIST.some(x => x.id === id) && d.prod < minEpic && (i === 0 || (b.value > C.CHOICES[ids[i - 1]].value && d.prod > T.SPECIES[ids[i - 1]].prod)); })));
-  check('Évolution : le dessin de repli existe pour chaque stade', Object.values(C.LINES).flat().every(id => T.Art.species(id, false).length > 400));
+  check('Évolution : le dessin de repli existe pour chaque stade', Object.values(C.LINES).flat().every(id => T.Art.vector('species', id, false).length > 400));
   let st = fresh();
   check('Évolution : aucun compagnon ou ancien compagnon ordinaire = pas d\'évolution', G.companionEvolution() === null && (() => { st.companion.uid = 'sp_init_1'; return G.companionEvolution() === null && !G.evolveCompanion(true).ok; })());
   check('Évolution stade 2 : exige les victoires ET la bonne réponse', (() => {
@@ -762,6 +762,13 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Collection : un changement d\'œuf (200 ✦) refuse une lignée déjà possédée', (() => {
     st = fresh(); const a = hatch(st, 'mao_lagon'); toStage3(st, a); st.ending.planted = true; G.finishExtraEgg('veri_braise', X.PASS); st.shards = 999;
     return !G.changeCompanion('veri_braise').ok && !G.changeCompanion('mao_lagon').ok && G.changeCompanion('haari_mutant').ok; })());
+}
+
+// --- Images 3D des compagnons (build 52) ---
+{
+  const A = T.Art, L = T.CONFIG.COMPANION.LINES;
+  check('Art : les 9 stades des compagnons ont leur image 3D et les 3 lignées leur bannière', Object.values(L).flat().every(id => A.IMAGES.species.includes(id)) && Object.values(L).every(ids => A.IMAGES.scenes.includes(ids[0]) && A.scene(ids[0]).includes('_scene.webp')));
+  check('Art : œufs de départ en image 3D avec repli SVG', T.CONFIG.COMPANION.EGGS.every(id => A.companionEgg(id).includes('img/oeufs/oeuf_') && A.vector('egg', id).includes('<svg') && A.vector('egg', id).length > 400));
 }
 
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);

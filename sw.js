@@ -1,6 +1,6 @@
 /* Service Worker ManaLab — cache hors-ligne complet.
    RÈGLE : incrémenter CACHE_NAME (et CONFIG.BUILD) à chaque ajout/suppression/modification notable de fichier. */
-const CACHE_NAME = 'manalab-cache-v51';
+const CACHE_NAME = 'manalab-cache-v52';
 const FILES = [
   "./",
   "index.html",
@@ -12,6 +12,16 @@ const FILES = [
   "icons/icon-192.png",
   "icons/icon-512.png",
   "img/creatures/tupa_corail.webp",
+  "img/creatures/tavake_magma.webp",
+  "img/creatures/veri_braise.webp",
+  "img/creatures/veri_brasier.webp",
+  "img/creatures/veri_magma.webp",
+  "img/creatures/mao_lagon.webp",
+  "img/creatures/mao_recif.webp",
+  "img/creatures/mao_ariki.webp",
+  "img/creatures/haari_mutant.webp",
+  "img/creatures/haari_pousse.webp",
+  "img/creatures/haari_ora.webp",
   "img/creatures/tiare_luciole.webp",
   "img/creatures/moo_sables.webp",
   "img/creatures/tupa_lave.webp",
@@ -56,6 +66,9 @@ const FILES = [
   "img/gardien/gardien_alpha_calm.webp",
   "img/gardien/gardien_alpha_scene.webp",
   "img/creatures/tupa_corail_scene.webp",
+  "img/creatures/veri_braise_scene.webp",
+  "img/creatures/mao_lagon_scene.webp",
+  "img/creatures/haari_mutant_scene.webp",
   "img/creatures/tiare_luciole_scene.webp",
   "img/creatures/moo_sables_scene.webp",
   "img/creatures/tupa_lave_scene.webp",
@@ -71,6 +84,9 @@ const FILES = [
   "img/oeufs/oeuf_fissure1.webp",
   "img/oeufs/oeuf_fissure2.webp",
   "img/oeufs/oeuf_coquille.webp",
+  "img/oeufs/oeuf_veri.webp",
+  "img/oeufs/oeuf_mao.webp",
+  "img/oeufs/oeuf_haari.webp",
   "img/tiki/tiki_happy.webp",
   "img/tiki/tiki_celebrate.webp",
   "img/tiki/tiki_think.webp",

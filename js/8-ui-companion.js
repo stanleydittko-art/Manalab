@@ -87,8 +87,9 @@ Object.assign(UI, {
     const days = sp.born ? Math.max(0, Math.floor((Date.now() - sp.born) / 86400000)) : 0;
     const fights = sp.fights || 0, wins = sp.wins || 0;
     const canChange = !state.companion.changed && !state.companion.quest;
+    const line = GameEngine.companionLineOf(sp.speciesId), banner = line ? Art.scene(C.LINES[line][0]) : '';
     return `${quest}${this.companionExtraHtml()}<div class="hero-box" style="flex-direction:column;align-items:stretch;gap:6px;">
-      <div style="display:flex;gap:10px;align-items:center;"><div class="hero-ic" style="width:56px;height:56px;">${Art.species(sp.speciesId, sp.chromatic)}</div>
+      ${banner}<div style="display:flex;gap:10px;align-items:center;"><div class="hero-ic" style="width:56px;height:56px;">${Art.species(sp.speciesId, sp.chromatic)}</div>
         <div><strong>💞 ${nick || d.name}</strong>${nick ? ` <em>(${d.name})</em>` : ''}<br>
         <small>${this.companionBonusText(sp.speciesId)}</small></div></div>
       <small>⚔️ ${fights} combat${fights > 1 ? 's' : ''} · 🏆 ${wins} victoire${wins > 1 ? 's' : ''}${days ? ` · 🗓️ ${days} jour${days > 1 ? 's' : ''} ensemble` : ''}</small>

@@ -13,10 +13,11 @@ const Art = {
   IMAGES: {
     species: ['tupa_corail', 'tiare_luciole', 'moo_sables', 'tupa_lave', 'tiare_volt', 'maito_neon',
       'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'moo_celeste', 'tupa_solaire',
-      'aito_vent', 'apetahi_aurore', 'auti_rubis', 'fei_braise', 'mape_racine', 'moa_ariki', 'omamao_ombre', 'otaha_tempete', 'puaa_herbe', 'tavake_comete', 'upe_mousse', 'vini_saphir'],
-    eggs: ['oeuf', 'oeuf_surcharge', 'oeuf_fissure1', 'oeuf_fissure2', 'oeuf_coquille'],
+      'aito_vent', 'apetahi_aurore', 'auti_rubis', 'fei_braise', 'mape_racine', 'moa_ariki', 'omamao_ombre', 'otaha_tempete', 'puaa_herbe', 'tavake_comete', 'upe_mousse', 'vini_saphir',
+      'tavake_magma', 'veri_braise', 'veri_brasier', 'veri_magma', 'mao_lagon', 'mao_recif', 'mao_ariki', 'haari_mutant', 'haari_pousse', 'haari_ora'],   // hybrides (tavake_magma) et compagnons (9 stades)
+    eggs: ['oeuf', 'oeuf_surcharge', 'oeuf_fissure1', 'oeuf_fissure2', 'oeuf_coquille', 'oeuf_veri', 'oeuf_mao', 'oeuf_haari'],   // + œufs de départ des compagnons
     scenes: ['tupa_corail', 'tiare_luciole', 'moo_sables', 'tupa_lave', 'tiare_volt', 'maito_neon', 'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'moo_celeste', 'tupa_solaire',
-      'aito_vent', 'apetahi_aurore', 'auti_rubis', 'fei_braise', 'mape_racine', 'moa_ariki', 'omamao_ombre', 'otaha_tempete', 'puaa_herbe', 'tavake_comete', 'upe_mousse', 'vini_saphir'],   // bannières 16:9 du ManaDex (<id>_scene.webp)
+      'aito_vent', 'apetahi_aurore', 'auti_rubis', 'fei_braise', 'mape_racine', 'moa_ariki', 'omamao_ombre', 'otaha_tempete', 'puaa_herbe', 'tavake_comete', 'upe_mousse', 'vini_saphir', 'veri_braise', 'mao_lagon', 'haari_mutant'],   // bannières 16:9 du ManaDex (<id>_scene.webp)
     boss: ['leviathan', 'banian', 'torea'],   // img/boss/<id>.webp (600×500) + <id>_scene.webp (bannière)
     guardian: ['gardien_alpha', 'gardien_alpha_calm', 'gardien_alpha_scene'],
     tiki: ['happy', 'celebrate', 'think', 'sad', 'point']   // tiki_<humeur>.webp ; l'humeur absente retombe sur « happy »
@@ -29,7 +30,7 @@ const Art = {
   // Version vectorielle (repli)
   vector(kind, id, chromatic) {
     if (kind === 'species') return getSpeciesSVG(id, chromatic);
-    if (kind === 'egg') return getEggSVG(id === 'oeuf_surcharge');
+    if (kind === 'egg') return CONFIG.COMPANION.EGGS.includes(id) ? getCompanionEggSVG(id) : getEggSVG(id === 'oeuf_surcharge');
     if (kind === 'guardian') return getGuardianSVG();
     if (kind === 'boss') return `<span class="art-wrap art-boss">${typeof getBossSVG === 'function' ? getBossSVG(id) : ''}</span>`;
     return Mascot.svg();
@@ -46,8 +47,12 @@ const Art = {
     return this._wrap('egg', id, `img/oeufs/${id}.webp`, false, id);
   },
 
-  // Œuf de départ du compagnon (SVG, un par animal)
-  companionEgg(id) { return `<span class="art-wrap">${getCompanionEggSVG(id)}</span>`; },
+  // Œuf de départ du compagnon : image 3D (img/oeufs/oeuf_<lignée>.webp) avec repli SVG
+  companionEgg(id) {
+    const file = 'oeuf_' + String(id).split('_')[0];
+    if (!this.IMAGES.eggs.includes(file)) return `<span class="art-wrap">${getCompanionEggSVG(id)}</span>`;
+    return this._wrap('egg', file, `img/oeufs/${file}.webp`, false, id);
+  },
 
   guardian(calm) {
     const id = calm ? 'gardien_alpha_calm' : 'gardien_alpha';
