@@ -52,10 +52,10 @@ Object.assign(UI, {
         </div>
         <div class="biome-grid">${grid}</div>
         <div class="boss-card solo ${defeated ? 'done' : ''}">
+          ${Art.scene(b.boss.id)}
           <div class="boss-info">
             <strong>${defeated ? '★' : '⚔️'} ${b.boss.name}</strong>
-            <small>${b.boss.desc}</small>
-            ${defeated ? `<div class="boss-germ">${b.germ.icon} ${b.germ.name} obtenu(e)</div>` : `<div class="req-list">${this._reqListHtml(req)}</div>`}
+            ${defeated ? `<div class="boss-germ">${b.germ.icon} ${b.germ.name} obtenu(e)</div>` : can ? '<div class="boss-ready">⚔️ Prêt à être défié !</div>' : `<div class="req-list">${this._reqListHtml(req)}</div>`}
             <button class="btn ${can ? 'btn-gold' : 'btn-ghost'}" data-action="boss-fight" data-boss="${id}" ${can ? '' : 'disabled'}>${defeated ? '↻ Rejouer le défi' : '⚔️ Défier le boss'} (combat d’équipe)</button>
           </div>
         </div>
