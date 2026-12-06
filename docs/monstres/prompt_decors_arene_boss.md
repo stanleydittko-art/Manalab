@@ -1,6 +1,6 @@
 # Prompt : décors d'arène pour les combats de boss (à donner à l'autre IA)
 
-Génère **3 images de fond d'arène de combat**, sans aucune créature ni personnage ni texte. Style : illustration 3D semi-réaliste de jeu mobile, féerique et lumineuse, même rendu que mes créatures (matières douces, lueurs bioluminescentes turquoise, motifs polynésiens spiralés discrets).
+Génère **4 images de fond d'arène de combat**, sans aucune créature ni personnage ni texte. Style : illustration 3D semi-réaliste de jeu mobile, féerique et lumineuse, même rendu que mes créatures (matières douces, lueurs bioluminescentes turquoise, motifs polynésiens spiralés discrets).
 
 **Format commun** : portrait **1000 × 1200 px** (ratio 5:6), webp ou png.
 **Composition commune** (très important) :
@@ -16,5 +16,7 @@ Génère **3 images de fond d'arène de combat**, sans aucune créature ni perso
 **Image 2 : forêt (`arene_forest.webp`)** : clairière d'une forêt tropicale ancienne, plateforme de racines entrelacées et de pierre moussue, grands troncs et lianes formant un cercle, lucioles et cristaux verts lumineux, lumière filtrée à travers la canopée, vert profond et or.
 
 **Image 3 : plaine (`arene_plain.webp`)** : haut plateau ouvert au crépuscule, plateforme de pierre ocre gravée de spirales, menhirs et arches de pierre sur l'horizon, herbes hautes, ciel orangé violet avec de longues traînées d'étoiles, ocre, rose et indigo.
+
+**Image 4 : arène du Gardien Alpha, boss final (`arene_final.webp`)** : l'intérieur de la caldeira du volcan, au sommet du monde. L'eau turquoise du lagon entre dans le cratère par une brèche et forme un bassin lumineux autour de l'estrade ; roche volcanique sombre et lisse, gravée de spirales polynésiennes turquoise. Au fond, la Pierre de Mana qui brille d'une lueur turquoise et violette. Sur les parois, trois grandes ouvertures ou rayons de lumière qui s'ouvrent vers une mer, une forêt et une plaine (trois couleurs : bleu, vert, doré). Ambiance solennelle et mystérieuse, violet profond, turquoise et touches d'or. Plateforme de pierre noire gravée, au bord de l'eau.
 
 À éviter : créatures, humains, texte, logos, cadre, effets de flou sur l'estrade centrale.
