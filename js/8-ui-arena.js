@@ -107,12 +107,13 @@ Object.assign(UI, {
   // Les data-side / data-uid servent aux animations (8-ui-arena-fx.js, étape suivante).
   _arenaScene(f, me, foe) {
     const hud = (u, side, arr, front) => `<div class="as-hud ${side}" data-side="${side}">${this._asHudInner(u, u, arr, front, i => arr[i].hp <= 0)}</div>`;
-    return `<div class="arena-scene biome-${f.biome} diff-${f.diff}">
+    const bs = !!f.boss;   // combat de boss : la bannière du boss sert de décor ET de boss (grand, qui occupe le haut de la scène)
+    return `<div class="arena-scene biome-${f.biome} diff-${f.diff}${bs ? ' boss-scene' : ''}${bs && f.boss.rage ? ' enraged' : ''}">
       <div class="as-stands"></div><div class="as-light l1"></div><div class="as-light l2"></div>
       <div class="as-floor"></div><div class="as-plat foe"></div><div class="as-plat me"></div>
       <div class="as-turn">${f.boss ? `Tour ${f.turns + 1} · Boss` : `Tour ${f.turns + 1} · Ennemis restants : ${f.foes.filter(x => x.hp > 0).length}`}</div>
       <div class="as-call" aria-live="polite"></div>
-      <div class="as-unit foe" data-side="foe"><div class="as-fig">${this._unitArt(foe)}</div></div>
+      <div class="as-unit foe" data-side="foe"><div class="as-fig">${bs ? `<img class="boss-banner" src="img/boss/${foe.bossId}_scene.webp" alt="" draggable="false">` : this._unitArt(foe)}</div></div>
       <div class="as-unit me" data-side="me"><div class="as-fig">${Art.species(me.speciesId, me.chromatic)}</div></div>
       ${hud(foe, 'foe', f.foes, f.foeFront)}${hud(me, 'me', f.team, f.front)}
       <button class="as-skip" data-action="arena" data-do="skip" aria-label="Passer l'animation"></button>

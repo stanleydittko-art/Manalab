@@ -65,7 +65,7 @@ Object.assign(UI, {
       : `<span class="biome-pill" style="flex:1;text-align:center;">🎯 Point faible dans ${C.WEAK_EVERY - (f.turns % C.WEAK_EVERY)} tour${C.WEAK_EVERY - (f.turns % C.WEAK_EVERY) > 1 ? 's' : ''}</span>`;
     const R = CONFIG.BOSSFIGHT.RAGE, rage = b.rage ? `<div class="arena-adv bad">🔥 RAGE ! ${f.foes[0].name} passe de ${ARENA_DATA.TYPE_ICON[b.rage.from]} ${b.rage.from} à ${ARENA_DATA.TYPE_ICON[b.rage.to]} ${b.rage.to}, dégâts +${Math.round(R.DMG * 100)} %.</div>` : '';
     const analyse = GameEngine.bossAnalysisReady(f)
-      ? `<button class="btn btn-primary" style="flex:1 1 100%;white-space:normal;line-height:1.25;" data-action="arena" data-do="banalyse">🧠 Analyse du boss<br><small>changement gratuit + ${Math.round(R.ANALYSIS_BONUS * 100)} % de dégâts</small></button>` : '';
+      ? `<button class="btn btn-primary" style="flex:1 1 100%;white-space:normal;line-height:1.25;" data-action="arena" data-do="banalyse"><span style="display:flex;flex-direction:column;align-items:center;">🧠 Analyse du boss<small>changement gratuit + ${Math.round(R.ANALYSIS_BONUS * 100)} % de dégâts</small></span></button>` : '';
     return `${rage}<div class="arena-actions compact" style="margin:6px 0;flex-wrap:wrap;">${analyse}${weak}</div>
       <div class="arena-adv ${b.nextCrit ? 'good' : ''}">${b.nextCrit ? '🎯 Point faible trouvé : ton prochain coup sera critique !' : `⚡ Attaque spéciale du boss dans ${toSpecial} tour${toSpecial > 1 ? 's' : ''}`}</div>`;
   },

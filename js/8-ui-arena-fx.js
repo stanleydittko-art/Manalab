@@ -42,9 +42,16 @@ Object.assign(UI, {
     const side = e.side, other = side === 'me' ? 'foe' : 'me';
     if (e.t === 'attack') return this._asAttack(e, side, other);
     if (e.t === 'rage') {
-      this._asSnd('fx_ko'); this._asPop('foe', '🔥 RAGE !', 'crit');
-      const sc = this._asEl(''); if (sc) this._asAnim(sc, [{ transform: 'translate(0,0)' }, { transform: 'translate(-6px,4px)' }, { transform: 'translate(6px,-4px)' }, { transform: 'translate(0,0)' }], 420, { always: true });
-      return this._asSleep(900);
+      this._asSnd('fx_ko');
+      const sc = this._asEl('');
+      if (sc) {
+        sc.classList.add('enraged');
+        const b = document.createElement('div'); b.className = 'as-rage'; b.textContent = '🔥 RAGE !'; sc.appendChild(b);
+        this._asAnim(sc, [{ transform: 'translate(0,0)' }, { transform: 'translate(-7px,4px)' }, { transform: 'translate(7px,-4px)' }, { transform: 'translate(-5px,-3px)' }, { transform: 'translate(0,0)' }], 520, { always: true });
+        await this._asSleep(1300);
+        b.remove();
+      }
+      return;
     }
     if (e.t === 'heal') {
       this._asSnd('fx_heal'); this._asPop(side, `+${e.amount} PV`, 'heal');
