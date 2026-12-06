@@ -695,6 +695,10 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   const minEpic = Math.min(...T.SPECIES_LIST.filter(d => d.rarity === 'epic').map(d => d.prod));
   check('Évolution : 3 lignées de 3 stades, réservées, avec bonus croissant et production sous l\'épique', Object.entries(C.LINES).every(([line, ids]) => ids.length === 3 && ids.every((id, i) => {
     const d = T.SPECIES[id], b = C.CHOICES[id]; return d && d.companionOnly && d.line === line && d.stage === i + 1 && b && !T.SPECIES_LIST.some(x => x.id === id) && d.prod < minEpic && (i === 0 || (b.value > C.CHOICES[ids[i - 1]].value && d.prod > T.SPECIES[ids[i - 1]].prod)); })));
+  check('Évolution : en Arène, stade 2 ≈ épique, stade 3 juste sous un légendaire', Object.values(C.LINES).every(ids => {
+    const pw = id => G.arenaPower(T.SPECIES[id], false), pr = r => T.SPECIES_LIST.filter(d => d.rarity === r && !d.fusionOnly).map(d => G.arenaPower(d, false));
+    const e = pr('epic'), l = pr('legendary'), med = a => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
+    return pw(ids[1]) >= Math.min(...e) && pw(ids[1]) <= Math.max(...e) && pw(ids[2]) > med(e) && pw(ids[2]) < Math.min(...l) + 1 && pw(ids[2]) > pw(ids[1]) && pw(ids[0]) < pw(ids[1]); }));
   check('Évolution : le dessin de repli existe pour chaque stade', Object.values(C.LINES).flat().every(id => T.Art.vector('species', id, false).length > 400));
   let st = fresh();
   check('Évolution : aucun compagnon ou ancien compagnon ordinaire = pas d\'évolution', G.companionEvolution() === null && (() => { st.companion.uid = 'sp_init_1'; return G.companionEvolution() === null && !G.evolveCompanion(true).ok; })());

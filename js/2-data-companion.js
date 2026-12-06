@@ -112,27 +112,27 @@ const COMPANION_LORE = {
 // --- Stades d'évolution 2 et 3 : une espèce par stade (le spécimen change de `speciesId`, tout le jeu suit sans rien changer) ---
 Object.assign(COMPANION_SPECIES, {
   veri_brasier: {
-    id: 'veri_brasier', name: 'Véri Brasier', rarity: 'rare', type: 'Faune', prod: 10, biome: 'lagoon', companionOnly: true, line: 'veri', stage: 2,
+    id: 'veri_brasier', name: 'Véri Brasier', rarity: 'rare', type: 'Faune', prod: 10, arenaProd: 30, biome: 'lagoon', companionOnly: true, line: 'veri', stage: 2,
     desc: 'Le mille-pattes a mué : plus long, plus rapide, sa carapace laisse filtrer la lueur de la lave. Il adore les défis.'
   },
   veri_magma: {
-    id: 'veri_magma', name: 'Véri Magma', rarity: 'epic', type: 'Faune', prod: 16, biome: 'lagoon', companionOnly: true, line: 'veri', stage: 3,
+    id: 'veri_magma', name: 'Véri Magma', rarity: 'epic', type: 'Faune', prod: 16, arenaProd: 38, biome: 'lagoon', companionOnly: true, line: 'veri', stage: 3,
     desc: 'Gardien des coulées de lave : sa cuirasse de basalte est parcourue de veines incandescentes. Il est fort, mais veille surtout sur les plus petits.'
   },
   mao_recif: {
-    id: 'mao_recif', name: "Ma'o Récif", rarity: 'rare', type: 'Marin', prod: 10, biome: 'lagoon', companionOnly: true, line: 'mao', stage: 2,
+    id: 'mao_recif', name: "Ma'o Récif", rarity: 'rare', type: 'Marin', prod: 10, arenaProd: 30, biome: 'lagoon', companionOnly: true, line: 'mao', stage: 2,
     desc: 'Jeune requin athlétique du récif : ses rayures lumineuses dessinent déjà les motifs des anciens. Il file comme une flèche.'
   },
   mao_ariki: {
-    id: 'mao_ariki', name: "Ma'o Ariki", rarity: 'epic', type: 'Marin', prod: 16, biome: 'lagoon', companionOnly: true, line: 'mao', stage: 3,
+    id: 'mao_ariki', name: "Ma'o Ariki", rarity: 'epic', type: 'Marin', prod: 16, arenaProd: 38, biome: 'lagoon', companionOnly: true, line: 'mao', stage: 3,
     desc: 'Roi du lagon : les motifs lumineux sur ses flancs racontent les légendes des anciens. Il protège les passes et tous ceux qui les traversent.'
   },
   haari_pousse: {
-    id: 'haari_pousse', name: "Ha'ari Pousse", rarity: 'rare', type: 'Flore', prod: 10, biome: 'lagoon', companionOnly: true, line: 'haari', stage: 2,
+    id: 'haari_pousse', name: "Ha'ari Pousse", rarity: 'rare', type: 'Flore', prod: 10, arenaProd: 30, biome: 'lagoon', companionOnly: true, line: 'haari', stage: 2,
     desc: 'La noix a germé : de jeunes palmes lumineuses ont poussé, avec des bras-racines et de petites jambes. Elle veut tout explorer.'
   },
   haari_ora: {
-    id: 'haari_ora', name: "Ha'ari Ora", rarity: 'epic', type: 'Flore', prod: 16, biome: 'lagoon', companionOnly: true, line: 'haari', stage: 3,
+    id: 'haari_ora', name: "Ha'ari Ora", rarity: 'epic', type: 'Flore', prod: 16, arenaProd: 38, biome: 'lagoon', companionOnly: true, line: 'haari', stage: 3,
     desc: 'Petit cocotier-gardien : ses noix brillent comme des lanternes. On raconte qu’il donne la vie à tout ce qu’il ombrage. « Ora » veut dire vie.'
   }
 });

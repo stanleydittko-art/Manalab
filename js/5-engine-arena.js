@@ -12,7 +12,7 @@ Object.assign(GameEngine, {
   // --- Combattants ---
   arenaPower(def, chromatic) {
     const A = CONFIG.ARENA;
-    return Math.round((A.POWER_BASE + Math.pow(def.prod, A.POWER_EXP)) * (chromatic ? A.CHROMA_MULT : 1));
+    return Math.round((A.POWER_BASE + Math.pow(def.arenaProd || def.prod, A.POWER_EXP)) * (chromatic ? A.CHROMA_MULT : 1));
   },
 
   arenaFighter(speciesId, chromatic, scale = 1, uid = null) {

@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 64, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 65, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -121,8 +121,8 @@ const CONFIG = {
     SPECIAL: { MULTS: [3, 4, 5], DODGE: [0.3, 0.4, 0.6, 0.7], PARRY: 0.5 }, // dégâts = puissance × mult ; parer = moitié sûre ; esquiver = 0 avec la chance donnée
     BOSSES: {
       lagoon: { type: 'Marin', power: 30, hpMult: 3, special: 'Raz-de-marée' },
-      forest: { type: 'Flore', power: 36, hpMult: 2.8, special: 'Pluie de lianes' },
-      plain:  { type: 'Faune', power: 38, hpMult: 2.4, special: 'Piqué du migrateur' }
+      forest: { type: 'Flore', power: 36, hpMult: 3.6, special: 'Pluie de lianes' },
+      plain:  { type: 'Faune', power: 40, hpMult: 3.2, special: 'Piqué du migrateur' }
     }
   },
 
