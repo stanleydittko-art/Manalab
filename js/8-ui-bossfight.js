@@ -32,28 +32,33 @@ Object.assign(UI, {
     const sy = GameEngine.arenaSynergy(team), { slots, cards } = this._arenaTeamHtml(roster, team);
     const adv = GameEngine.arenaLeadAdvice(team, [foe]);
     const pct = Math.round(C.PLAN_BONUS * 100), pl = ar.plan;
-    const plan = !pl ? `<p class="ac-help">Réponds à un calcul sur ton équipe : <strong>+${pct} % de dégâts</strong> pendant tout le combat.</p>
-        <button class="btn btn-purple ac-go" data-action="arena" data-do="bplan">🧮 Calculer · +${pct} %</button>`
+    const plan = !pl ? `<p class="ac-help">À calculer avec le bouton violet <strong>🧮 Plan</strong> : <strong>+${pct} % de dégâts</strong> si tu réussis.</p>`
       : pl.ok ? `<div class="ac-ok">✅ Plan réussi : <strong>+${pct} % de dégâts</strong> pour ce combat !</div>`
       : `<div class="ac-alert">❌ Plan raté : pas de bonus cette fois.</div>`;
     const tip = !adv ? '' : adv.state === 'ok' ? `<div class="ac-tip">✅ Ton n°1 a l’avantage de type sur le boss (+${adv.pct} % de dégâts).</div>`
       : adv.state === 'none' ? `<div class="ac-tip">💡 Aucun avantage de type contre le boss ${ARENA_DATA.TYPE_ICON[foe.type]} : compte sur la puissance.</div>`
       : `<div class="ac-tip">💡 ${team[adv.idx].name} a l’avantage de type sur le boss (+${adv.pct} %). <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="lead" data-id="${team[adv.idx].uid}">⬆️ En 1er</button></div>`;
+    const scene = Art.scene(id === 'final' ? 'gardien_alpha' : B.boss.id);
+    const chips = BF.phases
+      ? BF.phases.map(ph => `<span class="boss-chip">${ph.icon} ${ph.type}</span>`).join('') + '<span class="boss-chip">🧠 Analyse à chaque phase</span>'
+      : `<span class="boss-chip">🎯 Point faible : ${C.WEAK_EVERY} tours</span><span class="boss-chip">⚡ Spéciale : ${C.SPECIAL_EVERY} tours</span><span class="boss-chip">🔥 Rage sous ${Math.round(C.RAGE.AT * 100)} %</span>`;
+    const rules = BF.phases
+      ? `<p>🐙 <strong>3 phases</strong>, un tentacule par biome : à chaque phase, son type, sa force et son rythme changent.<br>
+            ${BF.phases.map(ph => `${ph.icon} ${ph.name} (${this._typePill(ph.type)}) : point faible tous les ${ph.weakEvery} tours, attaque spéciale tous les ${ph.specialEvery}${ph.regen ? `, <strong>régénère ${Math.round(ph.regen * 100)} % par tour</strong> tant que tu ne réponds pas juste au point faible` : ''}`).join('<br>')}<br>
+            🧠 À chaque nouvelle phase, une analyse de données te donne un changement gratuit et un bonus.</p>`
+      : `<p>🎯 Tous les ${C.WEAK_EVERY} tours, une question de point faible : bonne réponse = ton prochain coup est <strong>critique</strong>.<br>
+            ⚡ Tous les ${C.SPECIAL_EVERY} tours, il prépare une attaque spéciale : tu choisis <strong>Parer</strong> ou <strong>Esquiver</strong> en comparant les chiffres.<br>
+            🔥 Sous ${Math.round(C.RAGE.AT * 100)} % de PV il entre en <strong>rage</strong> (type différent, dégâts +${Math.round(C.RAGE.DMG * 100)} %) : une analyse de données te donne un changement gratuit.</p>`;
     return `
       <div class="panel-header arena-head"><div class="panel-title">⚔️ ${id === 'final' ? 'Boss final' : 'Boss'} ${B.icon}</div></div>
-      <div class="boss-card" style="margin-bottom:10px;">
-        <div class="boss-art">${Art.boss(B.boss.id)}</div>
-        <div class="boss-info"><strong>${B.boss.name}</strong>
-          <small>${this._typePill(foe.type)} · ⚔️ ${foe.power} · ❤️ ${foe.hpMax} PV · Compétence : ${B.skill}</small>
-          ${BF.phases ? `<small>🐙 <strong>3 phases</strong>, un tentacule par biome : à chaque phase, son type, sa force et son rythme changent.<br>
-            ${BF.phases.map(ph => `${ph.icon} ${ph.name} (${this._typePill(ph.type)}) : point faible tous les ${ph.weakEvery} tours, attaque spéciale tous les ${ph.specialEvery}${ph.regen ? `, <strong>régénère ${Math.round(ph.regen * 100)} % par tour</strong> tant que tu ne réponds pas juste au point faible` : ''}`).join('<br>')}<br>
-            🧠 À chaque nouvelle phase, une analyse de données te donne un changement gratuit et un bonus.</small>` : `<small>🎯 Tous les ${C.WEAK_EVERY} tours, une question de point faible : bonne réponse = ton prochain coup est <strong>critique</strong>.<br>
-            ⚡ Tous les ${C.SPECIAL_EVERY} tours, il prépare une attaque spéciale : tu choisis <strong>Parer</strong> ou <strong>Esquiver</strong> en comparant les chiffres.<br>
-            🔥 Sous ${Math.round(C.RAGE.AT * 100)} % de PV il entre en <strong>rage</strong> (type différent, dégâts +${Math.round(C.RAGE.DMG * 100)} %) : une analyse de données te donne un changement gratuit.</small>`}</div>
-      </div>
+      <div class="boss-hero">${scene || `<div class="boss-hero-art">${Art.boss(B.boss.id)}</div>`}
+        <div class="boss-hero-cap"><strong>${B.boss.name}</strong>
+          <span>${this._typePill(foe.type)} · ⚔️ ${foe.power} · ❤️ ${foe.hpMax} PV</span></div></div>
+      <div class="boss-chips">${chips}</div>
+      <details class="boss-more"><summary>📖 Voir les règles</summary>${rules}</details>
       <div class="arena-step"><h3 class="arena-h">Équipe <small>(ordre 1·2·3)</small> <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="auto">⭐ Auto</button></h3>
         <div class="arena-slots">${slots}</div><div class="arena-roster">${cards}</div></div>
-      <div class="arena-stats arena-analysis${pl ? '' : ' plan-todo'}"><h3 class="arena-h">🧮 Plan de bataille</h3>${plan}${tip}
+      <div class="arena-stats arena-analysis${pl ? '' : ' plan-todo'}"><h3 class="arena-h">🧮 Plan de bataille ${this.tipBtn('bossPlan')}</h3>${plan}${tip}
         <div class="ac-syn">${sy.syn ? `✨ Synergie <strong>${sy.syn.name}</strong> : +${Math.round(sy.bonus * 100)} % de dégâts` : '💡 Mélange les types pour une synergie.'}</div></div>
       <div class="arena-go-gap"></div>`;
   },

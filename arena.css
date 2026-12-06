@@ -309,3 +309,17 @@ html:not([data-arena="prep"]) .arena-go { display: none; }
 .bi-sub { font-size: 0.95rem; font-style: italic; color: #e2e8f0; text-shadow: 0 2px 4px #000; }
 .as-banner-sub { position: absolute; z-index: 9; left: 50%; top: 56%; transform: translate(-50%, 0); white-space: nowrap; pointer-events: none; padding: 4px 14px; border-radius: 999px; font-weight: 800; font-size: 1rem; color: #fff7d6;
   background: rgba(5, 14, 26, 0.85); border: 1px solid #fde68a; box-shadow: 0 0 14px rgba(251, 191, 36, 0.55); }
+
+/* Préparation d'un combat de boss : grande bannière, pastilles, règles repliées */
+.boss-hero { position: relative; margin: 0 -4px 8px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid rgba(250, 204, 21, 0.45); background: #050e1b; }
+.boss-hero .dex-scene, .boss-hero img { display: block; width: 100%; margin: 0; max-width: none; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0; }
+.boss-hero-art { height: 190px; padding: 10px; }
+.boss-hero-art .art-wrap, .boss-hero-art .art-img, .boss-hero-art svg { width: 100%; height: 100%; object-fit: contain; }
+.boss-hero-cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 2px; padding: 26px 12px 8px; background: linear-gradient(to top, rgba(5, 14, 27, 0.92), rgba(5, 14, 27, 0)); text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9); }
+.boss-hero-cap strong { font-size: 1.05rem; line-height: 1.2; }
+.boss-hero-cap span { font-size: 0.8rem; }
+.boss-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.boss-chip { padding: 4px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.18); }
+.boss-more { margin-bottom: 10px; font-size: 0.8rem; line-height: 1.4; color: var(--text-muted); }
+.boss-more summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--text); }
+.boss-more p { margin: 0 0 6px; }

@@ -15,6 +15,10 @@ const TIPS = {
     title: '🧮 Plan de bataille',
     text: 'Avant le combat, résous un calcul sur la puissance des ennemis : si tu as juste, tes créatures font plus de dégâts pendant tout le combat (+5 % Facile, +10 % Moyen, +20 % Difficile). Moyenne = on additionne tout puis on divise par le nombre de valeurs. Médiane = la valeur du milieu quand on range par ordre. Étendue = plus grand − plus petit. Si un ennemi est très fort ou très faible, il tire la moyenne : la médiane est alors plus fiable. Le graphique apparaît après ta réponse pour vérifier. Conseil de type : Flore bat Marin, Marin bat Faune, Faune bat Flore (+25 % de dégâts).'
   },
+  bossPlan: {
+    title: '🧮 Plan de bataille du boss',
+    text: 'Avant d’affronter le boss, touche le bouton violet 🧮 Plan : un calcul sur la puissance de ton équipe (moyenne). Bonne réponse = un bonus de dégâts pendant tout le combat. Une seule tentative par combat : prends ton temps !'
+  },
   market: {
     title: '🛖 Le Marché de Tiki',
     text: 'Dépense tes Éclats : réservoir plus grand, œuf ciblé, potions pour l’Arène. Chaque jour, un article est en soldes : calcule la remise à la caisse pour payer le bon prix !'
