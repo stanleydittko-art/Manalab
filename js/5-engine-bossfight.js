@@ -30,7 +30,7 @@ Object.assign(GameEngine, {
       biome: id, diff: 'hard', cost: 0, team, foes: [this.bossFighter(id)], bonus: sy.bonus + pl + cb, plan: pl, link: cb, syn: sy.syn,
       front: 0, foeFront: 0, fought: [team[0].uid], boostActive: false, boosts: A.BOOST_PER_FIGHT, crit: A.CRIT[id] || 0,
       tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, result: null,
-      boss: { id, weakCharge: 0, weakUsed: 0, nextCrit: false, pending: null, specials: 0 }
+      boss: { id, weakCharge: 0, weakUsed: 0, nextCrit: false, pending: null, specials: 0, rage: null, analysed: false, freeSwap: false }
     };
   },
 
@@ -55,6 +55,56 @@ Object.assign(GameEngine, {
     if (!this.bossWeakReady(fight)) return false;
     fight.boss.weakCharge--; fight.boss.weakUsed++;
     if (ok) fight.boss.nextCrit = true;
+    return !!ok;
+  },
+
+  // --- Phase 2 : la rage ---
+  // Appelé par arenaTurn après l'action du joueur : sous RAGE.AT des PV, le boss change de type et frappe plus fort.
+  // Le nouveau type est celui que `weak` (le type du tableau d'analyse) bat : BEATS[weak] = nouveau type.
+  _bossCheckRage(fight, ev) {
+    const b = fight.boss, foe = fight.foes[0], R = CONFIG.BOSSFIGHT.RAGE;
+    if (b.rage || foe.hp <= 0 || foe.hp > foe.hpMax * R.AT) return;
+    const types = Object.keys(ARENA_DATA.BEATS).filter(t => ARENA_DATA.BEATS[t] !== foe.type); // le nouveau type doit différer de l'ancien
+    const weak = types[Math.floor(this._arenaRng() * types.length)];
+    b.rage = { weak, from: foe.type, to: ARENA_DATA.BEATS[weak] };
+    foe.type = b.rage.to; foe.power = Math.round(foe.power * (1 + R.DMG));
+    ev.push({ t: 'rage', side: 'foe', name: foe.name, from: b.rage.from, to: b.rage.to });
+  },
+
+  // Question d'analyse (compétence du biome) : un tableau de 3 types ; la bonne réponse est le type le plus efficace (b.rage.weak)
+  bossAnalysisReady(fight) { return !!(fight.boss && fight.boss.rage && !fight.boss.analysed && !fight.over && !fight.boss.pending); },
+
+  bossAnalysisQuestion(fight) {
+    const kind = { lagoon: 'avg', forest: 'proba', plain: 'median' }[fight.boss.id] || 'avg', weak = fight.boss.rage.weak;
+    const types = Object.keys(ARENA_DATA.BEATS), others = types.filter(t => t !== weak), R = n => 1 + Math.floor(Math.random() * n), fr = x => String(Math.round(x * 10) / 10).replace('.', ',');
+    const med = v => v.slice().sort((a, b) => a - b)[1], mean = v => v.reduce((a, b) => a + b, 0) / v.length;
+    const data = {}, stat = {}; let prompt, explain;
+    if (kind === 'proba') {
+      const opts = [[9, 10], [4, 5], [7, 8], [3, 5], [5, 8], [6, 10], [1, 2], [3, 4]];
+      let sel;
+      do { sel = types.map(() => opts[Math.floor(Math.random() * opts.length)]); const v = types.map((t, i) => sel[i][0] / sel[i][1]); } while (!(() => { const idx = types.indexOf(weak), v = sel.map(x => x[0] / x[1]); return v.every((x, i) => i === idx || v[idx] - x >= 0.07); })());
+      types.forEach((t, i) => { data[t] = sel[i]; stat[t] = sel[i][0] / sel[i][1]; });
+      prompt = `📊 Contre le boss en colère, tes coups de chaque type ont touché :<br>${types.map(t => `${ARENA_DATA.TYPE_ICON[t]} ${t} : ${data[t][0]} fois sur ${data[t][1]}`).join('<br>')}<br>Quel type a la <strong>meilleure probabilité</strong> de toucher ?`;
+      explain = types.map(t => `${t} : ${data[t][0]}/${data[t][1]} ≈ ${fr(stat[t] * 100)} %`).join(' ; ') + `. Le plus grand pourcentage : ${weak}.`;
+    } else {
+      const m = 22 + R(10);
+      data[weak] = kind === 'median' ? [m - 3, m, m + 3] : [m - 3, m, m + 3];
+      others.forEach(t => { data[t] = kind === 'median' ? [m - 12 - R(4), m - 6 - R(3), m + 28 + R(8)] : [m - 8 - R(4), m - 6 - R(3), m - 2 - R(2)].sort(() => Math.random() - 0.5); });
+      types.forEach(t => { stat[t] = kind === 'median' ? med(data[t]) : mean(data[t]); });
+      const word = kind === 'median' ? 'médiane' : 'moyenne';
+      prompt = `📊 Dégâts de tes 3 derniers coups sur le boss, par type :<br>${types.map(t => `${ARENA_DATA.TYPE_ICON[t]} ${t} : ${data[t].join(', ')}`).join('<br>')}<br>Quel type a la plus grande <strong>${word}</strong> ?`;
+      explain = types.map(t => `${t} : ${word} = ${fr(stat[t])}`).join(' ; ') + `. Le plus grand : ${weak}.`;
+    }
+    const choices = [...types, 'Ils sont tous égaux'];
+    for (let i = choices.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [choices[i], choices[j]] = [choices[j], choices[i]]; }
+    return { key: `boss_data_${kind}_${types.map(t => data[t].join('.')).join('-')}`, cat: kind === 'proba' ? 'proba' : 'stats', difficulty: 'medium', prompt, choices, answerIndex: choices.indexOf(weak), explain };
+  },
+
+  // ok : analyse juste = changement de créature gratuit + bonus de dégâts pour la suite du combat
+  bossAnalysisResult(fight, ok) {
+    if (!this.bossAnalysisReady(fight)) return false;
+    fight.boss.analysed = true;
+    if (ok) { fight.boss.freeSwap = true; fight.bonus += CONFIG.BOSSFIGHT.RAGE.ANALYSIS_BONUS; }
     return !!ok;
   },
 

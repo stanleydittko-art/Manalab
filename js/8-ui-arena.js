@@ -95,6 +95,7 @@ Object.assign(UI, {
   _arenaLine(e) {
     const me = e.side === 'me', ic = me ? '🟦' : '🟥';
     if (e.t === 'heal') return `🧪 ${e.name} récupère ${e.amount} PV.`;
+    if (e.t === 'rage') return `🔥 ${e.name} entre en RAGE : il devient ${e.to} !`;
     if (e.t === 'swap') return `🔄 ${e.name} entre au combat.`;
     if (e.t === 'enter') return `➡️ ${e.name} entre au combat.`;
     if (e.t === 'ko') return `💫 ${e.name} est K.O. !`;
@@ -159,7 +160,7 @@ Object.assign(UI, {
         <button class="btn btn-sm btn-ghost" data-action="arena" data-do="potion" aria-label="Potion de soin" ${state.market.potions > 0 && me.hp < me.hpMax ? '' : 'disabled'}>🧪 ×${state.market.potions}</button>
         <button class="btn btn-sm btn-ghost" data-action="arena" data-do="quit" aria-label="Abandonner le combat">🏳️</button>
       </div>
-      ${bench ? `<div class="arena-benchrow"><small>🔄 Changer (prend ton tour)</small>${bench}</div>` : ''}
+      ${bench ? `<div class="arena-benchrow"><small>🔄 Changer ${f.boss && f.boss.freeSwap ? '(<strong>gratuit</strong> : analyse réussie !)' : '(prend ton tour)'}</small>${bench}</div>` : ''}
       ${why}
       <div class="arena-log">${ar.events.slice(-2).map(e => `<div>${this._arenaLine(e)}</div>`).join('') || '<div>Choisis ton attaque !</div>'}</div>`;
   },
@@ -201,7 +202,7 @@ Object.assign(UI, {
       case 'reroll': ar.foes = null; break;
       case 'auto': ar.teamSet = true; ar.team = GameEngine.arenaAutoTeam(GameEngine.arenaRoster(), ar.boss ? [GameEngine.bossFighter(ar.boss)] : ar.foes); break;
       case 'lead': { const i = ar.team.indexOf(d.id); if (i > 0) ar.team.unshift(ar.team.splice(i, 1)[0]); break; }
-      case 'bstart': case 'bweak': case 'bspecial': case 'bplan': return this.bossAction(d);
+      case 'bstart': case 'bweak': case 'bspecial': case 'bplan': case 'banalyse': return this.bossAction(d);
       case 'chart': ar.chart = !ar.chart; break;
       case 'plan': {
         const roster = GameEngine.arenaRoster(), team = ar.team.map(u => roster.find(r => r.uid === u)).filter(Boolean), bonus = GameEngine.arenaPlanBonus(ar.diff);

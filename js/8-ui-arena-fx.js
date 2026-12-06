@@ -41,6 +41,11 @@ Object.assign(UI, {
   async _asPlayEvent(e, dead) {
     const side = e.side, other = side === 'me' ? 'foe' : 'me';
     if (e.t === 'attack') return this._asAttack(e, side, other);
+    if (e.t === 'rage') {
+      this._asSnd('fx_ko'); this._asPop('foe', '🔥 RAGE !', 'crit');
+      const sc = this._asEl(''); if (sc) this._asAnim(sc, [{ transform: 'translate(0,0)' }, { transform: 'translate(-6px,4px)' }, { transform: 'translate(6px,-4px)' }, { transform: 'translate(0,0)' }], 420, { always: true });
+      return this._asSleep(900);
+    }
     if (e.t === 'heal') {
       this._asSnd('fx_heal'); this._asPop(side, `+${e.amount} PV`, 'heal');
       this._asSetHp(side, e.hpAfter, e.hpMax);

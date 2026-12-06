@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 57, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 58, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -115,11 +115,14 @@ const CONFIG = {
   BOSSFIGHT: {
     WEAK_EVERY: 3, SPECIAL_EVERY: 3, PLAN_BONUS: 0.1, // bonus de dégâts si le calcul du Plan de bataille est juste
     AI: { sure: 20, std: 50, risky: 30 },
+    // Phase 2 : sous AT de ses PV le boss entre en rage (dégâts +DMG, change de type, plus agressif). Une question de
+    // lecture de données (analyse) donne, si elle est juste : un changement de créature gratuit et +ANALYSIS_BONUS de dégâts.
+    RAGE: { AT: 0.5, DMG: 0.25, AI: { sure: 10, std: 40, risky: 50 }, ANALYSIS_BONUS: 0.15 },
     SPECIAL: { MULTS: [3, 4, 5], DODGE: [0.3, 0.4, 0.6, 0.7], PARRY: 0.5 }, // dégâts = puissance × mult ; parer = moitié sûre ; esquiver = 0 avec la chance donnée
     BOSSES: {
-      lagoon: { type: 'Marin', power: 28, hpMult: 3, special: 'Raz-de-marée' },
-      forest: { type: 'Flore', power: 36, hpMult: 3, special: 'Pluie de lianes' },
-      plain:  { type: 'Faune', power: 42, hpMult: 3, special: 'Piqué du migrateur' }
+      lagoon: { type: 'Marin', power: 30, hpMult: 3, special: 'Raz-de-marée' },
+      forest: { type: 'Flore', power: 36, hpMult: 2.8, special: 'Pluie de lianes' },
+      plain:  { type: 'Faune', power: 38, hpMult: 2.4, special: 'Piqué du migrateur' }
     }
   },
 

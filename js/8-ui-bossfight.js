@@ -39,7 +39,8 @@ Object.assign(UI, {
         <div class="boss-info"><strong>${B.boss.name}</strong>
           <small>${this._typePill(foe.type)} · ⚔️ ${foe.power} · ❤️ ${foe.hpMax} PV · Compétence : ${B.skill}</small>
           <small>🎯 Tous les ${C.WEAK_EVERY} tours, une question de point faible : bonne réponse = ton prochain coup est <strong>critique</strong>.<br>
-            ⚡ Tous les ${C.SPECIAL_EVERY} tours, il prépare une attaque spéciale : tu choisis <strong>Parer</strong> ou <strong>Esquiver</strong> en comparant les chiffres.</small></div>
+            ⚡ Tous les ${C.SPECIAL_EVERY} tours, il prépare une attaque spéciale : tu choisis <strong>Parer</strong> ou <strong>Esquiver</strong> en comparant les chiffres.<br>
+            🔥 Sous ${Math.round(C.RAGE.AT * 100)} % de PV il entre en <strong>rage</strong> (type différent, dégâts +${Math.round(C.RAGE.DMG * 100)} %) : une analyse de données te donne un changement gratuit.</small></div>
       </div>
       <div class="arena-step"><h3 class="arena-h">Équipe <small>(ordre 1·2·3)</small> <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="auto">⭐ Auto</button></h3>
         <div class="arena-slots">${slots}</div><div class="arena-roster">${cards}</div></div>
@@ -62,7 +63,10 @@ Object.assign(UI, {
     const weak = GameEngine.bossWeakReady(f)
       ? `<button class="btn btn-purple" style="flex:1;" data-action="arena" data-do="bweak">🎯 Point faible : question → coup critique</button>`
       : `<span class="biome-pill" style="flex:1;text-align:center;">🎯 Point faible dans ${C.WEAK_EVERY - (f.turns % C.WEAK_EVERY)} tour${C.WEAK_EVERY - (f.turns % C.WEAK_EVERY) > 1 ? 's' : ''}</span>`;
-    return `<div class="arena-actions compact" style="margin:6px 0;">${weak}</div>
+    const R = CONFIG.BOSSFIGHT.RAGE, rage = b.rage ? `<div class="arena-adv bad">🔥 RAGE ! ${f.foes[0].name} passe de ${ARENA_DATA.TYPE_ICON[b.rage.from]} ${b.rage.from} à ${ARENA_DATA.TYPE_ICON[b.rage.to]} ${b.rage.to}, dégâts +${Math.round(R.DMG * 100)} %.</div>` : '';
+    const analyse = GameEngine.bossAnalysisReady(f)
+      ? `<button class="btn btn-primary" style="flex:1 1 100%;white-space:normal;line-height:1.25;" data-action="arena" data-do="banalyse">🧠 Analyse du boss<br><small>changement gratuit + ${Math.round(R.ANALYSIS_BONUS * 100)} % de dégâts</small></button>` : '';
+    return `${rage}<div class="arena-actions compact" style="margin:6px 0;flex-wrap:wrap;">${analyse}${weak}</div>
       <div class="arena-adv ${b.nextCrit ? 'good' : ''}">${b.nextCrit ? '🎯 Point faible trouvé : ton prochain coup sera critique !' : `⚡ Attaque spéciale du boss dans ${toSpecial} tour${toSpecial > 1 ? 's' : ''}`}</div>`;
   },
 
@@ -109,6 +113,15 @@ Object.assign(UI, {
           { question: GameEngine.bossWeakQuestion(f), title: '🎯 Point faible' });
         return;
       }
+      case 'banalyse': {
+        const f = ar.fight;
+        if (!GameEngine.bossAnalysisReady(f)) return;
+        EffortBridge.requestAction('BOSS_ANALYSE', 'medium',
+          () => { GameEngine.bossAnalysisResult(f, true); this.showToast(`🧠 Analyse réussie : changement gratuit et +${Math.round(CONFIG.BOSSFIGHT.RAGE.ANALYSIS_BONUS * 100)} % de dégâts !`, 'gold'); this.renderArena(); },
+          () => { GameEngine.bossAnalysisResult(f, false); this.showToast('Analyse ratée… pas de bonus, mais le type du boss est connu.', 'cyan'); this.renderArena(); },
+          { question: GameEngine.bossAnalysisQuestion(f), title: '🧠 Analyse du boss en rage' });
+        return;
+      }
       case 'bspecial': {
         const ev = GameEngine.bossSpecialChoice(ar.fight, d.id);
         ar.events.push(...ev);
@@ -133,7 +146,7 @@ Object.assign(UI, {
       </div>
       <div class="arena-stats">
         <div>⚡ ${r.tired} créature${r.tired > 1 ? 's' : ''} fatiguée${r.tired > 1 ? 's' : ''} (−${CONFIG.ENERGY.FIGHT_COST} % d’énergie).</div>
-        <div>• ${f.turns} tour${f.turns > 1 ? 's' : ''} · ${f.boss.weakUsed} point${f.boss.weakUsed > 1 ? 's' : ''} faible${f.boss.weakUsed > 1 ? 's' : ''} tenté${f.boss.weakUsed > 1 ? 's' : ''} · ${f.boss.specials} attaque${f.boss.specials > 1 ? 's' : ''} spéciale${f.boss.specials > 1 ? 's' : ''} subie${f.boss.specials > 1 ? 's' : ''}.</div>
+        <div>• ${f.boss.rage ? '🔥 Rage atteinte · ' : 'Rage non atteinte · '}${f.turns} tour${f.turns > 1 ? 's' : ''} · ${f.boss.weakUsed} point${f.boss.weakUsed > 1 ? 's' : ''} faible${f.boss.weakUsed > 1 ? 's' : ''} tenté${f.boss.weakUsed > 1 ? 's' : ''} · ${f.boss.specials} attaque${f.boss.specials > 1 ? 's' : ''} spéciale${f.boss.specials > 1 ? 's' : ''} subie${f.boss.specials > 1 ? 's' : ''}.</div>
       </div>
       <div class="arena-actions">
         ${win ? '' : '<button class="btn btn-primary" data-action="arena" data-do="again">↻ Réessayer</button>'}

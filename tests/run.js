@@ -40,7 +40,7 @@ const ctx = {
 ctx.window = ctx; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 const src = scripts.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__t = { CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART };', ctx);
+vm.runInContext(src + '\n;this.__t = { ARENA_DATA, CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART };', ctx);
 const T = ctx.__t;
 check('Les 13+ scripts se chargent sans erreur', true);
 
@@ -810,6 +810,20 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   { const st = mk(); st.teacherMode = true; st.bosses.lagoon = false; const f = play('epic', 'lagoon', 99); const won = f.won;
     check('Boss : victoire = germe + récompenses 1re fois ; défaite = rien perdu', won ? (st.bosses.lagoon === true && f.result.first && f.result.shards === T.CONFIG.BOSS_REWARD.lagoon.shards) : (!st.bosses.lagoon && f.result.shards === 0)); }
   { const q = G.bossPlanQuestion([{ power: 15 }, { power: 19 }, { power: 22 }]); check('Boss : plan de bataille = moyenne de l’équipe (4 choix distincts, bonne réponse)', q.choices.length === 4 && new Set(q.choices).size === 4 && q.choices[q.answerIndex] === '18,7'); }
+  // Phase 2 : la rage
+  { const st = mk(); st.teacherMode = true; const f = G.bossFightStart(teamOf('epic'), 'lagoon', 0), foe = f.foes[0], p0 = foe.power, t0 = foe.type;
+    foe.hp = Math.floor(foe.hpMax * 0.52); const rng = G._arenaRng; G._arenaRng = () => 0; // le coup touche : il passe sous 50 %
+    const ev = G.arenaTurn(f, { type: 'attack', id: 'sure' }); G._arenaRng = rng;
+    check('Boss : rage sous 50 % de PV (type différent, dégâts +25 %, événement rage)', ev.some(e => e.t === 'rage') && !!f.boss.rage && foe.type !== t0 && foe.type === T.ARENA_DATA.BEATS[f.boss.rage.weak] && foe.power === Math.round(p0 * (1 + T.CONFIG.BOSSFIGHT.RAGE.DMG)));
+    check('Boss : la rage ne se déclenche qu\'une fois', (() => { const r0 = f.boss.rage; const e2 = []; G._bossCheckRage(f, e2); return e2.length === 0 && f.boss.rage === r0; })());
+    check('Boss : analyse = 4 choix, bonne réponse = type du tableau (moyenne / proba / médiane)', ['lagoon', 'forest', 'plain'].every(id => { const g = G.bossFightStart(teamOf('epic'), id, 0); g.foes[0].hp = 1; g.boss.rage = { weak: 'Marin', from: 'Faune', to: 'Faune' };
+      return Array.from({ length: 40 }, () => G.bossAnalysisQuestion(g)).every(q => q.choices.length === 4 && new Set(q.choices).size === 4 && q.choices[q.answerIndex] === 'Marin'); }));
+    check('Boss : analyse juste = changement gratuit (le boss ne joue pas) + bonus ; une seule tentative', (() => {
+      const b0 = f.bonus, hp0 = f.team[f.front].hp, i = f.team.findIndex((t, k) => k !== f.front && t.hp > 0), turns = f.turns;
+      const a = G.bossAnalysisReady(f), ok = G.bossAnalysisResult(f, true), again = G.bossAnalysisReady(f);
+      const evs = G.arenaTurn(f, { type: 'swap', index: i });
+      return a && ok && !again && f.bonus > b0 && evs.length === 1 && evs[0].t === 'swap' && f.turns === turns && f.boss.freeSwap === false && f.team[f.front].hp === f.team[f.front].hp; })());
+    check('Boss : sans analyse juste, un changement coûte le tour comme à l\'Arène', (() => { const g = G.bossFightStart(teamOf('epic'), 'plain', 0); const evs = G.arenaTurn(g, { type: 'swap', index: 1 }); return evs.some(e => e.t === 'attack' && e.side === 'foe') && g.turns === 1; })()); }
   G._arenaRng = Math.random;
 }
 

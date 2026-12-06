@@ -196,6 +196,7 @@ Object.assign(GameEngine, {
       if (!t || t.hp <= 0 || action.index === fight.front) { fight.turns--; return ev; }
       fight.front = action.index; this._arenaMark(fight);
       ev.push({ t: 'swap', side: 'me', name: t.name, idx: action.index, hp: t.hp, hpMax: t.hpMax });
+      if (fight.boss && fight.boss.freeSwap) { fight.boss.freeSwap = false; fight.turns--; return ev; } // changement gratuit (analyse réussie) : le boss ne joue pas
     } else if (action.type === 'potion') {
       const t = fight.team[fight.front], M = CONFIG.MARKET;
       if (state.market.potions <= 0 || t.hp >= t.hpMax) { fight.turns--; return ev; }
@@ -205,6 +206,7 @@ Object.assign(GameEngine, {
     } else {
       this._arenaStrike(fight, 'me', action.id, ev);
     }
+    if (!fight.over && fight.boss) this._bossCheckRage(fight, ev);
     if (!fight.over && fight.boss && this._bossAfterPlayer(fight)) return ev; // le boss prépare sa spéciale : pas de frappe normale
     if (!fight.over && fight.foes[fight.foeFront].hp > 0) this._arenaStrike(fight, 'foe', this._arenaFoeChoice(fight), ev);
     if (fight.over) this._arenaFinish(fight);
@@ -216,7 +218,7 @@ Object.assign(GameEngine, {
 
   _arenaFoeChoice(fight) {
     const att = fight.foes[fight.foeFront], def = fight.team[fight.front];
-    if (fight.boss) return this._arenaPick(CONFIG.BOSSFIGHT.AI);
+    if (fight.boss) return this._arenaPick(fight.boss.rage ? CONFIG.BOSSFIGHT.RAGE.AI : CONFIG.BOSSFIGHT.AI);
     // Difficile : si l'attaque sûre achève ta créature, l'ennemi la choisit
     if (fight.diff === 'hard' && this.arenaAttackInfo(att, def, 'sure', { crit: 0 }).dmg >= def.hp) return 'sure';
     return this._arenaPick(CONFIG.ARENA.ENEMY_AI[fight.diff]);
