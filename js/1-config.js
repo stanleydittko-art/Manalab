@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 66, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 67, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -77,6 +77,8 @@ const CONFIG = {
   },
   BIOME_FOCUS_CHANCE: 0.6,
   // Récompenses : 1re victoire de chaque boss (germe) puis combat rejoué
+  // Rituel du Gardien (à la Pierre, après sa défaite) : 3 spécimens ÉPIQUES, un par type, + des Éclats, donnent la pieuvre jouable
+  RITUAL: { RARITY: 'epic', COST: 500, RESULT: 'fee_ora' },
   BOSS_REWARD: {
     lagoon: { shards: 2000, prismatic: 3 }, forest: { shards: 8000, prismatic: 3 },
     plain: { shards: 25000, prismatic: 4 }, final: { shards: 50000, prismatic: 5 },
@@ -114,6 +116,7 @@ const CONFIG = {
   // disponible tous les N tours (bonne réponse = prochain coup critique) ; SPECIAL_EVERY : le boss prépare une attaque spéciale.
   BOSSFIGHT: {
     WEAK_EVERY: 3, SPECIAL_EVERY: 3, PLAN_BONUS: 0.1, // bonus de dégâts si le calcul du Plan de bataille est juste
+    PHASE_AT: [2 / 3, 1 / 3],      // Gardien Alpha : les PV (en fraction) où il passe au tentacule suivant
     AI: { sure: 20, std: 50, risky: 30 },
     // Phase 2 : sous AT de ses PV le boss entre en rage (dégâts +DMG, change de type, plus agressif). Une question de
     // lecture de données (analyse) donne, si elle est juste : un changement de créature gratuit et +ANALYSIS_BONUS de dégâts.
@@ -122,7 +125,13 @@ const CONFIG = {
     BOSSES: {
       lagoon: { type: 'Marin', power: 30, hpMult: 3, special: 'Raz-de-marée' },
       forest: { type: 'Flore', power: 36, hpMult: 3.6, special: 'Pluie de lianes' },
-      plain:  { type: 'Faune', power: 40, hpMult: 3.2, special: 'Piqué du migrateur' }
+      plain:  { type: 'Faune', power: 40, hpMult: 3.2, special: 'Piqué du migrateur' },
+      // Gardien Alpha (pieuvre) : 3 phases = 3 tentacules (un par biome). Le type, la puissance, la cadence des questions et des attaques changent à chaque phase.
+      final:  { type: 'Marin', power: 40, hpMult: 3.4, crit: 0.25, special: 'Étreinte des marées', phases: [
+        { biome: 'lagoon', icon: '🌊', name: 'Tentacule des marées', type: 'Marin', pm: 1, weakEvery: 3, specialEvery: 3, special: 'Étreinte des marées', regen: 0 },
+        { biome: 'forest', icon: '🌿', name: 'Tentacule des lianes', type: 'Flore', pm: 1.12, weakEvery: 2, specialEvery: 3, special: 'Lianes étrangleuses', regen: 0.04 },
+        { biome: 'plain', icon: '✨', name: 'Tentacule des étoiles', type: 'Faune', pm: 1.25, weakEvery: 3, specialEvery: 2, special: 'Rafale d’étoiles', regen: 0 }
+      ] }
     }
   },
 

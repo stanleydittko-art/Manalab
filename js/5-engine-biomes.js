@@ -120,6 +120,37 @@ Object.assign(GameEngine, {
     return { firstTime, reward: r };
   },
 
+  // --- Rituel du Gardien (à la Pierre) : 3 spécimens ÉPIQUES, un par type, + des Éclats = la pieuvre jouable ---
+  ritualOpen() { return state.guardianDefeated || state.teacherMode; },
+
+  // Spécimens en réserve éligibles, groupés par type
+  ritualOptions() {
+    const R = CONFIG.RITUAL, out = { Marin: [], Flore: [], Faune: [] };
+    this.getReserveSpecimens().forEach(s => { const d = SPECIES[s.speciesId]; if (d && d.rarity === R.RARITY && !d.companionOnly && out[d.type]) out[d.type].push(s); });
+    return out;
+  },
+
+  // uids : un spécimen par type. Renvoie { ok, msg | specimen }
+  performRitual(uids) {
+    const R = CONFIG.RITUAL;
+    if (!this.ritualOpen()) return { ok: false, msg: 'Bats d’abord le Gardien Alpha.' };
+    if (state.ritualDone) return { ok: false, msg: 'Le rituel a déjà été accompli.' };
+    const opts = this.ritualOptions(), picked = (uids || []).map(u => state.specimens[u]);
+    if (picked.length !== 3 || picked.some(s => !s) || new Set(uids).size !== 3) return { ok: false, msg: 'Choisis trois spécimens différents.' };
+    const types = picked.map(s => SPECIES[s.speciesId].type).sort().join();
+    if (types !== 'Faune,Flore,Marin' || picked.some(s => !(opts[SPECIES[s.speciesId].type] || []).includes(s))) return { ok: false, msg: 'Il faut un spécimen épique de chaque type (Marin, Flore, Faune) en réserve.' };
+    if (state.shards < R.COST) return { ok: false, msg: 'Pas assez d’Éclats.' };
+    state.shards -= R.COST;
+    const chromatic = picked.some(s => s.chromatic);
+    picked.forEach(s => delete state.specimens[s.uid]);
+    const sp = this.createSpecimen(R.RESULT, chromatic);
+    state.ritualDone = true;
+    AudioFX.play('hatch_legendary');
+    this.emit('fx', { kind: 'burst', rarity: 'legendary', chromatic });
+    this.emit('stateChanged', { areas: ['hud', 'enclosures', 'fusion', 'arena', 'journal', 'map'] });
+    return { ok: true, specimen: sp, speciesDef: SPECIES[R.RESULT], chromatic };
+  },
+
   // --- Fins du jeu : A (planter les trois germes) + B (choix) ; C cachée ---
   plantGerms() {
     if (state.ending.planted || !(state.meteor.done || state.teacherMode)) return false;

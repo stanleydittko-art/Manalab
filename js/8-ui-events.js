@@ -91,7 +91,7 @@ Object.assign(UI, {
 
         case 'boss-fight':
           AudioFX.play('click');
-          if (el.dataset.boss === 'final') this.openBossModal('final'); else this.bossFightEnter(el.dataset.boss);
+          this.bossFightEnter(el.dataset.boss);
           break;
 
         case 'market':

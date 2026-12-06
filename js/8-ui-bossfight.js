@@ -7,7 +7,13 @@ Object.assign(UI, {
   // Illustration d'un combattant : le boss a son propre dessin, les créatures leur espèce
   _unitArt(u) { return u.boss ? Art.boss(u.bossId) : Art.species(u.speciesId, u.chromatic); },
 
-  // Entrée depuis l'onglet Expédition
+  // Fiche d'affichage d'un boss : biome ou Gardien Alpha (id 'final')
+  _bossBiome(id) {
+    if (id !== 'final') return BIOMES[id];
+    return { icon: '🐙', short: ENDINGS.finalBoss.short, skill: 'toutes les compétences', germ: null, boss: { id: 'guardian', name: 'Gardien Alpha, la pieuvre ancienne', short: ENDINGS.finalBoss.short } };
+  },
+
+  // Entrée depuis l'onglet Expédition ou la Pierre
   bossFightEnter(id) {
     if (!GameEngine.bossFightOpen(id)) { this.showToast('Ce boss n’est pas encore accessible.', 'cyan'); return; }
     const ar = this._ar;
@@ -17,7 +23,7 @@ Object.assign(UI, {
 
   // --- Préparation ---
   _bossPrep() {
-    const ar = this._ar, id = ar.boss, B = BIOMES[id], C = CONFIG.BOSSFIGHT, foe = GameEngine.bossFighter(id);
+    const ar = this._ar, id = ar.boss, B = this._bossBiome(id), C = CONFIG.BOSSFIGHT, foe = GameEngine.bossFighter(id), BF = C.BOSSES[id];
     const roster = GameEngine.arenaRoster();
     ar.team = ar.team.filter(u => roster.some(r => r.uid === u));
     if (ar.team.length === 0 && !ar.teamSet) ar.team = GameEngine.arenaAutoTeam(roster, [foe]);
@@ -33,14 +39,16 @@ Object.assign(UI, {
       : adv.state === 'none' ? `<div class="ac-tip">💡 Aucun avantage de type contre le boss ${ARENA_DATA.TYPE_ICON[foe.type]} : compte sur la puissance.</div>`
       : `<div class="ac-tip">💡 ${team[adv.idx].name} a l’avantage de type sur le boss (+${adv.pct} %). <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="lead" data-id="${team[adv.idx].uid}">⬆️ En 1er</button></div>`;
     return `
-      <div class="panel-header arena-head"><div class="panel-title">⚔️ Boss ${B.icon}</div></div>
+      <div class="panel-header arena-head"><div class="panel-title">⚔️ ${id === 'final' ? 'Boss final' : 'Boss'} ${B.icon}</div></div>
       <div class="boss-card" style="margin-bottom:10px;">
         <div class="boss-art">${Art.boss(B.boss.id)}</div>
         <div class="boss-info"><strong>${B.boss.name}</strong>
           <small>${this._typePill(foe.type)} · ⚔️ ${foe.power} · ❤️ ${foe.hpMax} PV · Compétence : ${B.skill}</small>
-          <small>🎯 Tous les ${C.WEAK_EVERY} tours, une question de point faible : bonne réponse = ton prochain coup est <strong>critique</strong>.<br>
+          ${BF.phases ? `<small>🐙 <strong>3 phases</strong>, un tentacule par biome : à chaque phase, son type, sa force et son rythme changent.<br>
+            ${BF.phases.map(ph => `${ph.icon} ${ph.name} (${this._typePill(ph.type)}) : point faible tous les ${ph.weakEvery} tours, attaque spéciale tous les ${ph.specialEvery}${ph.regen ? `, <strong>régénère ${Math.round(ph.regen * 100)} % par tour</strong> tant que tu ne réponds pas juste au point faible` : ''}`).join('<br>')}<br>
+            🧠 À chaque nouvelle phase, une analyse de données te donne un changement gratuit et un bonus.</small>` : `<small>🎯 Tous les ${C.WEAK_EVERY} tours, une question de point faible : bonne réponse = ton prochain coup est <strong>critique</strong>.<br>
             ⚡ Tous les ${C.SPECIAL_EVERY} tours, il prépare une attaque spéciale : tu choisis <strong>Parer</strong> ou <strong>Esquiver</strong> en comparant les chiffres.<br>
-            🔥 Sous ${Math.round(C.RAGE.AT * 100)} % de PV il entre en <strong>rage</strong> (type différent, dégâts +${Math.round(C.RAGE.DMG * 100)} %) : une analyse de données te donne un changement gratuit.</small></div>
+            🔥 Sous ${Math.round(C.RAGE.AT * 100)} % de PV il entre en <strong>rage</strong> (type différent, dégâts +${Math.round(C.RAGE.DMG * 100)} %) : une analyse de données te donne un changement gratuit.</small>`}</div>
       </div>
       <div class="arena-step"><h3 class="arena-h">Équipe <small>(ordre 1·2·3)</small> <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="auto">⭐ Auto</button></h3>
         <div class="arena-slots">${slots}</div><div class="arena-roster">${cards}</div></div>
@@ -60,14 +68,16 @@ Object.assign(UI, {
   _bossPanel(f) {
     const b = f.boss, C = CONFIG.BOSSFIGHT;
     if (b.pending) return this._bossSpecialHtml(f);
-    const toSpecial = C.SPECIAL_EVERY - (f.turns % C.SPECIAL_EVERY);
+    const ph = GameEngine.bossPhase(f), wk = ph ? ph.weakEvery : C.WEAK_EVERY, sp = ph ? ph.specialEvery : C.SPECIAL_EVERY;
+    const toSpecial = sp - (f.turns % sp);
+    const phaseBar = !ph ? '' : `<div class="arena-adv ${b.phase === 0 ? '' : 'bad'}">${ph.icon} <strong>${ph.name}</strong> · phase ${b.phase + 1}/3${ph.regen && !b.cut ? ` · 🌿 il se soigne de ${Math.round(ph.regen * 100)} % par tour : réponds juste au point faible pour le trancher` : ph.regen ? ' · ✂️ lianes tranchées' : ''}</div>`;
     const weak = GameEngine.bossWeakReady(f)
       ? `<button class="btn btn-purple" style="flex:1;" data-action="arena" data-do="bweak">🎯 Point faible : question → coup critique</button>`
-      : `<span class="biome-pill" style="flex:1;text-align:center;">🎯 Point faible dans ${C.WEAK_EVERY - (f.turns % C.WEAK_EVERY)} tour${C.WEAK_EVERY - (f.turns % C.WEAK_EVERY) > 1 ? 's' : ''}</span>`;
-    const R = CONFIG.BOSSFIGHT.RAGE, rage = b.rage ? `<div class="arena-adv bad">🔥 RAGE ! ${f.foes[0].name} passe de ${ARENA_DATA.TYPE_ICON[b.rage.from]} ${b.rage.from} à ${ARENA_DATA.TYPE_ICON[b.rage.to]} ${b.rage.to}, dégâts +${Math.round(R.DMG * 100)} %.</div>` : '';
+      : `<span class="biome-pill" style="flex:1;text-align:center;">🎯 Point faible dans ${wk - (f.turns % wk)} tour${wk - (f.turns % wk) > 1 ? 's' : ''}</span>`;
+    const R = CONFIG.BOSSFIGHT.RAGE, rage = b.rage && !ph ? `<div class="arena-adv bad">🔥 RAGE ! ${f.foes[0].name} passe de ${ARENA_DATA.TYPE_ICON[b.rage.from]} ${b.rage.from} à ${ARENA_DATA.TYPE_ICON[b.rage.to]} ${b.rage.to}, dégâts +${Math.round(R.DMG * 100)} %.</div>` : '';
     const analyse = GameEngine.bossAnalysisReady(f)
       ? `<button class="btn btn-primary" style="flex:1 1 100%;white-space:normal;line-height:1.25;" data-action="arena" data-do="banalyse"><span style="display:flex;flex-direction:column;align-items:center;">🧠 Analyse du boss<small>changement gratuit + ${Math.round(R.ANALYSIS_BONUS * 100)} % de dégâts</small></span></button>` : '';
-    return `${rage}<div class="arena-actions compact" style="margin:6px 0;flex-wrap:wrap;">${analyse}${weak}</div>
+    return `${phaseBar}${rage}<div class="arena-actions compact" style="margin:6px 0;flex-wrap:wrap;">${analyse}${weak}</div>
       <div class="arena-adv ${b.nextCrit ? 'good' : ''}">${b.nextCrit ? '🎯 Point faible trouvé : ton prochain coup sera critique !' : `⚡ Attaque spéciale du boss dans ${toSpecial} tour${toSpecial > 1 ? 's' : ''}`}</div>`;
   },
 
@@ -136,18 +146,18 @@ Object.assign(UI, {
 
   // --- Bilan ---
   _bossResult() {
-    const f = this._ar.fight, r = f.result, B = BIOMES[f.biome], hero = f.team.find(t => t.hp > 0) || f.team[f.front];
+    const f = this._ar.fight, r = f.result, B = this._bossBiome(f.biome), hero = f.team.find(t => t.hp > 0) || f.team[f.front];
     const win = r.won;
     return `
       <div class="arena-podium ${win ? 'win' : 'lose'}"><div class="ap-fig">${Art.species(hero.speciesId, hero.chromatic)}</div></div>
       <div style="text-align:center;">
         <h2>${win ? `🏆 ${f.foes[0].name} est vaincu !` : '💫 Le boss résiste…'}</h2>
-        ${win ? `<p>${r.first ? `${B.germ.icon} <strong>${B.germ.name}</strong> obtenu(e) ! ` : ''}+${Utils.formatNum(r.shards)} ✦ · +${r.prismatic} Mana prismatique${r.opened ? `<br>🧭 Nouveau biome ouvert : ${BIOMES[r.opened].name}` : ''}</p>`
+        ${win ? `<p>${r.first && B.germ ? `${B.germ.icon} <strong>${B.germ.name}</strong> obtenu(e) ! ` : ''}${f.biome === 'final' ? '<br>Le Gardien s’apaise et s’écarte de la Pierre. Un <strong>rituel</strong> t’y attend : il peut te lier à lui.<br>' : ''}+${Utils.formatNum(r.shards)} ✦ · +${r.prismatic} Mana prismatique${r.opened ? `<br>🧭 Nouveau biome ouvert : ${BIOMES[r.opened].name}` : ''}</p>`
           : '<p>Aucune perte : tu peux réessayer. Pense à l’avantage de type, au point faible (critique garanti) et à choisir Parer ou Esquiver en calculant. Une équipe plus puissante aide : fais éclore de nouveaux œufs !</p>'}
       </div>
       <div class="arena-stats">
         <div>⚡ ${r.tired} créature${r.tired > 1 ? 's' : ''} fatiguée${r.tired > 1 ? 's' : ''} (−${CONFIG.ENERGY.FIGHT_COST} % d’énergie).</div>
-        <div>• ${f.boss.rage ? '🔥 Rage atteinte · ' : 'Rage non atteinte · '}${f.turns} tour${f.turns > 1 ? 's' : ''} · ${f.boss.weakUsed} point${f.boss.weakUsed > 1 ? 's' : ''} faible${f.boss.weakUsed > 1 ? 's' : ''} tenté${f.boss.weakUsed > 1 ? 's' : ''} · ${f.boss.specials} attaque${f.boss.specials > 1 ? 's' : ''} spéciale${f.boss.specials > 1 ? 's' : ''} subie${f.boss.specials > 1 ? 's' : ''}.</div>
+        <div>• ${f.boss.phase !== null ? `🐙 Phase ${f.boss.phase + 1} / 3 atteinte · ` : f.boss.rage ? '🔥 Rage atteinte · ' : 'Rage non atteinte · '}${f.turns} tour${f.turns > 1 ? 's' : ''} · ${f.boss.weakUsed} point${f.boss.weakUsed > 1 ? 's' : ''} faible${f.boss.weakUsed > 1 ? 's' : ''} tenté${f.boss.weakUsed > 1 ? 's' : ''} · ${f.boss.specials} attaque${f.boss.specials > 1 ? 's' : ''} spéciale${f.boss.specials > 1 ? 's' : ''} subie${f.boss.specials > 1 ? 's' : ''}.</div>
       </div>
       <div class="arena-actions">
         ${win ? '' : '<button class="btn btn-primary" data-action="arena" data-do="again">↻ Réessayer</button>'}

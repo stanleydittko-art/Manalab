@@ -9,10 +9,16 @@
    Victoire = grantBossVictory (récompenses inchangées). ZÉRO accès au DOM. Le combat n'est pas sauvegardé.
    ========================================================================== */
 Object.assign(GameEngine, {
-  bossFightOpen(id) { return !!CONFIG.BOSSFIGHT.BOSSES[id] && this.arenaOpen() && this.canChallengeBoss(id); },
+  bossFightOpen(id) { return !!CONFIG.BOSSFIGHT.BOSSES[id] && this.arenaOpen() && (id === 'final' ? this.canChallengeGuardian() : this.canChallengeBoss(id)); },
+
+  // Fiche du boss : un boss de biome ou le Gardien Alpha (id 'final', boss final du Volcan)
+  _bossCard(id) { return id === 'final' ? { id: 'guardian', name: ENDINGS.finalBoss.name } : BIOMES[id].boss; },
+
+  // Phase en cours du Gardien (null pour un boss de biome)
+  bossPhase(fight) { const B = CONFIG.BOSSFIGHT.BOSSES[fight.boss.id]; return B.phases ? B.phases[fight.boss.phase] : null; },
 
   bossFighter(id) {
-    const B = CONFIG.BOSSFIGHT.BOSSES[id], boss = BIOMES[id].boss, hpMax = Math.round(B.power * CONFIG.ARENA.HP_MULT * B.hpMult);
+    const B = CONFIG.BOSSFIGHT.BOSSES[id], boss = this._bossCard(id), hpMax = Math.round(B.power * CONFIG.ARENA.HP_MULT * B.hpMult);
     return { uid: null, speciesId: null, boss: true, bossId: boss.id, name: boss.name.split(',')[0], type: B.type,
       power: B.power, hp: hpMax, hpMax, chromatic: false, energy: 100, companion: false };
   },
@@ -28,9 +34,9 @@ Object.assign(GameEngine, {
     this.emit('stateChanged', { areas: ['hud'] });
     return {
       biome: id, diff: 'hard', cost: 0, team, foes: [this.bossFighter(id)], bonus: sy.bonus + pl + cb, plan: pl, link: cb, syn: sy.syn,
-      front: 0, foeFront: 0, fought: [team[0].uid], boostActive: false, boosts: A.BOOST_PER_FIGHT, crit: A.CRIT[id] || 0,
+      front: 0, foeFront: 0, fought: [team[0].uid], boostActive: false, boosts: A.BOOST_PER_FIGHT, crit: CONFIG.BOSSFIGHT.BOSSES[id].crit || A.CRIT[id] || 0,
       tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, result: null,
-      boss: { id, weakCharge: 0, weakUsed: 0, nextCrit: false, pending: null, specials: 0, rage: null, analysed: false, freeSwap: false }
+      boss: { id, weakCharge: 0, weakUsed: 0, nextCrit: false, pending: null, specials: 0, rage: null, analysed: false, freeSwap: false, phase: CONFIG.BOSSFIGHT.BOSSES[id].phases ? 0 : null, cut: false }
     };
   },
 
@@ -48,13 +54,13 @@ Object.assign(GameEngine, {
   // --- Point faible ---
   bossWeakReady(fight) { return !!(fight.boss && !fight.over && fight.boss.weakCharge > 0 && !fight.boss.pending); },
 
-  bossWeakQuestion(fight) { return ExerciseGenerators.forBoss(fight.boss.id, 1); },
+  bossWeakQuestion(fight) { const ph = this.bossPhase(fight); return ExerciseGenerators.forBoss(ph ? ph.biome : fight.boss.id, 1); },
 
   // ok = bonne réponse : le prochain coup sera critique. Dans tous les cas, la charge est consommée.
   bossWeakResult(fight, ok) {
     if (!this.bossWeakReady(fight)) return false;
     fight.boss.weakCharge--; fight.boss.weakUsed++;
-    if (ok) fight.boss.nextCrit = true;
+    if (ok) { fight.boss.nextCrit = true; fight.boss.cut = true; } // une bonne réponse tranche aussi la régénération du tentacule (phase des lianes)
     return !!ok;
   },
 
@@ -63,6 +69,7 @@ Object.assign(GameEngine, {
   // Le nouveau type est celui que `weak` (le type du tableau d'analyse) bat : BEATS[weak] = nouveau type.
   _bossCheckRage(fight, ev) {
     const b = fight.boss, foe = fight.foes[0], R = CONFIG.BOSSFIGHT.RAGE;
+    if (b.phase !== null) return this._bossCheckPhase(fight, ev);
     if (b.rage || foe.hp <= 0 || foe.hp > foe.hpMax * R.AT) return;
     const types = Object.keys(ARENA_DATA.BEATS).filter(t => ARENA_DATA.BEATS[t] !== foe.type); // le nouveau type doit différer de l'ancien
     const weak = types[Math.floor(this._arenaRng() * types.length)];
@@ -71,11 +78,27 @@ Object.assign(GameEngine, {
     ev.push({ t: 'rage', side: 'foe', name: foe.name, from: b.rage.from, to: b.rage.to });
   },
 
+  // Gardien Alpha : trois phases. Quand les PV passent sous un seuil, il change de tentacule : type, puissance et cadence changent.
+  // L'analyse (changement gratuit + bonus) redevient disponible à chaque phase, avec comme bonne réponse le type qui bat le nouveau type.
+  _bossCheckPhase(fight, ev) {
+    const b = fight.boss, foe = fight.foes[0], B = CONFIG.BOSSFIGHT.BOSSES[b.id], at = CONFIG.BOSSFIGHT.PHASE_AT;
+    if (foe.hp <= 0) return;
+    let target = 0;
+    at.forEach((x, i) => { if (foe.hp <= foe.hpMax * x) target = i + 1; });
+    if (target <= b.phase) return;
+    const from = foe.type, ph = B.phases[target];
+    b.phase = target; b.cut = false; b.analysed = false; b.weakCharge = 1;
+    foe.type = ph.type; foe.power = Math.round(B.power * ph.pm);
+    const weak = Object.keys(ARENA_DATA.BEATS).find(t => ARENA_DATA.BEATS[t] === ph.type);
+    b.rage = { weak, from, to: ph.type, phase: target + 1 };
+    ev.push({ t: 'rage', side: 'foe', name: foe.name, from, to: ph.type, phase: target + 1, label: `${ph.icon} ${ph.name}` });
+  },
+
   // Question d'analyse (compétence du biome) : un tableau de 3 types ; la bonne réponse est le type le plus efficace (b.rage.weak)
   bossAnalysisReady(fight) { return !!(fight.boss && fight.boss.rage && !fight.boss.analysed && !fight.over && !fight.boss.pending); },
 
   bossAnalysisQuestion(fight) {
-    const kind = { lagoon: 'avg', forest: 'proba', plain: 'median' }[fight.boss.id] || 'avg', weak = fight.boss.rage.weak;
+    const ph = this.bossPhase(fight), kind = { lagoon: 'avg', forest: 'proba', plain: 'median' }[ph ? ph.biome : fight.boss.id] || 'avg', weak = fight.boss.rage.weak;
     const types = Object.keys(ARENA_DATA.BEATS), others = types.filter(t => t !== weak), R = n => 1 + Math.floor(Math.random() * n), fr = x => String(Math.round(x * 10) / 10).replace('.', ',');
     const med = v => v.slice().sort((a, b) => a - b)[1], mean = v => v.reduce((a, b) => a + b, 0) / v.length;
     const data = {}, stat = {}; let prompt, explain;
@@ -110,7 +133,7 @@ Object.assign(GameEngine, {
 
   // --- Attaque spéciale annoncée ---
   _bossPrepareSpecial(fight) {
-    const S = CONFIG.BOSSFIGHT.SPECIAL, B = CONFIG.BOSSFIGHT.BOSSES[fight.boss.id], foe = fight.foes[0], def = fight.team[fight.front];
+    const S = CONFIG.BOSSFIGHT.SPECIAL, B = this.bossPhase(fight) || CONFIG.BOSSFIGHT.BOSSES[fight.boss.id], foe = fight.foes[0], def = fight.team[fight.front];
     const mult = S.MULTS[Math.floor(this._arenaRng() * S.MULTS.length)], dodge = S.DODGE[Math.floor(this._arenaRng() * S.DODGE.length)];
     const dmg = Math.max(1, Math.round(foe.power * mult * this.arenaTypeMult(foe.type, def.type)));
     const parry = Math.round(dmg * S.PARRY);
@@ -141,10 +164,16 @@ Object.assign(GameEngine, {
 
   // Appelé par arenaTurn après l'action du joueur : cadence des charges et des attaques spéciales.
   // Renvoie true si le boss prépare une attaque spéciale (il ne frappe pas normalement ce tour-là).
-  _bossAfterPlayer(fight) {
-    const C = CONFIG.BOSSFIGHT, b = fight.boss;
-    if (fight.turns % C.WEAK_EVERY === 0 && b.weakCharge < 1) b.weakCharge = 1;
-    if (fight.foes[0].hp > 0 && fight.turns % C.SPECIAL_EVERY === 0) { b.pending = this._bossPrepareSpecial(fight); return true; }
+  _bossAfterPlayer(fight, ev) {
+    const C = CONFIG.BOSSFIGHT, b = fight.boss, ph = this.bossPhase(fight), foe = fight.foes[0];
+    const weakEvery = ph ? ph.weakEvery : C.WEAK_EVERY, specialEvery = ph ? ph.specialEvery : C.SPECIAL_EVERY;
+    if (fight.turns % weakEvery === 0 && b.weakCharge < 1) b.weakCharge = 1;
+    if (ph && ph.regen && !b.cut && foe.hp > 0 && foe.hp < foe.hpMax && ev) { // les lianes soignent le Gardien tant que tu ne les as pas tranchées
+      const amount = Math.max(1, Math.round(foe.hpMax * ph.regen)), hpBefore = foe.hp;
+      foe.hp = Math.min(foe.hpMax, foe.hp + amount);
+      ev.push({ t: 'heal', side: 'foe', name: foe.name, amount: foe.hp - hpBefore, idx: 0, hpBefore, hpAfter: foe.hp, hpMax: foe.hpMax });
+    }
+    if (foe.hp > 0 && fight.turns % specialEvery === 0) { b.pending = this._bossPrepareSpecial(fight); return true; }
     return false;
   },
 
@@ -162,7 +191,7 @@ Object.assign(GameEngine, {
     // Le compagnon compte la victoire dès qu'il est dans l'équipe, même s'il n'est pas entré en combat (évolution)
     if (fight.won) { const cu = state.companion && state.companion.uid, cs = cu && state.specimens[cu]; if (cs && !fight.fought.includes(cu) && fight.team.some(t => t.uid === cu)) cs.wins = (cs.wins || 0) + 1; }
     if (fight.won) {
-      const g = this.grantBossVictory(fight.boss.id);
+      const g = fight.boss.id === 'final' ? this.grantGuardianVictory() : this.grantBossVictory(fight.boss.id);
       r.first = g.firstTime; r.shards = g.reward.shards; r.prismatic = g.reward.prismatic; r.opened = g.opened;
     }
     fight.result = r;

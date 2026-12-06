@@ -282,3 +282,26 @@ Object.assign(COMPANION_LORE, {
 Object.assign(SPECIES, COMPANION_SPECIES);
 Object.assign(EXTRA_SPECIES_ART, COMPANION_ART);
 Object.assign(STORY.lore, COMPANION_LORE);
+
+// --- Fe'e Ora : la pieuvre du Gardien, obtenue par le Rituel de la Pierre (`ritualOnly: true`) ---
+// Comme un compagnon : dans SPECIES (écrans) mais jamais dans SPECIES_LIST (ni œufs, ni fusions, ni ManaDex, ni adversaires d'Arène).
+Object.assign(SPECIES, {
+  fee_ora: {
+    id: 'fee_ora', name: "Fe'e Ora", rarity: 'legendary', type: 'Marin', prod: 80, arenaProd: 90, biome: 'lagoon', ritualOnly: true,
+    desc: 'La pieuvre ancienne qui gardait la Pierre. Ses tentacules relient la mer, la forêt et la plaine : elle a choisi de te suivre.'
+  }
+});
+Object.assign(EXTRA_SPECIES_ART, {
+  fee_ora: `
+      <ellipse cx="50" cy="90" rx="34" ry="4.5" fill="rgba(0,0,0,0.35)"/>
+      <path d="M26 66 C14 70 10 80 18 88 M34 70 C30 80 34 88 42 90 M66 70 C70 80 66 88 58 90 M74 66 C86 70 90 80 82 88" stroke="#4c3a9a" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <path d="M18 88 C14 86 14 82 16 80" stroke="#f472b6" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <path d="M42 90 C46 91 50 90 52 87" stroke="#4ade80" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <path d="M82 88 C86 86 86 82 84 80" stroke="#fcd34d" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <path d="M50 12 C74 12 82 36 76 56 C72 68 28 68 24 56 C18 36 26 12 50 12Z" fill="#3b2a82" stroke="#2ef2e0" stroke-width="2.4"/>
+      <path d="M36 28 Q50 22 64 28 M32 40 Q50 34 68 40" stroke="#2ef2e0" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="39" cy="50" r="7" fill="#fde047"/><circle cx="61" cy="50" r="7" fill="#fde047"/>
+      <circle cx="40" cy="51" r="3" fill="#1e1b4b"/><circle cx="60" cy="51" r="3" fill="#1e1b4b"/>
+      <path d="M50 18 L54 24 L50 30 L46 24Z" fill="#2ef2e0" stroke="#fff" stroke-width="1"/>`
+});
+STORY.lore.fee_ora = 'Une pieuvre a trois cœurs et du sang bleu. Ses huit bras contiennent des centaines de ventouses, et ils ont une part d’« intelligence » propre : chaque bras peut goûter et toucher ce qu’il saisit.';

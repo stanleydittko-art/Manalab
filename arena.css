@@ -17,6 +17,7 @@
 }
 .arena-scene.biome-forest { --sky: #08240f; --sky2: #14522a; --floor: #3d6b2a; --floor2: #14240c; --glow: #86efac; --glow-hi: rgba(134, 239, 172, 0.55); --glow-lo: rgba(134, 239, 172, 0.25); }
 .arena-scene.biome-plain { --sky: #2a2145; --sky2: #8a4b3a; --floor: #a07a3c; --floor2: #3a2710; --glow: #fcd34d; --glow-hi: rgba(252, 211, 77, 0.55); --glow-lo: rgba(252, 211, 77, 0.25); }
+.arena-scene.biome-final { --sky: #1b0a24; --sky2: #5a1d3d; --floor: #4a2a52; --floor2: #14081c; --glow: #c084fc; --glow-hi: rgba(192, 132, 252, 0.55); --glow-lo: rgba(192, 132, 252, 0.25); }
 
 /* Gradins : rangées de sièges + silhouettes de spectateurs, estompés en haut et en bas */
 .as-stands {

@@ -25,7 +25,7 @@ Illustration 3D semi-réaliste de jeu mobile, féerique, matières douces, lueur
 
 3. **`gardien_alpha_scene.webp`** : bannière. **800 × 450 px (16:9), décor complet.** La pieuvre dans la caldeira du volcan, l'eau turquoise du lagon qui entre dans le cratère, roche volcanique sombre, la Pierre de Mana lumineuse derrière elle. On voit, au loin, ses trois tentacules qui s'étirent vers une mer, une forêt et une plaine.
 
-4. **`gardien_alpha_jouable.webp`** : version jouable (créature à débloquer). **512 × 512 px, fond TRANSPARENT.** Même pieuvre, en plus petit format et plus mignonne, dans le style de mes créatures rares (grands yeux, formes douces), toujours avec les 3 tentacules des biomes.
+4. **`fee_ora.webp`** : version jouable (créature à débloquer). **512 × 512 px, fond TRANSPARENT.** Même pieuvre, en plus petit format et plus mignonne, dans le style de mes créatures rares (grands yeux, formes douces), toujours avec les 3 tentacules des biomes.
 
 ## Consignes
 - Cohérence stricte du design entre les 4 images (même pieuvre).

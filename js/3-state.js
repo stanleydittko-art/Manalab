@@ -16,6 +16,7 @@ function createDefaultState() {
     soundEnabled: true,
     guardianDefeated: false, // = boss FINAL (Gardien Alpha, Volcan) depuis l'arrivée des biomes
     guardianUnlockedByShards: false,
+    ritualDone: false,       // Rituel du Gardien accompli (la pieuvre jouable est obtenue, une seule fois)
 
     // Progression par paliers (voir CONFIG.PROGRESSION) & mode enseignant
     unlocked: { enclosures: false, producer: false, manadex: false, fusion: false, guardian: false, arena: false, market: false },

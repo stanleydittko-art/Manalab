@@ -73,7 +73,7 @@ const STORY = {
       text: 'Les mutations suivent des probabilités précises, comme si quelqu’un les avait réglées : assez de hasard pour surprendre, assez de règles pour que la vie s’installe. Le hasard n’est pas du désordre : il a des lois.',
       test: s => !!(s.meteor && s.meteor.trials.proba) },
     { id: 'guardian', title: 'Le Gardien se souvient', hint: 'Apaise le Gardien Alpha au sommet',
-      text: 'Le Gardien Alpha n’était pas un ennemi : c’est le premier animal touché par le Mana, resté près de la Pierre pour la protéger. Il voulait être sûr que tu avais compris les calculs, les pourcentages, les probabilités et les statistiques. Il reconnaît ta maîtrise et s’écarte de la Pierre.',
+      text: 'Le Gardien Alpha n’était pas un ennemi : c’est une pieuvre ancienne qui vivait dans la caldeira du volcan, là où la mer entre dans le cratère. Quand la météorite est tombée, le Mana l’a touchée la première : ses longs tentacules ont grandi à travers les trois biomes, la mer, la forêt et la plaine, et elle est restée près de la Pierre pour la protéger. Elle voulait être sûre que tu avais compris les calculs, les pourcentages, les probabilités et les statistiques. Elle reconnaît ta maîtrise et s’écarte de la Pierre.',
       test: s => !!s.guardianDefeated },
     { id: 'meteor_final', title: 'Le message de la Pierre', hint: 'Décode le message de la Pierre',
       text: 'Tu décodes le signal : « Nous avons envoyé un germe de vie, en trois parties. Réunies, elles feront grandir un écosystème stable. Ceux qui les ont observées et respectées décideront de leur avenir. » La Pierre est une capsule venue d’ailleurs. Tes trois germes brillent : il est temps de les planter.',

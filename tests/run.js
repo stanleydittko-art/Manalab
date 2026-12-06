@@ -834,7 +834,34 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
       const a = G.bossAnalysisReady(f), ok = G.bossAnalysisResult(f, true), again = G.bossAnalysisReady(f);
       const evs = G.arenaTurn(f, { type: 'swap', index: i });
       return a && ok && !again && f.bonus > b0 && evs.length === 1 && evs[0].t === 'swap' && f.turns === turns && f.boss.freeSwap === false && f.team[f.front].hp === f.team[f.front].hp; })());
-    check('Boss : sans analyse juste, un changement coûte le tour comme à l\'Arène', (() => { const g = G.bossFightStart(teamOf('epic'), 'plain', 0); const evs = G.arenaTurn(g, { type: 'swap', index: 1 }); return evs.some(e => e.t === 'attack' && e.side === 'foe') && g.turns === 1; })()); }
+    // --- Gardien Alpha (boss final à 3 phases) + rituel ---
+  check('Gardien : combat final à 3 phases (type, puissance et cadence changent), régénération des lianes tranchée par le point faible', (() => {
+    const st = mk(); Object.keys(st.specimens).forEach(k => delete st.specimens[k]); st.teacherMode = true;
+    const uids = ['g0', 'g1', 'g2']; uids.forEach((u, i) => { st.specimens[u] = { uid: u, speciesId: ['tupa_solaire', 'moo_celeste', 'apetahi_aurore'][i], chromatic: false, enclosureId: null }; });
+    const B = T.CONFIG.BOSSFIGHT.BOSSES.final, f = G.bossFightStart(uids, 'final', 0);
+    if (!f || f.boss.phase !== 0 || f.foes[0].type !== B.phases[0].type) return false;
+    const foe = f.foes[0]; foe.hp = Math.round(foe.hpMax * 0.6); const ev = []; G._bossCheckRage(f, ev);
+    const p1 = f.boss.phase === 1 && foe.type === 'Flore' && foe.power === Math.round(B.power * B.phases[1].pm) && ev[0] && ev[0].t === 'rage' && ev[0].phase === 2 && f.boss.rage && !f.boss.analysed;
+    foe.hp = Math.round(foe.hpMax * 0.5); const ev2 = []; f.turns = 1; G._bossAfterPlayer(f, ev2);
+    const heal = ev2.find(e => e.t === 'heal') && foe.hp > Math.round(foe.hpMax * 0.5);
+    f.boss.weakCharge = 1; G.bossWeakResult(f, true); const hp2 = foe.hp, ev3 = []; f.turns = 1; G._bossAfterPlayer(f, ev3);
+    const cut = !ev3.some(e => e.t === 'heal') && foe.hp === hp2;
+    foe.hp = Math.round(foe.hpMax * 0.3); G._bossCheckRage(f, []);
+    return p1 && heal && cut && f.boss.phase === 2 && foe.type === 'Faune' && G.bossPhase(f).specialEvery === 2; })());
+  check('Gardien : victoire = récompense du boss final, et ouvre le rituel', (() => {
+    const st = mk(); Object.keys(st.specimens).forEach(k => delete st.specimens[k]); st.teacherMode = true; st.shards = 0; st.guardianDefeated = false; st.specimens.g0 = { uid: 'g0', speciesId: 'tupa_solaire', chromatic: false, enclosureId: null };
+    const f = G.bossFightStart(['g0'], 'final', 0); f.won = true; f.over = true; G._arenaFinish(f);
+    return st.guardianDefeated && f.result.won && f.result.shards === T.CONFIG.BOSS_REWARD.final.shards && G.ritualOpen(); })());
+  check('Rituel : 3 épiques (un par type) + 500 Éclats => la pieuvre, une seule fois', (() => {
+    const st = mk(); Object.keys(st.specimens).forEach(k => delete st.specimens[k]); st.ritualDone = false; st.guardianDefeated = true; st.shards = T.CONFIG.RITUAL.COST - 1;
+    const ep = ['Marin', 'Flore', 'Faune'].map((t, i) => { const d = T.SPECIES_LIST.find(x => x.rarity === 'epic' && x.type === t); const u = 'r' + i; st.specimens[u] = { uid: u, speciesId: d.id, chromatic: false, enclosureId: null }; return u; });
+    const poor = !G.performRitual(ep).ok && Object.keys(st.specimens).length === 3;
+    st.shards = T.CONFIG.RITUAL.COST + 5; const bad = !G.performRitual([ep[0], ep[1], ep[1]]).ok;
+    const r = G.performRitual(ep);
+    const again = !G.performRitual(ep).ok;
+    return poor && bad && r.ok && r.specimen.speciesId === 'fee_ora' && st.shards === 5 && ep.every(u => !st.specimens[u]) && st.ritualDone && again && !st.manadex.fee_ora && !T.SPECIES_LIST.some(x => x.id === 'fee_ora') && G.arenaPower(T.SPECIES.fee_ora, false) > Math.max(...T.SPECIES_LIST.filter(d => d.rarity === 'legendary').map(d => G.arenaPower(d, false))); })());
+  check('Rituel : refusé sans victoire sur le Gardien', (() => { const st = mk(); st.guardianDefeated = false; st.teacherMode = false; const r = !G.ritualOpen() && !G.performRitual(['a', 'b', 'c']).ok; st.ritualDone = false; st.teacherMode = true; return r; })());
+  check('Boss : sans analyse juste, un changement coûte le tour comme à l\'Arène', (() => { const g = G.bossFightStart(teamOf('epic'), 'plain', 0); const evs = G.arenaTurn(g, { type: 'swap', index: 1 }); return evs.some(e => e.t === 'attack' && e.side === 'foe') && g.turns === 1; })()); }
   G._arenaRng = Math.random;
 }
 

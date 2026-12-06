@@ -19,7 +19,7 @@ Object.assign(UI, {
 
   // Arrivée du boss (combat de boss) : la scène tremble, le boss surgit, son nom s'affiche en grand
   async _bossIntro(f, sc) {
-    const B = BIOMES[f.biome].boss, foe = this._asUnit('foe');
+    const B = this._bossBiome(f.biome).boss, foe = this._asUnit('foe');
     const el = document.createElement('div');
     el.className = 'as-boss-intro';
     el.innerHTML = `<div class="bi-warn">⚠️ BOSS</div><div class="bi-name">${f.foes[0].name}</div><div class="bi-sub">${B.short}</div>`;
@@ -46,7 +46,7 @@ Object.assign(UI, {
       el.innerHTML = `<div class="ai-side me"><div class="ai-fig">${Art.species(me.speciesId, me.chromatic)}</div><strong>${me.name}</strong></div>
         <div class="ai-vs">VS</div>
         <div class="ai-side foe"><div class="ai-fig">${this._unitArt(foe)}</div><strong>${foe.name}</strong></div>
-        <div class="ai-diff">${f.boss ? `Boss · ${BIOMES[f.biome].short}` : `${ARENA_DATA.DIFF_LABEL[f.diff]} · ${BIOMES[f.biome].short} · ${n} ennemi${n > 1 ? 's' : ''}`}</div>`;
+        <div class="ai-diff">${f.boss ? `Boss · ${this._bossBiome(f.biome).short}` : `${ARENA_DATA.DIFF_LABEL[f.diff]} · ${BIOMES[f.biome].short} · ${n} ennemi${n > 1 ? 's' : ''}`}</div>`;
       sc.appendChild(el);
       AudioFX.play('fx_vs');
       const q = s => el.querySelector(s), keep = { fill: 'both' };
@@ -73,7 +73,7 @@ Object.assign(UI, {
       let sub = null;
       if (won && boss) {
         sub = document.createElement('div'); sub.className = 'as-banner-sub';
-        sub.textContent = `${r.first ? BIOMES[f.biome].germ.icon + ' ' + BIOMES[f.biome].germ.name + ' · ' : ''}+${Utils.formatNum(r.shards || 0)} ✦`;
+        sub.textContent = `${r.first && this._bossBiome(f.biome).germ ? this._bossBiome(f.biome).germ.icon + ' ' + this._bossBiome(f.biome).germ.name + ' · ' : ''}+${Utils.formatNum(r.shards || 0)} ✦`;
         sc.appendChild(sub);
         this._asAnim(sub, [{ opacity: 0, transform: 'translate(-50%,0) scale(0.6)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1)' }], 500, { delay: 700, fill: 'both', always: true });
       }

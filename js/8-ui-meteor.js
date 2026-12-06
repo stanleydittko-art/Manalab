@@ -22,6 +22,8 @@ Object.assign(UI, {
     const guardianOk = GameEngine.canChallengeGuardian();
     const germs = BIOME_ORDER.map(id => `<span class="germ ${state.bosses[id] || state.teacherMode ? 'on' : ''}" title="${BIOMES[id].germ.name}">${BIOMES[id].germ.icon}</span>`).join('');
     const boss = `<button id="meteor-guardian" class="btn ${state.guardianDefeated ? 'btn-ghost' : 'btn-gold'}" style="width:100%;" ${guardianOk ? '' : 'disabled'}>👑 ${state.guardianDefeated ? 'Réaffronter le Gardien Alpha' : `Affronter le Gardien Alpha ${guardianOk ? '' : `(${p.done}/${p.total} épreuves)`}`}</button>`;
+    const ritual = GameEngine.ritualOpen()
+      ? `<button id="meteor-ritual" class="btn ${state.ritualDone ? 'btn-ghost' : 'btn-purple'}" style="width:100%;">🐙 ${state.ritualDone ? 'Rituel du Gardien accompli' : `Rituel du Gardien (3 épiques + ${CONFIG.RITUAL.COST} ✦)`}</button>` : '';
     const decodeOk = state.teacherMode || (p.allTrials && state.guardianDefeated);
     const final = p.decoded
       ? '<button id="meteor-final" class="btn btn-ghost" style="width:100%;">📡 Relire le message de la Pierre</button>'
@@ -37,13 +39,16 @@ Object.assign(UI, {
         <div class="meteor-list">${cards}</div>
         ${boss}
         ${final}
+        ${ritual}
         ${ending}
         <div class="story-actions">
           <button id="meteor-close" class="btn btn-primary">Fermer</button>
         </div>
       </div>`);
     document.getElementById('meteor-close').addEventListener('click', () => this.closeModal());
-    document.getElementById('meteor-guardian').addEventListener('click', () => this.openBossModal('final'));
+    document.getElementById('meteor-guardian').addEventListener('click', () => { this.closeModal(); this.bossFightEnter('final'); });
+    const ritBtn = document.getElementById('meteor-ritual');
+    if (ritBtn) ritBtn.addEventListener('click', () => this.openRitualModal());
     const endBtn = document.getElementById('meteor-ending');
     if (endBtn) endBtn.addEventListener('click', () => this.openEndingModal());
     document.getElementById('meteor-final').addEventListener('click', () => this.showMeteorFinal());
@@ -51,6 +56,35 @@ Object.assign(UI, {
       const t = METEOR.trials.find(x => x.id === b.dataset.trial);
       if (state.meteor.trials[t.id]) this.showMeteorReveal(t, false); else this.runMeteorTrial(t.id, 0, 0, []);
     }));
+  },
+
+  // Rituel du Gardien : un spécimen épique par type, pour lier la pieuvre à toi
+  openRitualModal(sel = {}) {
+    const R = CONFIG.RITUAL, d = SPECIES[R.RESULT];
+    if (state.ritualDone) {
+      this.openModal(`<div style="text-align:center;"><h2>🐙 ${d.name}</h2><div style="width:140px;height:140px;margin:8px auto;">${Art.species(R.RESULT, false)}</div>
+        <p style="font-size:0.85rem;">Le rituel est accompli : la pieuvre du Gardien est avec toi.</p><button id="rit-back" class="btn btn-ghost">Retour à la Pierre</button></div>`);
+      document.getElementById('rit-back').addEventListener('click', () => this.openMeteorModal());
+      return;
+    }
+    const opts = GameEngine.ritualOptions(), types = [['Marin', '🌊'], ['Flore', '🌿'], ['Faune', '🐾']];
+    const cols = types.map(([t, ic]) => `<div class="arena-step"><h3 class="arena-h">${ic} ${t}</h3>${opts[t].length ? `<div class="arena-roster" style="flex-wrap:wrap;">${opts[t].map(sp => `<button class="arena-pick ${sel[t] === sp.uid ? 'sel' : ''}" data-rit="${t}" data-uid="${sp.uid}"><div class="afm-fig">${Art.species(sp.speciesId, sp.chromatic)}</div><strong>${SPECIES[sp.speciesId].name}</strong></button>`).join('')}</div>` : '<small>Aucun spécimen épique de ce type en réserve.</small>'}</div>`).join('');
+    const ready = types.every(([t]) => sel[t]) && state.shards >= R.COST;
+    this.openModal(`<div class="help-box"><div class="meteor-stone">🐙</div><h2>Rituel du Gardien</h2>
+      <p class="help-sub">Devant la Pierre, tends trois fils : <strong>un spécimen épique de chaque type</strong>. Ils se confondent et la pieuvre du Gardien te rejoint. Les trois spécimens sont consommés, plus ${R.COST} ✦.</p>
+      ${cols}
+      <div class="story-actions"><button id="rit-go" class="btn btn-gold" ${ready ? '' : 'disabled'}>🐙 Accomplir le rituel (−${R.COST} ✦)</button><button id="rit-back" class="btn btn-ghost">Retour</button></div></div>`);
+    document.getElementById('rit-back').addEventListener('click', () => this.openMeteorModal());
+    document.querySelectorAll('#modal-box [data-rit]').forEach(b => b.addEventListener('click', () => { sel[b.dataset.rit] = b.dataset.uid; this.openRitualModal(sel); }));
+    document.getElementById('rit-go').addEventListener('click', () => {
+      const r = GameEngine.performRitual(types.map(([t]) => sel[t]));
+      if (!r.ok) { this.showToast(r.msg, 'danger'); return; }
+      Storage.save();
+      this.openModal(`<div style="text-align:center;"><span class="chromatic-badge">✨ RITUEL ACCOMPLI</span><h2 style="margin:10px 0;">${r.speciesDef.name}</h2>
+        <div style="width:160px;height:160px;margin:6px auto;">${Art.species(R.RESULT, r.chromatic)}</div>
+        <p style="font-size:0.85rem;">${r.speciesDef.desc}</p><button id="rit-ok" class="btn btn-lg btn-gold" style="width:100%;">Retour à la Pierre</button></div>`);
+      document.getElementById('rit-ok').addEventListener('click', () => { this.openMeteorModal(); this.markDirty(['hud', 'enclosures', 'arena']); this.renderDirty(); });
+    });
   },
 
   // Une épreuve : N questions de la compétence, sans chrono, explication après chaque réponse

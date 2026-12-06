@@ -45,8 +45,8 @@ Object.assign(UI, {
       this._asSnd('fx_ko');
       const sc = this._asEl('');
       if (sc) {
-        sc.classList.add('enraged');
-        const b = document.createElement('div'); b.className = 'as-rage'; b.textContent = '🔥 RAGE !'; sc.appendChild(b);
+        if (!e.phase || e.phase === 3) sc.classList.add('enraged');
+        const b = document.createElement('div'); b.className = 'as-rage'; b.textContent = e.label || '🔥 RAGE !'; if (e.label) b.style.fontSize = '1.5rem'; sc.appendChild(b);
         this._asAnim(sc, [{ transform: 'translate(0,0)' }, { transform: 'translate(-7px,4px)' }, { transform: 'translate(7px,-4px)' }, { transform: 'translate(-5px,-3px)' }, { transform: 'translate(0,0)' }], 520, { always: true });
         await this._asSleep(1300);
         b.remove();

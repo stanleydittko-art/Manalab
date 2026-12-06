@@ -207,7 +207,7 @@ Object.assign(GameEngine, {
       this._arenaStrike(fight, 'me', action.id, ev);
     }
     if (!fight.over && fight.boss) this._bossCheckRage(fight, ev);
-    if (!fight.over && fight.boss && this._bossAfterPlayer(fight)) return ev; // le boss prépare sa spéciale : pas de frappe normale
+    if (!fight.over && fight.boss && this._bossAfterPlayer(fight, ev)) return ev; // le boss prépare sa spéciale : pas de frappe normale
     if (!fight.over && fight.foes[fight.foeFront].hp > 0) this._arenaStrike(fight, 'foe', this._arenaFoeChoice(fight), ev);
     if (fight.over) this._arenaFinish(fight);
     return ev;

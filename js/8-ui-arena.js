@@ -97,7 +97,7 @@ Object.assign(UI, {
   _arenaLine(e) {
     const me = e.side === 'me', ic = me ? '🟦' : '🟥';
     if (e.t === 'heal') return `🧪 ${e.name} récupère ${e.amount} PV.`;
-    if (e.t === 'rage') return `🔥 ${e.name} entre en RAGE : il devient ${e.to} !`;
+    if (e.t === 'rage') return e.phase ? `${e.label} : ${e.name} devient ${e.to} (phase ${e.phase}/3) !` : `🔥 ${e.name} entre en RAGE : il devient ${e.to} !`;
     if (e.t === 'swap') return `🔄 ${e.name} entre au combat.`;
     if (e.t === 'enter') return `➡️ ${e.name} entre au combat.`;
     if (e.t === 'ko') return `💫 ${e.name} est K.O. !`;
@@ -115,7 +115,7 @@ Object.assign(UI, {
       <div class="as-floor"></div><div class="as-plat foe"></div><div class="as-plat me"></div>
       <div class="as-turn">${f.boss ? `Tour ${f.turns + 1} · Boss` : `Tour ${f.turns + 1} · Ennemis restants : ${f.foes.filter(x => x.hp > 0).length}`}</div>
       <div class="as-call" aria-live="polite"></div>
-      <div class="as-unit foe" data-side="foe"><div class="as-fig">${bs ? `<img class="boss-banner" src="img/boss/${foe.bossId}.webp" alt="" draggable="false">` : this._unitArt(foe)}</div></div>
+      <div class="as-unit foe" data-side="foe"><div class="as-fig">${bs ? `<img class="boss-banner" src="${foe.bossId === 'guardian' ? 'img/gardien/gardien_alpha.webp' : `img/boss/${foe.bossId}.webp`}" alt="" draggable="false">` : this._unitArt(foe)}</div></div>
       <div class="as-unit me" data-side="me"><div class="as-fig">${Art.species(me.speciesId, me.chromatic)}</div></div>
       ${hud(foe, 'foe', f.foes, f.foeFront)}${hud(me, 'me', f.team, f.front)}
       <button class="as-skip" data-action="arena" data-do="skip" aria-label="Passer l'animation"></button>
@@ -247,7 +247,7 @@ Object.assign(UI, {
         return;
       case 'quit': ar.fight = null; ar.view = 'prep'; ar.foes = null; break;
       case 'again': ar.view = 'prep'; ar.foes = null; ar.fight = null; if (ar.boss) ar.plan = null; break;
-      case 'back': { const b = ar.boss; ar.view = 'prep'; ar.foes = null; ar.fight = null; ar.boss = null; this.goToTab(b ? 'biome' : 'map'); return; }
+      case 'back': { const b = ar.boss, won = ar.fight && ar.fight.won; ar.view = 'prep'; ar.foes = null; ar.fight = null; ar.boss = null; if (b === 'final' && won) { this.goToTab('map'); this.openMeteorModal(); return; } this.goToTab(b ? (b === 'final' ? 'map' : 'biome') : 'map'); return; }
     }
     this.renderArena();
   }
