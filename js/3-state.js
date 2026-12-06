@@ -70,6 +70,7 @@ function createDefaultState() {
 
     // Historique des questions vues pour la répétition espacée
     questionHistory: [],
+    recentQ: [],       // clés des dernières questions posées (anti-répétition, voir ExerciseGenerators._remember)
     recentAnswers: [], // 20 dernières réponses { ok, d } pour la maîtrise du Gardien
     stats: { exercisesWon: 0, exercisesTotal: 0, eggsHatched: 0, fusionsWon: 0, collects: 0 },
 
@@ -173,6 +174,7 @@ const Storage = {
     merged.companion.quest = cq && CONFIG.COMPANION.EGGS.includes(cq.egg) ? { egg: cq.egg, base: Number(cq.base) || 0, fed: !!cq.fed } : null;
     if (!Array.isArray(merged.questionHistory)) merged.questionHistory = [];
     if (!Array.isArray(merged.recentAnswers)) merged.recentAnswers = [];
+    merged.recentQ = (Array.isArray(merged.recentQ) ? merged.recentQ : []).filter(k => typeof k === 'string').slice(-CONFIG.RECENT_MEMORY);
     return merged;
   },
 

@@ -8,10 +8,33 @@
 const ExerciseGenerators = {
   grade: 4, // 4 = tous les modèles (valeur par défaut) ; réglable par l'enseignant
   REVIEW_CHANCE: 0.25, // part de questions déjà ratées qui reviennent (répétition espacée)
-  RECENT_MEMORY: 8,    // jamais la même question dans les N dernières posées (évite la boucle d'une même question)
-  _recent: [],         // clés des dernières questions posées (mémoire de session, non sauvegardée)
-  _remember(q) { this._recent.push(q.key); while (this._recent.length > this.RECENT_MEMORY) this._recent.shift(); return q; },
-  _isRecent(key) { return this._recent.includes(key); },
+
+  // --- Anti-répétition commune à TOUTES les questions du jeu ---
+  // Mémoire des dernières questions posées : sauvegardée dans state.recentQ (CONFIG.RECENT_MEMORY), donc valable après rechargement.
+  _mem: [],
+  _recentList() { return (typeof state !== 'undefined' && state && Array.isArray(state.recentQ)) ? state.recentQ : this._mem; },
+  _remember(q) { const r = this._recentList(); r.push(q.key); while (r.length > CONFIG.RECENT_MEMORY) r.shift(); return q; },
+  _isRecent(key) { return this._recentList().includes(key); },
+  // « Sac » de variantes : toutes les variantes d'une question passent avant qu'une revienne, jamais la même deux fois de suite
+  _bags: {}, _lastKind: {},
+  nextVariant(scope, kinds) {
+    let bag = (this._bags[scope] || []).filter(k => kinds.includes(k));
+    if (!bag.length) {
+      bag = [...kinds].sort(() => Math.random() - 0.5);
+      if (bag.length > 1 && bag[bag.length - 1] === this._lastKind[scope]) bag.unshift(bag.pop());
+    }
+    const k = bag.pop();
+    this._bags[scope] = bag; this._lastKind[scope] = k;
+    return k;
+  },
+  // 4 choix numériques distincts (bonne réponse + 3 pièges, complétés par right ± step), mélangés
+  _numChoices(right, wrongs, fmt = v => String(v), step = 10) {
+    const w = [...new Set(wrongs)].filter(v => Number.isFinite(v) && v >= 0 && v !== right);
+    for (let k = 1; w.length < 3; k++) [right + step * k, right - step * k].forEach(v => { if (v >= 0 && v !== right && !w.includes(v) && w.length < 3) w.push(v); });
+    const all = [right, ...w.slice(0, 3)];
+    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+    return { choices: all.map(fmt), answerIndex: all.indexOf(right) };
+  },
 
   _randInt(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -182,9 +205,9 @@ const ExerciseGenerators = {
       const raw = k.make(this);
       const { choices, answerIndex } = this._buildChoices(raw.val, raw.unit, raw.deltas);
       q = { key: `${{ easy: 'E', medium: 'M', hard: 'H' }[diff]}:${raw.prompt}`, difficulty: diff, cat, prompt: raw.prompt, choices, answerIndex, explain: raw.explain, isReview: false };
-      if (!avoid || !avoid.includes(q.prompt)) break;
+      if ((!avoid || !avoid.includes(q.prompt)) && !this._isRecent(q.key)) break;
     }
-    return q;
+    return this._remember(q);
   },
 
   // Question d'une manche de boss (lagoon : Moyen puis Difficile ; autres : leur compétence ; final : toutes)

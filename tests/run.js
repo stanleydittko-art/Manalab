@@ -77,6 +77,11 @@ T.ExerciseGenerators.grade = 4;
   }
   check('Flash-quiz : jamais deux fois de suite la même question (même avec un historique d’une seule question ratée)', rep === 0, String(rep));
   let revs = 0; for (let i = 0; i < 400; i++) if (EGx.flashcard([{ key: 'E:zz' + i, question: { key: 'E:zz' + i, prompt: 'p', choices: ['1', '2', '3', '4'], answerIndex: 0, explain: 'x', difficulty: 'easy' }, correctCount: 0, wrongCount: 2, lastSeen: 1 }]).isReview) revs++;
+  { const st = T.state(); st.recentQ = []; for (let i = 0; i < 30; i++) EGx.easy([]); check('Anti-répétition : mémoire sauvegardée dans state.recentQ, plafonnée (CONFIG.RECENT_MEMORY)', st.recentQ.length === T.CONFIG.RECENT_MEMORY && st.recentQ.every(k => typeof k === 'string'));
+    const m1 = T.Storage.migrate({ stats: {}, recentQ: [1, 'E:a', 'E:b'] }), m2 = T.Storage.migrate({ stats: {} });
+    check('Migration : recentQ absent = [], valeurs invalides retirées', Array.isArray(m2.recentQ) && m2.recentQ.length === 0 && m1.recentQ.join() === 'E:a,E:b'); }
+  const bagSeq = []; for (let i = 0; i < 40; i++) bagSeq.push(EGx.nextVariant('t', ['a', 'b', 'c', 'd']));
+  check('Anti-répétition : « sac » de variantes (toutes avant un retour, jamais la même de suite)', bagSeq.every((k, i) => i === 0 || k !== bagSeq[i - 1]) && [0, 4, 8, 12].every(i => new Set(bagSeq.slice(i, i + 4)).size === 4));
   check('Flash-quiz : mélange révisions et questions neuves (≈ moitié)', revs > 100 && revs < 300, String(revs));
 }
 check('Exercices : 4 choix distincts, réponse valide, catégorie (tous niveaux)', badQ === 0, info);

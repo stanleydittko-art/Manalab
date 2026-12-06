@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 80, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 81, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -40,6 +40,7 @@ const CONFIG = {
 
   // Chronomètres des défis
   FLASH_QUIZ_SEC: 10,
+  RECENT_MEMORY: 12,             // jamais la même question parmi les N dernières posées (sauvegardées dans state.recentQ)
   FLASH_REVIEW_CHANCE: 0.5,      // flash-quiz : part de questions déjà vues (répétition espacée) ; le reste = questions neuves
   OVERCHARGE_QUIZ_SEC: 12,
   BOSS_QUIZ_SEC: { lagoon: 15, forest: 20, plain: 25, final: 20 }, // chrono par manche de boss
