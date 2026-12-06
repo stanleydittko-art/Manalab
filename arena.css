@@ -263,8 +263,15 @@ html:not([data-arena="prep"]) .arena-go { display: none; }
 /* Combat de boss (build 61) : vrai décor d'arène (gradins, sol, projecteurs) ; le boss est un sprite détouré, grand et centré, sur sa propre estrade */
 .arena-scene.boss-scene { aspect-ratio: 5 / 6; }
 .boss-scene .as-turn { display: none; }
+/* Décor illustré (img/arena) : il contient déjà le gradin, l'estrade et le sol ; on masque le décor CSS */
+.arena-scene.boss-scene { background: #050e1b center / cover no-repeat; }
+.boss-scene.biome-lagoon { background-image: url("img/arena/arene_lagoon.webp"); }
+.boss-scene.biome-forest { background-image: url("img/arena/arene_forest.webp"); }
+.boss-scene.biome-plain { background-image: url("img/arena/arene_plain.webp"); }
+.boss-scene.biome-final { background-image: url("img/arena/arene_final.webp"); }
+.boss-scene .as-stands, .boss-scene .as-light, .boss-scene .as-floor, .boss-scene .as-plat { display: none; }
 .boss-scene .as-plat.foe { right: auto; left: 16%; width: 68%; top: 54%; height: 9%; z-index: 3; }
-.boss-scene .as-unit.foe { right: auto; left: 8%; top: 11%; width: 84%; aspect-ratio: 6 / 5; z-index: 4; }
+.boss-scene .as-unit.foe { right: auto; left: 12%; top: 13%; width: 76%; aspect-ratio: 6 / 5; z-index: 4; }
 .boss-scene .as-unit.me { z-index: 5; }
 .boss-scene .as-unit.foe .as-fig { filter: drop-shadow(0 14px 10px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 16px var(--glow-lo)); transform-origin: 50% 80%; animation: as-boss-breathe 4.4s ease-in-out infinite; }
 .boss-banner { width: 100%; height: 100%; display: block; object-fit: contain; }
