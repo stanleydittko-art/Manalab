@@ -21,7 +21,7 @@ const GUIDE_STEPS = [
     button: 'C’est parti !' },
 
   { id: 'c1_odds', kind: 'spot', ok: true, skipIf: s => GUIDE_HATCHED(s) || GUIDE_INCUBATING(s),
-    go: 'D’abord, direction le Labo, puis l’Incubateur.',
+    go: 'D’abord, touche l’onglet Œufs en bas.',
     aim: () => ({ tab: 'incubator', sel: '.proba-bar-wrap',
       text: 'Voici tes chances d’obtenir chaque rareté. Le total fait toujours 100 %.' }) },
 
@@ -66,13 +66,13 @@ const GUIDE_STEPS = [
 
   { id: 'c2_dose', kind: 'spot', ok: true,
     skipIf: s => s.stats.eggsHatched >= 2 || GUIDE_INCUBATING(s) || s.mana.raw + s.mana.pure + s.mana.prismatic < 1,
-    go: 'Retourne au Labo : une nouveauté t’y attend.',
+    go: 'Retourne dans l’onglet Œufs : une nouveauté t’y attend.',
     aim: () => ({ tab: 'incubator', sel: '.mana-selector-grid',
       text: 'Nouveau ! Ajoute des doses de Mana avec + et −. Chaque dose change tes chances : regarde les pourcentages bouger.' }),
     onDone: s => { s.seenTips.mana = true; } },
 
   { id: 'c2_egg2', kind: 'spot', skipIf: s => s.stats.eggsHatched >= 2 || GUIDE_INCUBATING(s),
-    go: 'Retourne au Labo pour lancer un 2e œuf.',
+    go: 'Retourne dans l’onglet Œufs pour lancer un 2e œuf.',
     aim: s => s.shards >= CONFIG.EGG_SHARD_COST
       ? { tab: 'incubator', sel: '[data-action="start-incubation"]', text: 'Tu as assez d’Éclats : lance un 2e œuf !' }
       : { tab: 'exercises', sel: '[data-action="start-exercise"][data-diff="easy"]',
@@ -86,7 +86,7 @@ const GUIDE_STEPS = [
 
   // ---------- Chapitre 3 : le Labo s'agrandit ----------
   { id: 'c3_pity', kind: 'spot', ok: true, when: s => s.unlocked.producer,
-    go: 'Nouveauté au Labo : va voir l’Incubateur.',
+    go: 'Nouveauté : va voir l’onglet Œufs.',
     aim: () => ({ tab: 'incubator', sel: '.pity-bar-wrap',
       text: 'Nouveau : la Chance garantie ! Chaque Commun la remplit de 10 %. À 100 %, ton prochain œuf est Épique ou Légendaire.' }),
     onDone: s => { s.seenTips.pity = true; } },

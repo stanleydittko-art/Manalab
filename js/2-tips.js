@@ -5,7 +5,7 @@
 const TIPS = {
   map: {
     title: '🗺️ La carte',
-    text: 'Touche un lieu pour y aller : le Labo pour apprendre et lancer des œufs, le Lagon pour tes créatures, le Volcan pour affronter le Gardien.'
+    text: 'Touche un lieu pour y aller : le Village pour le marché, le Lagon, la Forêt et la Plaine pour leurs boss et leurs œufs, l’Arène pour combattre, le Volcan pour affronter le Gardien. Tes œufs, enclos, exercices et fusions sont dans la barre du bas.'
   },
   arena: {
     title: '🏟️ L’Arène',

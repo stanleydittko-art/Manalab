@@ -1,6 +1,6 @@
 /* ==========================================================================
    [2. CARTE - ILLUSTRATION]
-   Carte de l'île de Fenua (SVG) : labo, lagon, biomes à venir, volcan.
+   Carte de l'île de Fenua (SVG) : village, lagon, biomes à venir, volcan.
    Données visuelles pures. Coordonnées dans un repère 360 x 520.
    ========================================================================== */
 const MapArt = {
@@ -9,7 +9,7 @@ const MapArt = {
 
   // Position de chaque lieu (centre du bouton), en unités du repère
   spots: {
-    lab:     { x: 82,  y: 450 },
+    village: { x: 82,  y: 450 },
     lagoon:  { x: 252, y: 388 },
     forest:  { x: 62,  y: 268 },
     plain:   { x: 288, y: 182 },
@@ -74,7 +74,7 @@ const MapArt = {
          <path d="M270 222 l8 6 l-4 8 M300 232 l-6 6" stroke="#f97316" stroke-width="2" fill="none" stroke-linecap="round"/></g>
       ${this.palm(40, 440, 1)}${this.palm(318, 438, 0.9)}${this.palm(318, 322, 0.85)}${this.palm(30, 392, 0.8)}
 
-      <circle cx="${this.spots.lab.x}" cy="${this.spots.lab.y}" r="34" fill="#e7d9a8" opacity=".35"/>
+      <circle cx="${this.spots.village.x}" cy="${this.spots.village.y}" r="34" fill="#e7d9a8" opacity=".35"/>
       <circle cx="${this.spots.forest.x}" cy="${this.spots.forest.y}" r="32" fill="#0b3d24" opacity=".35"/>
       <circle cx="${this.spots.plain.x}" cy="${this.spots.plain.y}" r="32" fill="#374151" opacity=".35"/>
       ${this.trails(open)}

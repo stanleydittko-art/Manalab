@@ -1,20 +1,20 @@
 /* ==========================================================================
    [8. UI - CARTE]
    Écran principal : la carte de l'île de Fenua. Chaque lieu regroupe une partie
-   du jeu (Labo : incubateur, enclos, exercices, fusion, marché, ManaDex, journal ;
+   du jeu (la barre du bas = la base : Œufs, Enclos, Exercices, Fusion ; Village : Marché ;
    Forêt, Plaine : Zone ; Volcan : épreuves, Gardien, fins). Aucune règle de jeu ici : navigation et lecture de `state`.
    ========================================================================== */
 Object.assign(UI, {
   // Onglet -> lieu (sert à n'afficher que la navigation du lieu courant)
-  SUB_TABS: ['biome'], // écrans de la carte (la Zone d'un biome) : le bouton Carte reste allumé (l'Arène est un écran à part, avec sa flèche ←)
+  SUB_TABS: ['biome', 'market'], // écrans de la carte (la Zone d'un biome) : le bouton Carte reste allumé (l'Arène est un écran à part, avec sa flèche ←)
   isSubTab(tab) { return this.SUB_TABS.includes(tab); },
-  PLACE_OF: { map: 'map', arena: 'arena', market: 'lab', enclosures: 'lab', biome: 'lagoon', incubator: 'lab', exercises: 'lab', fusion: 'lab', manadex: 'lab', journal: 'lab' },
+  PLACE_OF: { map: 'map', arena: 'arena', market: 'village', enclosures: 'lab', biome: 'lagoon', incubator: 'lab', exercises: 'lab', fusion: 'lab', manadex: 'lab', journal: 'lab' },
   lastLabTab: null,
   viewBiome: 'lagoon', // biome affiché dans l'onglet Zone (change seulement via la carte)
   _mapSig: '',
 
   PLACES: [
-    { id: 'lab', icon: '🔬', label: 'Labo' },
+    { id: 'village', icon: '🛖', label: 'Village' },
     { id: 'lagoon', icon: '🏝️', label: 'Lagon' },
     { id: 'forest', icon: '🌿', label: 'Forêt' },
     { id: 'plain', icon: '⛰️', label: 'Plaine' },
@@ -32,11 +32,10 @@ Object.assign(UI, {
   // Lieu actuellement affiché (l'onglet Zone suit le biome visité)
   currentPlace() { return this.activeTab === 'biome' ? this.viewBiome : (this.PLACE_OF[this.activeTab] || 'lab'); },
 
-  // Appelé à chaque changement d'onglet : lieu courant pour le CSS, mémoire du dernier onglet du Labo
+  // Appelé à chaque changement d'onglet : lieu courant pour le CSS
   applyPlace(tabName) {
     const place = tabName === 'biome' ? this.viewBiome : (this.PLACE_OF[tabName] || 'lab');
     document.documentElement.dataset.place = place;
-    if (place === 'lab') this.lastLabTab = tabName;
   },
 
   // État d'un lieu : open | locked | done, et pastille d'alerte
@@ -44,7 +43,7 @@ Object.assign(UI, {
     const readyEggs = state.incubators.filter(i => i.unlocked && i.egg && i.egg.remainingSec <= 0).length;
     switch (id) {
       case 'arena': return { status: GameEngine.arenaOpen() ? 'open' : 'locked', badge: 0, sub: GameEngine.arenaOpen() ? '' : '🔒 3 œufs' };
-      case 'lab': return { status: 'open', badge: readyEggs + GameEngine.getFusableGroups().length + Story.unreadCount() + state.enclosures.filter(e => e.unlocked && e.unstable).length + (GameEngine.isReservoirAlert() || GameEngine.isReservoirWorth() ? 1 : 0) };
+      case 'village': return { status: state.unlocked.market ? 'open' : 'locked', badge: GameEngine.marketSaleIsNew() ? 1 : 0, sub: state.unlocked.market ? '' : '🔒' };
       case 'lagoon': {
         const boss = !state.bosses.lagoon && GameEngine.canChallengeBoss('lagoon') ? 1 : 0;
         return { status: state.unlocked.enclosures ? 'open' : 'locked', badge: boss, sub: state.bosses.lagoon ? BIOMES.lagoon.germ.icon + ' Germe' : (boss ? '⚔️ Boss prêt' : '') };
@@ -67,8 +66,8 @@ Object.assign(UI, {
 
   goToPlace(id) {
     const info = this.placeInfo(id);
-    if (id === 'lab') {
-      this.switchTab(this.lastLabTab || 'incubator');
+    if (id === 'village') {
+      this.goToTab('market');
     } else if (id === 'lagoon') {
       this.viewBiome = 'lagoon'; this.switchTab('biome');
     } else if (id === 'volcano') {

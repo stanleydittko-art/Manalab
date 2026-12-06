@@ -134,7 +134,6 @@ const UI = {
     bFus.textContent = fusableCount;
 
     const unread = Story.unreadCount();
-    document.getElementById('badge-market').style.display = GameEngine.marketSaleIsNew() ? 'grid' : 'none';
 
     const bJou = document.getElementById('badge-journal');
     bJou.style.display = unread > 0 ? 'grid' : 'none';

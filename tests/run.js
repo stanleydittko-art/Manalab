@@ -232,15 +232,15 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   const tabs = [...html.matchAll(/data-tab="([^"]+)"/g)].map(m => m[1]);
   check('Carte : chaque onglet appartient à un lieu', tabs.every(t => T.UI.PLACE_OF[t]), tabs.filter(t => !T.UI.PLACE_OF[t]).join(','));
   const navTabs = [...html.match(/<nav class="nav-bar"[\s\S]*?<\/nav>/)[0].matchAll(/data-tab="([^"]+)"/g)].map(m => m[1]);
-  check('Navigation : barre fixe de 6 entrées (Enclos dans le Labo)', navTabs.join(',') === 'map,incubator,enclosures,exercises,fusion,market');
-  check('Navigation : Journal et ManaDex restent accessibles, Enclos dans la barre du Labo', html.includes('id="btn-journal"') && html.includes('id="btn-manadex"') && T.UI.PLACE_OF.enclosures === 'lab' && T.UI.PLACE_OF.biome === 'lagoon');
+  check('Navigation : barre fixe de 5 entrées (Œufs, Enclos, Exercices au centre, Fusion) ; le Marché est le Village de la carte', navTabs.join(',') === 'map,incubator,enclosures,exercises,fusion');
+  check('Navigation : Journal et ManaDex restent accessibles, le Village remplace le Labo sur la carte', html.includes('id="btn-journal"') && html.includes('id="btn-manadex"') && T.UI.PLACE_OF.market === 'village' && T.UI.isSubTab('market') && T.UI.PLACES.some(p => p.id === 'village') && !T.UI.PLACES.some(p => p.id === 'lab'));
   check('Carte : chaque onglet a une section', tabs.every(t => html.includes(`id="tab-${t}"`)));
   check('Carte : tous les lieux sont placés', T.UI.PLACES.every(p => T.MapArt.spots[p.id]));
   const st = T.state();
   Object.assign(st, T.createDefaultState());
   st.teacherMode = false;
   const P = T.UI.placeInfo.bind(T.UI);
-  check('Carte : lagon, forêt, plaine et volcan verrouillés au départ', ['lagoon', 'forest', 'plain', 'volcano'].every(id => P(id).status === 'locked') && P('lab').status === 'open');
+  check('Carte : lagon, forêt, plaine et volcan verrouillés au départ', ['lagoon', 'forest', 'plain', 'volcano', 'village'].every(id => P(id).status === 'locked'));
   st.unlocked.enclosures = true;
   check('Carte : le lagon s’ouvre avec les enclos', P('lagoon').status === 'open');
   st.bosses.lagoon = true;
