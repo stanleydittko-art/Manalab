@@ -38,7 +38,9 @@ Object.assign(UI, {
     const tip = !adv ? '' : adv.state === 'ok' ? `<div class="ac-tip">✅ Ton n°1 a l’avantage de type sur le boss (+${adv.pct} % de dégâts).</div>`
       : adv.state === 'none' ? `<div class="ac-tip">💡 Aucun avantage de type contre le boss ${ARENA_DATA.TYPE_ICON[foe.type]} : compte sur la puissance.</div>`
       : `<div class="ac-tip">💡 ${team[adv.idx].name} a l’avantage de type sur le boss (+${adv.pct} %). <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="lead" data-id="${team[adv.idx].uid}">⬆️ En 1er</button></div>`;
-    const scene = Art.scene(id === 'final' ? 'gardien_alpha' : B.boss.id);
+    // Gardien : sa bannière illustrée ; boss de biome : même visuel que l'écran Zone (décor d'arène + boss détouré)
+    const scene = id === 'final' ? Art.scene('gardien_alpha')
+      : `<div class="zone-banner" style="background-image:url('img/arena/arene_${id}.webp')"><div class="zone-boss">${Art.boss(B.boss.id)}</div></div>`;
     const chips = BF.phases
       ? BF.phases.map(ph => `<span class="boss-chip">${ph.icon} ${ph.type}</span>`).join('') + '<span class="boss-chip">🧠 Analyse à chaque phase</span>'
       : `<span class="boss-chip">🎯 Point faible : ${C.WEAK_EVERY} tours</span><span class="boss-chip">⚡ Spéciale : ${C.SPECIAL_EVERY} tours</span><span class="boss-chip">🔥 Rage sous ${Math.round(C.RAGE.AT * 100)} %</span>`;
