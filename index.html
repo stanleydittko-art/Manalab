@@ -79,6 +79,10 @@
         <span class="nav-ic" aria-hidden="true">🥚</span><span class="nav-lbl">Œufs</span>
         <span id="badge-incubator" class="tab-badge ready" style="display:none;">1</span>
       </button>
+      <button class="nav-tab" data-tab="enclosures">
+        <span class="nav-ic" aria-hidden="true">🏝️</span><span class="nav-lbl">Enclos</span>
+        <span id="badge-enclosures" class="tab-badge ready" style="display:none;">!</span>
+      </button>
       <button class="nav-tab nav-main" data-tab="exercises">
         <span class="nav-ic" aria-hidden="true">⚡</span><span class="nav-lbl">Exercices</span>
       </button>
@@ -96,11 +100,6 @@
          CONTENU DES ONGLETS
          ====================================================================== -->
     <main>
-      <!-- Sélecteur Enclos / Zone (Lagon seulement : la Forêt et la Plaine n'ont qu'une Zone) -->
-      <div id="place-switch" class="place-switch" hidden>
-        <button class="place-tab" data-action="go-tab" data-target="enclosures">🏝️ Enclos</button>
-        <button class="place-tab" data-action="go-tab" data-target="biome">🧭 Zone</button>
-      </div>
       <section id="tab-map" class="tab-section active"></section>
       <section id="tab-enclosures" class="tab-section"></section>
       <section id="tab-biome" class="tab-section"></section>

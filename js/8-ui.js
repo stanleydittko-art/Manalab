@@ -123,6 +123,11 @@ const UI = {
     bInc.style.display = readyEggs > 0 ? 'grid' : 'none';
     bInc.textContent = readyEggs;
 
+    const encAlert = state.enclosures.filter(e => e.unlocked && e.unstable).length + (GameEngine.isReservoirAlert() ? 1 : 0);
+    const bEnc = document.getElementById('badge-enclosures');
+    bEnc.style.display = encAlert > 0 ? 'grid' : 'none';
+    bEnc.textContent = encAlert;
+
     const fusableCount = GameEngine.getFusableGroups().length;
     const bFus = document.getElementById('badge-fusion');
     bFus.style.display = fusableCount > 0 ? 'grid' : 'none';
