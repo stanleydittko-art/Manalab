@@ -218,6 +218,16 @@ html[data-arena="fight"] .app-shell { padding-bottom: calc(14px + env(safe-area-
 }
 .arena-go .btn { pointer-events: auto; width: 100%; max-width: 440px; min-height: 52px; font-size: 1.02rem; }
 html:not([data-arena="prep"]) .arena-go { display: none; }
+/* Plan de bataille pas encore fait : bouton violet à côté de « Combattre » et carte qui pulse */
+.arena-go.with-plan { gap: 8px; flex-wrap: wrap; }
+.arena-go.with-plan .btn { width: auto; }
+.arena-go.with-plan .arena-go-plan { flex: 0 0 34%; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; box-shadow: 0 0 14px rgba(168, 85, 247, 0.55); }
+.arena-go.with-plan .arena-go-plan small { font-weight: 800; color: #fde68a; font-size: 0.8rem; }
+.arena-go.with-plan .btn:not(.arena-go-plan):not(.btn-sm) { flex: 1 1 0; min-width: 0; }
+.arena-go.with-plan .btn-sm { flex: 1 1 100%; max-width: none; }
+.arena-analysis.plan-todo { border-color: rgba(168, 85, 247, 0.7); animation: plan-pulse 2.2s ease-in-out infinite; }
+@keyframes plan-pulse { 50% { box-shadow: 0 0 16px rgba(168, 85, 247, 0.55); } }
+@media (prefers-reduced-motion: reduce) { .arena-analysis.plan-todo { animation: none; } }
 
 /* Analyse avant combat (8-ui-arena-analysis.js) */
 .arena-analysis { display: block; padding: 8px 10px; }

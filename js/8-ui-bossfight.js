@@ -44,14 +44,15 @@ Object.assign(UI, {
       </div>
       <div class="arena-step"><h3 class="arena-h">Équipe <small>(ordre 1·2·3)</small> <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="auto">⭐ Auto</button></h3>
         <div class="arena-slots">${slots}</div><div class="arena-roster">${cards}</div></div>
-      <div class="arena-stats arena-analysis"><h3 class="arena-h">🧮 Plan de bataille</h3>${plan}${tip}
+      <div class="arena-stats arena-analysis${pl ? '' : ' plan-todo'}"><h3 class="arena-h">🧮 Plan de bataille</h3>${plan}${tip}
         <div class="ac-syn">${sy.syn ? `✨ Synergie <strong>${sy.syn.name}</strong> : +${Math.round(sy.bonus * 100)} % de dégâts` : '💡 Mélange les types pour une synergie.'}</div></div>
       <div class="arena-go-gap"></div>`;
   },
 
   _bossGo() {
     const n = this._ar.team.length;
-    return `<div class="arena-go"><button class="btn ${n ? 'btn-gold' : 'btn-ghost'}" data-action="arena" data-do="bstart" ${n ? '' : 'disabled'}>${n ? '⚔️ Affronter le boss (gratuit)' : 'Choisis une créature'}</button>
+    const plan = !this._ar.plan && n ? `<button class="btn btn-purple arena-go-plan" data-action="arena" data-do="bplan">🧮 Plan<small>+${Math.round(CONFIG.BOSSFIGHT.PLAN_BONUS * 100)} %</small></button>` : '';
+    return `<div class="arena-go${plan ? ' with-plan' : ''}">${plan}<button class="btn ${n ? 'btn-gold' : 'btn-ghost'}" data-action="arena" data-do="bstart" ${n ? '' : 'disabled'}>${n ? '⚔️ Affronter le boss (gratuit)' : 'Choisis une créature'}</button>
       <button class="btn btn-sm btn-ghost" data-action="arena" data-do="back" style="margin-top:6px;">← Retour</button></div>`;
   },
 

@@ -48,7 +48,7 @@ Object.assign(UI, {
         : `<div class="ac-alert">❌ Plan raté : pas de bonus. Avec « 🎲 Autres », tu as de nouveaux ennemis et un nouveau calcul.</div>`;
     const chart = !pl ? '' : `<button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="chart">📈 ${ar.chart ? 'Masquer' : 'Voir'} le graphique (moyenne, médiane)</button>
       ${ar.chart ? `<div class="ac-axis"><small>Puissance ⚔️ (0 → ${max})</small></div>${this._acRow('Équipe', team, max, 'me')}${this._acRow('Ennemis', foes, max, 'foe')}${this._acAlert('ton équipe', team)}${this._acAlert('les ennemis', foes)}` : ''}`;
-    return `<div class="arena-stats arena-analysis">
+    return `<div class="arena-stats arena-analysis${pl ? '' : ' plan-todo'}">
       <h3 class="arena-h">🧮 Plan de bataille ${this.tipBtn('arenaStats')}</h3>${body}${chart}
       ${this._acAdvice(team, foes)}
       <div class="ac-syn">${sy.syn ? `✨ Synergie <strong>${sy.syn.name}</strong> : +${Math.round(sy.bonus * 100)} % de dégâts` : '💡 Mélange les types pour une synergie.'}</div>

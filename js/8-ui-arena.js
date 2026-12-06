@@ -87,8 +87,10 @@ Object.assign(UI, {
   // Bouton collant hors du .panel (backdrop-filter casserait position:fixed/sticky) : toujours visible
   _arenaGo() {
     const ar = this._ar, cost = GameEngine.arenaCost(ar.biome, ar.diff), enough = state.shards >= cost, n = ar.team.length;
-    return `<div class="arena-go"><button class="btn ${enough && n ? 'btn-gold' : 'btn-ghost'}" data-action="arena" data-do="start" ${enough && n ? '' : 'disabled'}>${
-      !n ? 'Choisis une créature' : !enough ? `Il manque ${Utils.formatNum(cost - state.shards)} ✦` : `⚔️ Combattre (−${Utils.formatNum(cost)} ✦)`}</button></div>`;
+    const ok = enough && n, label = !n ? 'Choisis une créature' : !enough ? `Il manque ${Utils.formatNum(cost - state.shards)} ✦` : `⚔️ Combattre (−${Utils.formatNum(cost)} ✦)`;
+    // Plan pas encore fait : bouton violet bien visible à côté de « Combattre » (bonus de dégâts offert)
+    const plan = !ar.plan && n ? `<button class="btn btn-purple arena-go-plan" data-action="arena" data-do="plan">🧮 Plan<small>+${Math.round(GameEngine.arenaPlanBonus(ar.diff) * 100)} %</small></button>` : '';
+    return `<div class="arena-go${plan ? ' with-plan' : ''}">${plan}<button class="btn ${ok ? 'btn-gold' : 'btn-ghost'}" data-action="arena" data-do="start" ${ok ? '' : 'disabled'}>${label}</button></div>`;
   },
 
   // --- 2. Combat ---
