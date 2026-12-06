@@ -634,6 +634,9 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     st = fresh(); G.chooseCompanion('haari_mutant'); st.stats.exercisesWon += Q.WARM;
     G.companionQuestHatch({ rare: Q.RARE_MIN - 1 }); const low = !G.companionQuest().fed && !G.finishCompanionQuest(3).ok;
     G.companionQuestHatch({ rare: Q.RARE_MIN }); return low && G.companionQuest().fed && G.companionQuestReady(); })());
+  check('Carte : le badge du compagnon compte l\'épreuve prête, et le Journal ne la compte plus', (() => {
+    st = fresh(); const none = G.companionReadyCount() === 0; G.chooseCompanion('haari_mutant'); st.stats.exercisesWon += Q.WARM; G.companionQuestHatch({ rare: Q.RARE_MIN });
+    return none && G.companionReadyCount() === 1 && T.Story.unreadCount() === 0; })());
   check('Quête : « nourrir » est atteignable avec du Mana (≥ 40 % de Rare)', (() => {
     st = fresh(); return [{ raw: 3, pure: 0, prismatic: 0 }, { raw: 0, pure: 2, prismatic: 0 }, { raw: 5, pure: 0, prismatic: 0 }].some(sel => T.ProbaEngine.computeOdds(sel, { ignorePity: true }).rare >= Q.RARE_MIN); })());
   check('Quête : épreuve ratée = l\'œuf reste endormi ; réussie = le compagnon naît, placé en enclos', (() => {

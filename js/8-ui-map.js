@@ -89,7 +89,8 @@ Object.assign(UI, {
   mapSignature() {
     const ids = this.PLACES.map(p => { const i = this.placeInfo(p.id); return `${i.status}${i.badge}`; });
     const m = GameEngine.getMission();
-    return ids.join('|') + (m ? this.placeOfTab(m.tab) : '');
+    const sp = GameEngine.companionSpecimen();
+    return ids.join('|') + `|c${sp ? sp.speciesId + (sp.nick || '') : ''}${GameEngine.companionQuest() ? 'q' : ''}${GameEngine.companionReadyCount()}` + (m ? this.placeOfTab(m.tab) : '');
   },
 
   renderMap() {
@@ -110,6 +111,7 @@ Object.assign(UI, {
     container.innerHTML = `
       <div class="panel map-panel">
         ${this.questChipHtml()}
+        ${this.companionMapHtml()}
         <div class="map-wrap">${MapArt.svg(open)}${spots}</div>
       </div>`;
     this._mapSig = this.mapSignature();

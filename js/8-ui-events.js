@@ -74,6 +74,11 @@ Object.assign(UI, {
           this.openQuestModal();
           break;
 
+        case 'comp-open':
+          AudioFX.play('click');
+          this.openCompanionSheet();
+          break;
+
         case 'go-place':
           AudioFX.play('click');
           this.goToPlace(el.dataset.place);

@@ -108,19 +108,48 @@ Object.assign(UI, {
         const v = window.prompt(`Surnom de ton compagnon (${CONFIG.COMPANION.NICK_MAX} lettres max) :`, (GameEngine.companionSpecimen() || {}).nick || '');
         if (v === null) return;
         GameEngine.setCompanionNick(v);
-        Storage.save(); this.markDirty(['journal']); this.renderDirty();
+        Storage.save(); this.refreshCompanionSheet();
       } else if (act === 'trial') this.runCompanionTrial(0, 0, []);
       else if (act === 'extra') this.runExtraTrial(btn.dataset.egg);
       else if (act === 'activate') {
         const r = GameEngine.setActiveCompanion(btn.dataset.uid);
-        if (r.ok) { Storage.save(); this.markDirty(['journal', 'hud']); this.renderDirty(); }
+        if (r.ok) { Storage.save(); this.refreshCompanionSheet(); }
       }
       else if (act === 'evolve') this.startCompanionEvolution();
       else this.openCompanionPicker(act === 'change');
     }));
   },
 
-  // Fenêtre de choix depuis le Journal (première attribution ou changement unique)
+  // Carte compagnon de l'écran Carte : aperçu + badge, ouvre la fiche complète
+  companionMapHtml() {
+    if (!state.story.introSeen) return '';
+    const sp = GameEngine.companionSpecimen(), n = GameEngine.companionReadyCount();
+    const badge = n > 0 ? `<span class="map-badge" style="position:static;">${n}</span>` : '';
+    let ic, title, sub;
+    if (sp) {
+      const d = SPECIES[sp.speciesId], line = GameEngine.companionLineOf(sp.speciesId), stage = line ? CONFIG.COMPANION.LINES[line].indexOf(sp.speciesId) + 1 : 0;
+      ic = Art.species(sp.speciesId, sp.chromatic); title = `💞 ${sp.nick || d.name}`; sub = `${stage ? `Stade ${stage}/3 · ` : ''}${this.companionBonusText(sp.speciesId)}`;
+    } else if (GameEngine.companionQuest()) {
+      const q = GameEngine.companionQuest();
+      ic = Art.companionEgg(q.egg); title = '💞 Œuf de départ'; sub = q.ready ? 'Prêt à éclore !' : 'À chauffer, nourrir et réveiller';
+    } else { ic = '🥚'; title = '💞 Pas encore de compagnon'; sub = 'Choisis ton œuf'; }
+    return `<button class="comp-chip" data-action="comp-open" aria-label="Ouvrir la fiche du compagnon"><span class="comp-chip-ic">${ic}</span><span class="comp-chip-txt"><strong>${title}</strong><small>${sub}</small></span>${badge}</button>`;
+  },
+
+  // Fiche complète en fenêtre (ouverte depuis la carte)
+  openCompanionSheet() {
+    this.openModal(`<div id="comp-sheet">${this.companionCardHtml()}<div class="story-actions" style="margin-top:10px;"><button id="comp-sheet-close" class="btn btn-ghost">Fermer</button></div></div>`);
+    document.getElementById('comp-sheet-close').addEventListener('click', () => this.closeModal());
+    this.bindCompanionCard(document.getElementById('comp-sheet'));
+  },
+
+  // Après surnom / changement d'actif : rafraîchit la carte et la fiche si elle est ouverte
+  refreshCompanionSheet() {
+    this.markDirty(['map', 'hud']); this.renderDirty();
+    if (document.getElementById('comp-sheet')) this.openCompanionSheet();
+  },
+
+  // Fenêtre de choix depuis la fiche (première attribution ou changement unique)
   openCompanionPicker(isChange) {
     const cur = GameEngine.companionSpecimen(), C = CONFIG.COMPANION;
     this.openModal(`<div class="story-slide">
@@ -132,7 +161,7 @@ Object.assign(UI, {
     document.querySelectorAll('.hero-card[data-comp]').forEach(btn => btn.addEventListener('click', () => {
       const r = isChange ? GameEngine.changeCompanion(btn.dataset.comp) : GameEngine.chooseCompanion(btn.dataset.comp);
       if (!r.ok) { Mascot.say(r.msg, 'sad', 3000); return; }
-      AudioFX.play('click'); this.closeModal(); Storage.save(); this.markDirty(['journal', 'hud']); this.renderDirty();
+      AudioFX.play('click'); this.closeModal(); Storage.save(); this.markDirty(['map', 'hud']); this.renderDirty();
     }));
   },
 
@@ -170,7 +199,7 @@ Object.assign(UI, {
   endCompanionTrial(score) {
     const Q = CONFIG.COMPANION.QUEST, res = GameEngine.finishCompanionQuest(score);
     if (res.ok) {
-      Storage.save(); this.markDirty(['journal', 'hud', 'nav', 'enclosures']);
+      Storage.save(); this.markDirty(['map', 'hud', 'nav', 'enclosures']);
       return this.showSpecimenRevealModal(res, '🥚 Ton compagnon est né !');
     }
     this.openModal(`<div style="text-align:center;">
@@ -219,7 +248,7 @@ Object.assign(UI, {
   finishCompanionEvolution(quizOk) {
     const res = GameEngine.evolveCompanion(quizOk);
     if (!res.ok) { this.closeModal(); Mascot.say(res.msg, 'sad', 3000); return; }
-    Storage.save(); this.markDirty(['journal', 'hud', 'nav', 'enclosures']);
+    Storage.save(); this.markDirty(['map', 'hud', 'nav', 'enclosures']);
     this.showSpecimenRevealModal(res, '🌟 Ton compagnon a évolué !');
   },
 
@@ -232,7 +261,7 @@ Object.assign(UI, {
   endExtraTrial(eggId, score) {
     const X = CONFIG.COMPANION.EXTRA, res = GameEngine.finishExtraEgg(eggId, score);
     if (res.ok) {
-      Storage.save(); this.markDirty(['journal', 'hud', 'nav', 'enclosures']);
+      Storage.save(); this.markDirty(['map', 'hud', 'nav', 'enclosures']);
       return this.showSpecimenRevealModal(res, '🥚 Un nouveau compagnon !');
     }
     this.openModal(`<div style="text-align:center;">

@@ -9,8 +9,7 @@ const Story = {
   heroName() { const h = this.hero(); return h ? h.name : ''; },
 
   unreadCount() {
-    const quest = GameEngine.companionQuestReady() ? 1 : 0; // l'épreuve de l'œuf de départ est prête
-    return quest + STORY.fragments.filter(f => state.story.known[f.id] && !state.story.read[f.id]).length;
+    return STORY.fragments.filter(f => state.story.known[f.id] && !state.story.read[f.id]).length;
   },
 
   // Repère les pages débloquées. Silencieux au tout premier passage (anciennes parties, prologue).
@@ -139,13 +138,11 @@ Object.assign(UI, {
           <span class="biome-pill">${open.length} / ${total} pages</span>
         </div>
         ${heroHtml}
-        ${this.companionCardHtml()}
         <div class="journal-list">${pagesHtml}</div>
         <button id="journal-replay" class="btn btn-sm btn-ghost" style="width:100%;margin:10px 0;">↻ Revoir l’introduction</button>
       </div>`;
 
     document.getElementById('journal-replay').addEventListener('click', () => this.showIntro(0, true));
-    this.bindCompanionCard(c);
     c.querySelectorAll('.hero-card[data-hero]').forEach(btn => btn.addEventListener('click', () => {
       state.story.hero = btn.dataset.hero;
       AudioFX.play('click');

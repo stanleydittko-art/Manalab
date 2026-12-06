@@ -34,6 +34,12 @@ Object.assign(GameEngine, {
     return { egg: q.egg, warm, warmNeed: Q.WARM, warmed: warm >= Q.WARM, fed: q.fed, ready: warm >= Q.WARM && q.fed };
   },
 
+  // Nombre d'actions prêtes pour le compagnon (épreuve de l'œuf, évolution, œufs du cratère) : badge de la carte
+  companionReadyCount() {
+    const ev = this.companionEvolution();
+    return (this.companionQuestReady() ? 1 : 0) + (ev && ev.ready ? 1 : 0) + this.extraEggs().length;
+  },
+
   companionQuestReady() { const c = this.companionQuest(); return !!(c && c.ready); },
 
   _startQuest(eggId) {
