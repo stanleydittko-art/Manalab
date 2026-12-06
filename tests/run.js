@@ -778,5 +778,40 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Art : œufs de départ en image 3D avec repli SVG', T.CONFIG.COMPANION.EGGS.every(id => A.companionEgg(id).includes('img/oeufs/oeuf_') && A.vector('egg', id).includes('<svg') && A.vector('egg', id).length > 400));
 }
 
+// --- Combat de boss de biome (build 57) ---
+{
+  const G = T.GameEngine, C = T.CONFIG.BOSSFIGHT, mk = () => T.state();
+  const teamOf = (rar, n = 3) => { const st = mk(); Object.keys(st.specimens).forEach(k => delete st.specimens[k]); const pool = T.SPECIES_LIST.filter(d => d.rarity === rar && !d.fusionOnly);
+    return Array.from({ length: n }, (_, i) => { const uid = 'b' + rar + i; st.specimens[uid] = { uid, speciesId: pool[(i * 2) % pool.length].id, chromatic: false, enclosureId: 0 }; return uid; }); };
+  const play = (rar, id, seed) => {
+    const st = mk(); st.teacherMode = true; let sd = seed; G._arenaRng = () => { sd = (sd * 1664525 + 1013904223) % 4294967296; return sd / 4294967296; };
+    const f = G.bossFightStart(teamOf(rar), id, 0); let g = 0;
+    while (!f.over && g++ < 300) {
+      if (f.boss.pending) { G.bossSpecialChoice(f, f.boss.pending.best === 'dodge' ? 'dodge' : 'parry'); continue; }
+      if (G.bossWeakReady(f)) G.bossWeakResult(f, true);
+      const me = f.team[f.front], foe = f.foes[0]; let best = 'std', bv = -1;
+      for (const a of ['sure', 'std', 'risky']) { const i = G.arenaAttackInfo(me, foe, a, { bonus: f.bonus, crit: f.crit }); if (i.expected > bv) { bv = i.expected; best = a; } }
+      G.arenaTurn(f, { type: 'attack', id: best });
+    }
+    return f;
+  };
+  { const st = mk(); st.teacherMode = true; check('Boss : combat possible en mode enseignant, pas de boss inconnu', !!G.bossFightStart(teamOf('rare'), 'lagoon') && !G.bossFightStart(teamOf('rare'), 'volcan')); }
+  { const f = play('rare', 'lagoon', 5); check('Boss : le combat se termine, un seul adversaire, résultat renseigné', f.over && f.foes.length === 1 && f.foes[0].boss && !!f.result && f.result.boss === true); }
+  { const st = mk(); st.teacherMode = true; const f = G.bossFightStart(teamOf('rare'), 'forest', 0);
+    G.arenaTurn(f, { type: 'attack', id: 'std' }); G.arenaTurn(f, { type: 'attack', id: 'std' });
+    check('Boss : point faible dispo tous les N tours, critique garanti si bonne réponse', (() => { const a = G.bossWeakReady(f); G.arenaTurn(f, { type: 'attack', id: 'std' }); return !a && !!f.boss.pending && (f.boss.weakCharge === 1); })());
+    check('Boss : attaque spéciale en attente bloque les actions, choix résolu', (() => { const turns = f.turns, ev0 = G.arenaTurn(f, { type: 'attack', id: 'std' }); const sp = f.boss.pending;
+      const ok = ev0.length === 0 && f.turns === turns && sp && sp.dmg > 0 && sp.parry === Math.round(sp.dmg * C.SPECIAL.PARRY); const ev = G.bossSpecialChoice(f, 'parry'); return ok && ev.length >= 1 && !f.boss.pending; })());
+    check('Boss : un point faible réussi rend le coup suivant critique', (() => { if (f.over) return true; const rng = G._arenaRng; G._arenaRng = () => 0; f.boss.weakCharge = 1; G.bossWeakResult(f, true); const ev = G.arenaTurn(f, { type: 'attack', id: 'sure' }); G._arenaRng = rng;
+      return ev[0].t === 'attack' && ev[0].crit === true && f.boss.nextCrit === false; })());
+    check('Boss : Parer = moitié sûre, Esquiver = espérance (1 − chance) × dégâts', (() => { const sp = G._bossPrepareSpecial(f); return sp.parry === Math.round(sp.dmg * 0.5) && Math.abs(sp.expDodge - sp.dmg * (1 - sp.dodge)) < 0.11 && (sp.best === 'dodge') === (sp.dodge > 0.5); })()); }
+  { let c = 0, e = 0; for (let i = 0; i < 120; i++) { if (play('common', 'plain', i * 31 + 7).won) c++; if (play('epic', 'plain', i * 31 + 7).won) e++; }
+    check('Boss : une meilleure équipe compte (Plaine : épiques bien devant les communs, communs rarement vainqueurs)', e - c >= 30 && c <= 40, `communs ${c}/120, épiques ${e}/120`); }
+  { const st = mk(); st.teacherMode = true; st.bosses.lagoon = false; const f = play('epic', 'lagoon', 99); const won = f.won;
+    check('Boss : victoire = germe + récompenses 1re fois ; défaite = rien perdu', won ? (st.bosses.lagoon === true && f.result.first && f.result.shards === T.CONFIG.BOSS_REWARD.lagoon.shards) : (!st.bosses.lagoon && f.result.shards === 0)); }
+  { const q = G.bossPlanQuestion([{ power: 15 }, { power: 19 }, { power: 22 }]); check('Boss : plan de bataille = moyenne de l’équipe (4 choix distincts, bonne réponse)', q.choices.length === 4 && new Set(q.choices).size === 4 && q.choices[q.answerIndex] === '18,7'); }
+  G._arenaRng = Math.random;
+}
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

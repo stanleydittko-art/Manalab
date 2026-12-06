@@ -1,0 +1,119 @@
+/* ==========================================================================
+   [5. ENGINE - COMBAT DE BOSS DE BIOME]
+   Ton équipe de 3 affronte le boss d'un biome (Tohorā, Tumu Ora, Tōrea) au tour par tour, avec le moteur d'Arène.
+   - Point faible : une question de la compétence du biome devient disponible tous les WEAK_EVERY tours ;
+     une bonne réponse rend ton prochain coup critique (×2).
+   - Attaque spéciale annoncée : tous les SPECIAL_EVERY tours, le boss prépare un gros coup. Tu choisis entre
+     Parer (moitié des dégâts, sûr) et Esquiver (0 dégât avec une chance annoncée, sinon plein tarif) : il faut
+     comparer les espérances (0,5 × D contre (1 − q) × D).
+   Victoire = grantBossVictory (récompenses inchangées). ZÉRO accès au DOM. Le combat n'est pas sauvegardé.
+   ========================================================================== */
+Object.assign(GameEngine, {
+  bossFightOpen(id) { return !!CONFIG.BOSSFIGHT.BOSSES[id] && this.arenaOpen() && this.canChallengeBoss(id); },
+
+  bossFighter(id) {
+    const B = CONFIG.BOSSFIGHT.BOSSES[id], boss = BIOMES[id].boss, hpMax = Math.round(B.power * CONFIG.ARENA.HP_MULT * B.hpMult);
+    return { uid: null, speciesId: null, boss: true, bossId: boss.id, name: boss.name.split(',')[0], type: B.type,
+      power: B.power, hp: hpMax, hpMax, chromatic: false, energy: 100, companion: false };
+  },
+
+  // Démarre le combat (gratuit). Renvoie le même objet `fight` que l'Arène, plus `fight.boss`.
+  bossFightStart(uids, id, plan = 0) {
+    if (!this.bossFightOpen(id)) return null;
+    const A = CONFIG.ARENA, team = uids.filter(u => state.specimens[u]).slice(0, A.TEAM_SIZE)
+      .map(u => this.arenaFighter(state.specimens[u].speciesId, state.specimens[u].chromatic, 1, u));
+    if (team.length === 0) return null;
+    const sy = this.arenaSynergy(team), pl = Math.min(plan || 0, CONFIG.BOSSFIGHT.PLAN_BONUS);
+    const cb = team.some(f => f.companion) ? this.companionBonus('dmg') : 0;
+    this.emit('stateChanged', { areas: ['hud'] });
+    return {
+      biome: id, diff: 'hard', cost: 0, team, foes: [this.bossFighter(id)], bonus: sy.bonus + pl + cb, plan: pl, link: cb, syn: sy.syn,
+      front: 0, foeFront: 0, fought: [team[0].uid], boostActive: false, boosts: A.BOOST_PER_FIGHT, crit: A.CRIT[id] || 0,
+      tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, result: null,
+      boss: { id, weakCharge: 0, weakUsed: 0, nextCrit: false, pending: null, specials: 0 }
+    };
+  },
+
+  // --- Plan de bataille du boss : moyenne de la puissance de ton équipe -> bonus de dégâts pendant tout le combat ---
+  bossPlanQuestion(team) {
+    const tp = team.map(f => f.power), n = tp.length, sum = tp.reduce((a, b) => a + b, 0), avg = Math.round(sum / n * 10) / 10, fmt = x => String(x).replace('.', ',');
+    const w = [Math.round(sum / n), sum, Math.max(...tp), Math.min(...tp), avg + 1, avg - 1, Math.round((avg + 0.4) * 10) / 10].filter((v, i, a) => v !== avg && v > 0 && a.indexOf(v) === i).slice(0, 3);
+    for (let k = 2; w.length < 3; k++) if (!w.includes(avg + k)) w.push(avg + k);
+    const all = [avg, ...w];
+    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+    return { key: `boss_plan_${tp.join('-')}`, cat: 'stats', difficulty: 'medium', prompt: `🧮 Les puissances de ton équipe sont ${tp.join(', ')}. Quelle est leur puissance <strong>moyenne</strong> (arrondie au dixième) ?`,
+      choices: all.map(fmt), answerIndex: all.indexOf(avg), explain: `Moyenne = somme ÷ nombre de valeurs : ${tp.join(' + ')} = ${sum}, puis ${sum} ÷ ${n} ≈ ${fmt(avg)}.` };
+  },
+
+  // --- Point faible ---
+  bossWeakReady(fight) { return !!(fight.boss && !fight.over && fight.boss.weakCharge > 0 && !fight.boss.pending); },
+
+  bossWeakQuestion(fight) { return ExerciseGenerators.forBoss(fight.boss.id, 1); },
+
+  // ok = bonne réponse : le prochain coup sera critique. Dans tous les cas, la charge est consommée.
+  bossWeakResult(fight, ok) {
+    if (!this.bossWeakReady(fight)) return false;
+    fight.boss.weakCharge--; fight.boss.weakUsed++;
+    if (ok) fight.boss.nextCrit = true;
+    return !!ok;
+  },
+
+  // --- Attaque spéciale annoncée ---
+  _bossPrepareSpecial(fight) {
+    const S = CONFIG.BOSSFIGHT.SPECIAL, B = CONFIG.BOSSFIGHT.BOSSES[fight.boss.id], foe = fight.foes[0], def = fight.team[fight.front];
+    const mult = S.MULTS[Math.floor(this._arenaRng() * S.MULTS.length)], dodge = S.DODGE[Math.floor(this._arenaRng() * S.DODGE.length)];
+    const dmg = Math.max(1, Math.round(foe.power * mult * this.arenaTypeMult(foe.type, def.type)));
+    const parry = Math.round(dmg * S.PARRY);
+    return { name: B.special, dmg, parry, dodge, expParry: parry, expDodge: Math.round(dmg * (1 - dodge) * 10) / 10, best: dodge > S.PARRY ? 'dodge' : 'parry' };
+  },
+
+  // choice : 'parry' | 'dodge'. Renvoie les événements joués (même format que arenaTurn).
+  bossSpecialChoice(fight, choice) {
+    const sp = fight.boss.pending, ev = [];
+    if (!sp || fight.over) return ev;
+    fight.boss.pending = null; fight.boss.specials++;
+    const def = fight.team[fight.front], foe = fight.foes[0];
+    const dodged = choice === 'dodge' && this._arenaRng() < sp.dodge;
+    const dmg = choice === 'parry' ? sp.parry : dodged ? 0 : sp.dmg;
+    const hpBefore = def.hp;
+    def.hp = Math.max(0, def.hp - dmg);
+    ev.push({ t: 'attack', side: 'foe', attackId: 'risky', label: sp.name + (choice === 'parry' ? ' (paré)' : dodged ? ' (esquivé)' : ''), att: foe.name, attType: foe.type, def: def.name,
+      hit: dmg > 0, crit: false, dmg, info: { hit: 1, dmg: sp.dmg, crit: 0, expected: sp.dmg }, defIdx: fight.front, hpBefore, hpAfter: def.hp, hpMax: def.hpMax });
+    if (def.hp <= 0) {
+      ev.push({ t: 'ko', side: 'me', name: def.name, idx: fight.front });
+      const next = fight.team.findIndex(f => f.hp > 0);
+      if (next < 0) { fight.over = true; fight.won = false; this._arenaFinish(fight); return ev; }
+      fight.front = next; this._arenaMark(fight);
+      ev.push({ t: 'enter', side: 'me', name: fight.team[next].name, idx: next, hp: fight.team[next].hp, hpMax: fight.team[next].hpMax });
+    }
+    return ev;
+  },
+
+  // Appelé par arenaTurn après l'action du joueur : cadence des charges et des attaques spéciales.
+  // Renvoie true si le boss prépare une attaque spéciale (il ne frappe pas normalement ce tour-là).
+  _bossAfterPlayer(fight) {
+    const C = CONFIG.BOSSFIGHT, b = fight.boss;
+    if (fight.turns % C.WEAK_EVERY === 0 && b.weakCharge < 1) b.weakCharge = 1;
+    if (fight.foes[0].hp > 0 && fight.turns % C.SPECIAL_EVERY === 0) { b.pending = this._bossPrepareSpecial(fight); return true; }
+    return false;
+  },
+
+  // Fin du combat de boss : fatigue et statistiques comme à l'Arène ; victoire = récompenses du boss (1re fois : germe)
+  _bossFinish(fight) {
+    const r = { won: fight.won, shards: 0, mana: null, prep: 0, tired: 0, boss: true, first: false, opened: null, prismatic: 0 };
+    for (const u of fight.fought) {
+      const sp = state.specimens[u];
+      if (!sp) continue;
+      const cost = CONFIG.ENERGY.FIGHT_COST * (this.isCompanion(u) ? 1 - this.companionBonus('rest') : 1);
+      this.setSpecimenEnergy(sp, this.specimenEnergy(sp) - cost); r.tired++;
+      sp.fights = (sp.fights || 0) + 1;
+      if (fight.won) sp.wins = (sp.wins || 0) + 1;
+    }
+    if (fight.won) {
+      const g = this.grantBossVictory(fight.boss.id);
+      r.first = g.firstTime; r.shards = g.reward.shards; r.prismatic = g.reward.prismatic; r.opened = g.opened;
+    }
+    fight.result = r;
+    this.emit('stateChanged', { areas: ['hud', 'nav', 'biome', 'map', 'arena'] });
+  }
+});

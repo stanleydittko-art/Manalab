@@ -63,7 +63,7 @@ Object.assign(UI, {
   // Élan de l'attaquant, impact (secousse, éclair, dégâts) ou esquive
   async _asAttack(e, side, other) {
     const att = this._asUnit(side), def = this._asUnit(other), sc = this._asEl('');
-    const name = (ARENA_DATA.ATTACKS[e.attackId].names[e.attType]) || 'Attaque';
+    const name = e.label || (ARENA_DATA.ATTACKS[e.attackId].names[e.attType]) || 'Attaque';
     const call = this._asEl('.as-call');
     if (call && !this._ar.skip) { call.textContent = `${e.att} · ${name} (${Math.round(e.info.hit * 100)} %)`; if (sc) sc.classList.add('calling'); }
     await this._asSleep(380);
@@ -103,7 +103,7 @@ Object.assign(UI, {
     if (!u || !unit || !hud) return;
     if (unit.getAnimations) unit.getAnimations().forEach(a => a.cancel());
     unit.style.opacity = ''; this._asSnd('fx_enter');
-    unit.querySelector('.as-fig').innerHTML = Art.species(u.speciesId, u.chromatic);
+    unit.querySelector('.as-fig').innerHTML = this._unitArt(u);
     hud.innerHTML = this._asHudInner(u, { hp: e.hp, hpMax: e.hpMax }, arr, e.idx, dead[side]);
     this._asAnim(unit, [{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 1, transform: 'scale(1.1)', offset: 0.7 }, { opacity: 1, transform: 'scale(1)' }], 450, { always: true });
     return this._asSleep(550);

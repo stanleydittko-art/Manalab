@@ -25,9 +25,29 @@ Object.assign(UI, {
     const v = this._ar.view;
     this._arenaChrome();
     const old = c.querySelector('.arena-roster'), sl = old ? old.scrollLeft : 0; // garde la position du carrousel
-    c.innerHTML = `<div class="panel arena-panel">${v === 'fight' ? this._arenaFight() : v === 'result' ? this._arenaResult() : this._arenaPrep()}</div>${v === 'prep' ? this._arenaGo() : ''}`;
+    const boss = !!this._ar.boss;
+    c.innerHTML = `<div class="panel arena-panel">${v === 'fight' ? this._arenaFight() : v === 'result' ? (boss ? this._bossResult() : this._arenaResult()) : (boss ? this._bossPrep() : this._arenaPrep())}</div>${v === 'prep' ? (boss ? this._bossGo() : this._arenaGo()) : ''}`;
     const nw = c.querySelector('.arena-roster');
     if (nw && sl) nw.scrollLeft = sl;
+  },
+
+  // Emplacements d'équipe + carrousel de créatures (commun à l'Arène et aux combats de boss)
+  _arenaTeamHtml(roster, team) {
+    const ar = this._ar, A = CONFIG.ARENA, art = u => Art.species(u.speciesId, u.chromatic);
+    const slots = Array.from({ length: A.TEAM_SIZE }, (_, i) => {
+      const u = team[i];
+      return u ? `<button class="arena-slot full" data-action="arena" data-do="pick" data-id="${u.uid}" aria-label="Retirer ${u.name}">
+          <span class="arena-order">${i + 1}</span><div class="afm-fig">${art(u)}</div><strong>${u.companion ? '💞 ' : ''}${u.name}</strong><small>${ARENA_DATA.TYPE_ICON[u.type] || ''} ⚔️ ${u.power} · ❤️ ${u.hpMax}</small></button>`
+        : `<div class="arena-slot"><span class="arena-order">${i + 1}</span><div class="arena-plus">＋</div><small>Choisis</small></div>`;
+    }).join('');
+    const cards = roster.map(r => {
+      const i = ar.team.indexOf(r.uid);
+      return `<button class="arena-pick ${i >= 0 ? 'sel' : ''}" data-action="arena" data-do="pick" data-id="${r.uid}">
+        ${i >= 0 ? `<span class="arena-order">${i + 1}</span>` : ''}<div class="afm-fig">${art(r)}</div>
+        <strong>${r.companion ? '💞 ' : ''}${r.name}</strong><small>${ARENA_DATA.TYPE_ICON[r.type] || ''} ⚔️ ${r.power}${r.energy < 100 ? ` · ⚡${r.energy}%` : ''}</small></button>`;
+    }).join('');
+
+    return { slots, cards };
   },
 
   // --- 1. Préparation : 3 gestes (terrain, adversaires, équipe) + bouton Combattre toujours visible ---
@@ -51,19 +71,7 @@ Object.assign(UI, {
         <small>−${Utils.formatNum(GameEngine.arenaCost(ar.biome, d))} / +${Utils.formatNum(GameEngine.arenaReward(ar.biome, d))} ✦</small></button>`).join('');
     const foes = ar.foes.map(f => `<div class="arena-foe-mini"><div class="afm-fig">${art(f)}</div>
       <strong>${f.name}</strong><small>${ARENA_DATA.TYPE_ICON[f.type] || ''} ⚔️ ${f.power}</small></div>`).join('');
-    const slots = Array.from({ length: A.TEAM_SIZE }, (_, i) => {
-      const u = team[i];
-      return u ? `<button class="arena-slot full" data-action="arena" data-do="pick" data-id="${u.uid}" aria-label="Retirer ${u.name}">
-          <span class="arena-order">${i + 1}</span><div class="afm-fig">${art(u)}</div><strong>${u.companion ? '💞 ' : ''}${u.name}</strong><small>${ARENA_DATA.TYPE_ICON[u.type] || ''} ⚔️ ${u.power} · ❤️ ${u.hpMax}</small></button>`
-        : `<div class="arena-slot"><span class="arena-order">${i + 1}</span><div class="arena-plus">＋</div><small>Choisis</small></div>`;
-    }).join('');
-    const cards = roster.map(r => {
-      const i = ar.team.indexOf(r.uid);
-      return `<button class="arena-pick ${i >= 0 ? 'sel' : ''}" data-action="arena" data-do="pick" data-id="${r.uid}">
-        ${i >= 0 ? `<span class="arena-order">${i + 1}</span>` : ''}<div class="afm-fig">${art(r)}</div>
-        <strong>${r.companion ? '💞 ' : ''}${r.name}</strong><small>${ARENA_DATA.TYPE_ICON[r.type] || ''} ⚔️ ${r.power}${r.energy < 100 ? ` · ⚡${r.energy}%` : ''}</small></button>`;
-    }).join('');
-
+    const { slots, cards } = this._arenaTeamHtml(roster, team);
     return `
       <div class="panel-header arena-head"><div class="panel-title">🏟️ Arène ${this.tipBtn('arena')}</div></div>
       <div class="arena-step"><h3 class="arena-h">① Terrain</h3><div class="place-switch" style="display:flex;">${biomes}</div><div class="arena-diffs">${diffs}</div></div>
@@ -90,7 +98,7 @@ Object.assign(UI, {
     if (e.t === 'swap') return `🔄 ${e.name} entre au combat.`;
     if (e.t === 'enter') return `➡️ ${e.name} entre au combat.`;
     if (e.t === 'ko') return `💫 ${e.name} est K.O. !`;
-    const atk = ARENA_DATA.ATTACKS[e.attackId].names[e.attType] || 'Attaque';
+    const atk = e.label || ARENA_DATA.ATTACKS[e.attackId].names[e.attType] || 'Attaque';
     return `${ic} ${e.att} · ${atk} : ${e.hit ? (e.crit ? `💥 CRITIQUE ! −${e.dmg} PV` : `touché ! −${e.dmg} PV`) : 'raté…'}`;
   },
 
@@ -101,9 +109,9 @@ Object.assign(UI, {
     return `<div class="arena-scene biome-${f.biome} diff-${f.diff}">
       <div class="as-stands"></div><div class="as-light l1"></div><div class="as-light l2"></div>
       <div class="as-floor"></div><div class="as-plat foe"></div><div class="as-plat me"></div>
-      <div class="as-turn">Tour ${f.turns + 1} · Ennemis restants : ${f.foes.filter(x => x.hp > 0).length}</div>
+      <div class="as-turn">${f.boss ? `Tour ${f.turns + 1} · Boss` : `Tour ${f.turns + 1} · Ennemis restants : ${f.foes.filter(x => x.hp > 0).length}`}</div>
       <div class="as-call" aria-live="polite"></div>
-      <div class="as-unit foe" data-side="foe"><div class="as-fig">${Art.species(foe.speciesId, foe.chromatic)}</div></div>
+      <div class="as-unit foe" data-side="foe"><div class="as-fig">${this._unitArt(foe)}</div></div>
       <div class="as-unit me" data-side="me"><div class="as-fig">${Art.species(me.speciesId, me.chromatic)}</div></div>
       ${hud(foe, 'foe', f.foes, f.foeFront)}${hud(me, 'me', f.team, f.front)}
       <button class="as-skip" data-action="arena" data-do="skip" aria-label="Passer l'animation"></button>
@@ -143,7 +151,8 @@ Object.assign(UI, {
     return `
       ${this._arenaScene(f, me, foe)}
       ${banner}
-      <div class="arena-atks">${atks}</div>
+      ${f.boss ? this._bossPanel(f) : ''}
+      <div class="arena-atks">${f.boss && f.boss.pending ? '' : atks}</div>
       <div class="arena-actions compact">
         <button class="btn btn-sm btn-ghost ${ar.calc ? 'on' : ''}" data-action="arena" data-do="calc" aria-label="Afficher ou masquer l’espérance de dégâts" aria-pressed="${!!ar.calc}">🔍 Calcul</button>
         <button class="btn btn-sm btn-purple" data-action="arena" data-do="boost" aria-label="Concentration : plus de précision au prochain coup" ${f.boosts > 0 && !f.boostActive ? '' : 'disabled'}>🎯 ×${f.boosts} ${f.boostActive ? '✓' : ''}</button>
@@ -190,8 +199,9 @@ Object.assign(UI, {
       case 'biome': ar.biome = d.id; if (!GameEngine.arenaDiffOpen(ar.biome, ar.diff)) ar.diff = 'easy'; ar.foes = null; break;
       case 'diff': if (!GameEngine.arenaDiffOpen(ar.biome, d.id)) break; ar.diff = d.id; ar.foes = null; break;
       case 'reroll': ar.foes = null; break;
-      case 'auto': ar.teamSet = true; ar.team = GameEngine.arenaAutoTeam(GameEngine.arenaRoster(), ar.foes); break;
+      case 'auto': ar.teamSet = true; ar.team = GameEngine.arenaAutoTeam(GameEngine.arenaRoster(), ar.boss ? [GameEngine.bossFighter(ar.boss)] : ar.foes); break;
       case 'lead': { const i = ar.team.indexOf(d.id); if (i > 0) ar.team.unshift(ar.team.splice(i, 1)[0]); break; }
+      case 'bstart': case 'bweak': case 'bspecial': case 'bplan': return this.bossAction(d);
       case 'chart': ar.chart = !ar.chart; break;
       case 'plan': {
         const roster = GameEngine.arenaRoster(), team = ar.team.map(u => roster.find(r => r.uid === u)).filter(Boolean), bonus = GameEngine.arenaPlanBonus(ar.diff);
@@ -232,8 +242,8 @@ Object.assign(UI, {
           () => { this.showToast('Concentration manquée… pas de bonus.', 'cyan'); });
         return;
       case 'quit': ar.fight = null; ar.view = 'prep'; ar.foes = null; break;
-      case 'again': ar.view = 'prep'; ar.foes = null; ar.fight = null; break;
-      case 'back': ar.view = 'prep'; ar.foes = null; ar.fight = null; this.goToTab('map'); return;
+      case 'again': ar.view = 'prep'; ar.foes = null; ar.fight = null; if (ar.boss) ar.plan = null; break;
+      case 'back': { const b = ar.boss; ar.view = 'prep'; ar.foes = null; ar.fight = null; ar.boss = null; this.goToTab(b ? 'biome' : 'map'); return; }
     }
     this.renderArena();
   }

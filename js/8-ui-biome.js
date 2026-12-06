@@ -59,7 +59,7 @@ Object.assign(UI, {
             <strong>${defeated ? '★' : '⚔️'} ${b.boss.name}</strong>
             <small>${b.boss.desc}</small>
             ${defeated ? `<div class="boss-germ">${b.germ.icon} ${b.germ.name} obtenu(e)</div>` : `<div class="req-list">${this._reqListHtml(req)}</div>`}
-            <button class="btn ${can ? 'btn-gold' : 'btn-ghost'}" data-action="boss-fight" data-boss="${id}" ${can ? '' : 'disabled'}>${defeated ? '↻ Rejouer le défi' : '⚔️ Défier le boss'} (3 manches)</button>
+            <button class="btn ${can ? 'btn-gold' : 'btn-ghost'}" data-action="boss-fight" data-boss="${id}" ${can ? '' : 'disabled'}>${defeated ? '↻ Rejouer le défi' : '⚔️ Défier le boss'} (combat d’équipe)</button>
           </div>
         </div>
       </div>`;

@@ -189,7 +189,7 @@ Object.assign(GameEngine, {
   // Renvoie la liste d'événements du tour (le joueur, puis l'ennemi s'il est encore debout)
   arenaTurn(fight, action) {
     const ev = [];
-    if (fight.over) return ev;
+    if (fight.over || (fight.boss && fight.boss.pending)) return ev; // boss : une attaque spéciale attend ton choix
     fight.turns++;
     if (action.type === 'swap') {
       const t = fight.team[action.index];
@@ -205,6 +205,7 @@ Object.assign(GameEngine, {
     } else {
       this._arenaStrike(fight, 'me', action.id, ev);
     }
+    if (!fight.over && fight.boss && this._bossAfterPlayer(fight)) return ev; // le boss prépare sa spéciale : pas de frappe normale
     if (!fight.over && fight.foes[fight.foeFront].hp > 0) this._arenaStrike(fight, 'foe', this._arenaFoeChoice(fight), ev);
     if (fight.over) this._arenaFinish(fight);
     return ev;
@@ -215,6 +216,7 @@ Object.assign(GameEngine, {
 
   _arenaFoeChoice(fight) {
     const att = fight.foes[fight.foeFront], def = fight.team[fight.front];
+    if (fight.boss) return this._arenaPick(CONFIG.BOSSFIGHT.AI);
     // Difficile : si l'attaque sûre achève ta créature, l'ennemi la choisit
     if (fight.diff === 'hard' && this.arenaAttackInfo(att, def, 'sure', { crit: 0 }).dmg >= def.hp) return 'sure';
     return this._arenaPick(CONFIG.ARENA.ENEMY_AI[fight.diff]);
@@ -226,7 +228,9 @@ Object.assign(GameEngine, {
     const def = me ? fight.foes[fight.foeFront] : fight.team[fight.front];
     const info = this.arenaAttackInfo(att, def, attackId, { bonus: me ? fight.bonus : 0, boost: me && fight.boostActive, crit: me ? fight.crit : 0 });
     const hit = this._arenaRng() < info.hit;
-    const crit = hit && info.crit > 0 && this._arenaRng() < info.crit;
+    const forced = me && hit && fight.boss && fight.boss.nextCrit; // point faible touché : critique garanti
+    if (forced) fight.boss.nextCrit = false; // gardé tant qu'il n'a pas touché
+    const crit = forced || (hit && info.crit > 0 && this._arenaRng() < info.crit);
     const dmg = hit ? info.dmg * (crit ? CONFIG.ARENA.CRIT_MULT : 1) : 0;
     const defIdx = me ? fight.foeFront : fight.front, hpBefore = def.hp;
     def.hp = Math.max(0, def.hp - dmg);
@@ -253,6 +257,7 @@ Object.assign(GameEngine, {
 
   // Fin de combat : récompenses (gagnées en jouant), points de préparation des boss
   _arenaFinish(fight) {
+    if (fight.boss) return this._bossFinish(fight);
     const A = CONFIG.ARENA, r = { won: fight.won, shards: 0, mana: null, prep: 0, tired: 0 };
     for (const u of fight.fought) {
       const sp = state.specimens[u];

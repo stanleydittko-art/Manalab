@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 56, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 57, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -107,6 +107,20 @@ const CONFIG = {
     // Préparation du boss : une victoire vaut quelques bonnes réponses, plafonnées par biome
     PREP_WINS: { easy: 1, medium: 2, hard: 3 },
     PREP_CAP: { lagoon: 40, forest: 20, plain: 20 }
+  },
+
+  // Combat de boss de biome (build 57) : un seul adversaire énorme, deux repères (point faible, attaque spéciale annoncée).
+  // power/hpMult : fixes par boss (une équipe faible ne peut pas gagner) ; WEAK_EVERY : une question « point faible » devient
+  // disponible tous les N tours (bonne réponse = prochain coup critique) ; SPECIAL_EVERY : le boss prépare une attaque spéciale.
+  BOSSFIGHT: {
+    WEAK_EVERY: 3, SPECIAL_EVERY: 3, PLAN_BONUS: 0.1, // bonus de dégâts si le calcul du Plan de bataille est juste
+    AI: { sure: 20, std: 50, risky: 30 },
+    SPECIAL: { MULTS: [3, 4, 5], DODGE: [0.3, 0.4, 0.6, 0.7], PARRY: 0.5 }, // dégâts = puissance × mult ; parer = moitié sûre ; esquiver = 0 avec la chance donnée
+    BOSSES: {
+      lagoon: { type: 'Marin', power: 28, hpMult: 3, special: 'Raz-de-marée' },
+      forest: { type: 'Flore', power: 36, hpMult: 3, special: 'Pluie de lianes' },
+      plain:  { type: 'Faune', power: 42, hpMult: 3, special: 'Piqué du migrateur' }
+    }
   },
 
   // Marché de Tiki : prix en Éclats (multiples de 20 : les soldes tombent juste), réservoir par niveaux

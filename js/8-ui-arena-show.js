@@ -26,8 +26,8 @@ Object.assign(UI, {
       el.className = 'as-intro';
       el.innerHTML = `<div class="ai-side me"><div class="ai-fig">${Art.species(me.speciesId, me.chromatic)}</div><strong>${me.name}</strong></div>
         <div class="ai-vs">VS</div>
-        <div class="ai-side foe"><div class="ai-fig">${Art.species(foe.speciesId, foe.chromatic)}</div><strong>${foe.name}</strong></div>
-        <div class="ai-diff">${ARENA_DATA.DIFF_LABEL[f.diff]} · ${BIOMES[f.biome].short} · ${n} ennemi${n > 1 ? 's' : ''}</div>`;
+        <div class="ai-side foe"><div class="ai-fig">${this._unitArt(foe)}</div><strong>${foe.name}</strong></div>
+        <div class="ai-diff">${f.boss ? `Boss · ${BIOMES[f.biome].short}` : `${ARENA_DATA.DIFF_LABEL[f.diff]} · ${BIOMES[f.biome].short} · ${n} ennemi${n > 1 ? 's' : ''}`}</div>`;
       sc.appendChild(el);
       AudioFX.play('fx_vs');
       const q = s => el.querySelector(s), keep = { fill: 'both' };

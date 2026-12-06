@@ -1,0 +1,143 @@
+/* ==========================================================================
+   [8. UI - COMBAT DE BOSS DE BIOME]
+   Se joue dans l'écran d'Arène (UI._ar.boss = id du biome) : préparation (boss + équipe + Plan de bataille),
+   combat (point faible, attaque spéciale annoncée), bilan. Aucune règle ici : tout passe par GameEngine.bossFight*.
+   ========================================================================== */
+Object.assign(UI, {
+  // Illustration d'un combattant : le boss a son propre dessin, les créatures leur espèce
+  _unitArt(u) { return u.boss ? Art.boss(u.bossId) : Art.species(u.speciesId, u.chromatic); },
+
+  // Entrée depuis l'onglet Expédition
+  bossFightEnter(id) {
+    if (!GameEngine.bossFightOpen(id)) { this.showToast('Ce boss n’est pas encore accessible.', 'cyan'); return; }
+    const ar = this._ar;
+    ar.boss = id; ar.view = 'prep'; ar.fight = null; ar.foes = null; ar.plan = null; ar.teamSet = false; ar.team = [];
+    this.goToTab('arena');
+  },
+
+  // --- Préparation ---
+  _bossPrep() {
+    const ar = this._ar, id = ar.boss, B = BIOMES[id], C = CONFIG.BOSSFIGHT, foe = GameEngine.bossFighter(id);
+    const roster = GameEngine.arenaRoster();
+    ar.team = ar.team.filter(u => roster.some(r => r.uid === u));
+    if (ar.team.length === 0 && !ar.teamSet) ar.team = GameEngine.arenaAutoTeam(roster, [foe]);
+    const team = ar.team.map(u => roster.find(r => r.uid === u));
+    const sy = GameEngine.arenaSynergy(team), { slots, cards } = this._arenaTeamHtml(roster, team);
+    const adv = GameEngine.arenaLeadAdvice(team, [foe]);
+    const pct = Math.round(C.PLAN_BONUS * 100), pl = ar.plan;
+    const plan = !pl ? `<p class="ac-help">Réponds à un calcul sur ton équipe : <strong>+${pct} % de dégâts</strong> pendant tout le combat.</p>
+        <button class="btn btn-purple ac-go" data-action="arena" data-do="bplan">🧮 Calculer · +${pct} %</button>`
+      : pl.ok ? `<div class="ac-ok">✅ Plan réussi : <strong>+${pct} % de dégâts</strong> pour ce combat !</div>`
+      : `<div class="ac-alert">❌ Plan raté : pas de bonus cette fois.</div>`;
+    const tip = !adv ? '' : adv.state === 'ok' ? `<div class="ac-tip">✅ Ton n°1 a l’avantage de type sur le boss (+${adv.pct} % de dégâts).</div>`
+      : adv.state === 'none' ? `<div class="ac-tip">💡 Aucun avantage de type contre le boss ${ARENA_DATA.TYPE_ICON[foe.type]} : compte sur la puissance.</div>`
+      : `<div class="ac-tip">💡 ${team[adv.idx].name} a l’avantage de type sur le boss (+${adv.pct} %). <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="lead" data-id="${team[adv.idx].uid}">⬆️ En 1er</button></div>`;
+    return `
+      <div class="panel-header arena-head"><div class="panel-title">⚔️ Boss ${B.icon}</div></div>
+      <div class="boss-card" style="margin-bottom:10px;">
+        <div class="boss-art">${Art.boss(B.boss.id)}</div>
+        <div class="boss-info"><strong>${B.boss.name}</strong>
+          <small>${this._typePill(foe.type)} · ⚔️ ${foe.power} · ❤️ ${foe.hpMax} PV · Compétence : ${B.skill}</small>
+          <small>🎯 Tous les ${C.WEAK_EVERY} tours, une question de point faible : bonne réponse = ton prochain coup est <strong>critique</strong>.<br>
+            ⚡ Tous les ${C.SPECIAL_EVERY} tours, il prépare une attaque spéciale : tu choisis <strong>Parer</strong> ou <strong>Esquiver</strong> en comparant les chiffres.</small></div>
+      </div>
+      <div class="arena-step"><h3 class="arena-h">Équipe <small>(ordre 1·2·3)</small> <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="auto">⭐ Auto</button></h3>
+        <div class="arena-slots">${slots}</div><div class="arena-roster">${cards}</div></div>
+      <div class="arena-stats arena-analysis"><h3 class="arena-h">🧮 Plan de bataille</h3>${plan}${tip}
+        <div class="ac-syn">${sy.syn ? `✨ Synergie <strong>${sy.syn.name}</strong> : +${Math.round(sy.bonus * 100)} % de dégâts` : '💡 Mélange les types pour une synergie.'}</div></div>
+      <div class="arena-go-gap"></div>`;
+  },
+
+  _bossGo() {
+    const n = this._ar.team.length;
+    return `<div class="arena-go"><button class="btn ${n ? 'btn-gold' : 'btn-ghost'}" data-action="arena" data-do="bstart" ${n ? '' : 'disabled'}>${n ? '⚔️ Affronter le boss (gratuit)' : 'Choisis une créature'}</button>
+      <button class="btn btn-sm btn-ghost" data-action="arena" data-do="back" style="margin-top:6px;">← Retour</button></div>`;
+  },
+
+  // --- Combat : point faible + attaque spéciale ---
+  _bossPanel(f) {
+    const b = f.boss, C = CONFIG.BOSSFIGHT;
+    if (b.pending) return this._bossSpecialHtml(f);
+    const toSpecial = C.SPECIAL_EVERY - (f.turns % C.SPECIAL_EVERY);
+    const weak = GameEngine.bossWeakReady(f)
+      ? `<button class="btn btn-purple" style="flex:1;" data-action="arena" data-do="bweak">🎯 Point faible : question → coup critique</button>`
+      : `<span class="biome-pill" style="flex:1;text-align:center;">🎯 Point faible dans ${C.WEAK_EVERY - (f.turns % C.WEAK_EVERY)} tour${C.WEAK_EVERY - (f.turns % C.WEAK_EVERY) > 1 ? 's' : ''}</span>`;
+    return `<div class="arena-actions compact" style="margin:6px 0;">${weak}</div>
+      <div class="arena-adv ${b.nextCrit ? 'good' : ''}">${b.nextCrit ? '🎯 Point faible trouvé : ton prochain coup sera critique !' : `⚡ Attaque spéciale du boss dans ${toSpecial} tour${toSpecial > 1 ? 's' : ''}`}</div>`;
+  },
+
+  _bossSpecialHtml(f) {
+    const sp = f.boss.pending, ar = this._ar, d = Math.round(sp.dodge * 100);
+    return `<div class="arena-stats arena-analysis">
+      <h3 class="arena-h">⚡ ${sp.name} !</h3>
+      <p class="ac-help">Le boss va frapper très fort : <strong>${sp.dmg} PV</strong> de dégâts. Que fais-tu ?</p>
+      <div class="arena-atks">
+        <button class="arena-atk" data-action="arena" data-do="bspecial" data-id="parry"><span class="atk-ic">🛡️</span><strong>Parer</strong>
+          <span class="atk-nums">−${sp.parry} PV, sûr</span>${ar.calc ? `<small class="atk-exp">≈ ${this._fx(sp.expParry)} PV perdus</small>` : ''}</button>
+        <button class="arena-atk" data-action="arena" data-do="bspecial" data-id="dodge"><span class="atk-ic">💨</span><strong>Esquiver</strong>
+          <span class="atk-nums">${d} % de ne rien prendre, sinon −${sp.dmg} PV</span>${ar.calc ? `<small class="atk-exp">≈ ${this._fx(sp.expDodge)} PV perdus</small>` : ''}</button>
+      </div>
+      <small>🔍 Pour choisir : compare les PV perdus en moyenne. Parer : ${sp.dmg} × 50 %. Esquiver : ${sp.dmg} × ${100 - d} %.</small></div>`;
+  },
+
+  // --- Actions du combat de boss (appelées depuis arenaAction) ---
+  bossAction(d) {
+    const ar = this._ar;
+    switch (d.do) {
+      case 'bplan': {
+        const roster = GameEngine.arenaRoster(), team = ar.team.map(u => roster.find(r => r.uid === u)).filter(Boolean);
+        if (!team.length) return;
+        EffortBridge.requestAction('ARENA_PLAN', 'medium',
+          () => { ar.plan = { ok: true }; this.renderArena(); },
+          () => { ar.plan = { ok: false }; this.renderArena(); },
+          { question: GameEngine.bossPlanQuestion(team), title: '🧮 Plan de bataille' });
+        return;
+      }
+      case 'bstart': {
+        const f = GameEngine.bossFightStart(ar.team, ar.boss, ar.plan && ar.plan.ok ? CONFIG.BOSSFIGHT.PLAN_BONUS : 0);
+        if (!f) { this.showToast('Impossible de lancer ce combat.', 'danger'); return; }
+        ar.fight = f; ar.events = []; ar.view = 'fight'; ar.calc = true;
+        this.renderArena(); this.arenaIntro();
+        return;
+      }
+      case 'bweak': {
+        const f = ar.fight;
+        if (!GameEngine.bossWeakReady(f)) return;
+        EffortBridge.requestAction('BOSS_WEAK', 'medium',
+          () => { GameEngine.bossWeakResult(f, true); this.showToast('🎯 Point faible trouvé : prochain coup critique !', 'gold'); this.renderArena(); },
+          () => { GameEngine.bossWeakResult(f, false); this.showToast('Raté… le boss se protège cette fois.', 'cyan'); this.renderArena(); },
+          { question: GameEngine.bossWeakQuestion(f), title: '🎯 Point faible' });
+        return;
+      }
+      case 'bspecial': {
+        const ev = GameEngine.bossSpecialChoice(ar.fight, d.id);
+        ar.events.push(...ev);
+        this.arenaPlay(ev).then(() => (ar.fight && ar.fight.over ? this.arenaFinale(ar.fight.won) : null)).then(() => {
+          if (ar.fight && ar.fight.over) ar.view = 'result';
+          this.renderArena();
+        });
+      }
+    }
+  },
+
+  // --- Bilan ---
+  _bossResult() {
+    const f = this._ar.fight, r = f.result, B = BIOMES[f.biome], hero = f.team.find(t => t.hp > 0) || f.team[f.front];
+    const win = r.won;
+    return `
+      <div class="arena-podium ${win ? 'win' : 'lose'}"><div class="ap-fig">${Art.species(hero.speciesId, hero.chromatic)}</div></div>
+      <div style="text-align:center;">
+        <h2>${win ? `🏆 ${f.foes[0].name} est vaincu !` : '💫 Le boss résiste…'}</h2>
+        ${win ? `<p>${r.first ? `${B.germ.icon} <strong>${B.germ.name}</strong> obtenu(e) ! ` : ''}+${Utils.formatNum(r.shards)} ✦ · +${r.prismatic} Mana prismatique${r.opened ? `<br>🧭 Nouveau biome ouvert : ${BIOMES[r.opened].name}` : ''}</p>`
+          : '<p>Aucune perte : tu peux réessayer. Pense à l’avantage de type, au point faible (critique garanti) et à choisir Parer ou Esquiver en calculant. Une équipe plus puissante aide : fais éclore de nouveaux œufs !</p>'}
+      </div>
+      <div class="arena-stats">
+        <div>⚡ ${r.tired} créature${r.tired > 1 ? 's' : ''} fatiguée${r.tired > 1 ? 's' : ''} (−${CONFIG.ENERGY.FIGHT_COST} % d’énergie).</div>
+        <div>• ${f.turns} tour${f.turns > 1 ? 's' : ''} · ${f.boss.weakUsed} point${f.boss.weakUsed > 1 ? 's' : ''} faible${f.boss.weakUsed > 1 ? 's' : ''} tenté${f.boss.weakUsed > 1 ? 's' : ''} · ${f.boss.specials} attaque${f.boss.specials > 1 ? 's' : ''} spéciale${f.boss.specials > 1 ? 's' : ''} subie${f.boss.specials > 1 ? 's' : ''}.</div>
+      </div>
+      <div class="arena-actions">
+        ${win ? '' : '<button class="btn btn-primary" data-action="arena" data-do="again">↻ Réessayer</button>'}
+        <button class="btn btn-ghost" data-action="arena" data-do="back">Retour</button>
+      </div>`;
+  }
+});

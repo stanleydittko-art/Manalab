@@ -76,6 +76,7 @@ Object.assign(UI, {
     } else if (id === 'volcano') {
       this.goToTab('guardian');
     } else if (id === 'arena') {
+      this._ar.boss = null; this._ar.view = 'prep'; this._ar.fight = null; this._ar.foes = null; // l'Arène normale (pas un combat de boss)
       this.goToTab('arena');
     } else if (info.status === 'locked') {
       this.showToast('🔒 Apaise d’abord le boss du biome précédent.', 'cyan');
