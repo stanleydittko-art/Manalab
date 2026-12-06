@@ -28,9 +28,9 @@ const ExerciseGenerators = {
     return k;
   },
   // 4 choix numériques distincts (bonne réponse + 3 pièges, complétés par right ± step), mélangés
-  _numChoices(right, wrongs, fmt = v => String(v), step = 10) {
-    const w = [...new Set(wrongs)].filter(v => Number.isFinite(v) && v >= 0 && v !== right);
-    for (let k = 1; w.length < 3; k++) [right + step * k, right - step * k].forEach(v => { if (v >= 0 && v !== right && !w.includes(v) && w.length < 3) w.push(v); });
+  _numChoices(right, wrongs, fmt = v => String(v), step = 10, max = Infinity) {
+    const w = [...new Set(wrongs)].filter(v => Number.isFinite(v) && v >= 0 && v <= max && v !== right);
+    for (let k = 1; w.length < 3; k++) [right + step * k, right - step * k].forEach(v => { if (v >= 0 && v <= max && v !== right && !w.includes(v) && w.length < 3) w.push(v); });
     const all = [right, ...w.slice(0, 3)];
     for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
     return { choices: all.map(fmt), answerIndex: all.indexOf(right) };

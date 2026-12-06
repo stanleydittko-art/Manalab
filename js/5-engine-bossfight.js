@@ -40,15 +40,25 @@ Object.assign(GameEngine, {
     };
   },
 
-  // --- Plan de bataille du boss : moyenne de la puissance de ton équipe -> bonus de dégâts pendant tout le combat ---
+  // --- Plan de bataille du boss : un calcul sur la puissance de ton équipe -> bonus de dégâts pendant tout le combat ---
+  // 4 variantes en « sac » (moyenne, étendue, médiane, valeur manquante) : une même équipe ne donne plus toujours la même question.
   bossPlanQuestion(team) {
-    const tp = team.map(f => f.power), n = tp.length, sum = tp.reduce((a, b) => a + b, 0), avg = Math.round(sum / n * 10) / 10, fmt = x => String(x).replace('.', ',');
-    const w = [Math.round(sum / n), sum, Math.max(...tp), Math.min(...tp), avg + 1, avg - 1, Math.round((avg + 0.4) * 10) / 10].filter((v, i, a) => v !== avg && v > 0 && a.indexOf(v) === i).slice(0, 3);
-    for (let k = 2; w.length < 3; k++) if (!w.includes(avg + k)) w.push(avg + k);
-    const all = [avg, ...w];
-    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
-    return { key: `boss_plan_${tp.join('-')}`, cat: 'stats', difficulty: 'medium', prompt: `🧮 Les puissances de ton équipe sont ${tp.join(', ')}. Quelle est leur puissance <strong>moyenne</strong> (arrondie au dixième) ?`,
-      choices: all.map(fmt), answerIndex: all.indexOf(avg), explain: `Moyenne = somme ÷ nombre de valeurs : ${tp.join(' + ')} = ${sum}, puis ${sum} ÷ ${n} ≈ ${fmt(avg)}.` };
+    const tp = team.map(f => f.power), n = tp.length, sum = tp.reduce((a, b) => a + b, 0), r1 = x => Math.round(x * 10) / 10, fmt = x => String(r1(x)).replace('.', ',');
+    const avg = r1(sum / n), mx = Math.max(...tp), mn = Math.min(...tp), med = this.arenaStats(team).median, list = tp.join(', ');
+    const kinds = ['avg'].concat(n >= 2 ? ['range'] : [], n >= 3 ? ['median'] : [], n >= 2 && sum % n === 0 ? ['missing'] : []);
+    const kind = ExerciseGenerators.nextVariant('bossplan', kinds);
+    const V = {
+      avg: { ans: avg, wr: [r1(Math.round(sum / n)), sum, mx, mn, r1(avg + 1), r1(avg - 1)], step: 1, q: `Les puissances de ton équipe sont ${list}. Quelle est leur puissance <strong>moyenne</strong> (arrondie au dixième) ?`,
+        ex: `Moyenne = somme ÷ nombre de valeurs : ${tp.join(' + ')} = ${sum}, puis ${sum} ÷ ${n} ≈ ${fmt(avg)}.` },
+      range: { ans: mx - mn, wr: [mx, mn, mx + mn, r1(avg)], step: 1, q: `Les puissances de ton équipe sont ${list}. Quelle est leur <strong>étendue</strong> (plus grande − plus petite) ?`,
+        ex: `Étendue = plus grande − plus petite = ${mx} − ${mn} = ${mx - mn}.` },
+      median: { ans: med, wr: [r1(avg), mx, mn, med + 1, med - 1], step: 1, q: `Les puissances de ton équipe sont ${list}. Quelle est leur <strong>médiane</strong> ?`,
+        ex: `On range : ${tp.slice().sort((a, b) => a - b).join(' ≤ ')}. La médiane est la valeur du milieu : ${fmt(med)}.` },
+      missing: { ans: tp[n - 1], wr: [avg, sum, tp[n - 1] + 1, tp[n - 1] - 1, tp[0]], step: 1, q: `Ton équipe de ${n} créatures a une puissance <strong>moyenne de ${fmt(avg)}</strong>. ${n - 1 === 1 ? 'L\u2019une a' : `${n - 1} d\u2019entre elles ont`} ${tp.slice(0, n - 1).join(', ')}. Quelle est la puissance de la dernière ?`,
+        ex: `La somme est ${fmt(avg)} × ${n} = ${sum}. La dernière vaut ${sum} − ${tp.slice(0, n - 1).join(' − ')} = ${tp[n - 1]}.` }
+    }[kind];
+    const ch = ExerciseGenerators._numChoices(V.ans, V.wr.map(r1), fmt, V.step);
+    return ExerciseGenerators._remember({ key: `boss_plan_${kind}_${tp.join('-')}`, cat: 'stats', difficulty: 'medium', prompt: `🧮 ${V.q}`, choices: ch.choices, answerIndex: ch.answerIndex, explain: V.ex, kind });
   },
 
   // --- Point faible ---
@@ -97,7 +107,14 @@ Object.assign(GameEngine, {
   // Question d'analyse (compétence du biome) : un tableau de 3 types ; la bonne réponse est le type le plus efficace (b.rage.weak)
   bossAnalysisReady(fight) { return !!(fight.boss && fight.boss.rage && !fight.boss.analysed && !fight.over && !fight.boss.pending); },
 
+  // Anti-répétition : quelques essais pour ne pas retomber sur une analyse récente
   bossAnalysisQuestion(fight) {
+    let q;
+    for (let i = 0; i < 5; i++) { q = this._bossAnalysisOnce(fight); if (!ExerciseGenerators._isRecent(q.key)) break; }
+    return ExerciseGenerators._remember(q);
+  },
+
+  _bossAnalysisOnce(fight) {
     const ph = this.bossPhase(fight), kind = { lagoon: 'avg', forest: 'proba', plain: 'median' }[ph ? ph.biome : fight.boss.id] || 'avg', weak = fight.boss.rage.weak;
     const types = Object.keys(ARENA_DATA.BEATS), others = types.filter(t => t !== weak), R = n => 1 + Math.floor(Math.random() * n), fr = x => String(Math.round(x * 10) / 10).replace('.', ',');
     const med = v => v.slice().sort((a, b) => a - b)[1], mean = v => v.reduce((a, b) => a + b, 0) / v.length;

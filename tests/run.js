@@ -86,6 +86,21 @@ T.ExerciseGenerators.grade = 4;
 }
 check('Exercices : 4 choix distincts, réponse valide, catégorie (tous niveaux)', badQ === 0, info);
 
+// --- 4b. Anti-répétition : chaque source de questions varie même avec des données fixes (équipe, article, espèce…) ---
+{
+  const G = T.GameEngine, EG = T.ExerciseGenerators, st = T.state(); st.shards = 500;
+  const strip = x => String(x).replace(/<[^>]+>/g, '');
+  const probe = (fn, n = 40) => { let rep = 0, prev = null; const set = new Set(); for (let i = 0; i < n; i++) { const p = strip(fn().prompt); if (p === prev) rep++; prev = p; set.add(p); } return { rep, distinct: set.size }; };
+  const team = [{ power: 14 }, { power: 19 }, { power: 23 }], foes = [{ power: 20, name: 'a' }, { power: 26, name: 'b' }, { power: 41, name: 'c' }];
+  const sources = [
+    ['Recyclage', () => G.recycleQuestion(T.SPECIES.honu_cristal), 5], ['Marché (même article)', () => G.marketQuestion('egg', 25), 6], ['Évolution du compagnon', () => G.companionEvoQuestion(), 10],
+    ['Plan du boss (même équipe)', () => G.bossPlanQuestion(team), 3], ['Plan Arène facile', () => G.arenaPlanQuestion(foes.slice(0, 2), team, 'easy'), 4], ['Plan Arène moyen', () => G.arenaPlanQuestion(foes.slice(0, 2), team, 'medium'), 4],
+    ['Plan Arène difficile', () => G.arenaPlanQuestion(foes, team, 'hard'), 4], ['Analyse du boss', () => G.bossAnalysisQuestion({ boss: { id: 'forest', rage: { weak: 'Faune' }, phase: 0 } }), 20],
+    ['Point faible Forêt', () => EG.forBoss('forest', 1), 20], ['Point faible Plaine', () => EG.forBoss('plain', 1), 20], ['Flash-quiz', () => EG.flashcard([]), 25]
+  ];
+  for (const [name, fn, min] of sources) { const r = probe(fn); check(`Anti-répétition : ${name} — jamais deux fois de suite la même question, ≥ ${min} variantes sur 40 tirages`, r.rep === 0 && r.distinct >= min, `${r.rep} répétitions, ${r.distinct} variantes`); }
+}
+
 // --- 5. Sauvegardes ---
 const def = T.createDefaultState();
 check('Nouvelle partie : paliers verrouillés', !def.unlocked.enclosures && !def.unlocked.fusion);
@@ -226,11 +241,13 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
     const rc = st0(); const sh0 = rc.shards; G.createSpecimen('honu_cristal', false); G.createSpecimen('honu_cristal', false);
     const info = G.recycleInfo(T.SPECIES.honu_cristal), out = G.recycleSpecimen('honu_cristal');
     check('Recyclage : % du prix d’un œuf (épique du Lagon = 60 % de 40 = 24 ✦), un exemplaire consommé', out.ok && info.gain === 24 && rc.shards - sh0 === 24 && Object.keys(rc.specimens).length === 1);
-    const rq = G.recycleQuestion(T.SPECIES.honu_cristal);
-    check('Recyclage : question de % valide (4 choix distincts, bonne réponse = gain de base)', new Set(rq.choices).size === 4 && rq.choices[rq.answerIndex] === '24 ✦' && rq.cat === 'pourcentage' && /24/.test(rq.explain));
+    const recWant = (d, q) => { const i = G.recycleInfo(d), B = T.CONFIG.RECYCLE.BONUS_PCT; return { gain: i.gain + ' ✦', pct: i.pct + ' %', egg: i.eggCost + ' ✦', two: 2 * i.gain + ' ✦', bonus: i.gain + Math.round(i.gain * B / 100) + ' ✦' }[q.kind]; };
+    { let okR = true; const kinds = new Set(); for (let i = 0; i < 100; i++) { const q = G.recycleQuestion(T.SPECIES.honu_cristal); kinds.add(q.kind); if (new Set(q.choices).size !== 4 || q.choices[q.answerIndex] !== recWant(T.SPECIES.honu_cristal, q) || q.cat !== 'pourcentage') okR = false; }
+      check('Recyclage : questions de % valides (4 choix distincts, bonne réponse selon la variante), 5 variantes', okR && kinds.size === 5); }
+    { let prevK = null, same = 0; for (let i = 0; i < 100; i++) { const q = G.recycleQuestion(T.SPECIES.honu_cristal); if (q.kind === prevK) same++; prevK = q.kind; } check('Recyclage : jamais la même variante deux fois de suite', same === 0); }
     const rb = st0(); const sb = rb.shards; G.createSpecimen('honu_cristal', false); G.createSpecimen('honu_cristal', false);
     check('Recyclage : calcul juste = +50 % d’Éclats (24 → 36)', G.recycleSpecimen('honu_cristal', true).gain === 36 && rb.shards - sb === 36);
-    { let okQ = true; for (const d of T.SPECIES_LIST.filter(x => G.isFinalForm(x))) { const q = G.recycleQuestion(d), gain = G.recycleInfo(d).gain; if (new Set(q.choices).size !== 4 || q.choices[q.answerIndex] !== gain + ' ✦') okQ = false; } check('Recyclage : question valide pour toutes les formes finales', okQ); }
+    { let okQ = true; for (const d of T.SPECIES_LIST.filter(x => G.isFinalForm(x))) for (let i = 0; i < 10; i++) { const q = G.recycleQuestion(d); if (new Set(q.choices).size !== 4 || q.choices[q.answerIndex] !== recWant(d, q) || q.choices.some(c => /-|NaN/.test(c))) okQ = false; } check('Recyclage : questions valides pour toutes les formes finales', okQ); }
     st0(); G.createSpecimen('honu_cristal', false); G.createSpecimen('honu_cristal', false);
     check('Recyclage : jamais le dernier exemplaire', G.recycleSpecimen('honu_cristal').ok === true && G.recycleSpecimen('honu_cristal').ok === false && Object.keys(T.state().specimens).length === 1);
     const rc2 = st0(); G.createSpecimen('moo_celeste', true); G.createSpecimen('moo_celeste', true);
@@ -493,13 +510,13 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     const F = ps => ps.map(power => ({ power, type: 'Faune', name: 'x' })), seen = {};
     for (let i = 0; i < 200; i++) {
       const q = G.arenaPlanQuestion(F([12, 20]), F([30, 14, 22]), 'easy'), a = q.choices[q.answerIndex];
-      if (q.key.includes('_avg_')) seen.avg = a === '16'; else seen.range = a === '8';
+      if (q.key.includes('_avg_')) seen.avg = a === '16'; else if (q.key.includes('_range_')) seen.range = a === '8'; else if (q.key.includes('_gap_')) seen.gap = a === '10'; else if (q.key.includes('_tavg_')) seen.tavg = a === '22'; else if (q.key.includes('_trange_')) seen.trange = a === '16';
       const m = G.arenaPlanQuestion(F([12, 20]), F([30, 14, 22]), 'medium'), b = m.choices[m.answerIndex];
-      if (m.key.includes('_miss2_')) seen.miss = b === '20'; else seen.med = b === '22';
+      if (m.key.includes('_miss2_')) seen.miss = b === '20'; else if (m.key.includes('_med3_')) seen.med = b === '22';
       const h = G.arenaPlanQuestion(F([10, 12, 41]), F([30, 14, 22]), 'hard'), c = h.choices[h.answerIndex];
-      if (h.key.includes('_mislead_')) seen.mis = c === '12'; else if (h.key.includes('_avg3_')) seen.avg3 = c === '21'; else seen.miss3 = c === '41';
+      if (h.key.includes('_mislead_')) seen.mis = c === '12'; else if (h.key.includes('_avg3_')) seen.avg3 = c === '21'; else if (h.key.includes('_miss3_')) seen.miss3 = c === '41';
     }
-    return ['avg', 'range', 'miss', 'med', 'mis', 'avg3', 'miss3'].every(k => seen[k] === true);
+    return ['avg', 'range', 'gap', 'tavg', 'trange', 'miss', 'med', 'mis', 'avg3', 'miss3'].every(k => seen[k] === true);
   })());
   check('Arène : bonus du Plan de bataille croissant avec la difficulté et appliqué (plafonné) au combat', (() => { const b = ['easy', 'medium', 'hard'].map(d => G.arenaPlanBonus(d)); return b[0] < b[1] && b[1] < b[2]; })());
   check('Arène : conseil de type (1er ennemi) et équipe auto avec avantage en tête', (() => {
@@ -602,16 +619,16 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     && M.SALE_PCTS.every(pc => [...M.PRICES.reservoir, M.PRICES.egg, M.PRICES.potion, M.PRICES.potion3].every(p => Number.isInteger(p * pc / 100))));
   check('Marché : soldes stables dans la journée, remise autorisée', (() => { const a = G.marketSale('2026-12-4'), b = G.marketSale('2026-12-4'); return a.id === b.id && a.pct === b.pct && M.SALE_PCTS.includes(a.pct); })());
   check('Marché : les soldes varient selon les jours', new Set(Array.from({ length: 30 }, (_, i) => G.marketSale('2026-12-' + (i + 1)).id)).size > 1);
-  check('Marché : question de caisse — 4 choix distincts, bonne réponse cohérente avec la variante', (() => {
+  check('Marché : question de caisse — 4 choix distincts, réponse citée dans l’explication, variantes cohérentes', (() => {
     st.shards = 500;
     for (const id of ['reservoir', 'egg', 'potion', 'potion3']) for (const pct of M.SALE_PCTS) for (let i = 0; i < 30; i++) {
-      const price = G.marketPrice(id), pay = G.marketSalePrice(price, pct), q = G.marketQuestion(id, pct);
-      const want = { pay, save: price - pay, double: 2 * pay, left: Math.max(st.shards, price) - pay, reverse: price }[q.kind];
-      if (new Set(q.choices).size !== 4 || q.choices[q.answerIndex] !== `${want} ✦` || q.cat !== 'pourcentage' || q.choices.some(c => /-|NaN/.test(c))) return false;
+      const price = G.marketPrice(id), pay = G.marketSalePrice(price, pct), q = G.marketQuestion(id, pct), ans = q.choices[q.answerIndex];
+      const want = { pay, save: price - pay, left: Math.max(st.shards, price) - pay, reverse: price }[q.kind];
+      if (new Set(q.choices).size !== 4 || q.cat !== 'pourcentage' || q.choices.some(c => /-|NaN/.test(c)) || !q.explain.includes(ans.replace(' ✦', '')) || (want !== undefined && ans !== `${want} ✦`)) return false;
     } return true; })());
   check('Marché : jamais deux fois de suite la même variante de question pour un article en soldes', (() => {
     let prev = null; for (let i = 0; i < 200; i++) { const q = G.marketQuestion('egg', 25); if (q.kind === prev) return false; prev = q.kind; } return true; })());
-  check('Marché : 5 variantes de question au total', new Set(Array.from({ length: 300 }, () => G.marketQuestion('potion', 25).kind)).size === 5);
+  check('Marché : 6 variantes de question au total (sac)', new Set(Array.from({ length: 400 }, () => G.marketQuestion('potion', 25).kind)).size === 6);
   st = fresh(); st.teacherMode = true; st.shards = 100000;
   check('Marché : Réservoir XL monte de niveau et agrandit le réservoir', (() => { st.enclosures[0].slots = ['sp_init_1', null, null]; const c0 = G.getReservoirCap(); const r = G.marketBuy('reservoir'); return r.ok && st.market.reservoir === 1 && Math.abs(G.getReservoirCap() - c0 * (1 + M.RESERVOIR_BONUS)) < 1e-6 && st.shards === 100000 - M.PRICES.reservoir[0]; })());
   G.marketBuy('reservoir'); G.marketBuy('reservoir');
@@ -786,10 +803,12 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     G.arenaStart(['o'], 'lagoon', 'easy', foes, 0.05); const none = !c.plans;
     G.arenaStart([c.uid, 'o'], 'lagoon', 'easy', foes, 0); const noPlan = !c.plans;
     G.arenaStart([c.uid, 'o'], 'lagoon', 'easy', foes, 0.05); return none && noPlan && c.plans === 1; })());
-  check('Évolution : la question de probabilités est juste et ses choix sont distincts', (() => {
-    for (let i = 0; i < 60; i++) { const q = G.companionEvoQuestion(), p = Number(/(\d+) %/.exec(q.prompt)[1]), ans = Math.round(p * p / 100);
-      if (q.choices[q.answerIndex] !== ans + ' %' || new Set(q.choices).size !== q.choices.length || q.choices.length < 3) return false; }
-    return true; })());
+  check('Évolution : 3 variantes de question de probabilités, justes, 4 choix distincts, jamais la même de suite', (() => {
+    const kinds = new Set(); let pk = null;
+    for (let i = 0; i < 90; i++) { const q = G.companionEvoQuestion(), p = Number(/(\d+) %/.exec(q.prompt)[1]), w2 = Math.round(p * p / 100), l2 = Math.round((100 - p) ** 2 / 100);
+      const ans = { two: w2, lose2: l2, atleast: 100 - l2 }[q.kind]; kinds.add(q.kind);
+      if (q.kind === pk || q.choices[q.answerIndex] !== ans + ' %' || new Set(q.choices).size !== 4 || q.choices.some(c => parseInt(c) > 100 || parseInt(c) < 0)) return false; pk = q.kind; }
+    return kinds.size === 3; })());
   check('Évolution : changer d\'œuf refusé pour la même lignée, même évolué', (() => {
     st = fresh(); const sp = hatch(st, 'veri_braise'); sp.wins = E.S2_WINS; G.evolveCompanion(true); st.shards = 999;
     return !G.changeCompanion('veri_braise').ok && G.changeCompanion('haari_mutant').ok; })());
@@ -875,7 +894,11 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     check('Boss : une meilleure équipe compte (Plaine : épiques bien devant les communs, communs rarement vainqueurs)', e - c >= 30 && c <= 40, `communs ${c}/120, épiques ${e}/120`); }
   { const st = mk(); st.teacherMode = true; st.bosses.lagoon = false; const f = play('epic', 'lagoon', 99); const won = f.won;
     check('Boss : victoire = germe + récompenses 1re fois ; défaite = rien perdu', won ? (st.bosses.lagoon === true && f.result.first && f.result.shards === T.CONFIG.BOSS_REWARD.lagoon.shards) : (!st.bosses.lagoon && f.result.shards === 0)); }
-  { const q = G.bossPlanQuestion([{ power: 15 }, { power: 19 }, { power: 22 }]); check('Boss : plan de bataille = moyenne de l’équipe (4 choix distincts, bonne réponse)', q.choices.length === 4 && new Set(q.choices).size === 4 && q.choices[q.answerIndex] === '18,7'); }
+  { let ok = true; const kinds = new Set(), tm = [{ power: 15 }, { power: 19 }, { power: 22 }], expect = { avg: '18,7', range: '7', median: '19' };
+    for (let i = 0; i < 80; i++) { const q = G.bossPlanQuestion(tm); kinds.add(q.kind); if (q.choices.length !== 4 || new Set(q.choices).size !== 4 || (expect[q.kind] && q.choices[q.answerIndex] !== expect[q.kind]) || !q.explain.includes(q.choices[q.answerIndex])) ok = false; }
+    check('Boss : plan de bataille — variantes (moyenne, étendue, médiane), 4 choix distincts, bonne réponse', ok && kinds.size >= 3, [...kinds].join());
+    let same = 0, pk = null; for (let i = 0; i < 60; i++) { const q = G.bossPlanQuestion(tm); if (q.kind === pk) same++; pk = q.kind; } check('Boss : plan de bataille — jamais la même variante deux fois de suite pour une même équipe', same === 0);
+    check('Boss : plan de bataille — équipe de 1 ou 2 créatures sans erreur', [[{ power: 12 }], [{ power: 12 }, { power: 20 }]].every(t => { for (let i = 0; i < 20; i++) { const q = G.bossPlanQuestion(t); if (new Set(q.choices).size !== 4) return false; } return true; })); }
   // Phase 2 : la rage
   { const st = mk(); st.teacherMode = true; const f = G.bossFightStart(teamOf('epic'), 'lagoon', 0), foe = f.foes[0], p0 = foe.power, t0 = foe.type;
     foe.hp = Math.floor(foe.hpMax * 0.52); const rng = G._arenaRng; G._arenaRng = () => 0; // le coup touche : il passe sous 50 %

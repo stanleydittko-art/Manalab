@@ -73,28 +73,42 @@ Object.assign(GameEngine, {
       for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
       return { key: `arena_plan_${type}_${fp.join('-')}_${tp.join('-')}`, cat: 'stats', difficulty: diff, prompt, choices: all.map(fmt), answerIndex: all.indexOf(right), explain };
     };
-    const list = fp.join(', '), pool = [];
+    const list = fp.join(', '), pool = [], add = (name, fn) => pool.push({ name, fn });
     if (n >= 3 && diff === 'hard') {
       const mis = this.arenaMisleading(foes), m = med(fp);
-      pool.push(() => mk('avg3', `🧮 Les 3 ennemis ont pour puissances ${list}. Quelle est leur puissance <strong>moyenne</strong> (arrondie au dixième) ?`, avg, [sum, m, Math.floor(avg), Math.ceil(avg)],
+      add('avg3', () => mk('avg3', `🧮 Les 3 ennemis ont pour puissances ${list}. Quelle est leur puissance <strong>moyenne</strong> (arrondie au dixième) ?`, avg, [sum, m, Math.floor(avg), Math.ceil(avg)],
         `Moyenne = somme ÷ nombre de valeurs = ${fp.join(' + ')} = ${sum}, puis ${sum} ÷ ${n} ≈ ${fmt(avg)}.`));
-      if (sum % 3 === 0) pool.push(() => mk('miss3', `🧮 Trois ennemis ont une puissance <strong>moyenne de ${fmt(avg)}</strong>. Deux ont ${fp[0]} et ${fp[1]}. Quelle est la puissance du 3ᵉ ?`, fp[2], [avg, sum, fp[0] + fp[1], fp[2] + 2],
+      if (sum % 3 === 0) add('miss3', () => mk('miss3', `🧮 Trois ennemis ont une puissance <strong>moyenne de ${fmt(avg)}</strong>. Deux ont ${fp[0]} et ${fp[1]}. Quelle est la puissance du 3ᵉ ?`, fp[2], [avg, sum, fp[0] + fp[1], fp[2] + 2],
         `La somme est ${fmt(avg)} × 3 = ${sum}. Donc le 3ᵉ vaut ${sum} − ${fp[0]} − ${fp[1]} = ${fp[2]}.`));
       if (mis) { const q = () => mk('mislead', `🧮 Les 3 ennemis ont pour puissances ${list}. L'un d'eux est très éloigné des autres. Quelle valeur représente le mieux un ennemi « typique » ?`, med(fp), [avg, mis.outlier.power, Math.max(...fp) - Math.min(...fp)],
           `La moyenne (${fmt(avg)}) est tirée par ${mis.outlier.name} (${mis.outlier.power}). La médiane (${fmt(med(fp))}), valeur du milieu de ${sorted(fp).join(' ≤ ')}, est plus fiable ici.`);
-        pool.push(q, q); }
+        add('mislead', q); }
     } else if (diff === 'easy' || n < 2) {
-      pool.push(() => mk('avg', `🧮 Les ${n} ennemis ont pour puissances ${list}. Quelle est leur puissance <strong>moyenne</strong> ?`, avg, [sum, Math.max(...fp), Math.min(...fp)],
+      add('avg', () => mk('avg', `🧮 Les ${n} ennemis ont pour puissances ${list}. Quelle est leur puissance <strong>moyenne</strong> ?`, avg, [sum, Math.max(...fp), Math.min(...fp)],
         `Moyenne = somme ÷ nombre de valeurs = ${fp.join(' + ')} = ${sum}, puis ${sum} ÷ ${n} = ${fmt(avg)}.`));
-      pool.push(() => mk('range', `🧮 Les ${n} ennemis ont pour puissances ${list}. Quelle est l'<strong>étendue</strong> (écart entre la plus grande et la plus petite) ?`, Math.max(...fp) - Math.min(...fp), [sum, Math.max(...fp), Math.min(...fp)],
+      add('range', () => mk('range', `🧮 Les ${n} ennemis ont pour puissances ${list}. Quelle est l'<strong>étendue</strong> (écart entre la plus grande et la plus petite) ?`, Math.max(...fp) - Math.min(...fp), [sum, Math.max(...fp), Math.min(...fp)],
         `Étendue = plus grande − plus petite = ${Math.max(...fp)} − ${Math.min(...fp)} = ${Math.max(...fp) - Math.min(...fp)}.`));
     } else {
-      pool.push(() => mk('miss2', `🧮 Deux ennemis ont une puissance <strong>moyenne de ${fmt(avg)}</strong>. L'un a ${fp[0]}. Quelle est la puissance de l'autre ?`, fp[1], [avg, fp[0], sum, fp[1] + 1],
+      add('miss2', () => mk('miss2', `🧮 Deux ennemis ont une puissance <strong>moyenne de ${fmt(avg)}</strong>. L'un a ${fp[0]}. Quelle est la puissance de l'autre ?`, fp[1], [avg, fp[0], sum, fp[1] + 1],
         `La somme est ${fmt(avg)} × 2 = ${sum}. Donc l'autre vaut ${sum} − ${fp[0]} = ${fp[1]}.`));
-      if (tp.length >= 3) pool.push(() => mk('med3', `🧮 Les puissances de ton équipe sont ${tp.slice(0, 3).join(', ')}. Quelle est la <strong>médiane</strong> ?`, med(tp.slice(0, 3)), [tp.reduce((a, b) => a + b, 0) / tp.length, Math.min(...tp), Math.max(...tp)],
+      if (tp.length >= 3) add('med3', () => mk('med3', `🧮 Les puissances de ton équipe sont ${tp.slice(0, 3).join(', ')}. Quelle est la <strong>médiane</strong> ?`, med(tp.slice(0, 3)), [tp.reduce((a, b) => a + b, 0) / tp.length, Math.min(...tp), Math.max(...tp)],
         `On range par ordre : ${sorted(tp.slice(0, 3)).join(' ≤ ')}. La médiane est la valeur du milieu : ${med(tp.slice(0, 3))}.`));
     }
-    return pick(pool)();
+    // Variantes communes à tous les niveaux (équipe / écart), pour varier même avec les mêmes ennemis et la même équipe
+    const tsum = tp.reduce((a, b) => a + b, 0), tmax = Math.max(...tp), tmin = Math.min(...tp), fmax = Math.max(...fp);
+    if (tp.length >= 2) {
+      add('tavg', () => mk('tavg', `🧮 Les puissances de ton équipe sont ${tp.join(', ')}. Quelle est leur puissance <strong>moyenne</strong> ?`, tsum / tp.length, [tsum, tmax, tmin],
+        `Moyenne = somme ÷ nombre de valeurs = ${tp.join(' + ')} = ${tsum}, puis ${tsum} ÷ ${tp.length} ≈ ${fmt(tsum / tp.length)}.`));
+      add('trange', () => mk('trange', `🧮 Les puissances de ton équipe sont ${tp.join(', ')}. Quelle est leur <strong>étendue</strong> ?`, tmax - tmin, [tmax, tmin, tmax + tmin],
+        `Étendue = plus grande − plus petite = ${tmax} − ${tmin} = ${tmax - tmin}.`));
+    }
+    if (tp.length >= 1 && n >= 1) {
+      const gap = Math.abs(fmax - tmax);
+      add('gap', () => mk('gap', `🧮 Le plus fort de ton équipe a ${tmax} de puissance, le plus fort des ennemis ${fmax}. Quel est l'écart entre les deux ?`, gap, [tmax + fmax, gap + 1, gap + 2, Math.abs(gap - 1)],
+        `Écart = plus grand − plus petit = ${Math.max(fmax, tmax)} − ${Math.min(fmax, tmax)} = ${gap}.`));
+    }
+    const names = [...new Set(pool.map(x => x.name))], chosen = ExerciseGenerators.nextVariant('arenaplan:' + diff, names);
+    return ExerciseGenerators._remember(pool.find(x => x.name === chosen).fn());
   },
 
   // Conseil de type pour le 1er duel : qui, dans l'équipe, a l'avantage sur le 1er ennemi ?

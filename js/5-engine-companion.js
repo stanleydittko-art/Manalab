@@ -116,14 +116,21 @@ Object.assign(GameEngine, {
     return out;
   },
 
-  // Question de probabilités du stade 2 : deux victoires d'affilée (probabilités composées), sans chrono
+  // Question de probabilités du stade 2 (sans chrono, réessayable) : 3 variantes en « sac » × 6 probabilités
+  // (2 victoires d'affilée, 2 défaites d'affilée, au moins une victoire sur 2) pour ne pas reposer la même question.
   companionEvoQuestion() {
-    const E = CONFIG.COMPANION.EVO, p = Utils.randomOf(E.QUIZ_PROBAS), ans = Math.round(p * p / 100);
-    const wrong = [p, 100 - ans, Math.round(p / 2), 2 * ans, ans + 10].filter((v, i, a) => v !== ans && v > 0 && v <= 100 && a.indexOf(v) === i).slice(0, 3);
-    const vals = [ans, ...wrong].sort(() => Math.random() - 0.5);
-    return { key: `E:evo:${p}`, difficulty: 'medium', cat: 'proba', isReview: false, answerIndex: vals.indexOf(ans), choices: vals.map(v => v + ' %'),
-      prompt: `Ton compagnon a ${p} % de chances de gagner chaque combat. Quelle est la probabilité qu’il en gagne 2 d’affilée ?`,
-      explain: `On multiplie les probabilités : ${p} % × ${p} % = ${p / 100} × ${p / 100} = ${(p * p / 10000).toFixed(2).replace('.', ',')} soit ${ans} %. Deux événements successifs sont moins probables qu’un seul.` };
+    const E = CONFIG.COMPANION.EVO, EG = ExerciseGenerators, p = Utils.randomOf(E.QUIZ_PROBAS), q = 100 - p, win2 = Math.round(p * p / 100), lose2 = Math.round(q * q / 100);
+    const kind = EG.nextVariant('evo', ['two', 'lose2', 'atleast']), fr = x => (x / 10000).toFixed(2).replace('.', ',');
+    const V = {
+      two: { ans: win2, wr: [p, 100 - win2, Math.round(p / 2), 2 * win2, win2 + 10], q: `Ton compagnon a ${p} % de chances de gagner chaque combat. Quelle est la probabilité qu’il en gagne 2 d’affilée ?`,
+        ex: `On multiplie les probabilités : ${p} % × ${p} % = ${p / 100} × ${p / 100} = ${fr(p * p)} soit ${win2} %. Deux événements successifs sont moins probables qu’un seul.` },
+      lose2: { ans: lose2, wr: [q, win2, Math.round(q / 2), 2 * lose2, lose2 + 10], q: `Ton compagnon a ${p} % de chances de gagner chaque combat. Quelle est la probabilité qu’il en perde 2 d’affilée ?`,
+        ex: `Il perd un combat avec ${q} % de chances (100 − ${p}). Deux défaites d’affilée : ${q} % × ${q} % = ${q / 100} × ${q / 100} = ${fr(q * q)} soit ${lose2} %.` },
+      atleast: { ans: 100 - lose2, wr: [win2, lose2, p, Math.min(100, 2 * p), 100 - win2], q: `Ton compagnon a ${p} % de chances de gagner chaque combat. Il fait 2 combats. Quelle est la probabilité qu’il en gagne <strong>au moins un</strong> ?`,
+        ex: `Le contraire d’« au moins une victoire » est « deux défaites » : ${q} % × ${q} % = ${lose2} %. Donc 100 − ${lose2} = ${100 - lose2} %.` }
+    }[kind];
+    const ch = EG._numChoices(V.ans, V.wr, v => v + ' %', 5, 100);
+    return EG._remember({ key: `E:evo:${kind}:${p}`, difficulty: 'medium', cat: 'proba', isReview: false, answerIndex: ch.answerIndex, choices: ch.choices, prompt: V.q, explain: V.ex, kind });
   },
 
   // Fait évoluer le compagnon (stade 2 : la question doit avoir été réussie, `quizOk`)

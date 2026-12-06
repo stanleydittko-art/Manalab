@@ -40,17 +40,24 @@ Object.assign(GameEngine, {
     const all = this.fusionReserve().filter(s => s.speciesId === speciesId);
     return Math.max(0, Math.min(all.filter(s => !s.chromatic).length, all.length - CONFIG.RECYCLE.KEEP));
   },
-  // Question de pourcentage : combien d'Éclats rapporte le recyclage ? (même principe que la caisse du Marché)
+  // Questions de pourcentage du recyclage : 5 variantes en « sac » (gain, pourcentage, prix de l'œuf, deux doublons, bonus)
   recycleQuestion(srcDef) {
-    const { pct, eggCost, gain: right } = this.recycleInfo(srcDef);
-    const wrong = [...new Set([eggCost - right, pct, right * 2, Math.round(right / 2), eggCost + right])].filter(v => v > 0 && v !== right);
-    for (let k = 1; wrong.length < 3; k++) if (!wrong.includes(right + 10 * k)) wrong.push(right + 10 * k);
-    const choices = [right, ...wrong.slice(0, 3)];
-    for (let i = choices.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [choices[i], choices[j]] = [choices[j], choices[i]]; }
-    return { key: `recycle_${srcDef.id}`, cat: 'pourcentage', difficulty: 'medium',
-      prompt: `♻️ Un œuf de cette zone coûte ${eggCost} ✦. Recycler ${srcDef.name} rend ${pct} % de ce prix. Combien d'Éclats ça rapporte ?`,
-      choices: choices.map(v => `${v} ✦`), answerIndex: choices.indexOf(right),
-      explain: `${pct} % de ${eggCost} = ${eggCost} × ${pct} ÷ 100 = ${right} ✦.` };
+    const { pct, eggCost, gain: R } = this.recycleInfo(srcDef), Bp = CONFIG.RECYCLE.BONUS_PCT, name = srcDef.name, EG = ExerciseGenerators;
+    const kind = EG.nextVariant('recycle', ['gain', 'pct', 'egg', 'two', 'bonus']), bonusAmt = Math.round(R * Bp / 100);
+    const V = {
+      gain: { ans: R, wr: [eggCost - R, pct, R * 2, Math.round(R / 2), eggCost + R], fmt: v => `${v} ✦`, step: 10,
+        q: `Un œuf de cette zone coûte ${eggCost} ✦. Recycler ${name} rend ${pct} % de ce prix. Combien d'Éclats ça rapporte ?`, ex: `${pct} % de ${eggCost} = ${eggCost} × ${pct} ÷ 100 = ${R} ✦.` },
+      pct: { ans: pct, wr: [100 - pct, pct * 2, Math.round(pct / 2), pct + 10, pct - 10, pct + 5], fmt: v => `${v} %`, step: 5,
+        q: `Un œuf de cette zone coûte ${eggCost} ✦. En recyclant ${name}, on te rend ${R} ✦. Quel pourcentage du prix de l'œuf cela représente-t-il ?`, ex: `${R} ÷ ${eggCost} × 100 = ${pct} %.` },
+      egg: { ans: eggCost, wr: [R + pct, R * 2, Math.round(eggCost / 2), eggCost + R, R * 10], fmt: v => `${v} ✦`, step: 10,
+        q: `Recycler ${name} rend ${pct} % du prix d'un œuf de la zone, soit ${R} ✦. Combien coûte un œuf ?`, ex: `${R} ÷ ${pct} × 100 = ${eggCost} ✦.` },
+      two: { ans: 2 * R, wr: [R, R + pct, 2 * eggCost, R * 3], fmt: v => `${v} ✦`, step: 10,
+        q: `Tu recycles 2 doublons de ${name} : chacun rend ${pct} % du prix d'un œuf (${eggCost} ✦). Combien d'Éclats au total, sans bonus ?`, ex: `Un doublon : ${pct} % de ${eggCost} = ${R} ✦. Deux : 2 × ${R} = ${2 * R} ✦.` },
+      bonus: { ans: R + bonusAmt, wr: [R + Bp, R * 2, R + Math.round(bonusAmt / 2), bonusAmt], fmt: v => `${v} ✦`, step: 10,
+        q: `Recycler ${name} rapporte ${R} ✦. Si ton calcul est juste, tu gagnes un bonus de +${Bp} %. Combien d'Éclats reçois-tu alors ?`, ex: `${Bp} % de ${R} = ${bonusAmt} ✦ ; ${R} + ${bonusAmt} = ${R + bonusAmt} ✦.` }
+    }[kind];
+    const ch = EG._numChoices(V.ans, V.wr, V.fmt, V.step);
+    return EG._remember({ key: `recycle_${kind}_${srcDef.id}`, cat: 'pourcentage', difficulty: 'medium', prompt: `♻️ ${V.q}`, choices: ch.choices, answerIndex: ch.answerIndex, explain: V.ex, kind });
   },
   // bonus = vrai si le calcul du pourcentage était juste : +BONUS_PCT % d'Éclats
   recycleSpecimen(speciesId, bonus = false) {

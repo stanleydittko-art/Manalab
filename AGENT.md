@@ -154,6 +154,7 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 * **Textes visibles du jeu, commentaires métier, échanges :** Français naturel, en respectant l'orthographe et l'esprit des termes polynésiens (*Mana*, *Fenua*, *Tupa*, *Tiare*, *Mo'o*, *Honu*, *Puhi*, *Fai*, *Te Feti'a*, *ManaDex*).
 * **Générateurs d'exercices :** Tous les énoncés et explications pédagogiques doivent être en français clair, mathématiquement exacts (résultats entiers ou pourcentages propres), avec 4 choix distincts sans doublon.
 ## Base des questions
+- **Anti-répétition (build 81-82)** : toute question de jeu passe par `ExerciseGenerators._remember(q)` (mémoire `state.recentQ`, `CONFIG.RECENT_MEMORY`, sauvegardée) et choisit sa variante par `nextVariant(scope, kinds)` (sac : toutes les variantes avant un retour). `_numChoices` fabrique 4 choix distincts. Une nouvelle question déterministe (calculée à partir de données fixes) DOIT avoir plusieurs variantes ; le test « Anti-répétition » de `tests/run.js` impose ≥ N variantes et aucune répétition de suite pour chaque source.
 - `docs/questions.md` : toutes les familles de questions (modèles d'exercices + Plan de bataille, Analyse de boss, Marché, compagnon) avec exemples ; **fichier généré** : relancer `node tools/export-questions.js` après toute modification de `js/2-exercises*.js` ou des questions de jeu.
 
 ## Équilibrage

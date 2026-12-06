@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 81, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 82, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -175,7 +175,7 @@ const CONFIG = {
     },
     LINES: { veri: ['veri_braise', 'veri_brasier', 'veri_magma'], mao: ['mao_lagon', 'mao_recif', 'mao_ariki'], haari: ['haari_mutant', 'haari_pousse', 'haari_ora'] },
     // Évolution : stade 2 = victoires d'Arène avec lui + 1 question de probabilités ; stade 3 = boss de la Plaine + Plans de bataille réussis avec lui
-    EVO: { S2_WINS: 8, S3_PLANS: 3, S3_BOSS: 'plain', QUIZ_PROBAS: [50, 60, 70, 80, 90] },
+    EVO: { S2_WINS: 8, S3_PLANS: 3, S3_BOSS: 'plain', QUIZ_PROBAS: [40, 50, 60, 70, 80, 90] },
     // Quête de fin de partie : les 2 autres œufs. Condition : fin A ou B + un compagnon au stade 3. Une épreuve par œuf, selon sa compétence.
     EXTRA: { CAT: { veri: 'propor', mao: 'stats', haari: 'proba' }, QUESTIONS: 3, PASS: 2 },
     // Quête de l'œuf de départ : 3 étapes (chauffer, nourrir, réveiller)
