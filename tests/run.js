@@ -40,7 +40,7 @@ const ctx = {
 ctx.window = ctx; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 const src = scripts.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__t = { ARENA_DATA, CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART };', ctx);
+vm.runInContext(src + '\n;this.__t = { ARENA_DATA, CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART };', ctx);
 const T = ctx.__t;
 check('Les 13+ scripts se chargent sans erreur', true);
 
@@ -170,19 +170,54 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   check('Art : humeur Tiki inconnue → image happy', A.tikiSrc('inconnue').endsWith('tiki_happy.webp'));
 }
 
-// --- Fusions : type conservé, hybrides, fusion croisée ---
+// --- Fusions : type + famille conservés, formes finales, recyclage, hybrides, fusion croisée ---
 {
-  const G = T.GameEngine, st0 = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; return st; };
+  const G = T.GameEngine, st0 = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; for (const k of Object.keys(st.specimens)) delete st.specimens[k]; return st; };
   const hyb = T.SPECIES_LIST.filter(d => d.fusionOnly);
   check('Hybrides : 4 espèces épiques fusion-only avec SVG de repli', hyb.length === 4 && hyb.every(d => d.rarity === 'epic' && T.Art.vector('species', d.id, false).length > 600));
   check('Hybrides : parents rares existants, type du résultat = type d’un des parents, croisements de types autorisés', T.FUSION_RECIPES.every(r => { const A = T.SPECIES[r.a], B = T.SPECIES[r.b], H = T.SPECIES[r.result]; return A && B && H && (H.type === A.type || H.type === B.type) && A.rarity === B.rarity && A.rarity === 'rare' && H.fusionOnly && H.parents.includes(r.a) && H.parents.includes(r.b); }));
   let leak = 0; for (const bio of ['lagoon', 'forest', 'plain']) for (const r of ['common', 'rare', 'epic', 'legendary']) for (let i = 0; i < 300; i++) if (T.ProbaEngine.rollSpeciesByRarity(r, bio).fusionOnly) leak++;
   check('Hybrides : jamais obtenus par œuf', leak === 0, String(leak));
-  let typeOk = true, resHyb = false;
-  for (const d of T.SPECIES_LIST.filter(x => !x.fusionOnly && x.rarity !== 'legendary' && x.rarity !== 'epic')) { st0(); const fp = G.fusionPool(d); if (fp.pool.some(s => s.type !== d.type || s.fusionOnly)) typeOk = false; }
-  check('Fusion simple : type conservé, jamais d’hybride (commun/rare)', typeOk);
-  st0(); check('Fusion simple : Flore rare sans épique d’œuf => aucun résultat (croisement requis)', G.fusionPool(T.SPECIES.tiare_volt).pool.length === 0 && G.fusionPool(T.SPECIES.mape_racine).pool.length === 0);
-  check('Fusion simple : épique => légendaire du biome (règle historique)', G.fusionPool(T.SPECIES.honu_cristal).pool.every(s => s.rarity === 'legendary' && s.biome === 'lagoon'));
+  check('Fusion simple : toutes les espèces ont une famille connue', T.SPECIES_LIST.every(d => T.FAMILIES[d.family]));
+  {
+    const st = st0(); st.bosses = { lagoon: true, forest: true, plain: true };
+    let bad = [];
+    for (const d of T.SPECIES_LIST) {
+      const ft = G.fusionTargets(d), order = T.CONFIG.RARITY_ORDER;
+      for (const s of ft.pool) if (s.type !== d.type || s.family !== d.family || s.fusionOnly || order.indexOf(s.rarity) <= order.indexOf(d.rarity) || (s.rarity === 'legendary' && !s.fusionLegend)) bad.push(d.id + '→' + s.id);
+      if (ft.targetRarity && ft.pool.some(s => s.rarity !== ft.targetRarity)) bad.push('rareté mixte ' + d.id);
+    }
+    check('Fusion simple : résultat = même type, même famille, rareté supérieure, jamais d’hybride', bad.length === 0, bad.join(' '));
+    check('Fusion simple : un seul légendaire atteignable (Tupa d’Or Solaire), famille crabe', T.SPECIES_LIST.filter(d => d.fusionLegend).map(d => d.id).join() === 'tupa_solaire' && T.SPECIES.tupa_solaire.family === 'crabe');
+    check('Fusion simple : Tupa Corail → Tupa de Lave', G.fusionPool(T.SPECIES.tupa_corail).pool.map(s => s.id).join() === 'tupa_lave');
+    check('Fusion simple : Tupa de Lave et Tavake Magma → Tupa d’Or Solaire (saut de l’épique pour la Lave)', ['tupa_lave', 'tavake_magma'].every(id => { const fp = G.fusionPool(T.SPECIES[id]); return fp.targetRarity === 'legendary' && fp.pool.map(s => s.id).join() === 'tupa_solaire'; }));
+    check('Fusion simple : Maito Néon → murène ou raie (poisson), jamais la tortue', G.fusionPool(T.SPECIES.maito_neon).pool.map(s => s.id).sort().join() === 'fai_eclipse,puhi_plasma');
+    check('Fusion simple : oiseaux = oiseaux (Vini Saphir → pigeon ou Tavake Comète)', G.fusionPool(T.SPECIES.vini_saphir).pool.every(s => s.family === 'oiseau'));
+    const finals = ['moo_sables', 'puaa_herbe', 'tiare_volt', 'mape_racine', 'auti_rubis', 'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'omamao_ombre', 'otaha_tempete', 'upe_frondaison', 'tiare_lanterne', 'maito_zephyr', 'moo_celeste', 'apetahi_aurore', 'moa_ariki', 'tupa_solaire'];
+    check('Fusion simple : formes finales (sans rareté supérieure de leur famille)', finals.every(id => G.isFinalForm(T.SPECIES[id])) && !G.isFinalForm(T.SPECIES.tupa_corail) && !G.isFinalForm(T.SPECIES.tavake_comete));
+    // exécution réelle : 3 Tupa de Lave → Tupa d'Or Solaire ; chaque fusion sûre garde type + famille
+    st0().bosses = { lagoon: true, forest: true, plain: true }; for (let i = 0; i < 3; i++) G.createSpecimen('tupa_lave', false);
+    const r = G.executeFusion('tupa_lave', 'safe');
+    check('Fusion simple : 3 Tupa de Lave donnent un Tupa d’Or Solaire (3 consommés, 1 créé)', r.ok && r.newDef.id === 'tupa_solaire' && Object.keys(T.state().specimens).length === 1);
+    let aber = 0;
+    for (const d of T.SPECIES_LIST.filter(x => !G.isFinalForm(x))) for (let k = 0; k < 20; k++) {
+      const stx = st0(); stx.bosses = { lagoon: true, forest: true, plain: true }; for (let i = 0; i < 3; i++) G.createSpecimen(d.id, false);
+      const rr = G.executeFusion(d.id, 'safe'); if (!rr.success || rr.newDef.type !== d.type || rr.newDef.family !== d.family) aber++;
+    }
+    check('Fusion simple : aucune fusion sûre ne change de type ni de famille (simulation)', aber === 0, String(aber));
+    const fin = st0(); for (let i = 0; i < 3; i++) G.createSpecimen('honu_cristal', false);
+    check('Fusion simple : une forme finale refuse la fusion', G.executeFusion('honu_cristal', 'safe').ok === false && Object.keys(fin.specimens).length === 3);
+    // recyclage
+    const rc = st0(); const sh0 = rc.shards; G.createSpecimen('honu_cristal', false); G.createSpecimen('honu_cristal', false);
+    const info = G.recycleInfo(T.SPECIES.honu_cristal), out = G.recycleSpecimen('honu_cristal');
+    check('Recyclage : % du prix d’un œuf (épique du Lagon = 60 % de 40 = 24 ✦), un exemplaire consommé', out.ok && info.gain === 24 && rc.shards - sh0 === 24 && Object.keys(rc.specimens).length === 1);
+    check('Recyclage : jamais le dernier exemplaire', G.recycleSpecimen('honu_cristal').ok === false && Object.keys(rc.specimens).length === 1);
+    const rc2 = st0(); G.createSpecimen('moo_celeste', true); G.createSpecimen('moo_celeste', true);
+    check('Recyclage : jamais un Chromatique', G.recycleSpecimen('moo_celeste').ok === false && Object.keys(rc2.specimens).length === 2);
+    const rc3 = st0(); G.createSpecimen('tupa_corail', false); G.createSpecimen('tupa_corail', false); G.createSpecimen('tupa_corail', false);
+    check('Recyclage : refusé pour une espèce qui peut encore fusionner', G.recycleSpecimen('tupa_corail').ok === false && Object.keys(rc3.specimens).length === 3);
+    check('Recyclage : remboursement bien inférieur au prix d’un œuf (pas de boucle infinie), sauf légendaire rare', ['common', 'rare', 'epic'].every(q => T.CONFIG.RECYCLE.REFUND_PCT[q] < 100));
+  }
   check('Fusion simple : chances affichées somment 100', [1, 2, 3, 4, 7].every(n => G.fusionOdds(Array.from({ length: n }, (_, i) => ({ id: i }))).reduce((a, o) => a + o.pct, 0) === 100));
   {
     const st = st0(); const mark = id => { st.manadex[id] = { discovered: true, chromatic: false, count: 1 }; };

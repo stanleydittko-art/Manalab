@@ -1,28 +1,56 @@
 /* ==========================================================================
-   [5. ENGINE - FUSIONS : type conservé & fusion croisée (hybrides)]
+   [5. ENGINE - FUSIONS : type + famille conservés & fusion croisée (hybrides)]
    ZÉRO DOM. Étend GameEngine (Object.assign).
-   - Fusion simple : même type, rareté suivante, hors hybrides (fusionOnly).
-     Légendaire : règle historique (biome seul).
+   - Fusion simple : même TYPE et même FAMILLE (SPECIES[id].family), rareté suivante, hors hybrides (fusionOnly).
+     Seul un légendaire marqué `fusionLegend` (Tupa d'Or Solaire) est atteignable ; on peut lui « sauter » une rareté vide
+     (3 Tupa de Lave -> Solaire). Sans rareté supérieure = « forme finale » : pas de fusion simple (recyclage possible).
    - Fusion croisée : 2 espèces d'une recette (FUSION_RECIPES) => un hybride précis.
    ========================================================================== */
 Object.assign(GameEngine, {
-  // Résultats possibles d'une fusion simple de `srcDef` (équiprobables)
-  fusionPool(srcDef) {
-    const targetRarity = CONFIG.RARITY_ORDER[CONFIG.RARITY_ORDER.indexOf(srcDef.rarity) + 1] || null;
-    if (!targetRarity) return { targetRarity: null, pool: [] };
-    const biome = srcDef.biome || 'lagoon';
-    const base = SPECIES_LIST.filter(s => s.rarity === targetRarity && !s.fusionOnly);
-    let pool;
-    if (targetRarity === 'legendary') {
-      pool = base.filter(s => (s.biome || 'lagoon') === biome);
-    } else {
-      pool = base.filter(s => s.type === srcDef.type && (s.biome || 'lagoon') === biome);
-      if (!pool.length) {
-        const open = this.openBiomes();
-        pool = base.filter(s => s.type === srcDef.type && open.includes(s.biome || 'lagoon'));
-      }
+  // Tous les résultats possibles (sans tenir compte des biomes fermés) : { targetRarity, pool } ; targetRarity null = forme finale
+  fusionTargets(srcDef) {
+    const order = CONFIG.RARITY_ORDER, i = order.indexOf(srcDef.rarity);
+    const eligible = SPECIES_LIST.filter(s => !s.fusionOnly && s.type === srcDef.type && s.family === srcDef.family && (s.rarity !== 'legendary' || s.fusionLegend));
+    for (let r = i + 1; r < order.length; r++) {
+      const pool = eligible.filter(s => s.rarity === order[r]);
+      if (pool.length) return (r === i + 1 || order[r] === 'legendary') ? { targetRarity: order[r], pool } : { targetRarity: null, pool: [] };
     }
-    return { targetRarity, pool };
+    return { targetRarity: null, pool: [] };
+  },
+
+  // Forme finale : aucune fusion simple possible (légendaires compris)
+  isFinalForm(srcDef) { return !this.fusionTargets(srcDef).targetRarity; },
+
+  // Résultats possibles (équiprobables) : ceux du même biome d'abord, sinon ceux des biomes ouverts
+  fusionPool(srcDef) {
+    const { targetRarity, pool: all } = this.fusionTargets(srcDef);
+    if (!targetRarity) return { targetRarity: null, pool: [], final: true };
+    const biome = srcDef.biome || 'lagoon', open = this.openBiomes();
+    let pool = all.filter(s => (s.biome || 'lagoon') === biome);
+    if (!pool.length) pool = all.filter(s => open.includes(s.biome || 'lagoon'));
+    return { targetRarity, pool, final: false };
+  },
+
+  // --- Recyclage d'une forme finale : +X % du prix d'un œuf du biome (1 exemplaire non chromatique, jamais le dernier) ---
+  recycleInfo(srcDef) {
+    const R = CONFIG.RECYCLE, pct = R.REFUND_PCT[srcDef.rarity], eggCost = CONFIG.BIOME_EGG_COST[srcDef.biome || 'lagoon'];
+    return { pct, eggCost, gain: Math.round(eggCost * pct / 100) };
+  },
+  recyclableCount(speciesId) {
+    const all = this.fusionReserve().filter(s => s.speciesId === speciesId);
+    return Math.max(0, Math.min(all.filter(s => !s.chromatic).length, all.length - CONFIG.RECYCLE.KEEP));
+  },
+  recycleSpecimen(speciesId) {
+    const def = SPECIES[speciesId];
+    if (!def || !this.isFinalForm(def)) return { ok: false, msg: 'Cette espèce peut encore fusionner.' };
+    if (this.recyclableCount(speciesId) < 1) return { ok: false, msg: 'Garde au moins un exemplaire (et jamais un Chromatique).' };
+    const victim = this.fusionReserve().filter(s => s.speciesId === speciesId && !s.chromatic)[0];
+    delete state.specimens[victim.uid];
+    const { gain } = this.recycleInfo(def);
+    state.shards += gain;
+    AudioFX.play('correct');
+    this.emit('stateChanged', { areas: ['fusion', 'enclosures', 'hud', 'nav'] });
+    return { ok: true, gain, def };
   },
 
   // Chances affichables (entiers, somme exacte de 100)

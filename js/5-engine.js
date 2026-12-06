@@ -307,7 +307,6 @@ const GameEngine = {
     const groups = {};
     for (const sp of reserve) {
       const def = SPECIES[sp.speciesId];
-      if (def.rarity === 'legendary') continue;
       if (!groups[sp.speciesId]) groups[sp.speciesId] = [];
       groups[sp.speciesId].push(sp);
     }
@@ -323,8 +322,8 @@ const GameEngine = {
 
     const srcDef = SPECIES[speciesId];
     const { targetRarity, pool: outcomes } = this.fusionPool(srcDef);   // type conservé (5-engine-fusion.js)
-    if (!targetRarity) return { ok: false, msg: 'Rareté maximale atteinte.' };
-    if (!outcomes.length) return { ok: false, msg: 'Aucun résultat possible : croise-la avec une autre espèce du même type.' };
+    if (!targetRarity) return { ok: false, msg: 'Forme finale : pas de fusion simple (tu peux la recycler).' };
+    if (!outcomes.length) return { ok: false, msg: 'Le résultat est dans une zone encore fermée.' };
 
     const success = mode === 'safe' ? true : (Math.random() < CONFIG.FUSION_RISKY_CHANCE);
     // Privilégier la consommation des non-chromatiques en premier

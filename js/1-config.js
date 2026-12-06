@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 77, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 78, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -188,6 +188,8 @@ const CONFIG = {
   MASTERY_RANKS: [{ at: 0, label: 'Novice' }, { at: 10, label: 'Apprenti' }, { at: 25, label: 'Confirmé' }, { at: 45, label: 'Maître' }],
 
   // Fusion Risquée
+  // Recyclage d'une « forme finale » (sans fusion possible) : remboursement = % du prix d'un œuf du biome de l'espèce (jamais le dernier exemplaire, jamais un chromatique)
+  RECYCLE: { REFUND_PCT: { common: 10, rare: 25, epic: 60, legendary: 150 }, KEEP: 1 },
   FUSION_SAFE_COUNT: 3,
   FUSION_RISKY_COUNT: 2,
   FUSION_RISKY_CHANCE: 0.65,

@@ -224,6 +224,12 @@ Object.assign(UI, {
           this.openFusionSuspenseModal(el.dataset.species, el.dataset.mode);
           break;
 
+        case 'recycle': {
+          const r = GameEngine.recycleSpecimen(el.dataset.species);
+          this.showToast(r.ok ? `♻️ ${r.def.name} recyclé : +${r.gain} ✦` : r.msg, r.ok ? 'gold' : 'cyan');
+          break;
+        }
+
         case 'fuse-cross':
           this.openCrossFusionModal(el.dataset.recipe, el.dataset.mode);
           break;

@@ -128,7 +128,7 @@ const UI = {
     bEnc.style.display = encAlert > 0 ? 'grid' : 'none';
     bEnc.textContent = encAlert;
 
-    const fusableCount = GameEngine.getFusableGroups().length;
+    const fusableCount = GameEngine.getFusableGroups().filter(g => !GameEngine.isFinalForm(g.speciesDef)).length;   // pastille = vraies fusions possibles (pas le recyclage)
     const bFus = document.getElementById('badge-fusion');
     bFus.style.display = fusableCount > 0 ? 'grid' : 'none';
     bFus.textContent = fusableCount;

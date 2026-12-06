@@ -235,100 +235,100 @@ function getGuardianSVG() {
 const SPECIES = {
   // COMMUNS (3)
   tupa_corail: {
-    id: 'tupa_corail', name: 'Tupa Corail', rarity: 'common', type: 'Faune', prod: 4, biome: 'lagoon',
+    id: 'tupa_corail', family: 'crabe', name: 'Tupa Corail', rarity: 'common', type: 'Faune', prod: 4, biome: 'lagoon',
     desc: 'Crabe terrestre du lagon dont la carapace nourrit un récif miniature fluorescent.'
   },
   tiare_luciole: {
-    id: 'tiare_luciole', name: 'Tiare-Luciole', rarity: 'common', type: 'Flore', prod: 5, biome: 'lagoon',
+    id: 'tiare_luciole', family: 'fleur', name: 'Tiare-Luciole', rarity: 'common', type: 'Flore', prod: 5, biome: 'lagoon',
     desc: 'Fleur de Tiare mutante qui libère un parfum lumineux attirant l’énergie nocturne.'
   },
   moo_sables: {
-    id: 'moo_sables', name: "Mo'o des Sables", rarity: 'common', type: 'Faune', prod: 5, biome: 'lagoon',
+    id: 'moo_sables', family: 'reptile', name: "Mo'o des Sables", rarity: 'common', type: 'Faune', prod: 5, biome: 'lagoon',
     desc: 'Gecko vif aux motifs tribaux cyan qui absorbe la chaleur des motu.'
   },
   // RARES (3)
   tupa_lave: {
-    id: 'tupa_lave', name: 'Tupa de Lave', rarity: 'rare', type: 'Faune', prod: 9, biome: 'lagoon',
+    id: 'tupa_lave', family: 'crabe', name: 'Tupa de Lave', rarity: 'rare', type: 'Faune', prod: 9, biome: 'lagoon',
     desc: 'Né près des coulées de basalte, ses pinces crépitent d’énergie volcanique.'
   },
   tiare_volt: {
-    id: 'tiare_volt', name: 'Tiare-Volt', rarity: 'rare', type: 'Flore', prod: 10, biome: 'lagoon',
+    id: 'tiare_volt', family: 'fleur', name: 'Tiare-Volt', rarity: 'rare', type: 'Flore', prod: 10, biome: 'lagoon',
     desc: 'Ses six pétales agissent comme des bobines électriques chargées par les alizés.'
   },
   maito_neon: {
-    id: 'maito_neon', name: 'Maito Néon', rarity: 'rare', type: 'Marin', prod: 10, biome: 'lagoon',
+    id: 'maito_neon', family: 'poisson', name: 'Maito Néon', rarity: 'rare', type: 'Marin', prod: 10, biome: 'lagoon',
     desc: 'Poisson chirurgien bioluminescent qui trace des sillages fluo sous la passe.'
   },
   // ÉPIQUES (3)
   honu_cristal: {
-    id: 'honu_cristal', name: 'Honu Cristal', rarity: 'epic', type: 'Marin', prod: 18, biome: 'lagoon',
+    id: 'honu_cristal', family: 'reptile', name: 'Honu Cristal', rarity: 'epic', type: 'Marin', prod: 18, biome: 'lagoon',
     desc: 'Tortue ancestrale à carapace d’améthyste capable de diffracter le Mana pur.'
   },
   puhi_plasma: {
-    id: 'puhi_plasma', name: 'Puhi Plasma', rarity: 'epic', type: 'Marin', prod: 20, biome: 'lagoon',
+    id: 'puhi_plasma', family: 'poisson', name: 'Puhi Plasma', rarity: 'epic', type: 'Marin', prod: 20, biome: 'lagoon',
     desc: 'Murène des récifs profonds entourée d’une aura de plasma instable.'
   },
   fai_eclipse: {
-    id: 'fai_eclipse', name: 'Fai Éclipse', rarity: 'epic', type: 'Marin', prod: 22, biome: 'lagoon',
+    id: 'fai_eclipse', family: 'poisson', name: 'Fai Éclipse', rarity: 'epic', type: 'Marin', prod: 22, biome: 'lagoon',
     desc: 'Raie manta silencieuse portant l’empreinte lumineuse d’une éclipse totale.'
   },
   // LÉGENDAIRES (2)
   moo_celeste: {
-    id: 'moo_celeste', name: "Mo'o Céleste", rarity: 'legendary', type: 'Faune', prod: 40, biome: 'lagoon',
+    id: 'moo_celeste', family: 'reptile', name: "Mo'o Céleste", rarity: 'legendary', type: 'Faune', prod: 40, biome: 'lagoon',
     desc: 'Spécimen mythique né directement du fragment d’étoile Te Feti’a.'
   },
   tupa_solaire: {
-    id: 'tupa_solaire', name: "Tupa d'Or Solaire", rarity: 'legendary', type: 'Faune', prod: 45, biome: 'lagoon',
+    id: 'tupa_solaire', family: 'crabe', fusionLegend: true, name: "Tupa d'Or Solaire", rarity: 'legendary', type: 'Faune', prod: 45, biome: 'lagoon',
     desc: 'Souverain doré du lagon dont l’aura rayonne sur toute la station ManaLab.'
   },
   // ===== BIOME 2 : LA FORÊT (probabilités) — faune et flore réelles de Polynésie =====
   vini_saphir: {
-    id: 'vini_saphir', name: 'Vini Saphir', rarity: 'common', type: 'Faune', prod: 8, biome: 'forest',
+    id: 'vini_saphir', family: 'oiseau', name: 'Vini Saphir', rarity: 'common', type: 'Faune', prod: 8, biome: 'forest',
     desc: 'Petit perroquet bleu saphir qui butine les fleurs et brille dans la pénombre de la forêt.'
   },
   fei_braise: {
-    id: 'fei_braise', name: "Fe'i Braise", rarity: 'common', type: 'Flore', prod: 9, biome: 'forest',
+    id: 'fei_braise', family: 'arbre', name: "Fe'i Braise", rarity: 'common', type: 'Flore', prod: 9, biome: 'forest',
     desc: 'Bananier de montagne aux régimes dressés vers le ciel, dont les fruits rougeoient comme des braises.'
   },
   mape_racine: {
-    id: 'mape_racine', name: 'Mape Racine-Lueur', rarity: 'rare', type: 'Flore', prod: 15, biome: 'forest',
+    id: 'mape_racine', family: 'arbre', name: 'Mape Racine-Lueur', rarity: 'rare', type: 'Flore', prod: 15, biome: 'forest',
     desc: 'Grand châtaignier dont les racines-contreforts s’illuminent comme des veines de Mana.'
   },
   upe_mousse: {
-    id: 'upe_mousse', name: "'Upe Mousse", rarity: 'rare', type: 'Faune', prod: 16, biome: 'forest',
+    id: 'upe_mousse', family: 'oiseau', name: "'Upe Mousse", rarity: 'rare', type: 'Faune', prod: 16, biome: 'forest',
     desc: 'Gros pigeon couvert de mousse lumineuse qui sème les graines de toute la forêt.'
   },
   omamao_ombre: {
-    id: 'omamao_ombre', name: "'Ōmāma'o Ombre", rarity: 'epic', type: 'Faune', prod: 30, biome: 'forest',
+    id: 'omamao_ombre', family: 'oiseau', name: "'Ōmāma'o Ombre", rarity: 'epic', type: 'Faune', prod: 30, biome: 'forest',
     desc: 'Discret oiseau d’ombre dont le chant fait vibrer les feuilles. Un des plus rares de la forêt.'
   },
   apetahi_aurore: {
-    id: 'apetahi_aurore', name: "Tiare 'Apetahi Aurore", rarity: 'legendary', type: 'Flore', prod: 60, biome: 'forest',
+    id: 'apetahi_aurore', family: 'fleur', name: "Tiare 'Apetahi Aurore", rarity: 'legendary', type: 'Flore', prod: 60, biome: 'forest',
     desc: 'Fleur mythique qui ne s’ouvre qu’à l’aube, sur la crête d’une montagne sacrée.'
   },
   // ===== BIOME 3 : LA PLAINE (statistiques et proportionnalité) =====
   puaa_herbe: {
-    id: 'puaa_herbe', name: "Pua'a des Herbes", rarity: 'common', type: 'Faune', prod: 12, biome: 'plain',
+    id: 'puaa_herbe', family: 'mammifere', name: "Pua'a des Herbes", rarity: 'common', type: 'Faune', prod: 12, biome: 'plain',
     desc: 'Petit cochon des prairies, arrivé jadis en pirogue, dont le groin détecte le Mana sous terre.'
   },
   aito_vent: {
-    id: 'aito_vent', name: "'Aito Chante-Vent", rarity: 'common', type: 'Flore', prod: 13, biome: 'plain',
+    id: 'aito_vent', family: 'arbre', name: "'Aito Chante-Vent", rarity: 'common', type: 'Flore', prod: 13, biome: 'plain',
     desc: 'Arbre au feuillage fin qui chante quand le vent souffle dans ses aiguilles.'
   },
   auti_rubis: {
-    id: 'auti_rubis', name: 'Auti Rubis', rarity: 'rare', type: 'Flore', prod: 22, biome: 'plain',
+    id: 'auti_rubis', family: 'arbre', name: 'Auti Rubis', rarity: 'rare', type: 'Flore', prod: 22, biome: 'plain',
     desc: 'Plante aux grandes feuilles rouge rubis, gardienne des anciens sentiers.'
   },
   tavake_comete: {
-    id: 'tavake_comete', name: 'Tavake Comète', rarity: 'rare', type: 'Faune', prod: 24, biome: 'plain',
+    id: 'tavake_comete', family: 'oiseau', name: 'Tavake Comète', rarity: 'rare', type: 'Faune', prod: 24, biome: 'plain',
     desc: 'Oiseau blanc à longue queue-comète qui trace des lignes lumineuses dans le ciel.'
   },
   otaha_tempete: {
-    id: 'otaha_tempete', name: "'Ōtaha Tempête", rarity: 'epic', type: 'Faune', prod: 40, biome: 'plain',
+    id: 'otaha_tempete', family: 'oiseau', name: "'Ōtaha Tempête", rarity: 'epic', type: 'Faune', prod: 40, biome: 'plain',
     desc: 'Immense oiseau planeur qui chevauche les orages sans jamais battre des ailes.'
   },
   moa_ariki: {
-    id: 'moa_ariki', name: "Moa 'Ura Ariki", rarity: 'legendary', type: 'Faune', prod: 75, biome: 'plain',
+    id: 'moa_ariki', family: 'oiseau', name: "Moa 'Ura Ariki", rarity: 'legendary', type: 'Faune', prod: 75, biome: 'plain',
     desc: 'Coq royal aux plumes rouges, jadis réservées aux chefs. Son chant réveille toute la plaine.'
   }
 };
@@ -337,3 +337,9 @@ const SPECIES = {
 if (typeof HYBRID_SPECIES !== 'undefined') Object.assign(SPECIES, HYBRID_SPECIES);
 
 const SPECIES_LIST = Object.values(SPECIES);
+
+// Familles d'animaux/plantes : la fusion simple garde le même type ET la même famille (voir 5-engine-fusion.js)
+const FAMILIES = {
+  crabe: { icon: '🦀', name: 'Crabe' }, oiseau: { icon: '🐦', name: 'Oiseau' }, poisson: { icon: '🐟', name: 'Poisson' },
+  reptile: { icon: '🦎', name: 'Reptile' }, mammifere: { icon: '🐖', name: 'Mammifère' }, fleur: { icon: '🌸', name: 'Fleur' }, arbre: { icon: '🌳', name: 'Arbre' }
+};

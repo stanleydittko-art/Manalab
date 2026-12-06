@@ -3,21 +3,28 @@
    Étend UI (Object.assign). Aucune logique de jeu : tout passe par GameEngine.
    ========================================================================== */
 Object.assign(UI, {
-  // Ligne « chances » d'une fusion simple (ou message si aucun résultat possible)
+  // Étiquette « 🦀 Crabe · Faune » d'une espèce
+  familyTag(def) { const f = FAMILIES[def.family]; return f ? `${f.icon} ${f.name} · ${def.type}` : def.type; },
+
+  // Ligne « chances » d'une fusion simple ; forme finale : explication + recyclage (% d'un œuf à calculer)
   fusionOddsHtml(def) {
     const fp = GameEngine.fusionPool(def);
-    if (!fp.targetRarity) return '';
-    if (!fp.pool.length) {
-      return `<div class="fusion-odds blocked">🌸 Aucun résultat possible : croise-la avec une autre espèce du même type (voir « Fusion croisée »).</div>`;
+    if (fp.final) {
+      const R = GameEngine.recycleInfo(def), n = GameEngine.recyclableCount(def.id);
+      return `<div class="fusion-odds blocked">⭐ <strong>Forme finale</strong> de sa famille (${this.familyTag(def)}) : pas de fusion simple.</div>
+        <button class="btn btn-ghost" data-action="recycle" data-species="${def.id}" ${n ? '' : 'disabled'}>♻️ Recycler 1 doublon : ${R.pct} % de ${R.eggCost} ✦ = +${R.gain} ✦</button>
+        ${n ? '' : '<small style="color:var(--text-muted);">Il faut un doublon non chromatique (le dernier exemplaire est gardé).</small>'}`;
     }
+    if (!fp.pool.length) return `<div class="fusion-odds blocked">🔒 Le résultat se trouve dans une zone encore fermée.</div>`;
     const odds = GameEngine.fusionOdds(fp.pool);
     const dex = id => state.manadex[id] && state.manadex[id].discovered;
-    return `<div class="fusion-odds">🎲 Résultat (type ${def.type}) : ${odds.map(o => `<strong>${dex(o.def.id) ? o.def.name : '???'}</strong> ${o.pct} %`).join(' • ')}</div>`;
+    return `<div class="fusion-odds">🎲 Résultat (${this.familyTag(def)}) : ${odds.map(o => `<strong>${dex(o.def.id) ? o.def.name : '???'}</strong> ${o.pct} %`).join(' • ')}</div>`;
   },
 
+  // Fusion simple impossible (forme finale ou zone fermée)
   fusionBlocked(def) {
     const fp = GameEngine.fusionPool(def);
-    return !!fp.targetRarity && fp.pool.length === 0;
+    return fp.final || fp.pool.length === 0;
   },
 
   // Section « Fusion croisée » (recettes dont les deux parents sont connus)

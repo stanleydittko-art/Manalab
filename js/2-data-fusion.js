@@ -8,22 +8,22 @@
    ========================================================================== */
 const HYBRID_SPECIES = {
   tavake_magma: {
-    id: 'tavake_magma', name: 'Tavake Magma', rarity: 'epic', type: 'Faune', prod: 44, biome: 'plain',
+    id: 'tavake_magma', family: 'crabe', name: 'Tavake Magma', rarity: 'epic', type: 'Faune', prod: 44, biome: 'plain',
     fusionOnly: true, parents: ['tupa_lave', 'tavake_comete'],
     desc: 'Crabe volcanique aux ailes de tavake : il file dans le ciel en laissant une queue de comète incandescente.'
   },
   upe_frondaison: {
-    id: 'upe_frondaison', name: "'Upe Frondaison", rarity: 'epic', type: 'Flore', prod: 42, biome: 'forest',
+    id: 'upe_frondaison', family: 'oiseau', name: "'Upe Frondaison", rarity: 'epic', type: 'Flore', prod: 42, biome: 'forest',
     fusionOnly: true, parents: ['upe_mousse', 'mape_racine'],
     desc: 'Ce grand oiseau porte des feuilles là où les autres ont des plumes, et ses racines traînent derrière lui comme une longue queue. Il se pose, s’enracine un instant, et la forêt repousse sous ses pattes.'
   },
   tiare_lanterne: {
-    id: 'tiare_lanterne', name: 'Tiare Lanterne', rarity: 'epic', type: 'Flore', prod: 32, biome: 'lagoon',
+    id: 'tiare_lanterne', family: 'poisson', name: 'Tiare Lanterne', rarity: 'epic', type: 'Flore', prod: 32, biome: 'lagoon',
     fusionOnly: true, parents: ['tiare_volt', 'maito_neon'],
     desc: 'Poisson des profondeurs dont la lanterne est une tiare électrique : elle fleurit dans le noir et attire les curieux.'
   },
   maito_zephyr: {
-    id: 'maito_zephyr', name: 'Maito Zéphyr', rarity: 'epic', type: 'Marin', prod: 46, biome: 'plain',
+    id: 'maito_zephyr', family: 'poisson', name: 'Maito Zéphyr', rarity: 'epic', type: 'Marin', prod: 46, biome: 'plain',
     fusionOnly: true, parents: ['tavake_comete', 'maito_neon'],
     desc: 'Poisson néon aux ailes de tavake : il jaillit de l’eau, plane sur le vent de la plaine et plonge dans les rivières.'
   }

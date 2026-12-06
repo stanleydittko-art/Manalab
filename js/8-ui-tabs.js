@@ -327,7 +327,6 @@ Object.assign(UI, {
     // Vérifier aussi s'il y a des doublons placés en enclos pour aider le joueur
     const allCounts = {};
     Object.values(state.specimens).forEach(sp => {
-      if (SPECIES[sp.speciesId].rarity === 'legendary') return;
       allCounts[sp.speciesId] = (allCounts[sp.speciesId] || 0) + 1;
     });
     const placedDuplicates = Object.entries(allCounts)
@@ -336,13 +335,13 @@ Object.assign(UI, {
 
     const listHtml = groups.length === 0
       ? `<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:0.88rem;">
-          Tu as besoin d'au moins <strong>2 doublons identiques en réserve</strong> (Commun, Rare ou Épique) pour tenter une fusion.
+          Tu as besoin d'au moins <strong>2 doublons identiques en réserve</strong> pour fusionner ou recycler.
           ${placedDuplicates.length > 0 ? `<div style="margin-top:10px;color:#facc15;">💡 Tu possèdes des doublons de <strong>${placedDuplicates.join(', ')}</strong> actuellement placés en enclos : retire-les vers la réserve pour les fusionner !</div>` : ''}
         </div>`
       : `<div class="fusion-grid">
           ${groups.map(g => {
             const def = g.speciesDef;
-            const nextRar = CONFIG.RARITY_ORDER[CONFIG.RARITY_ORDER.indexOf(def.rarity) + 1];
+            const fp = GameEngine.fusionPool(def), nextRar = fp.targetRarity;
             const blocked = this.fusionBlocked(def);
             const canSafe = !blocked && g.list.length >= CONFIG.FUSION_SAFE_COUNT;
             return `<div class="fusion-card">
@@ -353,20 +352,19 @@ Object.assign(UI, {
                   <div style="font-size:0.78rem;color:var(--text-muted);">En réserve : <strong style="color:#fff;">×${g.list.length}</strong></div>
                   <div style="margin-top:4px;display:flex;align-items:center;gap:6px;">
                     <span class="rarity-pill rar-${def.rarity}">${CONFIG.RARITY_LABELS[def.rarity]}</span>
-                    <span>→</span>
-                    <span class="rarity-pill rar-${nextRar}">${CONFIG.RARITY_LABELS[nextRar]}</span>
+                    ${nextRar ? `<span>→</span><span class="rarity-pill rar-${nextRar}">${CONFIG.RARITY_LABELS[nextRar]}</span>` : ''}
                   </div>
                 </div>
               </div>
               ${this.fusionOddsHtml(def)}
-              <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+              ${fp.final ? '' : `<div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
                 <button class="btn btn-primary" data-action="fuse" data-species="${def.id}" data-mode="safe" ${canSafe ? '' : 'disabled'}>
                   🛡️ Fusion Sûre : 3 doublons (100% réussite)
                 </button>
                 <button class="btn btn-purple" data-action="fuse" data-species="${def.id}" data-mode="risky" ${blocked ? 'disabled' : ''}>
                   🎲 Fusion Risquée : 2 doublons (65% réussite / 35% perte)
                 </button>
-              </div>
+              </div>`}
             </div>`;
           }).join('')}
         </div>`;
