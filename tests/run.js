@@ -597,11 +597,16 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     && M.SALE_PCTS.every(pc => [...M.PRICES.reservoir, M.PRICES.egg, M.PRICES.potion, M.PRICES.potion3].every(p => Number.isInteger(p * pc / 100))));
   check('Marché : soldes stables dans la journée, remise autorisée', (() => { const a = G.marketSale('2026-12-4'), b = G.marketSale('2026-12-4'); return a.id === b.id && a.pct === b.pct && M.SALE_PCTS.includes(a.pct); })());
   check('Marché : les soldes varient selon les jours', new Set(Array.from({ length: 30 }, (_, i) => G.marketSale('2026-12-' + (i + 1)).id)).size > 1);
-  check('Marché : question de caisse — 4 choix distincts, bonne réponse = prix remisé', (() => {
-    for (const id of ['reservoir', 'egg', 'potion', 'potion3']) for (const pct of M.SALE_PCTS) {
-      const q = G.marketQuestion(id, pct), right = G.marketSalePrice(G.marketPrice(id), pct);
-      if (new Set(q.choices).size !== 4 || q.choices[q.answerIndex] !== `${right} ✦` || q.cat !== 'pourcentage') return false;
+  check('Marché : question de caisse — 4 choix distincts, bonne réponse cohérente avec la variante', (() => {
+    st.shards = 500;
+    for (const id of ['reservoir', 'egg', 'potion', 'potion3']) for (const pct of M.SALE_PCTS) for (let i = 0; i < 30; i++) {
+      const price = G.marketPrice(id), pay = G.marketSalePrice(price, pct), q = G.marketQuestion(id, pct);
+      const want = { pay, save: price - pay, double: 2 * pay, left: Math.max(st.shards, price) - pay, reverse: price }[q.kind];
+      if (new Set(q.choices).size !== 4 || q.choices[q.answerIndex] !== `${want} ✦` || q.cat !== 'pourcentage' || q.choices.some(c => /-|NaN/.test(c))) return false;
     } return true; })());
+  check('Marché : jamais deux fois de suite la même variante de question pour un article en soldes', (() => {
+    let prev = null; for (let i = 0; i < 200; i++) { const q = G.marketQuestion('egg', 25); if (q.kind === prev) return false; prev = q.kind; } return true; })());
+  check('Marché : 5 variantes de question au total', new Set(Array.from({ length: 300 }, () => G.marketQuestion('potion', 25).kind)).size === 5);
   st = fresh(); st.teacherMode = true; st.shards = 100000;
   check('Marché : Réservoir XL monte de niveau et agrandit le réservoir', (() => { st.enclosures[0].slots = ['sp_init_1', null, null]; const c0 = G.getReservoirCap(); const r = G.marketBuy('reservoir'); return r.ok && st.market.reservoir === 1 && Math.abs(G.getReservoirCap() - c0 * (1 + M.RESERVOIR_BONUS)) < 1e-6 && st.shards === 100000 - M.PRICES.reservoir[0]; })());
   G.marketBuy('reservoir'); G.marketBuy('reservoir');

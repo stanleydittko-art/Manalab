@@ -33,17 +33,33 @@ Object.assign(GameEngine, {
   marketSaleIsNew() { return this.marketOpen() && !!this.marketSale() && state.market.saleSeen !== this.marketDayKey(); },
 
   // Question de la caisse : prix après remise, avec les erreurs classiques en leurres
+  // Question de caisse : 5 variantes (prix à payer, remise, deux achats, Éclats restants, prix d'origine) pour ne pas poser
+  // chaque fois la même question quand les soldes du jour restent identiques ; jamais la variante précédente de l'article.
+  _mkLast: {},
   marketQuestion(id, pct) {
-    const price = this.marketPrice(id), cut = price * pct / 100, right = price - cut;
-    const wrong = [...new Set([price - pct, price + cut, cut])].filter(v => v !== right && v > 0);
-    for (let k = 1; wrong.length < 3; k++) if (!wrong.includes(right + 10 * k)) wrong.push(right + 10 * k);
-    const choices = [right, ...wrong.slice(0, 3)];
+    const price = this.marketPrice(id), cut = price * pct / 100, right = price - cut, name = MARKET_DATA.ITEMS[id].name;
+    const purse = Math.max(state.shards, price), L = this._mkLast;
+    const kinds = ['pay', 'save', 'double', 'left', 'reverse'].filter(k => k !== L[id]);
+    const kind = kinds[Math.floor(Math.random() * kinds.length)]; L[id] = kind;
+    const V = {
+      pay: { ans: right, wr: [price - pct, price + cut, cut], q: `Soldes −${pct} % ! ${name} coûte normalement ${price} ✦. Combien payes-tu avec la remise ?`,
+        ex: `${pct} % de ${price} = ${price} × ${pct} ÷ 100 = ${cut} ✦ de remise, donc ${price} − ${cut} = ${right} ✦.` },
+      save: { ans: cut, wr: [right, pct, cut * 2, Math.round(cut / 2)], q: `Soldes −${pct} % ! ${name} coûte normalement ${price} ✦. Combien d'Éclats la remise te fait-elle économiser ?`,
+        ex: `${pct} % de ${price} = ${price} × ${pct} ÷ 100 = ${cut} ✦ économisés.` },
+      double: { ans: 2 * right, wr: [right, 2 * price, price + right, 2 * cut], q: `Soldes −${pct} % ! ${name} coûte normalement ${price} ✦. Combien paierais-tu pour en acheter 2 avec la remise ?`,
+        ex: `Un seul : ${price} − ${pct} % = ${right} ✦. Pour deux : 2 × ${right} = ${2 * right} ✦.` },
+      left: { ans: purse - right, wr: [purse - price, purse - cut, purse + cut, right], q: `Tu as ${purse} ✦. Soldes −${pct} % sur ${name} (normalement ${price} ✦). Combien te reste-t-il après l'achat ?`,
+        ex: `Remise : ${pct} % de ${price} = ${cut} ✦, donc tu paies ${right} ✦. Il te reste ${purse} − ${right} = ${purse - right} ✦.` },
+      reverse: { ans: price, wr: [right + pct, right + cut * 2, Math.round(right * 100 / (100 + pct)), right * 2], q: `${name} est en soldes −${pct} % : tu le paierais ${right} ✦. Quel est son prix normal ?`,
+        ex: `Tu paies ${100 - pct} % du prix normal : ${right} ÷ ${100 - pct} × 100 = ${price} ✦.` }
+    }[kind];
+    const wrong = [...new Set(V.wr)].filter(v => v >= 0 && v !== V.ans);
+    for (let k = 1; wrong.length < 3; k++) [V.ans + 10 * k, V.ans - 10 * k].forEach(v => { if (v >= 0 && v !== V.ans && !wrong.includes(v) && wrong.length < 3) wrong.push(v); });
+    const choices = [V.ans, ...wrong.slice(0, 3)];
     for (let i = choices.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [choices[i], choices[j]] = [choices[j], choices[i]]; }
     return {
-      key: `market_${id}_${pct}_${price}`, cat: 'pourcentage', difficulty: 'medium',
-      prompt: `🏷️ Soldes −${pct} % ! ${MARKET_DATA.ITEMS[id].name} coûte normalement ${price} ✦. Combien payes-tu avec la remise ?`,
-      choices: choices.map(v => `${v} ✦`), answerIndex: choices.indexOf(right),
-      explain: `${pct} % de ${price} = ${price} × ${pct} ÷ 100 = ${cut} ✦ de remise, donc ${price} − ${cut} = ${right} ✦.`
+      key: `market_${kind}_${id}_${pct}_${price}_${purse}`, cat: 'pourcentage', difficulty: 'medium',
+      prompt: `🏷️ ${V.q}`, choices: choices.map(v => `${v} ✦`), answerIndex: choices.indexOf(V.ans), explain: V.ex, kind
     };
   },
 
