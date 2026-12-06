@@ -113,10 +113,10 @@ const GUIDE_STEPS = [
   { id: 'c4_guardian', kind: 'dialog', when: s => s.unlocked.guardian,
     title: 'Une ombre dans le lagon',
     text: () => `Tu as découvert ${CONFIG.LAGOON_BOSS.species} espèces du Lagon. Tohorā, le Léviathan, veille sur l’eau. Pour l’apaiser, il faut maîtriser le calcul, les pourcentages et les probabilités. Tes jauges te montrent où tu en es.`,
-    button: 'Voir l’Expédition' },
+    button: 'Voir la Zone' },
 
   { id: 'c4_volcano', kind: 'spot', ok: true, when: s => s.unlocked.guardian,
-    go: 'Va dans l’onglet Expédition du Lagon.',
+    go: 'Va dans l’onglet Zone du Lagon.',
     aim: () => ({ tab: 'biome', sel: '.boss-card',
       text: 'Voici le Léviathan. Le défi se mérite : la liste te dit ce qu’il te manque. Chaque boss vaincu donne un germe !' }) },
 

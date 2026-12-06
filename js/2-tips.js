@@ -72,8 +72,8 @@ const TIPS = {
     text: 'Chaque biome a son boss : 3 défis chronométrés d’affilée. Il faut découvrir des espèces du biome, beaucoup de bonnes réponses et un bon taux de réussite. Chaque victoire donne un germe. Avec les 3 germes, le Volcan s’ouvre !'
   },
   biome: {
-    title: '🧭 L’Expédition',
-    text: 'Choisis ta zone : les œufs donnent les créatures de cette zone, et les exercices travaillent sa compétence. Les œufs des nouvelles zones coûtent plus cher, mais rapportent bien plus d’Éclats.'
+    title: '🧭 La Zone',
+    text: 'Chaque biome a son écran, ouvert depuis la carte : les œufs donnent les créatures de cette zone, et les exercices travaillent sa compétence. Les œufs des nouvelles zones coûtent plus cher, mais rapportent bien plus d’Éclats.'
   }
 };
 

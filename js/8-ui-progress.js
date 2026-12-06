@@ -64,7 +64,7 @@ Object.assign(UI, {
     } else if (tabName.startsWith('biome')) {
       const id = tabName.split(':')[1];
       if (id && GameEngine.biomeOpen(id)) this.viewBiome = id;
-      else if (!id && !GameEngine.biomeOpen(this.viewBiome)) this.viewBiome = 'lagoon';
+      else if (!id && (this.activeTab === 'enclosures' || !GameEngine.biomeOpen(this.viewBiome))) this.viewBiome = 'lagoon'; // depuis les Enclos : la Zone du Lagon
       this.switchTab('biome');
     } else this.switchTab(tabName);
   },

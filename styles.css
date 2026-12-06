@@ -1731,3 +1731,10 @@ html[data-tab="incubator"] #chip-mana, html[data-tab="exercises"] #chip-mana { d
 .comp-chip-ic { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
 .comp-chip-txt { flex: 1; display: flex; flex-direction: column; min-width: 0; font-size: 0.86rem; }
 .comp-chip-txt small { opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Écran Zone : bandeau du biome (décor d'arène) avec son boss sur l'estrade */
+.zone-banner { position: relative; height: 170px; margin: -4px -4px 10px; border-radius: var(--radius-md); background: #050e1b center 48% / cover no-repeat; overflow: hidden; box-shadow: inset 0 -50px 40px -20px rgba(5, 14, 27, 0.85); }
+.zone-boss { position: absolute; left: 50%; bottom: 6px; width: 170px; height: 142px; transform: translateX(-50%); filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.55)); }
+.zone-boss .art-wrap, .zone-boss img, .zone-boss svg { width: 100%; height: 100%; object-fit: contain; }
+.zone-title { position: absolute; left: 10px; top: 8px; right: 10px; font-weight: 800; font-size: 1rem; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9); }
+.boss-card.solo { grid-template-columns: 1fr; }

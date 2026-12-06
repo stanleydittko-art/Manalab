@@ -12,7 +12,7 @@ const UI = {
   markDirty(areas) {
     for (const a of areas) {
       if (a in this.dirty) this.dirty[a] = true;
-      if (a === 'manadex' || a === 'incubator') this.dirty.biome = true; // l'Expédition affiche espèces et œufs
+      if (a === 'manadex' || a === 'incubator') this.dirty.biome = true; // la Zone affiche espèces et œufs
     }
   },
 

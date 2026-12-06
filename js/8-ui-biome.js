@@ -1,6 +1,6 @@
 /* ==========================================================================
-   [8. UI - EXPÉDITION & BOSS]
-   Onglet Expédition (Lagon / Forêt / Plaine) : source des œufs, espèces du biome,
+   [8. UI - ZONE & BOSS]
+   Onglet Zone (un écran par biome : Lagon / Forêt / Plaine, ouvert depuis la carte) : source des œufs, espèces du biome,
    boss et germe. Combat de boss générique (3 manches chronométrées), utilisé aussi
    pour le Gardien Alpha (boss final, id « final »).
    Règles de jeu : GameEngine (5-engine-biomes.js). Équilibrage : js/1-config.js.
@@ -18,9 +18,7 @@ Object.assign(UI, {
 
   setBiomeView(id) {
     if (!GameEngine.setBiome(id)) return;
-    this.viewBiome = id;
-    if (this.activeTab === 'biome') this.applyPlace('biome');
-    this.markDirty(['biome', 'incubator', 'hud', 'map']);
+    this.markDirty(['biome', 'incubator', 'hud', 'map']); // source des œufs seulement : la zone affichée ne change que via la carte
   },
 
   _reqListHtml(req) {
@@ -32,7 +30,7 @@ Object.assign(UI, {
     if (!GameEngine.biomeOpen(this.viewBiome)) this.viewBiome = 'lagoon';
     const id = this.viewBiome, b = BIOMES[id], cur = GameEngine.getBiome() === id;
     const open = GameEngine.openBiomes();
-    const switcher = open.length > 1 ? `<div class="biome-chips">${open.map(o => `<button class="biome-chip ${o === id ? 'on' : ''}" data-action="set-biome" data-biome="${o}">${BIOMES[o].icon} ${BIOMES[o].short}</button>`).join('')}</div>` : '';
+    const banner = `<div class="zone-banner" style="background-image:url('img/arena/arene_${id}.webp')"><div class="zone-boss">${Art.boss(b.boss.id)}</div><div class="zone-title">${b.icon} ${b.name}</div></div>`;
     const list = GameEngine.biomeSpecies(id);
     const grid = list.map(def => {
       const e = state.manadex[def.id], found = !!(e && e.discovered);
@@ -43,9 +41,9 @@ Object.assign(UI, {
     const defeated = !!state.bosses[id], can = GameEngine.canChallengeBoss(id), req = GameEngine.getBossRequirements(id);
     container.innerHTML = `
       <div class="panel">
-        ${switcher}
+        ${banner}
         <div class="panel-header"><div>
-          <div class="panel-title">${b.icon} ${b.name}</div></div>
+          <div class="panel-title">${b.icon} Zone · ${b.short}</div></div>
           <span class="biome-pill">Compétence : ${b.skill}</span></div>
         <div class="biome-source">
           <div>🥚 Œufs de cette zone : <strong>${Utils.formatNum(cost)} ✦</strong> · ${GameEngine.biomeDiscovered(id)} / ${list.length} espèces</div>
@@ -53,8 +51,7 @@ Object.assign(UI, {
             : `<button class="btn btn-sm btn-primary" data-action="set-biome" data-biome="${id}">Utiliser les œufs de cette zone</button>`}
         </div>
         <div class="biome-grid">${grid}</div>
-        <div class="boss-card ${defeated ? 'done' : ''}">
-          <div class="boss-art">${Art.boss(b.boss.id)}</div>
+        <div class="boss-card solo ${defeated ? 'done' : ''}">
           <div class="boss-info">
             <strong>${defeated ? '★' : '⚔️'} ${b.boss.name}</strong>
             <small>${b.boss.desc}</small>

@@ -9,13 +9,13 @@ Object.assign(UI, {
     document.documentElement.dataset.tab = tabName; // l'en-tête s'adapte à l'écran (Mana seulement sur Œufs/Exercices)
     this.applyPlace(tabName);
     this._arenaChrome(); // plein écran d'Arène seulement pendant un combat
-    // Enclos et Expédition sont des écrans de la carte : le bouton Carte reste allumé
+    // Enclos et Zone sont des écrans de la carte : le bouton Carte reste allumé
     const sub = this.isSubTab(tabName);
     const navTab = sub || tabName === 'arena' ? 'map' : tabName; // l'Arène s'ouvre depuis la Carte : le bouton Carte reste allumé
     document.querySelectorAll('.nav-tab[data-tab]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tab === navTab);
     });
-    document.getElementById('place-switch').hidden = !sub;
+    document.getElementById('place-switch').hidden = !sub || (tabName === 'biome' && this.viewBiome !== 'lagoon'); // Forêt / Plaine : un seul écran, pas de sélecteur
     document.querySelectorAll('.place-tab').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.target === tabName);
     });

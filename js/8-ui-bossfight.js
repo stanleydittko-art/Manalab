@@ -13,10 +13,11 @@ Object.assign(UI, {
     return { icon: '🐙', short: ENDINGS.finalBoss.short, skill: 'toutes les compétences', germ: null, boss: { id: 'guardian', name: 'Gardien Alpha, la pieuvre ancienne', short: ENDINGS.finalBoss.short } };
   },
 
-  // Entrée depuis l'onglet Expédition ou la Pierre
+  // Entrée depuis l'écran Zone ou la Pierre
   bossFightEnter(id) {
     if (!GameEngine.bossFightOpen(id)) { this.showToast('Ce boss n’est pas encore accessible.', 'cyan'); return; }
     const ar = this._ar;
+    if (id !== 'final') this.viewBiome = id; // le retour du combat ramène à la Zone de ce boss
     ar.boss = id; ar.view = 'prep'; ar.fight = null; ar.foes = null; ar.plan = null; ar.teamSet = false; ar.team = [];
     this.goToTab('arena');
   },
