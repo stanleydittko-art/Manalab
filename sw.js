@@ -1,6 +1,6 @@
 /* Service Worker ManaLab — cache hors-ligne complet.
    RÈGLE : incrémenter CACHE_NAME (et CONFIG.BUILD) à chaque ajout/suppression/modification notable de fichier. */
-const CACHE_NAME = 'manalab-cache-v65';
+const CACHE_NAME = 'manalab-cache-v66';
 const FILES = [
   "./",
   "index.html",
@@ -13,6 +13,12 @@ const FILES = [
   "icons/icon-512.png",
   "img/creatures/tupa_corail.webp",
   "img/creatures/tavake_magma.webp",
+  "img/creatures/upe_frondaison.webp",
+  "img/creatures/upe_frondaison_scene.webp",
+  "img/creatures/tiare_lanterne.webp",
+  "img/creatures/tiare_lanterne_scene.webp",
+  "img/creatures/maito_zephyr.webp",
+  "img/creatures/maito_zephyr_scene.webp",
   "img/creatures/veri_braise.webp",
   "img/creatures/veri_brasier.webp",
   "img/creatures/veri_magma.webp",
