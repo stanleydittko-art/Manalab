@@ -46,7 +46,7 @@ Object.assign(UI, {
       case 'village': return { status: state.unlocked.market ? 'open' : 'locked', badge: GameEngine.marketSaleIsNew() ? 1 : 0, sub: state.unlocked.market ? '' : '🔒' };
       case 'lagoon': {
         const boss = !state.bosses.lagoon && GameEngine.canChallengeBoss('lagoon') ? 1 : 0;
-        return { status: state.unlocked.enclosures ? 'open' : 'locked', badge: boss, sub: state.bosses.lagoon ? BIOMES.lagoon.germ.icon + ' Germe' : (boss ? '⚔️ Boss prêt' : '') };
+        return { status: 'open', badge: boss, sub: state.bosses.lagoon ? BIOMES.lagoon.germ.icon + ' Germe' : (boss ? '⚔️ Boss prêt' : '') };
       }
       case 'forest':
       case 'plain': {
@@ -93,7 +93,7 @@ Object.assign(UI, {
 
   renderMap() {
     const container = document.getElementById('tab-map');
-    const open = { lagoon: !!state.unlocked.enclosures, forest: GameEngine.biomeOpen('forest'), plain: GameEngine.biomeOpen('plain'), volcano: GameEngine.volcanoOpen() };
+    const open = { lagoon: true, forest: GameEngine.biomeOpen('forest'), plain: GameEngine.biomeOpen('plain'), volcano: GameEngine.volcanoOpen() };
     const spots = this.PLACES.map(p => {
       const info = this.placeInfo(p.id);
       const pos = MapArt.spots[p.id];

@@ -232,7 +232,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   const tabs = [...html.matchAll(/data-tab="([^"]+)"/g)].map(m => m[1]);
   check('Carte : chaque onglet appartient à un lieu', tabs.every(t => T.UI.PLACE_OF[t]), tabs.filter(t => !T.UI.PLACE_OF[t]).join(','));
   const navTabs = [...html.match(/<nav class="nav-bar"[\s\S]*?<\/nav>/)[0].matchAll(/data-tab="([^"]+)"/g)].map(m => m[1]);
-  check('Navigation : barre fixe de 5 entrées (Œufs, Enclos, Exercices au centre, Fusion) ; le Marché est le Village de la carte', navTabs.join(',') === 'map,incubator,enclosures,exercises,fusion');
+  check('Navigation : barre fixe de 5 entrées (Œufs, Enclos, Exercices au centre, Fusion) ; le Marché est le Village de la carte', navTabs.join(',') === 'map,incubator,exercises,enclosures,fusion');
   check('Navigation : Journal et ManaDex restent accessibles, le Village remplace le Labo sur la carte', html.includes('id="btn-journal"') && html.includes('id="btn-manadex"') && T.UI.PLACE_OF.market === 'village' && T.UI.isSubTab('market') && T.UI.PLACES.some(p => p.id === 'village') && !T.UI.PLACES.some(p => p.id === 'lab'));
   check('Carte : chaque onglet a une section', tabs.every(t => html.includes(`id="tab-${t}"`)));
   check('Carte : tous les lieux sont placés', T.UI.PLACES.every(p => T.MapArt.spots[p.id]));
@@ -240,9 +240,9 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   Object.assign(st, T.createDefaultState());
   st.teacherMode = false;
   const P = T.UI.placeInfo.bind(T.UI);
-  check('Carte : lagon, forêt, plaine et volcan verrouillés au départ', ['lagoon', 'forest', 'plain', 'volcano', 'village'].every(id => P(id).status === 'locked'));
+  check('Carte : le Lagon est ouvert dès le départ, le reste est verrouillé', P('lagoon').status === 'open' && ['forest', 'plain', 'volcano', 'village'].every(id => P(id).status === 'locked'));
   st.unlocked.enclosures = true;
-  check('Carte : le lagon s’ouvre avec les enclos', P('lagoon').status === 'open');
+  check('Navigation : Exercices au centre de la barre', navTabs[2] === 'exercises');
   st.bosses.lagoon = true;
   check('Carte : la forêt s’ouvre après le boss du Lagon', P('forest').status === 'open' && P('plain').status === 'locked');
   st.bosses.forest = true; st.bosses.plain = true;

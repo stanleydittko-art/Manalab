@@ -208,8 +208,8 @@ Object.assign(GameEngine, {
     }
     // Plus assez d'Éclats pour relancer un œuf : montrer d'où ils viennent
     if (hatched >= 1 && eggs.length === 0 && hatched < P.producer.eggsHatched && state.shards < this.getEggCost()) {
-      if (this.isReservoirWorth()) return { text: 'Il te manque des Éclats ✦ : récolte le réservoir du Lagon !', tab: 'enclosures' };
-      return { text: 'Il te manque des Éclats ✦ : fais un exercice (ou attends que le Lagon se remplisse).', tab: 'exercises' };
+      if (this.isReservoirWorth()) return { text: 'Il te manque des Éclats ✦ : récolte le réservoir dans l’onglet Enclos !', tab: 'enclosures' };
+      return { text: 'Il te manque des Éclats ✦ : fais un exercice (ou attends que tes enclos se remplissent).', tab: 'exercises' };
     }
     if (hatched < 1) {
       if (eggs.length > 0) return { text: 'Ton œuf incube… patiente quelques secondes.', tab: 'incubator' };

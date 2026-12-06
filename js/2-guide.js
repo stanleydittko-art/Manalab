@@ -49,11 +49,11 @@ const GUIDE_STEPS = [
 
   { id: 'c1_congrats', kind: 'dialog',
     title: 'Ton premier spécimen !',
-    text: () => `Bravo${Story.heroName() ? ' ' + Story.heroName() : ''} ! Ta créature vit au Lagon et y fabrique déjà des Éclats ✦. Allons les récolter !`,
-    button: 'Voir le Lagon' },
+    text: () => `Bravo${Story.heroName() ? ' ' + Story.heroName() : ''} ! Ta créature vit dans un enclos et y fabrique déjà des Éclats ✦. Allons les récolter !`,
+    button: 'Voir mes enclos' },
 
   { id: 'c1_lagoon', kind: 'spot', skipIf: s => (s.stats.collects || 0) >= 1,
-    go: 'Retourne sur la carte et touche le Lagon.',
+    go: 'Touche l’onglet Enclos en bas.',
     aim: () => ({ tab: 'enclosures', sel: '[data-action="collect"]',
       text: 'Ici s’accumulent les Éclats de tes créatures. Touche « Récolter » : une bonne réponse au flash-quiz les met dans ta cagnotte.' }),
     done: s => (s.stats.collects || 0) >= 1,
@@ -84,7 +84,7 @@ const GUIDE_STEPS = [
     text: () => `Prochain objectif : découvrir ${CONFIG.LAGOON_BOSS.species} espèces du Lagon. Le bouton 💡 Aide, en haut, me fait revenir si tu hésites.`,
     button: 'À moi de jouer !' },
 
-  // ---------- Chapitre 3 : le Labo s'agrandit ----------
+  // ---------- Chapitre 3 : la base s'agrandit ----------
   { id: 'c3_pity', kind: 'spot', ok: true, when: s => s.unlocked.producer,
     go: 'Nouveauté : va voir l’onglet Œufs.',
     aim: () => ({ tab: 'incubator', sel: '.pity-bar-wrap',
@@ -116,7 +116,7 @@ const GUIDE_STEPS = [
     button: 'Voir la Zone' },
 
   { id: 'c4_volcano', kind: 'spot', ok: true, when: s => s.unlocked.guardian,
-    go: 'Va dans l’onglet Zone du Lagon.',
+    go: 'Sur la carte, touche le Lagon.',
     aim: () => ({ tab: 'biome', sel: '.boss-card',
       text: 'Voici le Léviathan. Le défi se mérite : la liste te dit ce qu’il te manque. Chaque boss vaincu donne un germe !' }) },
 
