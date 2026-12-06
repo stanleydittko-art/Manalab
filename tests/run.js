@@ -698,6 +698,13 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Évolution : le dessin de repli existe pour chaque stade', Object.values(C.LINES).flat().every(id => T.Art.vector('species', id, false).length > 400));
   let st = fresh();
   check('Évolution : aucun compagnon ou ancien compagnon ordinaire = pas d\'évolution', G.companionEvolution() === null && (() => { st.companion.uid = 'sp_init_1'; return G.companionEvolution() === null && !G.evolveCompanion(true).ok; })());
+  check('Évolution : une victoire compte pour le compagnon dans l\'équipe, même sans combattre', (() => {
+    st = fresh(); const sp = hatch(st, 'veri_braise'); st.teacherMode = true; st.shards = 1000;
+    st.specimens.t0 = { uid: 't0', speciesId: 'tupa_lave', chromatic: false, enclosureId: null };
+    const f = G.arenaStart(['t0', sp.uid], 'lagoon', 'easy', G.arenaPreview('lagoon', 'easy'));
+    if (!f) return false;
+    f.won = true; f.fought = ['t0']; G._arenaFinish(f);
+    return sp.wins === 1; })());
   check('Évolution stade 2 : exige les victoires ET la bonne réponse', (() => {
     st = fresh(); const sp = hatch(st, 'veri_braise'); G.setCompanionNick('Zozo');
     const a = G.companionEvolution(); sp.wins = E.S2_WINS - 1; const b = G.companionEvolution(); sp.wins = E.S2_WINS; const c = G.companionEvolution();

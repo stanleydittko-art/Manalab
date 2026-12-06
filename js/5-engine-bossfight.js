@@ -159,6 +159,8 @@ Object.assign(GameEngine, {
       sp.fights = (sp.fights || 0) + 1;
       if (fight.won) sp.wins = (sp.wins || 0) + 1;
     }
+    // Le compagnon compte la victoire dès qu'il est dans l'équipe, même s'il n'est pas entré en combat (évolution)
+    if (fight.won) { const cu = state.companion && state.companion.uid, cs = cu && state.specimens[cu]; if (cs && !fight.fought.includes(cu) && fight.team.some(t => t.uid === cu)) cs.wins = (cs.wins || 0) + 1; }
     if (fight.won) {
       const g = this.grantBossVictory(fight.boss.id);
       r.first = g.firstTime; r.shards = g.reward.shards; r.prismatic = g.reward.prismatic; r.opened = g.opened;

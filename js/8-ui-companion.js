@@ -45,7 +45,7 @@ Object.assign(UI, {
     if (!ev.next) return `<small>🌟 ${stageTxt} : forme finale atteinte !</small>`;
     const next = SPECIES[ev.next].name;
     const lines = ev.stage === 1
-      ? `<small>${mark(ev.wins >= ev.winsNeed)} ${ev.winsNeed} victoires en Arène avec lui (${Math.min(ev.wins, ev.winsNeed)} / ${ev.winsNeed})</small>
+      ? `<small>${mark(ev.wins >= ev.winsNeed)} ${ev.winsNeed} victoires en Arène avec lui dans l’équipe (${Math.min(ev.wins, ev.winsNeed)} / ${ev.winsNeed})</small>
          <small>${mark(false)} Une question de probabilités à réussir</small>`
       : `<small>${mark(ev.boss)} Vaincre le boss de la Plaine</small>
          <small>${mark(ev.plans >= ev.plansNeed)} ${ev.plansNeed} « Plans de bataille » réussis avec lui (${Math.min(ev.plans, ev.plansNeed)} / ${ev.plansNeed})</small>`;
