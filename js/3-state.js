@@ -70,6 +70,7 @@ function createDefaultState() {
 
     // Historique des questions vues pour la répétition espacée
     questionHistory: [],
+    methods: MethodKit.blankState(), // Carnet de méthodes : étoiles (leçon / atelier / maîtrise), offres de Tiki, récompenses réclamées
     recentQ: [],       // clés des dernières questions posées (anti-répétition, voir ExerciseGenerators._remember)
     recentAnswers: [], // 20 dernières réponses { ok, d } pour la maîtrise du Gardien
     stats: { exercisesWon: 0, exercisesTotal: 0, eggsHatched: 0, fusionsWon: 0, collects: 0 },
@@ -111,6 +112,20 @@ const Storage = {
       console.warn('Erreur de chargement, nouvelle partie créée :', err);
       state = createDefaultState();
     }
+  },
+
+  // Carnet de méthodes : valeurs sûres pour chaque fiche (une ancienne sauvegarde n'en a pas)
+  _migrateMethods(raw) {
+    const m = raw && typeof raw === 'object' ? raw : {};
+    const out = MethodKit.blankState(), num = v => (Number.isFinite(v) && v > 0 ? v : 0);
+    out.claimed = (Array.isArray(m.claimed) ? m.claimed : []).filter(i => Number.isInteger(i) && i >= 0);
+    out.gap = num(m.gap);
+    for (const id of Object.keys(METHODS)) {
+      const o = m[id] && typeof m[id] === 'object' ? m[id] : {};
+      out[id] = { lesson: !!o.lesson, workshop: !!o.workshop, gold: !!o.gold, recent: (Array.isArray(o.recent) ? o.recent : []).filter(v => v === 0 || v === 1).slice(-CONFIG.METHODS.GOLD_WINDOW),
+        wrong: num(o.wrong), offers: num(o.offers), passes: num(o.passes), snooze: num(o.snooze), best: num(o.best) };
+    }
+    return out;
   },
 
   migrate(saved) {
@@ -174,6 +189,7 @@ const Storage = {
     merged.companion.quest = cq && CONFIG.COMPANION.EGGS.includes(cq.egg) ? { egg: cq.egg, base: Number(cq.base) || 0, fed: !!cq.fed } : null;
     if (!Array.isArray(merged.questionHistory)) merged.questionHistory = [];
     if (!Array.isArray(merged.recentAnswers)) merged.recentAnswers = [];
+    merged.methods = Storage._migrateMethods(merged.methods);
     merged.recentQ = (Array.isArray(merged.recentQ) ? merged.recentQ : []).filter(k => typeof k === 'string').slice(-CONFIG.RECENT_MEMORY);
     return merged;
   },

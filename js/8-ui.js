@@ -5,7 +5,7 @@
    ========================================================================== */
 const UI = {
   activeTab: 'enclosures',
-  dirty: { hud: true, nav: true, enclosures: true, incubator: true, exercises: true, fusion: true, manadex: true, journal: true, map: true, biome: true, arena: true, market: true },
+  dirty: { hud: true, nav: true, enclosures: true, incubator: true, exercises: true, fusion: true, manadex: true, journal: true, map: true, biome: true, arena: true, market: true, methods: true },
   _quizInterval: null,
   _modalOpen: false,
 
@@ -100,6 +100,7 @@ const UI = {
     if (this.activeTab === 'fusion' && this.dirty.fusion) { this.renderFusion(); this.dirty.fusion = false; }
     if (this.activeTab === 'manadex' && this.dirty.manadex) { this.renderManaDex(); this.dirty.manadex = false; }
     if (this.activeTab === 'journal' && this.dirty.journal) { this.renderJournal(); this.dirty.journal = false; }
+    if (this.activeTab === 'methods' && this.dirty.methods) { this.renderMethods(); this.dirty.methods = false; }
     Guide.update();
   },
 
@@ -138,6 +139,11 @@ const UI = {
     const bJou = document.getElementById('badge-journal');
     bJou.style.display = unread > 0 ? 'grid' : 'none';
     bJou.textContent = unread;
+
+    const nMeth = GameEngine.methodClaimable();   // récompenses du Carnet à réclamer
+    const bMeth = document.getElementById('badge-methods');
+    bMeth.style.display = nMeth > 0 ? 'grid' : 'none';
+    bMeth.textContent = nMeth;
 
   },
 };

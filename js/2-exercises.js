@@ -36,6 +36,9 @@ const ExerciseGenerators = {
     return { choices: all.map(fmt), answerIndex: all.indexOf(right) };
   },
 
+  // Méthode du Carnet liée à une question (si elle a un schéma) : { method, schema }
+  _method(raw) { return raw.schema ? { method: 'pct', schema: raw.schema } : {}; },
+
   _randInt(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
   },
@@ -97,7 +100,7 @@ const ExerciseGenerators = {
       { grade: 2, cat: 'pourcentage', make(g) {
         const pct = g._pick([10, 20, 25, 50, 75]), base = g._pick([40, 60, 80, 120, 160, 200, 240]);
         const val = (pct * base) / 100;
-        return { prompt: `Calcule ${pct}% de ${base} Éclats :`, val, explain: `${pct}% de ${base} = (${pct} × ${base}) ÷ 100 = ${val}.`, deltas: [-15, -10, -5, 5, 10, 20] };
+        return { prompt: `Calcule ${pct}% de ${base} Éclats :`, val, explain: `${pct}% de ${base} = (${pct} × ${base}) ÷ 100 = ${val}.`, deltas: [-15, -10, -5, 5, 10, 20], schema: MethodKit.part(pct, base, 'of') };
       } },
       { grade: 1, cat: 'calcul', make(g) {
         const a = g._randInt(11, 19), b = g._randInt(4, 8);
@@ -111,7 +114,7 @@ const ExerciseGenerators = {
       { grade: 3, cat: 'pourcentage', make(g) {
         const base = g._pick([50, 80, 100, 120, 200]), pct = g._pick([10, 25, 50]);
         const add = (base * pct) / 100;
-        return { prompt: `Une synergie ajoute +${pct}% à une production de ${base}. Nouvelle production ?`, val: base + add, explain: `${pct}% de ${base} = ${add}, donc ${base} + ${add} = ${base + add}.`, deltas: [-20, -10, -5, 5, 10, 20] };
+        return { prompt: `Une synergie ajoute +${pct}% à une production de ${base}. Nouvelle production ?`, val: base + add, explain: `${pct}% de ${base} = ${add}, donc ${base} + ${add} = ${base + add}.`, deltas: [-20, -10, -5, 5, 10, 20], schema: MethodKit.part(pct, base, 'plus') };
       } },
       { grade: 2, cat: 'pourcentage', make(g) {
         const [num, den, val] = g._pick([[1, 2, 50], [1, 4, 25], [3, 4, 75], [1, 5, 20], [2, 5, 40], [1, 10, 10], [3, 10, 30], [4, 5, 80]]);
@@ -120,14 +123,14 @@ const ExerciseGenerators = {
       { grade: 3, cat: 'pourcentage', make(g) {
         const price = g._pick([40, 50, 80, 100, 200]), pct = g._pick([10, 20, 25, 50]);
         const val = price - (price * pct) / 100;
-        return { prompt: `Une amélioration coûte ${price} Éclats, mais elle est en promotion à −${pct}%. Nouveau prix ?`, val, explain: `${pct}% de ${price} = ${(price * pct) / 100}, donc ${price} − ${(price * pct) / 100} = ${val}.`, deltas: [-20, -10, -5, 5, 10, 20] };
+        return { prompt: `Une amélioration coûte ${price} Éclats, mais elle est en promotion à −${pct}%. Nouveau prix ?`, val, explain: `${pct}% de ${price} = ${(price * pct) / 100}, donc ${price} − ${(price * pct) / 100} = ${val}.`, deltas: [-20, -10, -5, 5, 10, 20], schema: MethodKit.part(pct, price, 'minus') };
       } }
     ],
     hard: [
       { grade: 4, cat: 'pourcentage', make(g) {
         const pct = g._pick([20, 25, 40, 50]), total = g._pick([60, 80, 100, 120, 150, 200]);
         const part = (pct * total) / 100;
-        return { prompt: `${pct}% d'une réserve de Mana vaut ${part}. Combien vaut la réserve entière (100%) ?`, val: total, explain: `Si ${pct}% = ${part}, alors 100% = (${part} × 100) ÷ ${pct} = ${total}.`, deltas: [-40, -20, -10, 10, 20, 40] };
+        return { prompt: `${pct}% d'une réserve de Mana vaut ${part}. Combien vaut la réserve entière (100%) ?`, val: total, explain: `Si ${pct}% = ${part}, alors 100% = (${part} × 100) ÷ ${pct} = ${total}.`, deltas: [-40, -20, -10, 10, 20, 40], schema: MethodKit.whole(pct, part) };
       } },
       { grade: 2, cat: 'proba', make(g) {
         const fail = g._randInt(15, 75);
@@ -148,7 +151,7 @@ const ExerciseGenerators = {
       { grade: 4, cat: 'pourcentage', make(g) {
         const base = g._pick([100, 200, 300, 400]), pct = g._pick([10, 20, 50]);
         const up = base + (base * pct) / 100, val = up - (up * pct) / 100;
-        return { prompt: `Une production de ${base} augmente de ${pct}%, puis diminue de ${pct}%. Quelle est la production finale ?`, val, explain: `${base} + ${pct}% = ${up}. Puis ${up} − ${pct}% = ${val}. On n'est pas revenu à ${base} : les ${pct}% ne portent pas sur le même nombre !`, deltas: [-10, -5, 5, 10, 20, 30] };
+        return { prompt: `Une production de ${base} augmente de ${pct}%, puis diminue de ${pct}%. Quelle est la production finale ?`, val, explain: `${base} + ${pct}% = ${up}. Puis ${up} − ${pct}% = ${val}. On n'est pas revenu à ${base} : les ${pct}% ne portent pas sur le même nombre !`, deltas: [-10, -5, 5, 10, 20, 30], schema: MethodKit.chain(base, pct) };
       } },
       { grade: 3, cat: 'proba', make(g) {
         const [r, b, v] = g._pick([[3, 5, 2], [2, 6, 2], [4, 4, 2], [1, 7, 2], [5, 3, 2]]);
@@ -183,7 +186,7 @@ const ExerciseGenerators = {
       const kind = this._pick(this._byGrade(diff));
       const q = kind.make(this);
       const { choices, answerIndex } = this._buildChoices(q.val, q.unit, q.deltas);
-      out = { key: `${letter}:${q.prompt}`, difficulty: diff, cat: kind.cat, prompt: q.prompt, choices, answerIndex, explain: q.explain, isReview: false };
+      out = { key: `${letter}:${q.prompt}`, difficulty: diff, cat: kind.cat, prompt: q.prompt, choices, answerIndex, explain: q.explain, isReview: false, ...this._method(q) };
       if (!this._isRecent(out.key)) break;
     }
     return this._remember(out);
@@ -204,7 +207,7 @@ const ExerciseGenerators = {
       const { k, diff } = this._pick(pool);
       const raw = k.make(this);
       const { choices, answerIndex } = this._buildChoices(raw.val, raw.unit, raw.deltas);
-      q = { key: `${{ easy: 'E', medium: 'M', hard: 'H' }[diff]}:${raw.prompt}`, difficulty: diff, cat, prompt: raw.prompt, choices, answerIndex, explain: raw.explain, isReview: false };
+      q = { key: `${{ easy: 'E', medium: 'M', hard: 'H' }[diff]}:${raw.prompt}`, difficulty: diff, cat, prompt: raw.prompt, choices, answerIndex, explain: raw.explain, isReview: false, ...this._method(raw) };
       if ((!avoid || !avoid.includes(q.prompt)) && !this._isRecent(q.key)) break;
     }
     return this._remember(q);
@@ -224,6 +227,8 @@ const ExerciseGenerators = {
   // FLASH-QUIZ (répétition espacée) : une fois sur deux environ, une question déjà vue et ratée (les plus ratées, puis les plus anciennes) ;
   // sinon une question neuve. Jamais une des dernières questions posées, pour ne pas tourner en boucle sur la même.
   flashcard(history) {
+    const mr = typeof GameEngine !== 'undefined' && GameEngine.methodReviewQuestion ? GameEngine.methodReviewQuestion() : null;   // rappel espacé d'une méthode du Carnet (dosé)
+    if (mr) return mr;
     if (history && history.length > 0 && Math.random() < CONFIG.FLASH_REVIEW_CHANCE) {
       const due = history.filter(h => h.question && !this._isRecent(h.key))
         .sort((a, b) => ((b.wrongCount - b.correctCount) - (a.wrongCount - a.correctCount)) || (a.lastSeen - b.lastSeen));

@@ -40,7 +40,7 @@ const ctx = {
 ctx.window = ctx; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 const src = scripts.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__t = { ARENA_DATA, CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART };', ctx);
+vm.runInContext(src + '\n;this.__t = { MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART };', ctx);
 const T = ctx.__t;
 check('Les 13+ scripts se chargent sans erreur', true);
 
@@ -941,6 +941,72 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Rituel : refusé sans victoire sur le Gardien', (() => { const st = mk(); st.guardianDefeated = false; st.teacherMode = false; const r = !G.ritualOpen() && !G.performRitual(['a', 'b', 'c']).ok; st.ritualDone = false; st.teacherMode = true; return r; })());
   check('Boss : sans analyse juste, un changement coûte le tour comme à l\'Arène', (() => { const g = G.bossFightStart(teamOf('epic'), 'plain', 0); const evs = G.arenaTurn(g, { type: 'swap', index: 1 }); return evs.some(e => e.t === 'attack' && e.side === 'foe') && g.turns === 1; })()); }
   G._arenaRng = Math.random;
+}
+
+// --- Carnet de méthodes : schémas, offres de Tiki dosées, étoiles, récompenses, rappels espacés ---
+{
+  const G = T.GameEngine, K = T.MethodKit, M = T.CONFIG.METHODS, st = T.state(), EG = T.ExerciseGenerators;
+  const reset = () => { st.methods = K.blankState(); G._methodSeen = {}; st.recentQ = []; };
+  const sch = { k: 'part', p: 25, b: 80, op: 'of' };
+  check('Méthodes : chaque schéma a 3 étapes (jouer, toucher, conclure) et finit par « end »', ['part', 'whole', 'chain'].every(k => { for (let i = 0; i < 40; i++) { const s = K.sample(k), a = K.steps(s); if (a.length !== 3 || a[2].act.type !== 'end' || !a.some(x => x.act.type === 'tap')) return false; } return true; }));
+  check('Méthodes : les questions de l\'atelier ont un schéma, 4 choix distincts, bonne réponse cohérente avec la leçon', (() => {
+    for (let i = 0; i < 60; i++) {
+      const qs = K.workshop('pct');
+      if (qs.length !== 4 || qs.map(q => q.scaffold).join() !== 'full,half,none,transfer') return false;
+      for (const q of qs) { if (!q.schema || q.method !== 'pct' || new Set(q.choices).size !== 4) return false;
+        const c = K.calc(q.schema), want = q.schema.k === 'part' ? c.final : q.schema.k === 'whole' ? c.total : c.val;
+        if (Number(q.choices[q.answerIndex]) !== want) return false; }
+    }
+    return true; })());
+  check('Méthodes : les questions de pourcentage du jeu portent leur schéma (seulement si les nombres tombent juste)', (() => {
+    let tagged = 0; for (let i = 0; i < 400; i++) { const q = EG.forCat('pourcentage'); if (q.schema) { tagged++; if (q.method !== 'pct') return false;
+      const c = K.calc(q.schema); const want = q.schema.k === 'part' ? c.final : q.schema.k === 'whole' ? c.total : c.val; if (Number(q.choices[q.answerIndex].replace('%', '')) !== want) return false; } }
+    return tagged > 40; })());
+  check('Méthodes : 1re erreur = offre plein écran, puis une seule bulle par session, rien après le bronze', (() => {
+    reset(); const q = { method: 'pct', schema: sch };
+    const a = G.methodOffer(q); G.methodOfferAnswer('pct', true);
+    const b0 = G.methodOffer(q); G._methodSeen = {}; const b = G.methodOffer(q); const c = G.methodOffer(q);
+    G._methodSeen = {}; G.completeMethodLesson('pct'); const d = G.methodOffer(q);
+    return a === 'full' && b0 === null && b === 'bubble' && c === null && d === null && G.methodOffer({ method: 'pct' }) === null; })());
+  check('Méthodes : deux « Passer » d\'affilée = Tiki se tait 24 h ; accepter remet le compteur à zéro', (() => {
+    reset(); const m = st.methods.pct; G.methodOfferAnswer('pct', false); const p1 = m.passes === 1 && m.snooze === 0;
+    G.methodOfferAnswer('pct', false); const asleep = m.snooze > Date.now() && m.passes === 0; G._methodSeen = {};
+    const none = G.methodOffer({ method: 'pct', schema: sch }) === null;
+    m.snooze = 0; G.methodOfferAnswer('pct', false); G.methodOfferAnswer('pct', true);
+    return p1 && asleep && none && m.passes === 0; })());
+  check('Méthodes : étoiles = leçon, atelier (3/4), maîtrise en jeu (6/8) ; l\'atelier raté ne donne rien', (() => {
+    reset(); const m = st.methods.pct, s0 = G.methodStars('pct');
+    G.completeMethodLesson('pct'); const s1 = G.methodStars('pct');
+    const bad = G.finishMethodWorkshop('pct', M.WORKSHOP_PASS - 1), s2 = G.methodStars('pct');
+    const good = G.finishMethodWorkshop('pct', M.WORKSHOP_PASS), s3 = G.methodStars('pct'), again = G.finishMethodWorkshop('pct', 4);
+    for (let i = 0; i < M.GOLD_WINDOW; i++) G.recordMethodResult({ method: 'pct' }, i < M.GOLD_CORRECT || i % 2);
+    return s0 === 0 && s1 === 1 && !bad.passed && s2 === 1 && good.passed && good.fresh && s3 === 2 && !again.fresh && m.best === 4 && m.gold && G.methodStars('pct') === 3 && G.methodTotalStars() === 3; })());
+  check('Méthodes : la maîtrise en jeu compte les réponses réelles (recordQuestionResult)', (() => {
+    reset(); const q = EG.forCat('pourcentage'); let tries = 0; let t = q; while (!t.schema && tries++ < 200) t = EG.forCat('pourcentage');
+    for (let i = 0; i < M.GOLD_WINDOW; i++) G.recordQuestionResult(t, true);
+    return !!t.schema && st.methods.pct.gold && st.methods.pct.recent.length === M.GOLD_WINDOW; })());
+  check('Méthodes : récompenses par palier, une seule fois chacune, seulement quand les étoiles sont là', (() => {
+    reset(); st.shards = 0; st.mana.pure = 0; st.mana.prismatic = 0;
+    const early = G.claimMethodMilestone(0).ok; G.completeMethodLesson('pct');
+    const ready = G.methodClaimable() === 1, r = G.claimMethodMilestone(0), twice = G.claimMethodMilestone(0).ok;
+    const m0 = M.MILESTONES[0];
+    return !early && ready && r.ok && !twice && st.shards === m0.shards && st.mana.pure === m0.mana.pure && G.methodClaimable() === 0 && G.methodMilestones()[1].status === 'locked'; })());
+  check('Méthodes : rappel espacé dosé (jamais avant l\'écart, jamais si la méthode est à l\'or, jamais sans leçon ni erreur)', (() => {
+    reset(); const rnd = Math.random; Math.random = () => 0;
+    st.methods.pct.lesson = true; let n = 0, first = -1;
+    for (let i = 1; i <= 30; i++) { const q = G.methodReviewQuestion(); if (q) { n++; if (first < 0) first = i; if (!q.schema || !q.isMethodReview || q.method !== 'pct') { Math.random = rnd; return false; } } }
+    st.methods.pct.gold = true; st.methods.pct.gap = 99; const gold = G.methodReviewQuestion();
+    reset(); st.methods.pct.gap = 99; const fresh = G.methodReviewQuestion();
+    Math.random = rnd;
+    return first === M.REVIEW_GAP && n === Math.floor(30 / M.REVIEW_GAP) && gold === null && fresh === null; })());
+  check('Méthodes : le flash-quiz peut renvoyer un rappel de méthode, jamais deux de suite', (() => {
+    reset(); st.methods.pct.lesson = true; const rnd = Math.random; Math.random = () => 0.01; let prev = false, bad = false, got = 0;
+    for (let i = 0; i < 40; i++) { const q = EG.flashcard([]); const r = !!q.isMethodReview; if (r && prev) bad = true; if (r) got++; prev = r; }
+    Math.random = rnd; return !bad && got > 3; })());
+  check('Migration : Carnet absent ou abîmé = valeurs sûres', (() => {
+    const a = T.Storage.migrate({ stats: {} }), b = T.Storage.migrate({ stats: {}, methods: { claimed: ['x', 2, -1], gap: -3, pct: { lesson: 1, recent: [1, 0, 7, 'a'], best: 'z', snooze: 5 } } });
+    return a.methods.pct.lesson === false && a.methods.claimed.length === 0 && b.methods.claimed.join() === '2' && b.methods.gap === 0 && b.methods.pct.lesson === true && b.methods.pct.recent.join() === '1,0' && b.methods.pct.best === 0 && b.methods.pct.snooze === 5; })());
+  reset();
 }
 
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);

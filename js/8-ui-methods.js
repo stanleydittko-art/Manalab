@@ -1,0 +1,218 @@
+/* ==========================================================================
+   [8. UI - MÉTHODES]
+   Carnet de méthodes (onglet `methods`), leçon en 3 touches (schéma en barres à manipuler),
+   offre de Tiki après une erreur, atelier de 4 questions. Aucune règle de jeu ici :
+   tout passe par GameEngine.method* (js/5-engine-methods.js).
+   ========================================================================== */
+Object.assign(UI, {
+  // --- Une barre (méthode de Singapour) : n parts ; `tap` = les parts se touchent ---
+  methodBarHtml(bar, opts = {}) {
+    const sel = opts.selected || [];
+    const cells = Array.from({ length: bar.n }, (_, i) => {
+      const cls = `mcell${bar.lit.includes(i) ? ' lit' : ''}${sel.includes(i) ? ' sel' : ''}`;
+      const lab = bar.labels[i] == null ? '' : bar.labels[i];
+      return opts.tap ? `<button type="button" class="${cls}" data-i="${i}" style="--d:${i * 35}ms">${lab}</button>`
+        : `<div class="${cls}" style="--d:${i * 35}ms">${lab}</div>`;
+    }).join('');
+    return `<div class="mbar" style="--n:${bar.n}">${bar.top ? `<div class="mbar-top">${bar.top}</div>` : ''}<div class="mbar-cells">${cells}</div></div>`;
+  },
+
+  // --- Leçon : 3 touches. `onDone(completed)` est appelé à la fin ou à la fermeture ---
+  openMethodLesson(schema, onDone, opts = {}) {
+    const id = opts.id || 'pct', steps = MethodKit.steps(schema);
+    let i = 0, picked = [];
+    const leave = (completed) => {
+      if (completed) GameEngine.completeMethodLesson(id);
+      if (onDone) onDone(completed); else { this.closeModal(); this.markDirty(['methods', 'nav']); this.renderDirty(); }
+    };
+    const draw = () => {
+      const st = steps[i], a = st.act, tap = a.type === 'tap';
+      picked = [];
+      this.openModal(`
+        <div class="ml">
+          <div class="ml-head">
+            <div class="ml-tiki">${Art.tiki(i === steps.length - 1 ? 'celebrate' : 'think')}</div>
+            <div class="ml-dots" aria-label="Étape ${i + 1} sur ${steps.length}">${steps.map((_, k) => `<span class="${k <= i ? 'on' : ''}"></span>`).join('')}</div>
+            <button type="button" class="ml-x" id="ml-close" aria-label="Fermer">✕</button>
+          </div>
+          <div class="ml-say">${st.say}</div>
+          ${this.methodBarHtml(st.bars[0], { tap })}
+          <div class="ml-act">
+            ${tap ? `<div class="ml-count" id="ml-count">0 / ${a.need} part${a.need > 1 ? 's' : ''}</div>` : ''}
+            <button type="button" class="btn btn-lg ${a.type === 'end' ? 'btn-gold' : 'btn-primary'}" id="ml-go" ${tap ? 'disabled' : ''}>
+              ${a.type === 'btn' ? a.label : a.type === 'end' ? '✅ J’ai compris !' : 'Suivant ➜'}
+            </button>
+          </div>
+        </div>`);
+      document.getElementById('ml-close').addEventListener('click', () => leave(false));
+      document.getElementById('ml-go').addEventListener('click', () => { AudioFX.play('click'); if (a.type === 'end') { AudioFX.play('correct'); leave(true); } else { i++; draw(); } });
+      if (tap) {
+        const go = document.getElementById('ml-go'), cnt = document.getElementById('ml-count');
+        document.querySelectorAll('#modal-box .mcell[data-i]').forEach(cell => cell.addEventListener('click', () => {
+          const k = Number(cell.dataset.i), at = picked.indexOf(k);
+          if (at >= 0) picked.splice(at, 1);
+          else if (picked.length < a.need) picked.push(k);
+          else { cell.classList.add('shake'); setTimeout(() => cell.classList.remove('shake'), 400); return; }
+          AudioFX.play('click');
+          cell.classList.toggle('sel', picked.includes(k));
+          cnt.textContent = `${picked.length} / ${a.need} part${a.need > 1 ? 's' : ''}`;
+          go.disabled = picked.length !== a.need;
+          cnt.classList.toggle('ok', picked.length === a.need);
+        }));
+      }
+    };
+    draw();
+  },
+
+  // --- Après une erreur sur une question à méthode : le jeu attend (pas de fermeture automatique) ---
+  methodAfterError(question, proceed) {
+    const id = question.method, hooks = METHODS[id].hooks, hook = () => `« ${ExerciseGenerators._pick(hooks)} »`;
+    const lesson = () => this.openMethodLesson(question.schema, () => proceed(), { id });
+    const kind = GameEngine.methodOffer(question);   // 'full' | 'bubble' | null (dosé par le moteur)
+
+    if (kind === 'full') {   // 1re erreur de la partie : Tiki en plein écran (une seule fois)
+      this.openModal(`
+        <div class="moffer">
+          <div class="moffer-tiki">${Art.tiki('point')}</div>
+          <div class="moffer-hook">${hook()}</div>
+          <div class="moffer-ans">❌ Bonne réponse : <strong>${question.choices[question.answerIndex]}</strong><small>${question.explain}</small></div>
+          <button type="button" class="btn btn-lg btn-primary" id="moffer-yes">🔍 Montre-moi !</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="moffer-no">Passer</button>
+        </div>`);
+      document.getElementById('moffer-yes').addEventListener('click', () => { GameEngine.methodOfferAnswer(id, true); lesson(); });
+      document.getElementById('moffer-no').addEventListener('click', () => { GameEngine.methodOfferAnswer(id, false); proceed(); });
+      return;
+    }
+
+    const box = document.getElementById('modal-box');
+    box.insertAdjacentHTML('beforeend', `
+      <div id="mq-extra" class="mq-extra">
+        ${kind === 'bubble' ? `<div class="moffer-bubble" id="mq-bubble">
+          <div class="mb-tiki">${Art.tiki('think')}</div>
+          <div class="mb-body"><div class="mb-hook">${hook()}</div>
+            <div class="mb-btns"><button type="button" class="btn btn-sm btn-primary" id="mq-yes">🔍 Montre-moi</button><button type="button" class="btn btn-sm btn-ghost" id="mq-no">Passer</button></div></div>
+        </div>` : ''}
+        <button type="button" class="btn btn-lg btn-primary mq-go" id="mq-go">Continuer ➜</button>
+        <button type="button" class="mq-link" id="mq-help" ${kind === 'bubble' ? 'hidden' : ''}>🦎 Tiki m’explique</button>
+      </div>`);
+    document.getElementById('mq-go').addEventListener('click', () => proceed());
+    document.getElementById('mq-help').addEventListener('click', lesson);
+    if (kind === 'bubble') {
+      document.getElementById('mq-yes').addEventListener('click', () => { GameEngine.methodOfferAnswer(id, true); lesson(); });
+      document.getElementById('mq-no').addEventListener('click', () => {
+        GameEngine.methodOfferAnswer(id, false);
+        document.getElementById('mq-bubble').remove();
+        document.getElementById('mq-help').hidden = false;
+      });
+    }
+  },
+
+  // --- Atelier : 4 questions, l'aide s'estompe (schéma complet → à moitié → rien → autre contexte) ---
+  openMethodWorkshop(id) {
+    const qs = GameEngine.methodWorkshop(id), W = CONFIG.METHODS.WORKSHOP_PASS;
+    const LABEL = { full: 'Avec le schéma complet', half: 'Schéma à moitié', none: 'À toi de jouer', transfer: 'Autre situation' };
+    let i = 0, ok = 0;
+    const next = () => {
+      if (i >= qs.length) return result();
+      const q = qs[i], hasBar = q.scaffold === 'full' || q.scaffold === 'half', done = { v: false };
+      this.openModal(`
+        <div class="mw">
+          <div class="mw-head"><span class="biome-pill">🎓 Atelier · ${i + 1} / ${qs.length}</span><span class="mw-lvl">${LABEL[q.scaffold]}</span>
+            <button type="button" class="ml-x" id="mw-close" aria-label="Fermer">✕</button></div>
+          <div id="mw-bar">${hasBar ? this.methodBarHtml(MethodKit.scaffoldBar(q.schema, q.scaffold)) : ''}</div>
+          <div class="quiz-question-box">${q.prompt}</div>
+          <div class="quiz-choices">${q.choices.map((c, k) => `<button type="button" class="quiz-choice-btn" data-choice="${k}">${c}</button>`).join('')}</div>
+          ${!hasBar ? '<button type="button" class="mq-link" id="mw-hint">💡 Indice : montre-moi la barre</button>' : ''}
+          <div id="mw-fb" class="quiz-feedback"></div>
+          <button type="button" class="btn btn-lg btn-primary mq-go" id="mw-next" hidden>${i + 1 >= qs.length ? 'Voir mon résultat' : 'Suite ➜'}</button>
+        </div>`);
+      document.getElementById('mw-close').addEventListener('click', () => { this.closeModal(); this.markDirty(['methods']); this.renderDirty(); });
+      const hint = document.getElementById('mw-hint');
+      if (hint) hint.addEventListener('click', () => { document.getElementById('mw-bar').innerHTML = this.methodBarHtml(MethodKit.scaffoldBar(q.schema, 'half')); hint.remove(); });
+      document.querySelectorAll('#modal-box .quiz-choice-btn').forEach(btn => btn.addEventListener('click', () => {
+        if (done.v) return;
+        done.v = true;
+        const right = Number(btn.dataset.choice) === q.answerIndex;
+        if (right) ok++; else btn.classList.add('wrong');
+        document.querySelectorAll('#modal-box .quiz-choice-btn').forEach((b, k) => { b.disabled = true; if (k === q.answerIndex) b.classList.add('correct'); });
+        const fb = document.getElementById('mw-fb');
+        fb.className = `quiz-feedback show ${right ? 'ok' : 'ko'}`;
+        fb.innerHTML = `${right ? '✅ <strong>Bravo !</strong>' : '❌ <strong>Pas tout à fait.</strong>'} ${q.explain}`;
+        AudioFX.play(right ? 'correct' : 'wrong');
+        const nx = document.getElementById('mw-next');
+        nx.hidden = false;
+        nx.addEventListener('click', () => { i++; next(); });
+      }));
+    };
+    const result = () => {
+      const r = GameEngine.finishMethodWorkshop(id, ok);
+      this.openModal(`
+        <div class="mw-result">
+          <div class="moffer-tiki">${Art.tiki(r.passed ? 'celebrate' : 'happy')}</div>
+          <h2>${r.passed ? (r.fresh ? '★ Argent débloqué !' : 'Atelier réussi !') : 'Presque !'}</h2>
+          <div class="mw-score">${ok} / ${qs.length}</div>
+          <p>${r.passed ? 'Tu maîtrises la barre des pourcentages. Continue à t’en servir en jeu pour viser l’or !' : `Il faut ${W} bonnes réponses sur ${qs.length}. Revois la leçon, puis réessaie : les questions changent à chaque fois.`}</p>
+          <button type="button" class="btn btn-lg btn-primary" id="mw-again">${r.passed ? '↻ Refaire un atelier' : '↻ Réessayer'}</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="mw-end">Retour au Carnet</button>
+        </div>`);
+      document.getElementById('mw-again').addEventListener('click', () => this.openMethodWorkshop(id));
+      document.getElementById('mw-end').addEventListener('click', () => { this.closeModal(); this.markDirty(['methods', 'nav']); this.renderDirty(); });
+    };
+    next();
+  },
+
+  // --- Onglet Carnet de méthodes ---
+  renderMethods() {
+    const c = document.getElementById('tab-methods');
+    const stars = GameEngine.methodTotalStars(), max = GameEngine.methodMaxStars(), M = CONFIG.METHODS;
+    const ms = GameEngine.methodMilestones(), nextMs = ms.find(m => m.status === 'locked');
+    const rewardTxt = m => [m.shards ? `${m.shards} ✦` : '', ...Object.keys(m.mana || {}).map(k => `${m.mana[k]} ${{ raw: '●', pure: '◆', prismatic: '★' }[k]}`)].filter(Boolean).join(' · ');
+    const msHtml = ms.map(m => `
+      <div class="ms-row ${m.status}">
+        <span class="ms-star">${'★'.repeat(m.stars)}</span>
+        <span class="ms-info"><strong>${m.label}</strong><small>${rewardTxt(m)}</small></span>
+        ${m.status === 'ready' ? `<button type="button" class="btn btn-sm btn-gold" data-ms="${m.idx}">🎁 Réclamer</button>` : m.status === 'claimed' ? '<span class="ms-done">✅</span>' : '<span class="ms-lock">🔒</span>'}
+      </div>`).join('');
+
+    const cards = Object.keys(METHODS).map(id => {
+      const me = METHODS[id], m = state.methods[id], right = m.recent.reduce((a, b) => a + b, 0);
+      const row = (done, txt) => `<div class="mc-cond ${done ? 'done' : ''}">${done ? '★' : '☆'} ${txt}</div>`;
+      return `
+      <div class="panel method-card">
+        <div class="mc-head"><span class="mc-ic">${me.icon}</span><div><strong>${me.name}</strong><small>${me.tagline}</small></div>
+          <span class="mc-stars">${'★'.repeat(GameEngine.methodStars(id))}${'☆'.repeat(3 - GameEngine.methodStars(id))}</span></div>
+        <div class="mc-recap"><div class="mc-title">À retenir</div><ol>${me.recap.map(t => `<li>${t}</li>`).join('')}</ol></div>
+        <div class="mc-title">Leçons (3 touches)</div>
+        <div class="mc-lessons">${Object.keys(me.lessons).map(k => `<button type="button" class="btn btn-sm" data-lesson="${id}:${k}">▶ ${me.lessons[k]}</button>`).join('')}</div>
+        <div class="mc-title">Atelier (facultatif)</div>
+        <button type="button" class="btn btn-lg btn-primary" data-workshop="${id}" style="width:100%;">🎓 Atelier : 4 questions${m.best ? ` · record ${m.best}/4` : ''}</button>
+        <div class="mc-conds">
+          ${row(m.lesson, 'Bronze : suivre une leçon')}
+          ${row(m.workshop, `Argent : ${M.WORKSHOP_PASS} bonnes réponses sur 4 à l’atelier`)}
+          ${row(m.gold, `Or : ${M.GOLD_CORRECT} bonnes sur ${M.GOLD_WINDOW} en jeu (${right} / ${M.GOLD_WINDOW} récentes)`)}
+        </div>
+      </div>`;
+    }).join('');
+
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-header"><div><div class="panel-title">📐 Carnet de méthodes</div></div><span class="biome-pill">★ ${stars} / ${max}</span></div>
+        <div class="mc-prog"><div class="mc-prog-fill" style="width:${max ? Math.round(stars / max * 100) : 0}%"></div></div>
+        <p class="mc-next">${nextMs ? `Prochaine récompense : <strong>${nextMs.label}</strong> à ${nextMs.stars} ★` : 'Toutes les récompenses sont à toi, bravo !'}</p>
+        ${msHtml}
+      </div>
+      ${cards}
+      <div class="panel mc-soon">🔒 Bientôt dans le Carnet : <strong>proportionnalité</strong>, <strong>moyenne</strong>, <strong>probabilités</strong>. Chaque méthode apporte 3 étoiles.</div>`;
+
+    c.querySelectorAll('[data-ms]').forEach(b => b.addEventListener('click', () => {
+      const r = GameEngine.claimMethodMilestone(Number(b.dataset.ms));
+      if (r.ok) { AudioFX.play('correct'); this.markDirty(['methods', 'hud', 'nav']); this.renderDirty(); }
+    }));
+    c.querySelectorAll('[data-lesson]').forEach(b => b.addEventListener('click', () => {
+      const [id, kind] = b.dataset.lesson.split(':');
+      AudioFX.play('click');
+      this.openMethodLesson(MethodKit.sample(kind), undefined, { id });
+    }));
+    c.querySelectorAll('[data-workshop]').forEach(b => b.addEventListener('click', () => { AudioFX.play('click'); this.openMethodWorkshop(b.dataset.workshop); }));
+  }
+});

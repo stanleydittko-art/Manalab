@@ -1,0 +1,148 @@
+/* ==========================================================================
+   [2. DATA - MÉTHODES]
+   Carnet de méthodes : fiches (METHODS) et outils PURS (MethodKit, aucun DOM) :
+   schémas en barres (méthode de Singapour), étapes de leçon, questions de l'atelier.
+   Un schéma = { k: 'part' | 'whole' | 'chain', … } porté par la question qui l'utilise.
+   ========================================================================== */
+const METHODS = {
+  pct: {
+    id: 'pct', icon: '📊', name: 'La barre des pourcentages', tagline: 'Calculer un pourcentage sans se tromper',
+    hooks: [
+      'Tu veux ma méthode secrète pour calculer vite ?',
+      'Je t’explique en 2 secondes, avec un schéma ?',
+      'Il existe une astuce avec des barres… tu la veux ?'
+    ],
+    lessons: { part: 'Trouver une part (25 % de 80)', whole: 'Retrouver le tout (40 % valent 48)', chain: 'Augmenter puis diminuer' },
+    recap: [
+      'La barre entière = <strong>100 %</strong>.',
+      'On la coupe en <strong>parts égales</strong> (10 %, 20 %, 25 %…).',
+      'On trouve la valeur d’<strong>UNE part</strong>, puis on compte les parts.',
+      'Après un +% ou un −%, la <strong>nouvelle barre</strong> devient la nouvelle base (100 %).'
+    ]
+  }
+};
+
+const MethodKit = {
+  gcd(a, b) { return b ? this.gcd(b, a % b) : a; },
+  blank() { return { lesson: false, workshop: false, gold: false, recent: [], wrong: 0, offers: 0, passes: 0, snooze: 0, best: 0 }; },
+  blankState() { const s = { claimed: [], gap: 0 }; Object.keys(METHODS).forEach(id => { s[id] = this.blank(); }); return s; },
+  _s(n) { return n > 1 ? 's' : ''; },
+
+  // --- Schémas : renvoient undefined si les nombres ne tombent pas juste (pas de schéma, donc pas d'offre de Tiki) ---
+  part(p, b, op = 'of') {
+    const n = 100 / this.gcd(p, 100);
+    return (n >= 2 && n <= 10 && Number.isInteger(b) && b % n === 0) ? { k: 'part', p, b, op } : undefined;
+  },
+  whole(p, part) {
+    const u = this.gcd(p, 100), n = 100 / u, k = p / u;
+    return (n >= 2 && n <= 10 && Number.isInteger(part) && part % k === 0) ? { k: 'whole', p, part } : undefined;
+  },
+  chain(b, p) {
+    const n = 100 / p, up = b + (b * p) / 100;
+    return (Number.isInteger(n) && n <= 10 && Number.isInteger(up / n) && Number.isInteger(b / n)) ? { k: 'chain', b, p } : undefined;
+  },
+
+  // Valeurs dérivées d'un schéma
+  calc(s) {
+    if (s.k === 'chain') {
+      const n = 100 / s.p, up = s.b + (s.b * s.p) / 100, each = up / n;
+      return { u: s.p, n, k: 1, pv: s.b / n, up, each, val: up - each };
+    }
+    const u = this.gcd(s.p, 100), n = 100 / u, k = s.p / u;
+    if (s.k === 'whole') { const each = s.part / k; return { u, n, k, each, total: each * n }; }
+    const pv = s.b / n, val = k * pv;
+    return { u, n, k, pv, val, final: s.op === 'plus' ? s.b + val : s.op === 'minus' ? s.b - val : val };
+  },
+
+  // Une barre : n parts, labels (une étiquette par part), lit (parts allumées), top (légende)
+  _bar(n, label, lit = 0, top = '') { return { n, labels: Array(n).fill(label), lit: Array.from({ length: lit }, (_, i) => i), top }; },
+
+  // Barre « d'aide » de l'atelier : 'full' = parts écrites et allumées ; 'half' = barre coupée, vide
+  scaffoldBar(s, level) {
+    const c = this.calc(s);
+    if (s.k === 'part') return level === 'full' ? this._bar(c.n, `${c.pv}`, c.k, `1 part = ${c.u} %`) : this._bar(c.n, '', 0, `1 part = ${c.u} %`);
+    if (s.k === 'whole') return this._bar(c.n, level === 'full' ? `${c.each}` : '?', level === 'full' ? c.k : 0, `1 part = ${c.u} %`);
+    return this._bar(c.n, '', 0, `1 part = ${c.u} %`);
+  },
+
+  // Étapes de la leçon (3 touches) : { say, bars, act } ; act = { type: 'btn' | 'tap' | 'end', label, need }
+  steps(s) {
+    const c = this.calc(s), S = this._s.bind(this);
+    if (s.k === 'part') {
+      const verb = s.op === 'plus' ? `On l’ajoute : ${s.b} + ${c.val} = ${c.final}.` : s.op === 'minus' ? `On le retire : ${s.b} − ${c.val} = ${c.final}.` : '';
+      return [
+        { say: `La barre entière vaut <strong>${s.b}</strong> : c’est <strong>100 %</strong>.`, bars: [this._bar(1, `${s.b}`, 0, '100 %')], act: { type: 'btn', label: `✂️ Couper en ${c.n} parts égales` } },
+        { say: `Chaque part vaut ${c.u} %, soit ${s.b} ÷ ${c.n} = <strong>${c.pv}</strong>. Touche les <strong>${c.k} part${S(c.k)}</strong> qui font ${s.p} %.`, bars: [this._bar(c.n, `${c.pv}`, 0, `1 part = ${c.u} %`)], act: { type: 'tap', need: c.k } },
+        { say: `${c.k} × ${c.pv} = <strong>${c.val}</strong>. Donc ${s.p} % de ${s.b} = ${c.val}. ${verb}`, bars: [this._bar(c.n, `${c.pv}`, c.k, `${s.p} % = ${c.val}`)], act: { type: 'end' } }
+      ];
+    }
+    if (s.k === 'whole') {
+      const lit = (n, t) => { const b = this._bar(c.n, '?', n, t); for (let i = 0; i < n; i++) b.labels[i] = `${c.each}`; return b; };
+      return [
+        { say: `La barre entière = <strong>100 %</strong>, coupée en ${c.n} parts de ${c.u} %. Touche les <strong>${c.k} part${S(c.k)}</strong> qui font ${s.p} % : ensemble, elles valent <strong>${s.part}</strong>.`, bars: [this._bar(c.n, '?', 0, '100 % = ?')], act: { type: 'tap', need: c.k } },
+        { say: `${c.k} part${S(c.k)} = ${s.part}. Donc <strong>1 part = ${s.part} ÷ ${c.k} = ${c.each}</strong>.`, bars: [(() => { const b = this._bar(c.n, '?', c.k, `${s.p} % = ${s.part}`); for (let i = 0; i < c.k; i++) b.labels[i] = `${c.each}`; return b; })()], act: { type: 'btn', label: '🪣 Remplir toute la barre' } },
+        { say: `${c.n} parts × ${c.each} = <strong>${c.total}</strong>. Le tout (100 %) vaut ${c.total}.`, bars: [lit(c.n, `100 % = ${c.total}`)], act: { type: 'end' } }
+      ];
+    }
+    const n0 = s.b / c.n;
+    return [
+      { say: `Départ : <strong>${s.b}</strong> = 100 %, coupé en ${c.n} parts de ${s.p} % (${n0} chacune). On ajoute ${s.p} %.`, bars: [this._bar(c.n, `${n0}`, 0, `base : ${s.b}`)], act: { type: 'btn', label: `➕ Ajouter ${s.p} %` } },
+      { say: `On a ${c.up}. Mais attention : la barre a grandi, <strong>${c.up} est la nouvelle base</strong> (100 %). Une part vaut maintenant ${c.up} ÷ ${c.n} = <strong>${c.each}</strong>. Touche la part à retirer.`, bars: [this._bar(c.n, `${c.each}`, 0, `nouvelle base : ${c.up}`)], act: { type: 'tap', need: 1 } },
+      { say: `${c.up} − ${c.each} = <strong>${c.val}</strong>. Ce n’est pas ${s.b} : la part retirée (${c.each}) est plus grosse que celle ajoutée (${n0}).`, bars: [this._bar(c.n, `${c.each}`, 1, `résultat : ${c.val}`)], act: { type: 'end' } }
+    ];
+  },
+
+  // --- Générateurs de questions (toujours des nombres entiers, schéma joint) ---
+  build(kind, op) {
+    const E = ExerciseGenerators, pick = a => E._pick(a);
+    if (kind === 'part') {
+      const p = pick([10, 20, 25, 30, 40, 50, 60, 75]), u = this.gcd(p, 100), n = 100 / u, k = p / u, pv = E._randInt(3, 24), b = pv * n;
+      const o = op || pick(['of', 'of', 'plus', 'minus']);
+      const val = k * pv, fin = o === 'plus' ? b + val : o === 'minus' ? b - val : val;
+      const prompt = o === 'plus' ? pick([`Une production de ${b} Éclats augmente de ${p} %. Nouvelle production ?`, `Un prix de ${b} Éclats augmente de ${p} %. Nouveau prix ?`])
+        : o === 'minus' ? pick([`Une amélioration à ${b} Éclats est en promo à −${p} %. Nouveau prix ?`, `Un stock de ${b} baies diminue de ${p} %. Combien en reste-t-il ?`])
+        : pick([`Un enclos a ${b} Éclats en réserve. Tu en récoltes ${p} %. Combien d’Éclats ?`, `Dans un bassin de ${b} poissons, ${p} % sont des Rares. Combien de Rares ?`, `Calcule ${p} % de ${b} :`]);
+      const tail = o === 'plus' ? ` Puis ${b} + ${val} = ${fin}.` : o === 'minus' ? ` Puis ${b} − ${val} = ${fin}.` : '';
+      return { prompt, val: fin, explain: `1 part = ${u} % = ${b} ÷ ${n} = ${pv}. ${p} % = ${k} part${this._s(k)} → ${k} × ${pv} = ${val}.${tail}`, schema: { k: 'part', p, b, op: o }, wrongs: o === 'of' ? [b - val, val + pv, val - pv, p] : [val, b - val, b + val + pv, b - val - pv], diff: 'medium' };
+    }
+    if (kind === 'whole') {
+      const p = pick([20, 25, 30, 40, 50, 60, 75]), u = this.gcd(p, 100), n = 100 / u, k = p / u, each = E._randInt(3, 24), part = k * each, total = n * each;
+      const prompt = pick([`${p} % d’une réserve de Mana valent ${part}. Combien vaut la réserve entière ?`, `Tiki a mangé ${p} % de ses baies : ${part} baies. Combien en avait-il au départ ?`, `${part} spécimens représentent ${p} % de la collection. Combien y en a-t-il en tout ?`]);
+      return { prompt, val: total, explain: `${k} part${this._s(k)} = ${part}, donc 1 part = ${part} ÷ ${k} = ${each}. Le tout : ${n} parts × ${each} = ${total}.`, schema: { k: 'whole', p, part }, wrongs: [total - each, total + each, part + u, part * 2], diff: 'hard' };
+    }
+    const p = pick([10, 20, 50]), b = pick([100, 200, 300, 400]), n = 100 / p, up = b + (b * p) / 100, each = up / n, val = up - each;
+    const prompt = pick([`Une production de ${b} augmente de ${p} %, puis diminue de ${p} %. Quelle est la production finale ?`, `Un prix de ${b} Éclats monte de ${p} %, puis baisse de ${p} %. Prix final ?`]);
+    return { prompt, val, explain: `${b} + ${p} % = ${up}. Puis ${p} % de ${up} = ${each}, donc ${up} − ${each} = ${val}. Pas ${b} : la 2e base est plus grande.`, schema: { k: 'chain', b, p }, wrongs: [b, up, val - 10, val + 10], diff: 'hard' };
+  },
+
+  // Question prête à poser (id = méthode). Évite les questions récentes (anti-répétition commune)
+  question(kind, op, id = 'pct') {
+    const E = ExerciseGenerators;
+    let q = null;
+    for (let i = 0; i < 6; i++) {
+      q = this.build(kind, op);
+      if (!E._isRecent(`MT:${q.prompt}`)) break;
+    }
+    const { choices, answerIndex } = E._numChoices(q.val, q.wrongs, v => String(v), 10);
+    return E._remember({ key: `MT:${q.prompt}`, cat: 'pourcentage', difficulty: q.diff, prompt: q.prompt, choices, answerIndex, explain: q.explain, method: id, schema: q.schema, isReview: false });
+  },
+
+  // Atelier : 4 questions, aide qui s'estompe (schéma complet → à moitié → rien → autre contexte)
+  workshop(id = 'pct') {
+    return [
+      { ...this.question('part', 'of', id), scaffold: 'full' },
+      { ...this.question('part', undefined, id), scaffold: 'half' },
+      { ...this.question('whole', undefined, id), scaffold: 'none' },
+      { ...this.question('chain', undefined, id), scaffold: 'transfer' }
+    ];
+  },
+
+  // Rappel espacé (flash-quiz) : une question facile de la méthode (jamais la boucle « −% puis +% », trop longue pour un flash)
+  review(id = 'pct') {
+    const E = ExerciseGenerators;
+    return { ...this.question(E._pick(['part', 'part', 'whole']), undefined, id), isMethodReview: true };
+  },
+
+  // Exemple tiré au hasard pour revoir une leçon depuis le Carnet
+  sample(kind) { return this.build(kind).schema; }
+};

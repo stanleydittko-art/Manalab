@@ -14,6 +14,7 @@
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="arena.css">
+  <link rel="stylesheet" href="methods.css">
 </head>
 <body>
   <!-- Canvas FX 60 FPS (bulles bioluminescentes, particules & textes flottants) -->
@@ -43,6 +44,7 @@
         </div>
         <div class="hud-actions">
           <button id="btn-journal" class="btn btn-sm btn-ghost" title="Journal de Rata et Hina" aria-label="Journal">📖<span id="badge-journal" class="tab-badge ready" style="display:none;">1</span></button>
+          <button id="btn-methods" class="btn btn-sm btn-ghost" title="Carnet de méthodes" aria-label="Carnet de méthodes">📐<span id="badge-methods" class="tab-badge ready" style="display:none;">1</span></button>
           <button id="btn-manadex" class="btn btn-sm btn-ghost" title="ManaDex" aria-label="ManaDex">📘</button>
           <button id="btn-help" class="btn btn-sm btn-ghost" title="Aide de Tiki" aria-label="Aide">💡</button>
           <button id="btn-settings" class="btn btn-sm btn-ghost" title="Réglages" aria-label="Réglages">⚙️</button>
@@ -106,6 +108,7 @@
       <section id="tab-fusion" class="tab-section"></section>
       <section id="tab-manadex" class="tab-section"></section>
       <section id="tab-journal" class="tab-section"></section>
+      <section id="tab-methods" class="tab-section"></section>
     </main>
   </div>
 
@@ -134,6 +137,7 @@
   <script src="js/2-meteor.js" defer></script>
   <script src="js/2-map-art.js" defer></script>
   <script src="js/2-guide.js" defer></script>
+  <script src="js/2-methods.js" defer></script>
   <script src="js/3-state.js" defer></script>
   <script src="js/4-utils.js" defer></script>
   <script src="js/5-engine.js" defer></script>
@@ -146,6 +150,7 @@
   <script src="js/5-engine-bossfight.js" defer></script>
   <script src="js/5-engine-market.js" defer></script>
   <script src="js/5-engine-kitchen.js" defer></script>
+  <script src="js/5-engine-methods.js" defer></script>
   <script src="js/6-bridge.js" defer></script>
   <script src="js/7-fx.js" defer></script>
   <script src="js/7-fx-vivarium.js" defer></script>
@@ -172,6 +177,7 @@
   <script src="js/8-ui-ending.js" defer></script>
   <script src="js/8-ui-guide.js" defer></script>
   <script src="js/8-ui-settings.js" defer></script>
+  <script src="js/8-ui-methods.js" defer></script>
   <script src="js/8-ui-events.js" defer></script>
   <script src="js/9-main.js" defer></script>
 </body>

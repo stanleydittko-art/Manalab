@@ -1,0 +1,105 @@
+/* ==========================================================================
+   [5. ENGINE - MÉTHODES]
+   Carnet de méthodes : étoiles (★ leçon, ★ atelier, ★ maîtrise en jeu), offres de Tiki dosées,
+   récompenses par palier, rappels espacés dans le flash-quiz. ZÉRO DOM.
+   ========================================================================== */
+Object.assign(GameEngine, {
+  _methodSeen: {},   // méthodes déjà proposées par Tiki pendant cette session (une offre par méthode et par session)
+  _mm(id) { return state.methods && state.methods[id]; },
+
+  methodStars(id) { const m = this._mm(id); return m ? (m.lesson ? 1 : 0) + (m.workshop ? 1 : 0) + (m.gold ? 1 : 0) : 0; },
+  methodTotalStars() { return Object.keys(METHODS).reduce((n, id) => n + this.methodStars(id), 0); },
+  methodMaxStars() { return Object.keys(METHODS).length * 3; },
+
+  // Résultat d'une question liée à une méthode (appelé par recordQuestionResult) : fenêtre glissante pour l'étoile d'or
+  recordMethodResult(question, ok) {
+    const m = this._mm(question.method);
+    if (!m) return;
+    const W = CONFIG.METHODS.GOLD_WINDOW;
+    m.recent.push(ok ? 1 : 0);
+    while (m.recent.length > W) m.recent.shift();
+    if (!ok) m.wrong++;
+    if (!m.gold && m.recent.length >= W && m.recent.reduce((a, b) => a + b, 0) >= CONFIG.METHODS.GOLD_CORRECT) {
+      m.gold = true;
+      this.emit('toast', { text: `🥇 ${METHODS[question.method].name} : maîtrise en jeu ! ★`, tone: 'gold' });
+      this.emit('stateChanged', { areas: ['nav', 'methods'] });
+    }
+  },
+
+  // Tiki propose-t-il son aide après cette erreur ? 'full' (1re fois : plein écran) | 'bubble' (ensuite, une fois par session) | null
+  methodOffer(question) {
+    const m = question && question.schema ? this._mm(question.method) : null;
+    if (!m || m.lesson || Date.now() < m.snooze || this._methodSeen[question.method]) return null;
+    this._methodSeen[question.method] = true;
+    return m.offers === 0 ? 'full' : 'bubble';
+  },
+
+  // Réponse à l'offre : « Passer » deux fois de suite = Tiki se tait 24 h
+  methodOfferAnswer(id, accepted) {
+    const m = this._mm(id);
+    if (!m) return;
+    m.offers++;
+    m.passes = accepted ? 0 : m.passes + 1;
+    if (m.passes >= CONFIG.METHODS.SNOOZE_AFTER_PASSES) { m.snooze = Date.now() + CONFIG.METHODS.SNOOZE_HOURS * 3600000; m.passes = 0; }
+  },
+
+  // Leçon terminée (offre de Tiki ou Carnet) : ★ bronze la première fois
+  completeMethodLesson(id) {
+    const m = this._mm(id);
+    if (!m) return false;
+    const fresh = !m.lesson;
+    m.lesson = true;
+    m.passes = 0;
+    if (fresh) this.emit('toast', { text: `★ Bronze : ${METHODS[id].name} !`, tone: 'gold' });
+    this.emit('stateChanged', { areas: ['hud', 'nav', 'methods'] });
+    return fresh;
+  },
+
+  methodWorkshop(id) { return MethodKit.workshop(id); },
+
+  // Fin de l'atelier : 3 bonnes réponses sur 4 = ★ argent
+  finishMethodWorkshop(id, correct) {
+    const m = this._mm(id);
+    if (!m) return { passed: false, fresh: false, best: 0 };
+    m.best = Math.max(m.best, correct);
+    const passed = correct >= CONFIG.METHODS.WORKSHOP_PASS;
+    const fresh = passed && !m.workshop;
+    if (passed) m.workshop = true;
+    if (fresh) this.emit('toast', { text: `★ Argent : atelier « ${METHODS[id].name} » réussi !`, tone: 'gold' });
+    this.emit('stateChanged', { areas: ['hud', 'nav', 'methods'] });
+    return { passed, fresh, best: m.best };
+  },
+
+  // --- Récompenses par palier d'étoiles ---
+  methodMilestones() {
+    const stars = this.methodTotalStars();
+    return CONFIG.METHODS.MILESTONES.map((ms, idx) => ({
+      idx, ...ms, status: state.methods.claimed.includes(idx) ? 'claimed' : (stars >= ms.stars ? 'ready' : 'locked')
+    }));
+  },
+  methodClaimable() { return this.methodMilestones().filter(m => m.status === 'ready').length; },
+
+  claimMethodMilestone(idx) {
+    const ms = this.methodMilestones()[idx];
+    if (!ms || ms.status !== 'ready') return { ok: false };
+    state.methods.claimed.push(idx);
+    if (ms.shards) { state.shards += ms.shards; state.totalShardsEarned += ms.shards; }
+    for (const k of Object.keys(ms.mana || {})) state.mana[k] += ms.mana[k];
+    this.emit('toast', { text: `🎁 ${ms.label} : récompense reçue !`, tone: 'gold' });
+    this.emit('stateChanged', { areas: ['hud', 'nav', 'methods', 'incubator'] });
+    return { ok: true, ms };
+  },
+
+  // --- Rappel espacé dans le flash-quiz : dosé (jamais deux de suite, au plus 1 flash sur ~6) ---
+  methodReviewQuestion() {
+    const M = CONFIG.METHODS, ms = state.methods;
+    ms.gap++;
+    if (ms.gap < M.REVIEW_GAP || Math.random() >= M.REVIEW_CHANCE) return null;
+    // méthodes encore à travailler : leçon vue (ou erreurs commises) et pas encore à l'or
+    const due = Object.keys(METHODS).filter(id => ms[id] && !ms[id].gold && (ms[id].lesson || ms[id].wrong > 0));
+    if (!due.length) return null;
+    due.sort((a, b) => ms[b].wrong - ms[a].wrong);
+    ms.gap = 0;
+    return MethodKit.review(due[0]);
+  }
+});

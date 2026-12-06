@@ -30,6 +30,11 @@ Object.assign(UI, {
       this.goToTab('journal');
     });
 
+    document.getElementById('btn-methods').addEventListener('click', () => {
+      AudioFX.play('click');
+      this.goToTab('methods');
+    });
+
     document.getElementById('btn-manadex').addEventListener('click', () => {
       AudioFX.play('click');
       this.goToTab('manadex');

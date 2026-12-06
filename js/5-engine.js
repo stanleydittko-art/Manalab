@@ -259,6 +259,8 @@ const GameEngine = {
       if (isCorrect) c.ok++;
     }
 
+    if (question.method && this.recordMethodResult) this.recordMethodResult(question, isCorrect);   // Carnet de méthodes (étoile d'or)
+
     // Enregistrer dans l'historique de répétition espacée
     const existing = state.questionHistory.find(h => h.key === question.key);
     if (existing) {
