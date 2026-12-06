@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 75, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 76, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -186,11 +186,6 @@ const CONFIG = {
 
   // Maîtrise par compétence (jauges) : rangs selon le nombre de bonnes réponses dans la catégorie
   MASTERY_RANKS: [{ at: 0, label: 'Novice' }, { at: 10, label: 'Apprenti' }, { at: 25, label: 'Confirmé' }, { at: 45, label: 'Maître' }],
-
-  // Analyse de la météorite (au sommet du volcan, avant le Gardien Alpha)
-  METEOR_QUESTIONS: 5,           // questions par épreuve (une épreuve par compétence)
-  METEOR_PASS: 4,                // bonnes réponses nécessaires (retentable sans limite)
-  METEOR_TRIAL_REWARD: { shards: 300, prismatic: 1 },
 
   // Fusion Risquée
   FUSION_SAFE_COUNT: 3,

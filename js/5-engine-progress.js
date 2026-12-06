@@ -119,27 +119,18 @@ Object.assign(GameEngine, {
 
   // --- Analyse de la météorite (au Volcan, ouvert par les trois germes) ---
   getMeteorProgress() {
-    const done = METEOR.trials.filter(t => state.meteor.trials[t.id]).length;
-    return { done, total: METEOR.trials.length, allTrials: done === METEOR.trials.length, decoded: state.meteor.done };
+    return { decoded: state.meteor.done };
   },
 
-  // Épreuve réussie (une seule fois) : récompense + page du Journal
-  completeMeteorTrial(id) {
-    if (!this.volcanoOpen() || state.meteor.trials[id]) return false;
-    state.meteor.trials[id] = true;
-    const r = CONFIG.METEOR_TRIAL_REWARD;
-    state.shards += r.shards;
-    state.totalShardsEarned += r.shards;
-    state.mana.prismatic += r.prismatic;
-    AudioFX.play('hatch_legendary');
-    this.emit('stateChanged', { areas: ['hud', 'nav', 'incubator', 'journal', 'map'] });
-    return true;
+  // La victoire sur le Gardien Alpha révèle les pages `meteor_*` du Journal (anciennes épreuves de la Pierre, retirées au build 76)
+  revealMeteorPages() {
+    for (const t of METEOR.trials) state.meteor.trials[t.id] = true;
   },
 
-  // Message final décodé (trois épreuves réussies ET Gardien Alpha apaisé)
+  // Message final décodé (Gardien Alpha apaisé)
   decodeMeteor() {
     if (state.meteor.done) return false;
-    if (!state.teacherMode && (!this.getMeteorProgress().allTrials || !state.guardianDefeated)) return false;
+    if (!state.teacherMode && !state.guardianDefeated) return false;
     state.meteor.done = true;
     AudioFX.play('chromatic');
     this.emit('fx', { kind: 'burst', rarity: 'legendary', chromatic: true });
@@ -241,9 +232,7 @@ Object.assign(GameEngine, {
       }
       return { text: `Affronte ${b.boss.name} !`, tab };
     }
-    // Volcan : épreuves, Gardien Alpha, message, fins
-    const m = this.getMeteorProgress();
-    if (!m.allTrials) return { text: `Gravis le volcan : analyse la météorite (${m.done}/${m.total} épreuves).`, tab: 'guardian' };
+    // Volcan : Gardien Alpha, message, fins
     if (!state.guardianDefeated) return { text: 'Affronte le Gardien Alpha, au sommet !', tab: 'guardian' };
     if (!state.meteor.done) return { text: 'Décode le message de la Pierre qui chante !', tab: 'guardian' };
     if (!state.ending.planted) return { text: 'Plante les trois germes au cœur du volcan !', tab: 'guardian' };

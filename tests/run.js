@@ -246,9 +246,9 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   st.bosses.lagoon = true;
   check('Carte : la forêt s’ouvre après le boss du Lagon', P('forest').status === 'open' && P('plain').status === 'locked');
   st.bosses.forest = true; st.bosses.plain = true;
-  check('Carte : forêt terminée, volcan ouvert avec les 3 germes', P('forest').status === 'done' && P('volcano').status === 'open' && P('volcano').badge === 0);
+  check('Carte : forêt terminée, volcan ouvert avec les 3 germes', P('forest').status === 'done' && P('volcano').status === 'open' && P('volcano').badge === 1);
   for (const t of T.METEOR.trials) st.meteor.trials[t.id] = true;
-  check('Carte : pastille du volcan quand le Gardien est prêt', P('volcano').badge === 1);
+  check('Carte : pastille du volcan dès que le Gardien est prêt', P('volcano').badge === 1);
   st.guardianDefeated = true; st.ending.choice = 'keep';
   check('Carte : volcan « terminé » après la fin', P('volcano').status === 'done');
   check('Carte : le SVG se génère', T.MapArt.svg({ lagoon: true, forest: true, plain: true, volcano: true }).includes('<svg'));
@@ -272,7 +272,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   const newG = T.Storage.migrate({ stats: { eggsHatched: 0 } });
   check('Guide : ancienne partie avancée = guide coupé', oldG.guide.off === true && newG.guide.off === false);
   const ms = T.UI.questMilestones();
-  check('Quête : 8 jalons (œuf, espèces, 3 boss, épreuves, Gardien, fin)', ms.length === 8 && ms.every(m => m.label), String(ms.length));
+  check('Quête : 7 jalons (œuf, espèces, 3 boss, Gardien, fin)', ms.length === 7 && ms.every(m => m.label), String(ms.length));
 }
 
 // --- Démarrage de l'économie (coup de pouce) ---
@@ -309,20 +309,15 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
     if (q.cat !== t.cat || q.choices.length < 2 || !q.choices[q.answerIndex] || !q.explain) bad++;
   }
   check('Météorite : forCat génère des questions valides par catégorie', bad === 0, String(bad));
-  check('Météorite : rien avant les trois germes', G.completeMeteorTrial('calcul') === false);
+  check('Volcan : Gardien fermé avant les trois germes', G.canChallengeGuardian() === false);
   st.bosses = { lagoon: true, forest: true, plain: true }; st.stats.eggsHatched = 30; st.unlocked.enclosures = true;
   for (const sp of T.SPECIES_LIST) st.manadex[sp.id] = { discovered: true, count: 1 };
-  check('Météorite : mission avec les 3 germes = analyser', /analyse/i.test(G.getMission().text));
-  check('Météorite : épreuve réussie une seule fois (récompense unique)', (() => {
-    const sh = st.shards; const a = G.completeMeteorTrial('calcul'); const b = G.completeMeteorTrial('calcul');
-    return a === true && b === false && st.shards - sh === T.CONFIG.METEOR_TRIAL_REWARD.shards;
-  })());
-  check('Météorite : décodage impossible avant les 3 épreuves', G.decodeMeteor() === false && st.meteor.done === false);
-  G.completeMeteorTrial('pourcentage'); G.completeMeteorTrial('proba');
-  check('Gardien final : accessible après les 3 épreuves', G.canChallengeGuardian() === true && /Gardien/.test(G.getMission().text));
+  check('Volcan : avec les 3 germes, le Gardien est accessible sans épreuve', G.canChallengeGuardian() === true && /Gardien/.test(G.getMission().text));
   check('Météorite : décodage impossible avant le Gardien', G.decodeMeteor() === false);
+  check('Journal : pages de la Pierre cachées avant le Gardien', T.STORY.fragments.filter(f => /^meteor_(calcul|pourcentage|proba)$/.test(f.id)).every(f => !f.test(st)));
   const vg = G.grantGuardianVictory();
   check('Gardien final : 1re victoire = grosse récompense, puis plus petite', vg.firstTime === true && G.grantGuardianVictory().firstTime === false);
+  check('Journal : la victoire sur le Gardien révèle les 3 pages de la Pierre', T.STORY.fragments.filter(f => /^meteor_(calcul|pourcentage|proba)$/.test(f.id)).every(f => f.test(st)));
   check('Météorite : mission « décode » après le Gardien', /décode/i.test(G.getMission().text));
   check('Météorite : décodage OK', G.decodeMeteor() === true && st.meteor.done === true);
   check('Fin A : mission « plante » puis plantation', /plante/i.test(G.getMission().text) && G.plantGerms() === true && G.plantGerms() === false);
@@ -412,7 +407,6 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Enseignant : Éclats et Mana fournis', st.shards >= 100000 && st.mana.prismatic >= 10);
   check('Enseignant : toutes les espèces du ManaDex découvertes (Chromatique, 3 exemplaires)', T.SPECIES_LIST.every(sp => st.manadex[sp.id] && st.manadex[sp.id].discovered && st.manadex[sp.id].chromatic && st.manadex[sp.id].count >= 3));
   check('Enseignant : fins A/B/C et décodage sans prérequis', T.GameEngine.secretUnlocked() === true && T.GameEngine.decodeMeteor() === true && T.GameEngine.plantGerms() === true && T.GameEngine.chooseEnding('keep') === true);
-  check('Enseignant : épreuves de la Pierre accessibles sans germes', st.guardianDefeated === false && T.GameEngine.completeMeteorTrial('calcul') === true);
 }
 
 // --- Arène des Spécimens ---

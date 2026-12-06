@@ -1740,3 +1740,7 @@ html[data-tab="incubator"] #chip-mana, html[data-tab="exercises"] #chip-mana { d
 .boss-card.solo { grid-template-columns: 1fr; }
 .boss-card.solo .dex-scene { margin-bottom: 8px; border-radius: var(--radius-sm); }
 .boss-ready { font-weight: 800; color: #fde68a; margin: 2px 0 8px; }
+.meteor-hub .dex-scene { margin-bottom: 8px; }
+.meteor-hub > .btn { margin-top: 8px; }
+.meteor-others { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.meteor-others .btn { flex: 1 1 140px; min-height: 44px; }

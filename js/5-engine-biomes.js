@@ -1,7 +1,7 @@
 /* ==========================================================================
    [5. ENGINE - BIOMES, BOSS ET FINS]
    Lagon → Forêt → Plaine, un boss et un germe par biome ; les trois germes
-   ouvrent le Volcan (épreuves, Gardien Alpha, fins A + B, fin cachée C).
+   ouvrent le Volcan (Gardien Alpha, fins A + B, fin cachée C).
    Extension de GameEngine (défini dans 5-engine.js) — ZÉRO accès au DOM.
    ========================================================================== */
 Object.assign(GameEngine, {
@@ -101,15 +101,16 @@ Object.assign(GameEngine, {
     return { firstTime, reward: r, opened };
   },
 
-  // --- Volcan : Gardien Alpha = boss FINAL (après les trois épreuves) ---
+  // --- Volcan : Gardien Alpha = boss FINAL (ouvert dès que les trois germes sont réunis) ---
   canChallengeGuardian() {
-    return this.volcanoOpen() && (state.teacherMode || this.getMeteorProgress().allTrials);
+    return this.volcanoOpen();
   },
 
   grantGuardianVictory() {
     const firstTime = !state.guardianDefeated;
     const r = CONFIG.BOSS_REWARD[firstTime ? 'final' : 'repeat'];
     state.guardianDefeated = true;
+    this.revealMeteorPages();
     state.shards += r.shards;
     if (firstTime) state.totalShardsEarned += r.shards;
     state.mana.prismatic += r.prismatic;

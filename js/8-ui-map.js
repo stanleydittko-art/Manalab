@@ -2,7 +2,7 @@
    [8. UI - CARTE]
    Écran principal : la carte de l'île de Fenua. Chaque lieu regroupe une partie
    du jeu (la barre du bas = la base : Œufs, Enclos, Exercices, Fusion ; Village : Marché ;
-   Forêt, Plaine : Zone ; Volcan : épreuves, Gardien, fins). Aucune règle de jeu ici : navigation et lecture de `state`.
+   Forêt, Plaine : Zone ; Volcan : Gardien, fins). Aucune règle de jeu ici : navigation et lecture de `state`.
    ========================================================================== */
 Object.assign(UI, {
   // Onglet -> lieu (sert à n'afficher que la navigation du lieu courant)

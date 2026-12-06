@@ -20,12 +20,11 @@ Object.assign(UI, {
 
   // Jalons du chemin vers la météorite (ordre = ordre conseillé)
   questMilestones() {
-    const L = CONFIG.LAGOON_BOSS, m = GameEngine.getMeteorProgress();
+    const L = CONFIG.LAGOON_BOSS;
     const list = [
       { label: 'Fais éclore ton premier œuf', have: Math.min(1, state.stats.eggsHatched), need: 1 },
       { label: `Découvre ${L.species} espèces du Lagon`, have: GameEngine.biomeDiscovered('lagoon'), need: L.species },
       ...BIOME_ORDER.map(id => ({ label: `Apaise ${BIOMES[id].boss.short} ${BIOMES[id].germ.icon}`, have: state.bosses[id] ? 1 : 0, need: 1 })),
-      { label: 'Réussis les 3 épreuves de la Pierre', have: m.done, need: m.total },
       { label: 'Bats le Gardien Alpha 👑', have: state.guardianDefeated ? 1 : 0, need: 1 },
       { label: 'Plante les germes et choisis l’avenir 🌺', have: state.ending.choice ? 1 : 0, need: 1 }
     ];
