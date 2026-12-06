@@ -62,6 +62,13 @@ Object.assign(UI, {
       const u = this._asUnit(side);
       dead[side].add(e.idx); this._asSetPips(side, null, dead[side]);
       this._asSnd('fx_ko'); this._asPop(side, 'K.O. !', 'ko');
+      if (u && side === 'foe' && this._ar.fight && this._ar.fight.boss) {   // le boss s'effondre : tremblements puis chute lente
+        const fig = u.querySelector('.as-fig'), sc = this._asEl('');
+        await this._asAnim(sc, [{ transform: 'translate(0,0)' }, { transform: 'translate(-8px,4px)' }, { transform: 'translate(8px,-4px)' }, { transform: 'translate(-6px,-3px)' }, { transform: 'translate(0,0)' }], 600, { always: true });
+        if (this._ar.skip || this._asReduced() || !u.animate) u.style.opacity = '0';
+        else await u.animate([{ opacity: 1, transform: 'translateY(0) scale(1)', filter: 'brightness(1)' }, { opacity: 1, transform: 'translateY(2%) scale(1)', filter: 'brightness(2.2) saturate(0.4)', offset: 0.25 }, { opacity: 0, transform: 'translateY(14%) scale(0.92)', filter: 'brightness(0.4)' }], { duration: 1500, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
+        return this._asSleep(300);
+      }
       if (u) {
         const sign = side === 'me' ? -1 : 1;
         if (this._ar.skip || this._asReduced() || !u.animate) u.style.opacity = '0';

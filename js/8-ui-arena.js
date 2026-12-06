@@ -26,7 +26,7 @@ Object.assign(UI, {
     this._arenaChrome();
     const old = c.querySelector('.arena-roster'), sl = old ? old.scrollLeft : 0; // garde la position du carrousel
     const boss = !!this._ar.boss;
-    c.innerHTML = `<div class="panel arena-panel">${v === 'fight' ? this._arenaFight() : v === 'result' ? (boss ? this._bossResult() : this._arenaResult()) : (boss ? this._bossPrep() : this._arenaPrep())}</div>${v === 'prep' ? (boss ? this._bossGo() : this._arenaGo()) : ''}`;
+    c.innerHTML = `<div class="panel arena-panel${boss && v === 'fight' ? ' boss-mode' : ''}">${v === 'fight' ? this._arenaFight() : v === 'result' ? (boss ? this._bossResult() : this._arenaResult()) : (boss ? this._bossPrep() : this._arenaPrep())}</div>${v === 'prep' ? (boss ? this._bossGo() : this._arenaGo()) : ''}`;
     const nw = c.querySelector('.arena-roster');
     if (nw && sl) nw.scrollLeft = sl;
   },
