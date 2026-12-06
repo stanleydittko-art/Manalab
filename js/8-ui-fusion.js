@@ -12,7 +12,8 @@ Object.assign(UI, {
     if (fp.final) {
       const R = GameEngine.recycleInfo(def), n = GameEngine.recyclableCount(def.id);
       return `<div class="fusion-odds blocked">⭐ <strong>Forme finale</strong> de sa famille (${this.familyTag(def)}) : pas de fusion simple.</div>
-        <button class="btn btn-ghost" data-action="recycle" data-species="${def.id}" ${n ? '' : 'disabled'}>♻️ Recycler 1 doublon : ${R.pct} % de ${R.eggCost} ✦ = +${R.gain} ✦</button>
+        <div class="fusion-odds">♻️ Recyclage : <strong>${R.pct} %</strong> du prix d’un œuf de la zone (${R.eggCost} ✦). Calcule juste : <strong>+${CONFIG.RECYCLE.BONUS_PCT} %</strong> d’Éclats !</div>
+        <button class="btn btn-ghost" data-action="recycle" data-species="${def.id}" ${n ? '' : 'disabled'}>♻️ Recycler 1 doublon (calcul du %)</button>
         ${n ? '' : '<small style="color:var(--text-muted);">Il faut un doublon non chromatique (le dernier exemplaire est gardé).</small>'}`;
     }
     if (!fp.pool.length) return `<div class="fusion-odds blocked">🔒 Le résultat se trouve dans une zone encore fermée.</div>`;

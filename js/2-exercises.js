@@ -8,6 +8,10 @@
 const ExerciseGenerators = {
   grade: 4, // 4 = tous les modèles (valeur par défaut) ; réglable par l'enseignant
   REVIEW_CHANCE: 0.25, // part de questions déjà ratées qui reviennent (répétition espacée)
+  RECENT_MEMORY: 8,    // jamais la même question dans les N dernières posées (évite la boucle d'une même question)
+  _recent: [],         // clés des dernières questions posées (mémoire de session, non sauvegardée)
+  _remember(q) { this._recent.push(q.key); while (this._recent.length > this.RECENT_MEMORY) this._recent.shift(); return q; },
+  _isRecent(key) { return this._recent.includes(key); },
 
   _randInt(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -145,16 +149,21 @@ const ExerciseGenerators = {
   // Génère une question ; peut rejouer une question déjà ratée du même niveau (répétition espacée)
   generate(diff, history) {
     if (history && Math.random() < this.REVIEW_CHANCE) {
-      const missed = history.filter(h => h.wrongCount > 0 && h.question && h.question.difficulty === diff);
+      const missed = history.filter(h => h.wrongCount > 0 && h.question && h.question.difficulty === diff && !this._isRecent(h.key));
       if (missed.length > 0) {
-        return { ...this._pick(missed).question, isReview: true };
+        return this._remember({ ...this._pick(missed).question, isReview: true });
       }
     }
-    const kind = this._pick(this._byGrade(diff));
-    const q = kind.make(this);
-    const { choices, answerIndex } = this._buildChoices(q.val, q.unit, q.deltas);
     const letter = { easy: 'E', medium: 'M', hard: 'H' }[diff];
-    return { key: `${letter}:${q.prompt}`, difficulty: diff, cat: kind.cat, prompt: q.prompt, choices, answerIndex, explain: q.explain, isReview: false };
+    let out = null;
+    for (let i = 0; i < 6; i++) {   // quelques essais pour ne pas retomber sur une question récente
+      const kind = this._pick(this._byGrade(diff));
+      const q = kind.make(this);
+      const { choices, answerIndex } = this._buildChoices(q.val, q.unit, q.deltas);
+      out = { key: `${letter}:${q.prompt}`, difficulty: diff, cat: kind.cat, prompt: q.prompt, choices, answerIndex, explain: q.explain, isReview: false };
+      if (!this._isRecent(out.key)) break;
+    }
+    return this._remember(out);
   },
 
   // Question d'une catégorie précise (épreuves de l'analyse de la météorite)
@@ -189,14 +198,13 @@ const ExerciseGenerators = {
   medium(history) { return this.generate('medium', history); },
   hard(history) { return this.generate('hard', history); },
 
-  // FLASH-QUIZ (Répétition espacée : pioche en priorité dans les questions déjà rencontrées)
+  // FLASH-QUIZ (répétition espacée) : une fois sur deux environ, une question déjà vue et ratée (les plus ratées, puis les plus anciennes) ;
+  // sinon une question neuve. Jamais une des dernières questions posées, pour ne pas tourner en boucle sur la même.
   flashcard(history) {
-    if (history && history.length > 0) {
-      // Prioriser les questions ratées ou les plus anciennes
-      const sorted = [...history].sort((a, b) => (a.wrongCount > b.wrongCount ? -1 : a.lastSeen - b.lastSeen));
-      const topPool = sorted.slice(0, Math.min(4, sorted.length));
-      const picked = topPool[Math.floor(Math.random() * topPool.length)];
-      return { ...picked.question, isReview: true };
+    if (history && history.length > 0 && Math.random() < CONFIG.FLASH_REVIEW_CHANCE) {
+      const due = history.filter(h => h.question && !this._isRecent(h.key))
+        .sort((a, b) => ((b.wrongCount - b.correctCount) - (a.wrongCount - a.correctCount)) || (a.lastSeen - b.lastSeen));
+      if (due.length > 0) return this._remember({ ...this._pick(due.slice(0, 4)).question, isReview: true });
     }
     return { ...this.easy(), isReview: false };
   }

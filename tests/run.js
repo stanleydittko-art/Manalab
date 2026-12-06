@@ -69,6 +69,16 @@ for (const grade of [1, 2, 3, 4]) {
   }
 }
 T.ExerciseGenerators.grade = 4;
+{
+  const EGx = T.ExerciseGenerators; let rep = 0, prev = null;
+  for (const hist of [[], [{ key: 'E:a', question: { key: 'E:a', prompt: 'a', choices: ['1', '2', '3', '4'], answerIndex: 0, explain: 'x', difficulty: 'easy' }, correctCount: 0, wrongCount: 3, lastSeen: 1 }]]) {
+    prev = null;
+    for (let i = 0; i < 300; i++) { const q = EGx.flashcard(hist); if (prev && q.key === prev) rep++; prev = q.key; }
+  }
+  check('Flash-quiz : jamais deux fois de suite la même question (même avec un historique d’une seule question ratée)', rep === 0, String(rep));
+  let revs = 0; for (let i = 0; i < 400; i++) if (EGx.flashcard([{ key: 'E:zz' + i, question: { key: 'E:zz' + i, prompt: 'p', choices: ['1', '2', '3', '4'], answerIndex: 0, explain: 'x', difficulty: 'easy' }, correctCount: 0, wrongCount: 2, lastSeen: 1 }]).isReview) revs++;
+  check('Flash-quiz : mélange révisions et questions neuves (≈ moitié)', revs > 100 && revs < 300, String(revs));
+}
 check('Exercices : 4 choix distincts, réponse valide, catégorie (tous niveaux)', badQ === 0, info);
 
 // --- 5. Sauvegardes ---
@@ -211,7 +221,13 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
     const rc = st0(); const sh0 = rc.shards; G.createSpecimen('honu_cristal', false); G.createSpecimen('honu_cristal', false);
     const info = G.recycleInfo(T.SPECIES.honu_cristal), out = G.recycleSpecimen('honu_cristal');
     check('Recyclage : % du prix d’un œuf (épique du Lagon = 60 % de 40 = 24 ✦), un exemplaire consommé', out.ok && info.gain === 24 && rc.shards - sh0 === 24 && Object.keys(rc.specimens).length === 1);
-    check('Recyclage : jamais le dernier exemplaire', G.recycleSpecimen('honu_cristal').ok === false && Object.keys(rc.specimens).length === 1);
+    const rq = G.recycleQuestion(T.SPECIES.honu_cristal);
+    check('Recyclage : question de % valide (4 choix distincts, bonne réponse = gain de base)', new Set(rq.choices).size === 4 && rq.choices[rq.answerIndex] === '24 ✦' && rq.cat === 'pourcentage' && /24/.test(rq.explain));
+    const rb = st0(); const sb = rb.shards; G.createSpecimen('honu_cristal', false); G.createSpecimen('honu_cristal', false);
+    check('Recyclage : calcul juste = +50 % d’Éclats (24 → 36)', G.recycleSpecimen('honu_cristal', true).gain === 36 && rb.shards - sb === 36);
+    { let okQ = true; for (const d of T.SPECIES_LIST.filter(x => G.isFinalForm(x))) { const q = G.recycleQuestion(d), gain = G.recycleInfo(d).gain; if (new Set(q.choices).size !== 4 || q.choices[q.answerIndex] !== gain + ' ✦') okQ = false; } check('Recyclage : question valide pour toutes les formes finales', okQ); }
+    st0(); G.createSpecimen('honu_cristal', false); G.createSpecimen('honu_cristal', false);
+    check('Recyclage : jamais le dernier exemplaire', G.recycleSpecimen('honu_cristal').ok === true && G.recycleSpecimen('honu_cristal').ok === false && Object.keys(T.state().specimens).length === 1);
     const rc2 = st0(); G.createSpecimen('moo_celeste', true); G.createSpecimen('moo_celeste', true);
     check('Recyclage : jamais un Chromatique', G.recycleSpecimen('moo_celeste').ok === false && Object.keys(rc2.specimens).length === 2);
     const rc3 = st0(); G.createSpecimen('tupa_corail', false); G.createSpecimen('tupa_corail', false); G.createSpecimen('tupa_corail', false);

@@ -40,17 +40,30 @@ Object.assign(GameEngine, {
     const all = this.fusionReserve().filter(s => s.speciesId === speciesId);
     return Math.max(0, Math.min(all.filter(s => !s.chromatic).length, all.length - CONFIG.RECYCLE.KEEP));
   },
-  recycleSpecimen(speciesId) {
+  // Question de pourcentage : combien d'Éclats rapporte le recyclage ? (même principe que la caisse du Marché)
+  recycleQuestion(srcDef) {
+    const { pct, eggCost, gain: right } = this.recycleInfo(srcDef);
+    const wrong = [...new Set([eggCost - right, pct, right * 2, Math.round(right / 2), eggCost + right])].filter(v => v > 0 && v !== right);
+    for (let k = 1; wrong.length < 3; k++) if (!wrong.includes(right + 10 * k)) wrong.push(right + 10 * k);
+    const choices = [right, ...wrong.slice(0, 3)];
+    for (let i = choices.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [choices[i], choices[j]] = [choices[j], choices[i]]; }
+    return { key: `recycle_${srcDef.id}`, cat: 'pourcentage', difficulty: 'medium',
+      prompt: `♻️ Un œuf de cette zone coûte ${eggCost} ✦. Recycler ${srcDef.name} rend ${pct} % de ce prix. Combien d'Éclats ça rapporte ?`,
+      choices: choices.map(v => `${v} ✦`), answerIndex: choices.indexOf(right),
+      explain: `${pct} % de ${eggCost} = ${eggCost} × ${pct} ÷ 100 = ${right} ✦.` };
+  },
+  // bonus = vrai si le calcul du pourcentage était juste : +BONUS_PCT % d'Éclats
+  recycleSpecimen(speciesId, bonus = false) {
     const def = SPECIES[speciesId];
     if (!def || !this.isFinalForm(def)) return { ok: false, msg: 'Cette espèce peut encore fusionner.' };
     if (this.recyclableCount(speciesId) < 1) return { ok: false, msg: 'Garde au moins un exemplaire (et jamais un Chromatique).' };
     const victim = this.fusionReserve().filter(s => s.speciesId === speciesId && !s.chromatic)[0];
     delete state.specimens[victim.uid];
-    const { gain } = this.recycleInfo(def);
+    const base = this.recycleInfo(def).gain, gain = bonus ? Math.round(base * (100 + CONFIG.RECYCLE.BONUS_PCT) / 100) : base;
     state.shards += gain;
     AudioFX.play('correct');
     this.emit('stateChanged', { areas: ['fusion', 'enclosures', 'hud', 'nav'] });
-    return { ok: true, gain, def };
+    return { ok: true, gain, base, bonus, def };
   },
 
   // Chances affichables (entiers, somme exacte de 100)
