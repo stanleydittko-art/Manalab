@@ -269,6 +269,13 @@ Object.assign(UI, {
       ? Math.round((state.stats.exercisesWon / state.stats.exercisesTotal) * 100)
       : 100;
 
+    if (this._exSub !== 'play') {   // sous-onglets Méthodes / Atelier (js/8-ui-carnet.js)
+      container.innerHTML = `<div class="panel"><div class="panel-header"><div class="panel-title">⚡ Exercices ${this.tipBtn('exercises')}</div></div>${this.exSubTabsHtml()}</div><div id="ex-sub"></div>`;
+      this.renderExercisesSub(document.getElementById('ex-sub'));
+      this.bindExercisesSub(container);
+      return;
+    }
+
     container.innerHTML = `
       <div class="panel">
         <div class="panel-header">
@@ -281,7 +288,8 @@ Object.assign(UI, {
           </div>
         </div>
 
-        ${state.stats.exercisesWon >= 3 ? this.masteryHtml() : ''}
+        ${this.exSubTabsHtml()}
+        ${state.stats.exercisesWon >= 3 ? this.weakPointHtml() : ''}
 
         <div class="exercise-tiers">
           <div class="tier-card easy">
@@ -317,6 +325,7 @@ Object.assign(UI, {
 
       </div>
     `;
+    this.bindExercisesSub(container);
   },
 
   // --- ONGLET 4 : FUSION RISQUÉE ---

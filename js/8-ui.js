@@ -96,11 +96,10 @@ const UI = {
     if (this.activeTab === 'market' && this.dirty.market) { this.renderMarket(); this.dirty.market = false; }
     if (this.activeTab === 'arena' && this.dirty.arena) { this.renderArena(); this.dirty.arena = false; }
     if (this.activeTab === 'incubator' && this.dirty.incubator) { this.renderIncubator(); this.dirty.incubator = false; }
-    if (this.activeTab === 'exercises' && this.dirty.exercises) { this.renderExercises(); this.dirty.exercises = false; }
+    if (this.activeTab === 'exercises' && (this.dirty.exercises || this.dirty.methods)) { this.renderExercises(); this.dirty.exercises = false; this.dirty.methods = false; }
     if (this.activeTab === 'fusion' && this.dirty.fusion) { this.renderFusion(); this.dirty.fusion = false; }
     if (this.activeTab === 'manadex' && this.dirty.manadex) { this.renderManaDex(); this.dirty.manadex = false; }
     if (this.activeTab === 'journal' && this.dirty.journal) { this.renderJournal(); this.dirty.journal = false; }
-    if (this.activeTab === 'methods' && this.dirty.methods) { this.renderMethods(); this.dirty.methods = false; }
     Guide.update();
   },
 

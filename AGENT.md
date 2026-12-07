@@ -66,7 +66,8 @@ manalab/
     ├── 2-methods-stats.js # Méthode « Statistiques en barres » : diagrammes (moyenne qu'on égalise, médiane, étendue, total = n × moyenne) (étend MethodKit)
     ├── 2-methods-propor.js # Méthode « Proportionnalité en tableaux » : tableau 2 lignes, flèches ÷ et × (étend MethodKit)
     ├── 5-engine-methods.js # Carnet : étoiles, offres de Tiki dosées, récompenses, rappels espacés (ZÉRO DOM)
-    ├── 8-ui-methods.js   # Carnet (onglet `methods`, bouton 📐), leçon en 3 touches, offre de Tiki, atelier
+    ├── 8-ui-methods.js   # leçon en 3 touches, offre de Tiki, atelier (modale), cartes de bilan de combat
+    ├── 8-ui-carnet.js    # Carnet + Atelier : sous-onglets d'Exercices, hero, cartes de méthodes, point faible
     ├── 2-market.js       # MARKET_DATA : noms, icônes, descriptions des articles du Marché
     ├── 5-engine-market.js # Marché : achats, soldes du jour, question de caisse (ZÉRO DOM)
     ├── 8-ui-market.js    # Marché de Tiki (onglet `market`, bouton 🛖 de l'en-tête)
@@ -300,3 +301,4 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 - **Build 90** : QA/accessibilité. Chaque schéma est enveloppé dans `role="group"` + `aria-label` (`UI.methodBarAlt`, texte : « ? » → « inconnu »). Réglage **« 🕊️ Moins d'animations »** (`settings.calm`, classe `calm` sur la racine, aussi lue par `Vivarium.reducedMotion`) en plus de `prefers-reduced-motion`. Test de relecture automatique (aucun `undefined`/`NaN`/`[object` dans énoncés, explications, étapes, alternatives). Équilibrage : tous les paliers du Carnet ≈ 22 000 ✦ contre ≈ 730 000 ✦ en 4 h (`node tools/sim.js`), avantages d'or 5–25 % : négligeable pour l'économie.
 - **Build 91** : **calcul en direct** dans les leçons de Tiki. Chaque étape `tap` porte `act.calc` (`term`/`terms[i]`/`slots`, `join`, `pre`, `post`, `done`, ou `static` pour certaines étapes à bouton) ; `MethodKit.calcLine(calc, picked, need)` (pur) construit la ligne touche après touche, affichée dans `#ml-calc` (aria-live) sous le schéma. Le test parcourt toutes les étapes à toucher. L'atelier n'est pas concerné (il n'utilise que des barres d'aide statiques).
 - **Build 92** : toutes les étapes à bouton des leçons affichent leur opération (`calc.static`, résultat masqué par « ? » quand l'étape suivante le donne). Test dédié.
+- **Build 93** : **le Carnet et l'Atelier vivent dans l'onglet Exercices** (sous-onglets ⚡ Jouer | 📐 Méthodes | 🏋️ Atelier, `js/8-ui-carnet.js`, `UI._exSub`, `UI.openCarnet(sub)`). L'onglet `tab-methods` n'existe plus ; le bouton 📐 de l'en-tête ouvre Exercices > Méthodes ; un `markDirty(['methods'])` re-rend Exercices. Les barres « Tes compétences » ont quitté l'onglet (elles restent dans le Bilan de la séance) : remplacées par une ligne « 🎯 Point faible » + un accès au Carnet. Cartes de méthodes : bandeau coloré, 3 étoiles bronze/argent/or, bouton « prochaine étape » (`methodNextStep`).

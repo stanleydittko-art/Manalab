@@ -32,7 +32,7 @@ Object.assign(UI, {
 
     document.getElementById('btn-methods').addEventListener('click', () => {
       AudioFX.play('click');
-      this.goToTab('methods');
+      this.openCarnet('methods');
     });
 
     document.getElementById('btn-manadex').addEventListener('click', () => {

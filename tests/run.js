@@ -1039,6 +1039,16 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
       if (stp.act.type !== 'btn') continue; n++;
       const c = K.calcLine(stp.act.calc, [], 0); if (!c || /undefined|NaN/.test(c)) return false; }
     return n > 100; })());
+  check('Carnet dans Exercices : sous-onglets, point faible, prochaine étape conseillée par méthode', (() => {
+    reset();
+    const tabs = T.UI.exSubTabsHtml(), none = T.UI.weakPointHtml();
+    st.methods.pct.kinds.chain = { ok: 1, total: 5 };
+    const weak = T.UI.weakPointHtml(), n0 = T.UI.methodNextStep('pct').act;
+    G.completeMethodLesson('pct'); const n1 = T.UI.methodNextStep('pct').act;
+    G.finishMethodWorkshop('pct', 4); const n2 = T.UI.methodNextStep('pct').act;
+    st.methods.pct.gold = true; const n3 = T.UI.methodNextStep('pct').act;
+    return ['play', 'methods', 'workshop'].every(x => tabs.includes(`data-exsub="${x}"`)) && !none.includes('Point faible') && weak.includes('Point faible') && weak.includes('data-workshop="pct"')
+      && n0.startsWith('lesson:pct:') && n1 === 'workshop:pct' && n2 === 'play' && n3 === '' && !T.UI.renderExercises.toString().includes('masteryHtml'); })());
   check('Méthodes : rappel espacé dosé (jamais avant l\'écart, jamais si la méthode est à l\'or, jamais sans leçon ni erreur)', (() => {
     reset(); const rnd = Math.random; Math.random = () => 0;
     st.methods.pct.lesson = true; let n = 0, first = -1;
