@@ -428,7 +428,7 @@ Object.assign(UI, {
       if (!GameEngine.biomeOpen(id)) return `<h3 class="dex-biome locked">🔒 ${b.name} <small>à découvrir</small></h3>`;
       const list = GameEngine.biomeSpecies(id);
       return `<h3 class="dex-biome">${b.icon} ${b.name} <small>${GameEngine.biomeDiscovered(id)} / ${list.length}</small></h3>
-        <div class="manadex-grid">${list.map(cardOf).join('')}</div>`;
+        <div class="manadex-grid">${list.map(d => cardOf(d)).join('')}</div>`;
     }).join('');
 
     // Spécimen du Rituel du Gardien (Fe'e Ora) : section à part, hors du compte des espèces (il ne sort ni des œufs ni des fusions)
