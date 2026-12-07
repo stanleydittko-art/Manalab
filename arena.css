@@ -323,3 +323,6 @@ html:not([data-arena="prep"]) .arena-go { display: none; }
 .boss-more { margin-bottom: 10px; font-size: 0.8rem; line-height: 1.4; color: var(--text-muted); }
 .boss-more summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--text); }
 .boss-more p { margin: 0 0 6px; }
+
+/* Combat : le chromatique garde sa teinte, mais pas son anneau (il faisait un cercle étrange autour du sprite) */
+html[data-arena="fight"] .art-wrap.chroma::after { display: none; }
