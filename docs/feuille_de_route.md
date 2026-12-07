@@ -21,7 +21,7 @@ Décisions validées par le propriétaire (28-29 nov.) et **implémentées** dep
 ## Mécaniques ajoutées après le build 21 (faites)
 - Navigation fixe en bas (build 22 ; Marché à la place de ManaDex au build 40) · seuils de boss allégés (23) · Arène des Spécimens (24) · Marché de Tiki et soldes (25) · énergie et Cuisine de Tiki (27) · Arène en scène animée : décor, animations de tours, effets et sons par type, intro VS, finale (28 à 33) · Arène autonome sans onglet Expédition ni barre du bas (34) · préparation en 3 gestes avec bouton Combattre fixe (35) · Plan de bataille : calcul de moyenne/médiane/étendue = bonus de dégâts selon la difficulté (36-37).
 
-## Point de reprise (fin du build 72 — à lire en premier dans une nouvelle conversation)
+## Point de reprise (fin du build 72 — ANCIEN, remplacé par « Point de reprise (build 107) » en fin d'`AGENT.md`)
 - **État** : tout est poussé sur `main` et `ccr-cb8d2796-a5vbgo`, `node tests/run.js` passe, `CONFIG.BUILD = 72`, `CACHE_NAME = manalab-cache-v72`. Détails : sections de `AGENT.md` « Décors illustrés (build 68) », « Onglet Zone (build 69) », « Barre et carte (build 71/72) », Gardien + Rituel.
 - **Fait builds 61–72** : boss refaits (sprites + arènes illustrées) · Gardien Alpha = pieuvre à 3 phases (Marin/Flore/Faune) débloquée par `canChallengeGuardian()`, victoire → `grantGuardianVictory` · Rituel (3 épiques + 500 Éclats → `fee_ora`, légendaire Marin) · évolution des compagnons (stade 2 = 8 victoires en équipe) · onglet **Zone** (un écran par biome, via la carte) · barre du bas : Carte · Œufs · Exercices (centre) · Enclos · Fusion · Marché dans le lieu Village · Lagon ouvert dès le début, démarrage sur Œufs.
 - **Images encore attendues** : `img/gardien/gardien_alpha_calm.webp`, `gardien_alpha_scene.webp`, bannières `*_scene.webp` des 3 boss (anciennes formes), `fee_ora.webp` (à ajouter dans `Art.IMAGES.species` + `sw.js` FILES). Prompts : `docs/monstres/prompt_gardien_pieuvre.md`, `prompt_decors_arene_boss.md`.
@@ -38,3 +38,6 @@ Décisions validées par le propriétaire (28-29 nov.) et **implémentées** dep
 ## Pack visuel Phase 2 (build 49)
 - `docs/monstres/manalab_pack_ia_phase2.zip` : brief, prompts, références et liste de contrôle pour l'IA graphique (23 images : 9 sprites des 3 compagnons à 3 stades, 3 œufs de départ, 4 hybrides, 7 fiches ManaDex). Prompts aussi dans `docs/monstres/prompts_phase2_compagnons_hybrides.md`.
 - Noms de fichiers attendus : `veri_braise/brasier/magma`, `mao_lagon/recif/ariki`, `haari_mutant/pousse/ora`, `oeuf_veri/mao/haari`, hybrides `tavake_magma, upe_comete, mape_volt, mape_rubis`, bannières `<id>_scene`. Noms des stades 2 et 3 provisoires. Intégration : déposer dans `img/…`, `Art.IMAGES`, `sw.js` FILES, bump `CACHE_NAME`/`CONFIG.BUILD`.
+
+## Reprise récente (builds 88–107)
+Le point de reprise à jour est en fin d'`AGENT.md` (« Point de reprise (build 107) ») : état du dépôt, façon de travailler, livraisons et idées restantes (Carnet, Arène tardive, ManaDex, automatismes).
