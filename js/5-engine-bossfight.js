@@ -29,7 +29,7 @@ Object.assign(GameEngine, {
     const A = CONFIG.ARENA, team = uids.filter(u => state.specimens[u]).slice(0, A.TEAM_SIZE)
       .map(u => this.arenaFighter(state.specimens[u].speciesId, state.specimens[u].chromatic, 1, u));
     if (team.length === 0) return null;
-    const sy = this.arenaSynergy(team), pl = Math.min(plan || 0, CONFIG.BOSSFIGHT.PLAN_BONUS);
+    const sy = this.arenaSynergy(team), pl = Math.min(plan || 0, this.bossPlanBonus());
     const cb = team.some(f => f.companion) ? this.companionBonus('dmg') : 0;
     this.emit('stateChanged', { areas: ['hud'] });
     return {

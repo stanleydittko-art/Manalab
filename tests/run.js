@@ -1004,6 +1004,15 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     const ready = G.methodClaimable() === 1, r = G.claimMethodMilestone(0), twice = G.claimMethodMilestone(0).ok;
     const m0 = M.MILESTONES[0];
     return !early && ready && r.ok && !twice && st.shards === m0.shards && st.mana.pure === m0.mana.pure && G.methodClaimable() === 0 && G.methodMilestones()[1].status === 'locked'; })());
+  check('Méthodes : avantages durables de l\'or — rien sans or, effet réel avec (œufs, cuisine, recyclage, plans)', (() => {
+    reset();
+    const egg0 = G.eggCostOf('lagoon'), kit0 = G.kitchenUnitCost(), rec0 = G.recycleBonusPct(), ar0 = G.arenaPlanBonus('hard'), bp0 = G.bossPlanBonus();
+    const none = egg0 === T.CONFIG.BIOME_EGG_COST.lagoon && kit0 === T.CONFIG.KITCHEN.INGREDIENT_COST && rec0 === T.CONFIG.RECYCLE.BONUS_PCT && ar0 === T.CONFIG.ARENA.PLAN_BONUS.hard && bp0 === T.CONFIG.BOSSFIGHT.PLAN_BONUS;
+    for (const id of ['pct', 'proba', 'propor', 'stats']) st.methods[id].gold = true;
+    const P = M.PERKS;
+    const on = G.eggCostOf('lagoon') < egg0 && G.eggCostOf('lagoon') === Math.round(egg0 * (100 - P.proba.eggDiscount) / 100) && G.kitchenUnitCost() < kit0
+      && G.recycleBonusPct() === rec0 + P.pct.recycleBonus && Math.abs(G.arenaPlanBonus('hard') - ar0 * 1.25) < 1e-9 && Math.abs(G.bossPlanBonus() - bp0 * 1.25) < 1e-9 && G.getEggCost() === G.eggCostOf(G.getBiome());
+    return none && on; })());
   check('Méthodes : rappel espacé dosé (jamais avant l\'écart, jamais si la méthode est à l\'or, jamais sans leçon ni erreur)', (() => {
     reset(); const rnd = Math.random; Math.random = () => 0;
     st.methods.pct.lesson = true; let n = 0, first = -1;

@@ -36,13 +36,14 @@ Object.assign(GameEngine, {
     const R = CONFIG.RECYCLE, pct = R.REFUND_PCT[srcDef.rarity], eggCost = CONFIG.BIOME_EGG_COST[srcDef.biome || 'lagoon'];
     return { pct, eggCost, gain: Math.round(eggCost * pct / 100) };
   },
+  recycleBonusPct() { return CONFIG.RECYCLE.BONUS_PCT + this.methodPerk('pct'); },
   recyclableCount(speciesId) {
     const all = this.fusionReserve().filter(s => s.speciesId === speciesId);
     return Math.max(0, Math.min(all.filter(s => !s.chromatic).length, all.length - CONFIG.RECYCLE.KEEP));
   },
   // Questions de pourcentage du recyclage : 5 variantes en « sac » (gain, pourcentage, prix de l'œuf, deux doublons, bonus)
   recycleQuestion(srcDef) {
-    const { pct, eggCost, gain: R } = this.recycleInfo(srcDef), Bp = CONFIG.RECYCLE.BONUS_PCT, name = srcDef.name, EG = ExerciseGenerators;
+    const { pct, eggCost, gain: R } = this.recycleInfo(srcDef), Bp = this.recycleBonusPct(), name = srcDef.name, EG = ExerciseGenerators;
     const kind = EG.nextVariant('recycle', ['gain', 'pct', 'egg', 'two', 'bonus']), bonusAmt = Math.round(R * Bp / 100);
     const V = {
       gain: { ans: R, wr: [eggCost - R, pct, R * 2, Math.round(R / 2), eggCost + R], fmt: v => `${v} ✦`, step: 10,
@@ -66,7 +67,7 @@ Object.assign(GameEngine, {
     if (this.recyclableCount(speciesId) < 1) return { ok: false, msg: 'Garde au moins un exemplaire (et jamais un Chromatique).' };
     const victim = this.fusionReserve().filter(s => s.speciesId === speciesId && !s.chromatic)[0];
     delete state.specimens[victim.uid];
-    const base = this.recycleInfo(def).gain, gain = bonus ? Math.round(base * (100 + CONFIG.RECYCLE.BONUS_PCT) / 100) : base;
+    const base = this.recycleInfo(def).gain, gain = bonus ? Math.round(base * (100 + this.recycleBonusPct()) / 100) : base;
     state.shards += gain;
     AudioFX.play('correct');
     this.emit('stateChanged', { areas: ['fusion', 'enclosures', 'hud', 'nav'] });

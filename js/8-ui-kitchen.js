@@ -8,7 +8,7 @@ Object.assign(UI, {
 
   kitchenHtml() {
     const kt = this._kt, K = CONFIG.KITCHEN, R = K.RECIPES[kt.type], I = KITCHEN_DATA.INGREDIENTS[kt.type];
-    const targets = GameEngine.kitchenTargets(kt.type, kt.n), cost = (kt.a + kt.b) * K.INGREDIENT_COST;
+    const targets = GameEngine.kitchenTargets(kt.type, kt.n), cost = (kt.a + kt.b) * GameEngine.kitchenUnitCost();
     const chips = (items, cur, act) => items.map(([v, label]) => `<button class="place-tab ${v === cur ? 'active' : ''}" data-action="market" data-do="${act}" data-id="${v}">${label}</button>`).join('');
     const stepper = (key, ing) => `<div class="kt-row"><span>${ing.icon} ${ing.name}</span>
       <button class="stepper-btn" data-action="market" data-do="kt-step" data-id="${key}" data-d="-1">−</button><strong>${kt[key]}</strong>
@@ -23,7 +23,7 @@ Object.assign(UI, {
       <div class="arena-stats"><div>📜 <strong>Recette de Tiki</strong> pour <strong>2 créatures</strong> : ${R.a} ${I.a.icon} ${I.a.name} + ${R.b} ${I.b.icon} ${I.b.name}.</div></div>
       <div class="arena-h">Combien de créatures nourrir ?</div>
       <div class="place-switch" style="display:flex;">${chips(K.GROUPS.map(g => [g, String(g)]), kt.n, 'kt-n')}</div>
-      <div class="arena-h">Ingrédients (${K.INGREDIENT_COST} ✦ pièce)</div>
+      <div class="arena-h">Ingrédients (${String(GameEngine.kitchenUnitCost()).replace('.', ',')} ✦ pièce)</div>
       ${stepper('a', I.a)}${stepper('b', I.b)}
       <div class="mk-note">Créatures ${kt.type} qui ont besoin de manger : ${targets.length ? targets.map(sp => `${SPECIES[sp.speciesId].name} ⚡${Math.round(GameEngine.specimenEnergy(sp))} %`).join(', ') : 'aucune pour le moment'}.</div>
       <div class="arena-actions"><button class="btn ${cost > 0 && state.shards >= cost ? 'btn-gold' : 'btn-ghost'}" data-action="market" data-do="kt-cook">🍳 Cuisiner (−${Utils.formatNum(cost)} ✦)</button></div>

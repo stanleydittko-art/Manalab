@@ -131,3 +131,5 @@ button.mcol { cursor: pointer; }
 .rp-meth { padding: 8px 10px; margin-bottom: 8px; border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.05); }
 .rp-line { font-size: 0.76rem; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
 .rp-weak { font-size: 0.8rem; color: #fde68a; font-weight: 700; margin-top: 4px; }
+.mc-perk{margin-top:8px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.05);font-size:.85rem;opacity:.7}
+.mc-perk.on{opacity:1;background:rgba(255,200,60,.14)}

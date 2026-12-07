@@ -16,7 +16,8 @@ Object.assign(GameEngine, {
 
   getBiome() { return this.biomeOpen(state.biome) ? state.biome : 'lagoon'; },
 
-  getEggCost() { return CONFIG.BIOME_EGG_COST[this.getBiome()] || CONFIG.EGG_SHARD_COST; },
+  eggCostOf(id) { return Math.round((CONFIG.BIOME_EGG_COST[id] || CONFIG.EGG_SHARD_COST) * (100 - this.methodPerk('proba')) / 100); },
+  getEggCost() { return this.eggCostOf(this.getBiome()); },
 
   // Compétences mises en avant dans les exercices du biome courant (null = tout)
   getFocusCats() {

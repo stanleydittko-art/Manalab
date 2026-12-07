@@ -31,7 +31,7 @@ Object.assign(UI, {
     const team = ar.team.map(u => roster.find(r => r.uid === u));
     const sy = GameEngine.arenaSynergy(team), { slots, cards } = this._arenaTeamHtml(roster, team);
     const adv = GameEngine.arenaLeadAdvice(team, [foe]);
-    const pct = Math.round(C.PLAN_BONUS * 100), pl = ar.plan;
+    const pct = Math.round(GameEngine.bossPlanBonus() * 100), pl = ar.plan;
     const plan = !pl ? `<p class="ac-help">À calculer avec le bouton violet <strong>🧮 Plan</strong> : <strong>+${pct} % de dégâts</strong> si tu réussis.</p>`
       : pl.ok ? `<div class="ac-ok">✅ Plan réussi : <strong>+${pct} % de dégâts</strong> pour ce combat !</div>`
       : `<div class="ac-alert">❌ Plan raté : pas de bonus cette fois.</div>`;
@@ -67,7 +67,7 @@ Object.assign(UI, {
 
   _bossGo() {
     const n = this._ar.team.length;
-    const plan = !this._ar.plan && n ? `<button class="btn btn-purple arena-go-plan" data-action="arena" data-do="bplan">🧮 Plan<small>+${Math.round(CONFIG.BOSSFIGHT.PLAN_BONUS * 100)} %</small></button>` : '';
+    const plan = !this._ar.plan && n ? `<button class="btn btn-purple arena-go-plan" data-action="arena" data-do="bplan">🧮 Plan<small>+${Math.round(GameEngine.bossPlanBonus() * 100)} %</small></button>` : '';
     return `<div class="arena-go${plan ? ' with-plan' : ''}">${plan}<button class="btn ${n ? 'btn-gold' : 'btn-ghost'}" data-action="arena" data-do="bstart" ${n ? '' : 'disabled'}>${n ? '⚔️ Affronter le boss (gratuit)' : 'Choisis une créature'}</button>
       <button class="btn btn-sm btn-ghost" data-action="arena" data-do="back" style="margin-top:6px;">← Retour</button></div>`;
   },
@@ -117,7 +117,7 @@ Object.assign(UI, {
         return;
       }
       case 'bstart': {
-        const f = GameEngine.bossFightStart(ar.team, ar.boss, ar.plan && ar.plan.ok ? CONFIG.BOSSFIGHT.PLAN_BONUS : 0);
+        const f = GameEngine.bossFightStart(ar.team, ar.boss, ar.plan && ar.plan.ok ? GameEngine.bossPlanBonus() : 0);
         if (!f) { this.showToast('Impossible de lancer ce combat.', 'danger'); return; }
         ar.fight = f; ar.events = []; ar.view = 'fight'; ar.calc = true;
         this.renderArena(); this.arenaIntro();

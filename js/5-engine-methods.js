@@ -7,6 +7,10 @@ Object.assign(GameEngine, {
   _methodSeen: {},   // méthodes déjà proposées par Tiki pendant cette session (une offre par méthode et par session)
   _mm(id) { return state.methods && state.methods[id]; },
 
+  // Avantage durable de l'étoile d'or : valeur en % (0 tant que la méthode n'est pas à l'or)
+  methodPerk(id) { const m = this._mm(id), p = CONFIG.METHODS.PERKS[id]; return m && m.gold && p ? Object.values(p)[0] : 0; },
+  methodPerkInfo(id) { const p = CONFIG.METHODS.PERKS[id]; return p ? { key: Object.keys(p)[0], value: Object.values(p)[0], active: this.methodPerk(id) > 0 } : null; },
+
   methodStars(id) { const m = this._mm(id); return m ? (m.lesson ? 1 : 0) + (m.workshop ? 1 : 0) + (m.gold ? 1 : 0) : 0; },
   methodTotalStars() { return Object.keys(METHODS).reduce((n, id) => n + this.methodStars(id), 0); },
   methodMaxStars() { return Object.keys(METHODS).length * 3; },

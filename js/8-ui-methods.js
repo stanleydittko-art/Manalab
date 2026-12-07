@@ -204,6 +204,11 @@ Object.assign(UI, {
   },
 
   // --- Onglet Carnet de méthodes ---
+  methodPerkText(id) {
+    const p = GameEngine.methodPerkInfo(id), v = p && p.value;
+    return { recycleBonus: `recyclage : bonus de calcul +${CONFIG.RECYCLE.BONUS_PCT + v} % au lieu de +${CONFIG.RECYCLE.BONUS_PCT} %`, eggDiscount: `œufs ${v} % moins chers`,
+      kitchenDiscount: `ingrédients de la Cuisine ${v} % moins chers`, planBoost: `Plan de bataille +${v} % plus efficace` }[p && p.key] || '';
+  },
   _mcOpen: null, _mcAll: false,   // fiche ouverte du Carnet, liste complète des paliers
   renderMethods() {
     const c = document.getElementById('tab-methods');
@@ -238,7 +243,8 @@ Object.assign(UI, {
           ${row(m.lesson, 'Bronze : suivre une leçon')}
           ${row(m.workshop, `Argent : ${M.WORKSHOP_PASS} bonnes réponses sur 4 à l’atelier`)}
           ${row(m.gold, `Or : ${M.GOLD_CORRECT} bonnes sur ${M.GOLD_WINDOW} en jeu (${right} / ${M.GOLD_WINDOW} récentes)`)}
-        </div>` : ''}
+        </div>
+        <div class="mc-perk ${m.gold ? 'on' : ''}">🎁 Avantage à l’or : ${this.methodPerkText(id)} <small>${m.gold ? '(actif)' : '(à débloquer)'}</small></div>` : ''}
       </div>`;
     }).join('');
 

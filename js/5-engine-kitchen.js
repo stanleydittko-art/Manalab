@@ -30,13 +30,14 @@ Object.assign(GameEngine, {
       .sort((x, y) => this.specimenEnergy(x) - this.specimenEnergy(y)).slice(0, n);
   },
 
+  kitchenUnitCost() { return Math.max(1, Math.round(CONFIG.KITCHEN.INGREDIENT_COST * (100 - this.methodPerk('propor')) / 100 * 10) / 10); },
   kitchenCook(type, n, a, b) {
     const K = CONFIG.KITCHEN;
     if (!this.marketOpen() || !K.RECIPES[type] || !K.GROUPS.includes(n)) return { ok: false, msg: 'Recette indisponible.' };
     if (![a, b].every(v => Number.isInteger(v) && v >= 0 && v <= K.MAX_QTY) || a + b <= 0) return { ok: false, msg: 'Mets des ingrédients dans la marmite.' };
     const targets = this.kitchenTargets(type, n);
     if (targets.length === 0) return { ok: false, msg: `Aucune créature ${type} n’a besoin de manger.` };
-    const paid = (a + b) * K.INGREDIENT_COST;
+    const paid = (a + b) * this.kitchenUnitCost();
     if (state.shards < paid) return { ok: false, msg: `Il te faut ${Utils.formatNum(paid)} ✦ pour ces ingrédients.` };
     const quality = this.kitchenQuality(type, n, a, b), restore = Math.round(K.MIN_RESTORE + (100 - K.MIN_RESTORE) * quality);
     state.shards -= paid;

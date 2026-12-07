@@ -56,7 +56,8 @@ Object.assign(GameEngine, {
   },
 
   // --- Plan de bataille : un calcul sur les puissances (moyenne, médiane, étendue) qui rapporte un bonus de dégâts ---
-  arenaPlanBonus(diff) { return CONFIG.ARENA.PLAN_BONUS[diff] || 0; },
+  arenaPlanBonus(diff) { return (CONFIG.ARENA.PLAN_BONUS[diff] || 0) * (100 + this.methodPerk('stats')) / 100; },
+  bossPlanBonus() { return CONFIG.BOSSFIGHT.PLAN_BONUS * (100 + this.methodPerk('stats')) / 100; },
 
   // Question adaptée à la difficulté des ennemis (facile : moyenne/étendue ; moyen : valeur manquante/médiane ; difficile : 3 ennemis).
   // foes/team : combattants ({ power, ... }). Format = question de quiz classique (cat « stats »).

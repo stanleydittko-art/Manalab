@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 87, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 88, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -44,6 +44,8 @@ const CONFIG = {
   METHODS: {                     // Carnet de méthodes (schémas en barres, probabilités en schémas, proportionnalité en tableaux, statistiques en barres, atelier, rappels espacés)
     SNOOZE_AFTER_PASSES: 2,      // après N « Passer » d'affilée, Tiki n'insiste plus pendant SNOOZE_HOURS
     SNOOZE_HOURS: 24,
+    // Avantages durables de l'étoile d'or (maîtrise en jeu) de chaque méthode
+    PERKS: { pct: { recycleBonus: 10 }, proba: { eggDiscount: 5 }, propor: { kitchenDiscount: 10 }, stats: { planBoost: 25 } },
     WORKSHOP_PASS: 3,            // bonnes réponses sur 4 pour valider l'atelier (★ argent)
     GOLD_WINDOW: 8, GOLD_CORRECT: 6, // ★ or : 6 bonnes réponses sur les 8 dernières questions de la méthode, en jeu
     REVIEW_CHANCE: 0.15,         // flash-quiz : chance d'un rappel de méthode (si la méthode n'est pas encore à l'or)

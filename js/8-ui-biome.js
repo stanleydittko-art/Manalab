@@ -12,7 +12,7 @@ Object.assign(UI, {
     if (open.length < 2) return '';
     const cur = GameEngine.getBiome();
     const chips = open.map(id => `<button class="biome-chip ${id === cur ? 'on' : ''}" data-action="set-biome" data-biome="${id}" aria-pressed="${id === cur}">
-        ${BIOMES[id].icon} ${BIOMES[id].short} <small>${Utils.formatNum(CONFIG.BIOME_EGG_COST[id])} ✦</small></button>`).join('');
+        ${BIOMES[id].icon} ${BIOMES[id].short} <small>${Utils.formatNum(GameEngine.eggCostOf(id))} ✦</small></button>`).join('');
     return `<div class="biome-chips"><span>🥚 Origine des œufs :</span>${chips}</div>`;
   },
 
@@ -37,7 +37,7 @@ Object.assign(UI, {
       return `<div class="biome-sp ${found ? '' : 'locked'}"><div class="creature-svg-sm">${Art.species(def.id, !!(e && e.chromatic))}</div>
         <small>${found ? def.name : '???'}</small><span class="rarity-pill rar-${def.rarity}">${CONFIG.RARITY_LABELS[def.rarity]}</span></div>`;
     }).join('');
-    const cost = CONFIG.BIOME_EGG_COST[id];
+    const cost = GameEngine.eggCostOf(id);
     const defeated = !!state.bosses[id], can = GameEngine.canChallengeBoss(id), req = GameEngine.getBossRequirements(id);
     container.innerHTML = `
       <div class="panel">
