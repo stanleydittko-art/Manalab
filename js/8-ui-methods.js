@@ -76,7 +76,7 @@ Object.assign(UI, {
       root.querySelector('#cut-bar').innerHTML = this.methodBarHtml(MethodKit.cutBar(k));
       root.querySelectorAll('.cut-chip').forEach(c => c.classList.toggle('sel', c === chip));
       if (k === act.ok) { solved = true; chip.classList.add('ok'); msg.className = 'cut-msg ok'; msg.textContent = `✅ ${act.why}`; AudioFX.play('correct'); onOk(); }
-      else { msg.className = 'cut-msg ko'; msg.textContent = `Avec ${k} parts, chaque part vaut ${MethodKit.fmtPct(100 / k)} %. On cherche des parts de ${act.u} % : essaie encore !`; }
+      else { msg.className = 'cut-msg ko'; msg.textContent = `Avec ${k} parts, chaque part vaut ${MethodKit.fmtPct(100 / k)} %. ${act.hint || `On cherche des parts de ${act.u} %`} : essaie encore !`; }
     }));
   },
 

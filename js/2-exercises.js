@@ -138,7 +138,7 @@ const ExerciseGenerators = {
       } },
       { grade: 3, cat: 'proba', make(g) {
         const epic = g._randInt(8, 24), leg = g._randInt(3, 14);
-        return { prompt: `Un œuf a ${epic}% d'être Épique et ${leg}% d'être Légendaire. Probabilité d'avoir Épique OU Légendaire ?`, val: epic + leg, unit: '%', explain: `Événements incompatibles : ${epic}% + ${leg}% = ${epic + leg}%.`, deltas: [-8, -4, -2, 2, 4, 8], schema: MethodKit.or(epic, leg) };
+        return { prompt: `Un œuf a ${epic}% de chances d'être Épique et ${leg}% de chances d'être Légendaire. Probabilité d'avoir Épique OU Légendaire ?`, val: epic + leg, unit: '%', explain: `Événements incompatibles : ${epic}% + ${leg}% = ${epic + leg}%.`, deltas: [-8, -4, -2, 2, 4, 8], schema: MethodKit.or(epic, leg) };
       } },
       { grade: 4, cat: 'proba', make(g) {
         const [p1, p2, val] = g._pick([[50, 50, 25], [50, 20, 10], [40, 50, 20], [80, 50, 40], [60, 50, 30], [20, 50, 10], [40, 25, 10]]);

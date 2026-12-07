@@ -11,7 +11,7 @@ METHODS.proba = {
     'Je te montre comment ne plus confondre « et » et « ou » ?',
     'Une astuce pour VOIR une probabilité avant de la calculer ?'
   ],
-  lessons: { frac: 'Cas favorables ÷ cas possibles', compl: 'L’événement contraire', or: '« A ou B » : on additionne', and: '« A et B » : une part d’une part', tree: 'Plusieurs lancers : l’arbre', esp: 'Gain moyen : le tableau' },
+  lessons: { conv: 'Une chance sur 5 = 20 %', frac: 'Cas favorables ÷ cas possibles', compl: 'L’événement contraire', or: '« A ou B » : on additionne', and: '« A et B » : une part d’une part', tree: 'Plusieurs lancers : l’arbre', esp: 'Gain moyen : le tableau' },
   recap: [
     'Tous les cas possibles = la <strong>barre entière</strong> = <strong>100 %</strong>.',
     'Probabilité = <strong>cas favorables ÷ cas possibles</strong> (1 jeton = 100 ÷ nombre de cas).',
@@ -22,9 +22,10 @@ METHODS.proba = {
 };
 
 Object.assign(MethodKit, {
-  PROBA_KINDS: ['frac', 'compl', 'or', 'and', 'tree', 'esp'],
+  PROBA_KINDS: ['frac', 'compl', 'or', 'and', 'tree', 'esp', 'conv'],
 
   // --- Schémas (undefined si les nombres ne s'y prêtent pas) ---
+  conv(fav, tot) { const f = this.frac(fav, tot); return f ? { ...f, k: 'conv' } : undefined; },
   frac(fav, tot) { return (tot >= 2 && ((tot <= 25 && 100 % tot === 0) || tot === 40 || tot === 50) && fav >= 1 && fav < tot) ? { m: 'proba', k: 'frac', fav, tot } : undefined; },
   compl(p) { return (Number.isInteger(p) && p >= 1 && p <= 99) ? { m: 'proba', k: 'compl', p } : undefined; },
   or(a, b) { return (a >= 1 && b >= 1 && a + b < 100) ? { m: 'proba', k: 'or', a, b } : undefined; },
@@ -36,7 +37,7 @@ Object.assign(MethodKit, {
   tree(n) { return (Number.isInteger(n) && n >= 2 && n <= 4) ? { m: 'proba', k: 'tree', n } : undefined; },
   esp(gain, p) { return (gain > 0 && p > 0 && p < 100 && (gain * p) % 100 === 0) ? { m: 'proba', k: 'esp', gain, p } : undefined; },
 
-  probaAnswer(s) { return s.k === 'frac' ? (s.fav * 100) / s.tot : s.k === 'compl' ? 100 - s.p : s.k === 'or' ? s.a + s.b : s.k === 'tree' ? 2 ** s.n : s.k === 'esp' ? (s.gain * s.p) / 100 : (s.p1 * s.p2) / 100; },
+  probaAnswer(s) { return (s.k === 'frac' || s.k === 'conv') ? (s.fav * 100) / s.tot : s.k === 'compl' ? 100 - s.p : s.k === 'or' ? s.a + s.b : s.k === 'tree' ? 2 ** s.n : s.k === 'esp' ? (s.gain * s.p) / 100 : (s.p1 * s.p2) / 100; },
 
   // Barres : grille de jetons (cols) ou segments proportionnels (segs)
   _grid(tot, label, lit, top) {
@@ -47,12 +48,17 @@ Object.assign(MethodKit, {
 
   probaSteps(s) {
     const S = this._s.bind(this);
-    if (s.k === 'frac') {
-      const u = 100 / s.tot, val = s.fav * u, many = s.fav > 6, fr = x => String(x).replace('.', ',');
+    if (s.k === 'frac' || s.k === 'conv') {
+      const u = 100 / s.tot, val = s.fav * u, many = s.fav > 6, fr = x => String(x).replace('.', ','), conv = s.k === 'conv';
+      const cut = { say: conv
+          ? `« ${s.fav} chance${S(s.fav)} sur ${s.tot} » veut dire : ${s.tot} cas possibles, tous égaux. La barre entière (<strong>100 %</strong>) représente tous les cas : on la coupe en <strong>${s.tot} parts égales</strong>, une par cas. Coupe-la !`
+          : `Il y a <strong>${s.tot} cas possibles</strong>, tous aussi probables. La barre entière (<strong>100 %</strong>) les représente tous : on la coupe en <strong>${s.tot} parts égales</strong>, une par cas. Coupe-la !`,
+        bars: [this._bar(1, '', 0, '100 %')],
+        act: { type: 'cut', ok: s.tot, u, choices: this.cutChoices(s.tot), hint: `Il y a ${s.tot} cas possibles : il faut ${s.tot} parts égales, une par cas`, why: `${s.tot} cas = ${s.tot} parts. Chaque part vaut 100 ÷ ${s.tot} = ${fr(u)} %.` } };
       return [
-        { say: `Il y a <strong>${s.tot} cas possibles</strong>, tous aussi probables (un jeton chacun). ${many ? 'Colorie' : 'Touche'} les <strong>${s.fav} cas favorables</strong>.`, bars: [this._grid(s.tot, '', 0, `${s.tot} cas possibles`)], act: many ? { type: 'btn', label: `🎯 Colorier les ${s.fav} cas favorables`, calc: { static: `${s.fav} cas favorables sur ${s.tot}` } } : { type: 'tap', need: s.fav, unit: 'jeton', calc: { term: `${fr(100 / s.tot)} %`, done: ` = ${fr(s.fav * 100 / s.tot)} %` } } },
-        { say: `Tous les cas ensemble = <strong>100 %</strong>. Donc 1 jeton = 100 ÷ ${s.tot} = <strong>${fr(u)} %</strong>.`, bars: [this._grid(s.tot, `${fr(u)}`, s.fav, `1 jeton = ${fr(u)} %`)], act: { type: 'btn', label: '🧮 Additionner les jetons favorables', calc: { static: `${s.fav} × ${fr(u)} % = ?` } } },
-        { say: `${s.fav} × ${fr(u)} % = <strong>${fr(val)} %</strong>. C’est ${s.fav} cas favorables sur ${s.tot} possibles.`, bars: [this._grid(s.tot, `${fr(u)}`, s.fav, `${fr(val)} %`)], act: { type: 'end' } }
+        cut,
+        { say: `Chaque part vaut <strong>${fr(u)} %</strong> (100 ÷ ${s.tot}). Contrôle : ${s.tot} × ${fr(u)} = 100. ${many ? 'Colorie' : 'Touche'} ${this._the(s.fav)} ${conv ? 'qui représente' + (s.fav > 1 ? 'nt' : '') : 'correspondant aux cas favorables'}.`, bars: [this._grid(s.tot, `${fr(u)}`, 0, `1 jeton = ${fr(u)} %`)], act: many ? { type: 'btn', label: `🎯 Colorier les ${s.fav} cas favorables`, calc: { static: `${s.fav} cas favorables sur ${s.tot}` } } : { type: 'tap', need: s.fav, unit: 'jeton', calc: { term: `${fr(u)} %`, done: ` = ${fr(val)} %` } } },
+        { say: `${s.fav} × ${fr(u)} % = <strong>${fr(val)} %</strong>. ${conv ? `${s.fav} chance${S(s.fav)} sur ${s.tot} = ${s.fav}/${s.tot} = ${fr(val)} %.` : `C’est ${s.fav} cas favorable${S(s.fav)} sur ${s.tot} possibles.`}`, bars: [this._grid(s.tot, `${fr(u)}`, s.fav, `${fr(val)} %`)], act: { type: 'end' } }
       ];
     }
     if (s.k === 'compl') {
@@ -91,8 +97,8 @@ Object.assign(MethodKit, {
     }
     const u1 = this.gcd(s.p1, 100), n1 = 100 / u1, k1 = s.p1 / u1, n2 = 100 / this.gcd(s.p2, 100), k2 = (s.p2 * n2) / 100, each = s.p1 / n2, val = (s.p1 * s.p2) / 100;
     return [
-      { say: `1er tirage : ${s.p1} % de chances. Coupe la barre (100 %) en ${n1} parts de ${u1} % et touche les <strong>${k1} part${S(k1)}</strong> réussie${S(k1)}.`, bars: [this._bar(n1, `${u1}`, 0, `1er tirage : ${s.p1} %`)], act: { type: 'tap', need: k1, calc: { term: `${u1} %`, done: ` = ${s.p1} %` } } },
-      { say: `Pour réussir les <strong>deux</strong>, on reste dans ces ${s.p1} % : c’est la <strong>nouvelle barre</strong>, coupée en ${n2} parts de ${each} %. Le 2e tirage réussit ${s.p2} % de cette barre : touche <strong>${k2} part${S(k2)}</strong>.`, bars: [this._bar(n2, `${each}`, 0, `ces ${s.p1} % = nouvelle barre`)], act: { type: 'tap', need: k2, calc: { term: `${String(each).replace('.', ',')} %`, done: ` = ${String(val).replace('.', ',')} %` } } },
+      { say: `1er tirage : ${s.p1} % de chances. Coupe la barre (100 %) en ${n1} parts de ${u1} % et touche ${this._the(k1)} réussie${S(k1)}.`, bars: [this._bar(n1, `${u1}`, 0, `1er tirage : ${s.p1} %`)], act: { type: 'tap', need: k1, calc: { term: `${u1} %`, done: ` = ${s.p1} %` } } },
+      { say: `Pour réussir les <strong>deux</strong>, on reste dans ces ${s.p1} % : c’est la <strong>nouvelle barre</strong>, coupée en ${n2} parts de ${each} %. Le 2e tirage réussit ${s.p2} % de cette barre : touche ${this._the(k2)}.`, bars: [this._bar(n2, `${each}`, 0, `ces ${s.p1} % = nouvelle barre`)], act: { type: 'tap', need: k2, calc: { term: `${String(each).replace('.', ',')} %`, done: ` = ${String(val).replace('.', ',')} %` } } },
       { say: `${k2} × ${each} = <strong>${val} %</strong>. C’est ${s.p2} % de ${s.p1} % : on prend une <strong>part d’une part</strong> (on multiplie).`, bars: [this._bar(n2, `${each}`, k2, `les deux : ${val} %`)], act: { type: 'end' } }
     ];
   },
@@ -102,7 +108,7 @@ Object.assign(MethodKit, {
   probaScaffold(s, level) {
     const st = this.probaSteps(s);
     if (s.k === 'esp') return level === 'full' ? st[0].bars[0] : { ...st[0].bars[0], labels: ['', '', '', '', '', ''] };
-    if (level !== 'full') return st[0].bars[0];
+    if (level !== 'full') return s.k === 'frac' || s.k === 'conv' ? st[1].bars[0] : st[0].bars[0];
     return s.k === 'compl' || s.k === 'or' || s.k === 'tree' ? st[1].bars[0] : { ...st[2].bars[0], top: st[1].bars[0].top };
   },
 
@@ -114,6 +120,11 @@ Object.assign(MethodKit, {
       const prompt = pick([`Un bassin contient ${fav} spécimens Rares sur ${tot}. Probabilité d’en tirer un Rare ?`, `Sur ${tot} œufs, ${fav} sont Épiques. Probabilité d’en tirer un Épique ?`, `Un sac contient ${tot} jetons dont ${fav} dorés. Probabilité de tirer un jeton doré ?`]);
       return { prompt, val, unit: '%', cat: 'proba', explain: `${tot} cas possibles = 100 %, donc 1 cas = ${u} %. ${fav} cas favorables : ${fav} × ${u} = ${val} %.`, schema: { m: 'proba', k: 'frac', fav, tot }, wrongs: [val + 10, val - 10, val + 5, fav, 100 - val], diff: 'medium' };
     }
+    if (kind === 'conv') {
+      const tot = pick([2, 4, 5, 10, 20, 25]), fav = E._randInt(1, Math.min(tot - 1, 4)), u = 100 / tot, val = fav * u;
+      const prompt = pick([`Un œuf a ${fav} chance${fav > 1 ? 's' : ''} sur ${tot} d’être Rare. Quel pourcentage de chances cela fait-il ?`, `Dans un bassin, ${fav} chance${fav > 1 ? 's' : ''} sur ${tot} de tirer un spécimen Épique. Cela fait quel pourcentage ?`]);
+      return { prompt, val, unit: '%', cat: 'proba', explain: `${tot} cas possibles = 100 %, donc 1 cas = 100 ÷ ${tot} = ${u} %. ${fav} cas : ${fav} × ${u} = ${val} %. Donc ${fav}/${tot} = ${val} %.`, schema: { m: 'proba', k: 'conv', fav, tot }, wrongs: [val + 10, val - 10, tot, fav * tot, val + 5, val * 2].filter(x => x > 0 && x !== val), diff: 'easy' };
+    }
     if (kind === 'compl') {
       const p = pick([15, 20, 25, 30, 35, 40, 60, 65, 70, 75, 80]), val = 100 - p;
       const prompt = pick([`Une mutation a ${p} % de risque d’échouer. Probabilité de réussir ?`, `Dans la Forêt, il pleut avec ${p} % de chances. Probabilité qu’il ne pleuve pas ?`]);
@@ -121,7 +132,7 @@ Object.assign(MethodKit, {
     }
     if (kind === 'or') {
       const a = E._randInt(8, 24), b = E._randInt(3, 14), val = a + b;
-      return { prompt: `Un œuf a ${a} % d’être Épique et ${b} % d’être Légendaire. Probabilité d’avoir un Épique OU un Légendaire ?`, val, unit: '%', cat: 'proba', explain: `Ils ne peuvent pas arriver ensemble : on colle les deux parts, ${a} + ${b} = ${val} %.`, schema: { m: 'proba', k: 'or', a, b }, wrongs: [Math.abs(a - b), val + 5, val - 5, 100 - val], diff: 'hard' };
+      return { prompt: `Un œuf a ${a} % de chances d’être Épique et ${b} % de chances d’être Légendaire. Probabilité d’avoir un Épique OU un Légendaire ?`, val, unit: '%', cat: 'proba', explain: `Ils ne peuvent pas arriver ensemble : on colle les deux parts, ${a} + ${b} = ${val} %.`, schema: { m: 'proba', k: 'or', a, b }, wrongs: [Math.abs(a - b), val + 5, val - 5, 100 - val], diff: 'hard' };
     }
     if (kind === 'tree') {
       const n = E._randInt(2, 4), val = 2 ** n;

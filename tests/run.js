@@ -1049,6 +1049,16 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     st.methods.pct.gold = true; const n3 = T.UI.methodNextStep('pct').act;
     return ['play', 'methods', 'workshop'].every(x => tabs.includes(`data-exsub="${x}"`)) && !none.includes('Point faible') && weak.includes('Point faible') && weak.includes('data-workshop="pct"')
       && n0.startsWith('lesson:pct:') && n1 === 'workshop:pct' && n2 === 'play' && n3 === '' && !T.UI.renderExercises.toString().includes('masteryHtml'); })());
+  check('Méthodes : accords au singulier (« la part », « 1 heure »), « chances », atelier chances ↔ fractions (couper en N parts)', (() => {
+    const K = T.MethodKit, strip = x => String(x).replace(/<[^>]*>/g, '');
+    const one = K.steps({ m: 'pct', k: 'part', p: 20, b: 120, op: 'of' }); if (one.some(st => /les 1 part|1 parts/.test(strip(st.say)))) return false;
+    for (let i = 0; i < 80; i++) {
+      for (const kind of ['part', 'whole', 'rep', 'frac', 'conv', 'and', 'coef', 'pass']) { const q = K.build(kind); const txt = [q.prompt, q.explain, ...K.steps(q.schema).map(st => st.say)].map(strip).join(' '); if (/\b1 heures|les 1 part|\b1 parts\b/.test(txt)) return false; }
+      const c = K.build('conv'), st = K.steps(c.schema); if (st[0].act.type !== 'cut' || st[0].act.ok !== c.schema.tot || K.answer(c.schema) !== c.schema.fav * 100 / c.schema.tot || st.length !== 3) return false;
+      if (!/de chances d’être Épique et \d+ % de chances/.test(K.build('or').prompt)) return false;
+    }
+    const w = K.workshop('proba', 'conv'); return w.length === 4 && w.every(q => q.schema.k === 'conv');
+  })());
   check('Méthodes : le « pont » % → parts — étape Couper (bonne découpe parmi les choix), explication du plus petit pas, atelier ciblé et repères', (() => {
     for (let i = 0; i < 60; i++) for (const kind of ['part', 'whole', 'rep']) {
       const s = K.sample(kind), c = K.calc(s), st = K.steps(s)[0], why = K.whyText(s);

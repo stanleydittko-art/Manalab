@@ -113,6 +113,8 @@ Object.assign(UI, {
         ${weak ? `<div class="wk-line"><span>🎯 Point faible : <strong>${weak.icon} ${weak.worst.label}</strong> (${weak.worst.pct} %)</span><button type="button" class="btn btn-sm btn-primary" data-workshop="${weak.id}" data-kind="${weak.worst.k}">S’entraîner</button></div>` : ''}
         <button type="button" class="btn ws-card m-pct" data-workshop="pct" data-kind="rep">
           <span class="ws-ic">📏</span><span class="ws-txt"><strong>Les repères : 20 % = 1/5…</strong><small>Équivalences pourcentage ↔ fraction</small></span><span class="ws-go">▶ Lancer</span></button>
+        <button type="button" class="btn ws-card m-proba" data-workshop="proba" data-kind="conv">
+          <span class="ws-ic">🎲</span><span class="ws-txt"><strong>Chances et fractions : 1 sur 5 = 20 %</strong><small>En combien de parts couper, et combien vaut chaque part</small></span><span class="ws-go">▶ Lancer</span></button>
         ${cards}
       </div>`;
   },

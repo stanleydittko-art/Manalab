@@ -97,9 +97,11 @@ const MethodKit = {
     return u === s.p ? `${s.p} % : on coupe la barre en parts de ${u} %. 100 ÷ ${u} = ${n} parts, et ${s.p} % en prend ${k}.`
       : `${s.p} % et 100 % tombent juste en parts de ${u} % : 100 ÷ ${u} = ${n} parts, et ${s.p} ÷ ${u} = ${k} part${this._s(k)}.`;
   },
+  // « Touche la part » / « Touche les 3 parts » (accord au singulier)
+  _the(k) { return k === 1 ? 'la <strong>part</strong>' : `les <strong>${k} parts</strong>`; },
   fmtPct(x) { return String(Math.round(x * 100) / 100).replace('.', ','); },
   // Barre coupée en k parts égales (manipulation « Couper »)
-  cutBar(k) { const u = 100 / k; return { n: k, labels: Array(k).fill(`${this.fmtPct(u)} %`), lit: [], top: k === 1 ? '100 %' : `100 % ÷ ${k} = ${this.fmtPct(u)} %` }; },
+  cutBar(k) { const u = 100 / k; return { n: k, labels: Array(k).fill(`${this.fmtPct(u)} %`), lit: [], top: k === 1 ? '100 %' : `100 % ÷ ${k} = ${this.fmtPct(u)} %`, ...(k > 10 ? { cols: k % 10 === 0 ? 10 : 5 } : {}) }; },
   cutChoices(ok) { const base = [2, 4, 5, 10, 20]; if (!base.includes(ok)) base.push(ok); return base.sort((a, b) => a - b); },
   _cut(s, say, firstBar) { const c = this.calc(s); return { say, bars: [firstBar], act: { type: 'cut', ok: c.n, u: c.u, choices: this.cutChoices(c.n), why: this.whyText(s) } }; },
 
@@ -113,14 +115,14 @@ const MethodKit = {
       const verb = s.op === 'plus' ? `On l’ajoute : ${s.b} + ${c.val} = ${c.final}.` : s.op === 'minus' ? `On le retire : ${s.b} − ${c.val} = ${c.final}.` : '';
       return [
         this._cut(s, `La barre entière vaut <strong>${s.b}</strong> : c’est <strong>100 %</strong>. Pour ${s.p} %, il faut des parts qui <strong>tombent juste</strong> : coupe la barre !`, this._bar(1, `${s.b}`, 0, '100 %')),
-        { say: `Chaque part vaut ${c.u} %, soit ${s.b} ÷ ${c.n} = <strong>${c.pv}</strong>. Touche les <strong>${c.k} part${S(c.k)}</strong> qui font ${s.p} %.`, bars: [this._bar(c.n, `${c.pv}`, 0, `1 part = ${c.u} %`)], act: { type: 'tap', need: c.k, calc: { term: `${c.pv}`, done: ` = ${c.val}` } } },
+        { say: `Chaque part vaut ${c.u} %, soit ${s.b} ÷ ${c.n} = <strong>${c.pv}</strong>. Touche ${this._the(c.k)} qui ${c.k === 1 ? 'fait' : 'font'} ${s.p} %.`, bars: [this._bar(c.n, `${c.pv}`, 0, `1 part = ${c.u} %`)], act: { type: 'tap', need: c.k, calc: { term: `${c.pv}`, done: ` = ${c.val}` } } },
         { say: `${c.k} × ${c.pv} = <strong>${c.val}</strong>. Donc ${s.p} % de ${s.b} = ${c.val}. ${verb}`, bars: [this._bar(c.n, `${c.pv}`, c.k, `${s.p} % = ${c.val}`)], act: { type: 'end' } }
       ];
     }
     if (s.k === 'rep') {
       return [
         this._cut(s, `On veut écrire <strong>${s.p} %</strong> sous forme de fraction. Coupe la barre (100 %) en parts qui tombent juste !`, this._bar(1, '', 0, '100 %')),
-        { say: `${this.whyText(s)} Touche les <strong>${c.k} part${S(c.k)}</strong> qui font ${s.p} %.`, bars: [this._bar(c.n, `${c.u} %`, 0, `1 part = ${c.u} %`)], act: { type: 'tap', need: c.k, calc: { term: `1/${c.n}`, done: ` = ${c.k}/${c.n}` } } },
+        { say: `${this.whyText(s)} Touche ${this._the(c.k)} qui ${c.k === 1 ? 'fait' : 'font'} ${s.p} %.`, bars: [this._bar(c.n, `${c.u} %`, 0, `1 part = ${c.u} %`)], act: { type: 'tap', need: c.k, calc: { term: `1/${c.n}`, done: ` = ${c.k}/${c.n}` } } },
         { say: `<strong>${s.p} % = ${c.k}/${c.n}</strong> : ${c.k} part${S(c.k)} sur ${c.n}. Inversement, ${c.k}/${c.n} d’une barre = ${s.p} %.`, bars: [this._bar(c.n, `${c.u} %`, c.k, `${s.p} % = ${c.k}/${c.n}`)], act: { type: 'end' } }
       ];
     }
@@ -128,7 +130,7 @@ const MethodKit = {
       const lit = (n, t) => { const b = this._bar(c.n, '?', n, t); for (let i = 0; i < n; i++) b.labels[i] = `${c.each}`; return b; };
       return [
         this._cut(s, `${s.p} % valent <strong>${s.part}</strong> : on cherche le tout (100 %). Coupe la barre en parts qui tombent juste !`, this._bar(1, '?', 0, '100 % = ?')),
-        { say: `La barre est coupée en ${c.n} parts de ${c.u} %. Touche les <strong>${c.k} part${S(c.k)}</strong> qui font ${s.p} % : ensemble, elles valent <strong>${s.part}</strong>.`, bars: [this._bar(c.n, '?', 0, '100 % = ?')], act: { type: 'tap', need: c.k, calc: { term: '1 part', done: ` = ${s.part}` } } },
+        { say: `La barre est coupée en ${c.n} parts de ${c.u} %. Touche ${this._the(c.k)} qui ${c.k === 1 ? 'fait' : 'font'} ${s.p} % : ${c.k === 1 ? 'elle vaut' : 'ensemble, elles valent'} <strong>${s.part}</strong>.`, bars: [this._bar(c.n, '?', 0, '100 % = ?')], act: { type: 'tap', need: c.k, calc: { term: '1 part', done: ` = ${s.part}` } } },
         { say: `${c.k} part${S(c.k)} = ${s.part}, donc <strong>1 part = ${s.part} ÷ ${c.k} = ${c.each}</strong>. Le tout : ${c.n} parts × ${c.each} = <strong>${c.total}</strong>.`, bars: [lit(c.n, `100 % = ${c.total}`)], act: { type: 'end' } }
       ];
     }
