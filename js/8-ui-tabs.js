@@ -397,8 +397,8 @@ Object.assign(UI, {
     const discovered = GameEngine.getDiscoveredCount();
     const pct = Math.round((discovered / Math.max(1, GameEngine.visibleSpeciesCount())) * 100);
 
-    const cardOf = (def) => {
-      const entry = state.manadex[def.id];
+    const cardOf = (def, ent, lockedMsg) => {
+      const entry = ent !== undefined ? ent : state.manadex[def.id];
       const found = !!(entry && entry.discovered);
       const chroma = !!(entry && entry.chromatic);
       return `<div class="dex-card ${found ? '' : 'locked'} ${chroma ? 'chromatic-card' : ''}">
@@ -416,7 +416,7 @@ Object.assign(UI, {
           ${found ? `+${Utils.formatRate(Utils.specimenRate(def, false))} Éclats/s • Capturés : ${entry.count}` : 'Non découvert'}
         </div>
         <p style="font-size:0.76rem;color:var(--text-muted);line-height:1.35;">
-          ${found ? def.desc : (def.fusionOnly ? 'Ce spécimen ne sort pas des œufs : il naît d’un croisement de deux espèces.' : 'Explore l’incubateur ou la fusion pour révéler ce spécimen.')}
+          ${found ? def.desc : (lockedMsg || (def.fusionOnly ? 'Ce spécimen ne sort pas des œufs : il naît d’un croisement de deux espèces.' : 'Explore l’incubateur ou la fusion pour révéler ce spécimen.'))}
         </p>
         ${found && STORY.lore[def.id] ? `<details class="dex-lore"><summary>📖 Le savais-tu ?</summary><p>${STORY.lore[def.id]}</p></details>` : ''}
       </div>`;
@@ -431,6 +431,11 @@ Object.assign(UI, {
         <div class="manadex-grid">${list.map(cardOf).join('')}</div>`;
     }).join('');
 
+    // Spécimen du Rituel du Gardien (Fe'e Ora) : section à part, hors du compte des espèces (il ne sort ni des œufs ni des fusions)
+    const fee = SPECIES.fee_ora;
+    const guardianHtml = fee && GameEngine.ritualOpen() ? `<h3 class="dex-biome">👑 Spécimen du Gardien <small>${state.ritualDone ? '1 / 1' : '0 / 1'}</small></h3>
+        <div class="manadex-grid">${cardOf(fee, state.ritualDone ? { discovered: true, chromatic: false, count: Math.max(1, Object.values(state.specimens).filter(s => s.speciesId === 'fee_ora').length) } : null, 'Accomplis le Rituel de la Pierre, au sommet du Volcan, pour le révéler.')}</div>` : '';
+
     container.innerHTML = `
       <div class="panel">
         <div class="panel-header">
@@ -443,6 +448,7 @@ Object.assign(UI, {
           <div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#22d39c,#38bdf8,#facc15);"></div>
         </div>
         ${groupsHtml}
+        ${guardianHtml}
         ${this.achievementsHtml()}
       </div>
     `;
