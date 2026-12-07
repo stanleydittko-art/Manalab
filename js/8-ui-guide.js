@@ -69,6 +69,10 @@ const Guide = {
   // Cible à éclairer : l'élément voulu, ou le chemin pour y arriver (lieu, bouton Carte, onglet)
   resolve(aim) {
     const want = aim.tab;
+    if (want === 'exercises' && UI._exSub !== 'play') {   // les boutons « Lancer » sont dans le sous-onglet ⚡ Jouer d'Exercices
+      if (UI.activeTab === 'exercises') return { el: document.querySelector('[data-exsub="play"]'), route: true };
+      UI._exSub = 'play'; UI.markDirty(['exercises']);
+    }
     if (UI.activeTab === want) return { el: aim.sel ? document.querySelector(aim.sel) : null, route: false };
     const navBtn = document.querySelector(`.nav-tab[data-tab="${want}"]`) || (want === 'manadex' ? document.getElementById('btn-manadex') : null); // ManaDex : bouton de l'en-tête
     if (navBtn) return { el: navBtn, route: true }; // barre du bas
