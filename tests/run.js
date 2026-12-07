@@ -1049,6 +1049,14 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     st.methods.pct.gold = true; const n3 = T.UI.methodNextStep('pct').act;
     return ['play', 'methods', 'workshop'].every(x => tabs.includes(`data-exsub="${x}"`)) && !none.includes('Point faible') && weak.includes('Point faible') && weak.includes('data-workshop="pct"')
       && n0.startsWith('lesson:pct:') && n1 === 'workshop:pct' && n2 === 'play' && n3 === '' && !T.UI.renderExercises.toString().includes('masteryHtml'); })());
+  check('Méthodes : le « pont » % → parts — étape Couper (bonne découpe parmi les choix), explication du plus petit pas, atelier ciblé et repères', (() => {
+    for (let i = 0; i < 60; i++) for (const kind of ['part', 'whole', 'rep']) {
+      const s = K.sample(kind), c = K.calc(s), st = K.steps(s)[0], why = K.whyText(s);
+      if (st.act.type !== 'cut' || st.act.ok !== c.n || !st.act.choices.includes(c.n) || st.act.u !== c.u || !why.includes(`${c.n} part`) || !why.includes(`${c.u} %`)) return false;
+      if (K.cutBar(c.n).n !== c.n || !K.cutBar(c.n).top.includes(`${c.n}`)) return false; }
+    const rep = K.workshop('pct', 'rep'), foc = K.workshop('pct', 'chain');
+    return rep.length === 4 && rep.every(q => q.schema.k === 'rep' && Number(String(q.choices[q.answerIndex]).replace('%', '')) === K.answer(q.schema)) && foc.every(q => q.schema.k === 'chain') && K.workshop('pct').every(q => q.why !== undefined)
+      && K.whyText(K.part(60, 40)).includes('20 %') && K.whyText({ k: 'part', p: 60, b: 40 }).includes('5 parts'); })());
   check('Méthodes : rappel espacé dosé (jamais avant l\'écart, jamais si la méthode est à l\'or, jamais sans leçon ni erreur)', (() => {
     reset(); const rnd = Math.random; Math.random = () => 0;
     st.methods.pct.lesson = true; let n = 0, first = -1;

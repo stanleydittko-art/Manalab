@@ -12,12 +12,13 @@ const METHODS = {
       'Je t’explique en 2 secondes, avec un schéma ?',
       'Il existe une astuce avec un schéma en barres… tu la veux ?'
     ],
-    lessons: { part: 'Trouver une part (25 % de 80)', whole: 'Retrouver le tout (40 % valent 48)', chain: 'Augmenter puis diminuer' },
+    lessons: { part: 'Trouver une part (25 % de 80)', whole: 'Retrouver le tout (40 % valent 48)', chain: 'Augmenter puis diminuer', rep: 'Les repères : 20 % = 1/5…' },
     recap: [
       'La barre entière = <strong>100 %</strong>.',
       'On la coupe en <strong>parts égales</strong> (10 %, 20 %, 25 %…).',
       'On trouve la valeur d’<strong>UNE part</strong>, puis on compte les parts.',
-      'Après un +% ou un −%, la <strong>nouvelle barre</strong> devient la nouvelle base (100 %).'
+      'Après un +% ou un −%, la <strong>nouvelle barre</strong> devient la nouvelle base (100 %).',
+      'Repères à connaître : <strong>50 % = 1/2, 25 % = 1/4, 20 % = 1/5, 10 % = 1/10</strong>. Pour 60 %, on coupe en parts de 20 % : 3 parts sur 5.'
     ]
   }
 };
@@ -48,7 +49,7 @@ const MethodKit = {
     if (s.m === 'propor') return this.proporAnswer(s);
     if (s.m === 'stats') return this.statsAnswer(s);
     const c = this.calc(s);
-    return s.k === 'part' ? c.final : s.k === 'whole' ? c.total : c.val;
+    return s.k === 'part' ? c.final : s.k === 'whole' ? c.total : c.val;   // 'rep' et 'chain' : c.val
   },
 
   // Valeurs dérivées d'un schéma
@@ -58,6 +59,7 @@ const MethodKit = {
       return { u: s.p, n, k: 1, pv: s.b / n, up, each, val: up - each };
     }
     const u = this.gcd(s.p, 100), n = 100 / u, k = s.p / u;
+    if (s.k === 'rep') return { u, n, k, val: s.ask === 'n' ? n : s.ask === 'k' ? k : s.p };
     if (s.k === 'whole') { const each = s.part / k; return { u, n, k, each, total: each * n }; }
     const pv = s.b / n, val = k * pv;
     return { u, n, k, pv, val, final: s.op === 'plus' ? s.b + val : s.op === 'minus' ? s.b - val : val };
@@ -72,6 +74,7 @@ const MethodKit = {
     if (s.m === 'propor') return this.proporScaffold(s, level);
     if (s.m === 'stats') return this.statsScaffold(s, level);
     const c = this.calc(s);
+    if (s.k === 'rep') return level === 'full' ? this._bar(c.n, `${c.u} %`, c.k, `${s.p} % = ${c.k}/${c.n}`) : this._bar(c.n, '', 0, `1 part = ${c.u} %`);
     if (s.k === 'part') return level === 'full' ? this._bar(c.n, `${c.pv}`, c.k, `1 part = ${c.u} %`) : this._bar(c.n, '', 0, `1 part = ${c.u} %`);
     if (s.k === 'whole') return this._bar(c.n, level === 'full' ? `${c.each}` : '?', level === 'full' ? c.k : 0, `1 part = ${c.u} %`);
     return this._bar(c.n, '', 0, `1 part = ${c.u} %`);
@@ -86,6 +89,20 @@ const MethodKit = {
     return (calc.pre || '') + (parts.length ? parts.join(calc.join || ' + ') : '?') + (calc.post || '') + (picked.length >= need && calc.done ? calc.done : '');
   },
 
+  // Pourquoi couper en parts de u % ? (le « pont » pourcentage → nombre de parts), texte pur
+  whyText(s) {
+    if (!s || (s.m && s.m !== 'pct')) return '';
+    if (s.k === 'chain') return `On coupe la barre en parts de ${s.p} % : 100 ÷ ${s.p} = ${100 / s.p} parts.`;
+    const u = this.gcd(s.p, 100), n = 100 / u, k = s.p / u;
+    return u === s.p ? `${s.p} % : on coupe la barre en parts de ${u} %. 100 ÷ ${u} = ${n} parts, et ${s.p} % en prend ${k}.`
+      : `${s.p} % et 100 % tombent juste en parts de ${u} % : 100 ÷ ${u} = ${n} parts, et ${s.p} ÷ ${u} = ${k} part${this._s(k)}.`;
+  },
+  fmtPct(x) { return String(Math.round(x * 100) / 100).replace('.', ','); },
+  // Barre coupée en k parts égales (manipulation « Couper »)
+  cutBar(k) { const u = 100 / k; return { n: k, labels: Array(k).fill(`${this.fmtPct(u)} %`), lit: [], top: k === 1 ? '100 %' : `100 % ÷ ${k} = ${this.fmtPct(u)} %` }; },
+  cutChoices(ok) { const base = [2, 4, 5, 10, 20]; if (!base.includes(ok)) base.push(ok); return base.sort((a, b) => a - b); },
+  _cut(s, say, firstBar) { const c = this.calc(s); return { say, bars: [firstBar], act: { type: 'cut', ok: c.n, u: c.u, choices: this.cutChoices(c.n), why: this.whyText(s) } }; },
+
   // Étapes de la leçon (3 touches) : { say, bars, act } ; act = { type: 'btn' | 'tap' | 'end', label, need }
   steps(s) {
     if (s.m === 'proba') return this.probaSteps(s);
@@ -95,17 +112,24 @@ const MethodKit = {
     if (s.k === 'part') {
       const verb = s.op === 'plus' ? `On l’ajoute : ${s.b} + ${c.val} = ${c.final}.` : s.op === 'minus' ? `On le retire : ${s.b} − ${c.val} = ${c.final}.` : '';
       return [
-        { say: `La barre entière vaut <strong>${s.b}</strong> : c’est <strong>100 %</strong>.`, bars: [this._bar(1, `${s.b}`, 0, '100 %')], act: { type: 'btn', label: `✂️ Couper en ${c.n} parts égales`, calc: { static: `100 % ÷ ${c.n} = ${c.u} %` } } },
+        this._cut(s, `La barre entière vaut <strong>${s.b}</strong> : c’est <strong>100 %</strong>. Pour ${s.p} %, il faut des parts qui <strong>tombent juste</strong> : coupe la barre !`, this._bar(1, `${s.b}`, 0, '100 %')),
         { say: `Chaque part vaut ${c.u} %, soit ${s.b} ÷ ${c.n} = <strong>${c.pv}</strong>. Touche les <strong>${c.k} part${S(c.k)}</strong> qui font ${s.p} %.`, bars: [this._bar(c.n, `${c.pv}`, 0, `1 part = ${c.u} %`)], act: { type: 'tap', need: c.k, calc: { term: `${c.pv}`, done: ` = ${c.val}` } } },
         { say: `${c.k} × ${c.pv} = <strong>${c.val}</strong>. Donc ${s.p} % de ${s.b} = ${c.val}. ${verb}`, bars: [this._bar(c.n, `${c.pv}`, c.k, `${s.p} % = ${c.val}`)], act: { type: 'end' } }
+      ];
+    }
+    if (s.k === 'rep') {
+      return [
+        this._cut(s, `On veut écrire <strong>${s.p} %</strong> sous forme de fraction. Coupe la barre (100 %) en parts qui tombent juste !`, this._bar(1, '', 0, '100 %')),
+        { say: `${this.whyText(s)} Touche les <strong>${c.k} part${S(c.k)}</strong> qui font ${s.p} %.`, bars: [this._bar(c.n, `${c.u} %`, 0, `1 part = ${c.u} %`)], act: { type: 'tap', need: c.k, calc: { term: `1/${c.n}`, done: ` = ${c.k}/${c.n}` } } },
+        { say: `<strong>${s.p} % = ${c.k}/${c.n}</strong> : ${c.k} part${S(c.k)} sur ${c.n}. Inversement, ${c.k}/${c.n} d’une barre = ${s.p} %.`, bars: [this._bar(c.n, `${c.u} %`, c.k, `${s.p} % = ${c.k}/${c.n}`)], act: { type: 'end' } }
       ];
     }
     if (s.k === 'whole') {
       const lit = (n, t) => { const b = this._bar(c.n, '?', n, t); for (let i = 0; i < n; i++) b.labels[i] = `${c.each}`; return b; };
       return [
-        { say: `La barre entière = <strong>100 %</strong>, coupée en ${c.n} parts de ${c.u} %. Touche les <strong>${c.k} part${S(c.k)}</strong> qui font ${s.p} % : ensemble, elles valent <strong>${s.part}</strong>.`, bars: [this._bar(c.n, '?', 0, '100 % = ?')], act: { type: 'tap', need: c.k, calc: { term: '1 part', done: ` = ${s.part}` } } },
-        { say: `${c.k} part${S(c.k)} = ${s.part}. Donc <strong>1 part = ${s.part} ÷ ${c.k} = ${c.each}</strong>.`, bars: [(() => { const b = this._bar(c.n, '?', c.k, `${s.p} % = ${s.part}`); for (let i = 0; i < c.k; i++) b.labels[i] = `${c.each}`; return b; })()], act: { type: 'btn', label: '🪣 Remplir toute la barre', calc: { static: `${c.n} × ${c.each} = ?` } } },
-        { say: `${c.n} parts × ${c.each} = <strong>${c.total}</strong>. Le tout (100 %) vaut ${c.total}.`, bars: [lit(c.n, `100 % = ${c.total}`)], act: { type: 'end' } }
+        this._cut(s, `${s.p} % valent <strong>${s.part}</strong> : on cherche le tout (100 %). Coupe la barre en parts qui tombent juste !`, this._bar(1, '?', 0, '100 % = ?')),
+        { say: `La barre est coupée en ${c.n} parts de ${c.u} %. Touche les <strong>${c.k} part${S(c.k)}</strong> qui font ${s.p} % : ensemble, elles valent <strong>${s.part}</strong>.`, bars: [this._bar(c.n, '?', 0, '100 % = ?')], act: { type: 'tap', need: c.k, calc: { term: '1 part', done: ` = ${s.part}` } } },
+        { say: `${c.k} part${S(c.k)} = ${s.part}, donc <strong>1 part = ${s.part} ÷ ${c.k} = ${c.each}</strong>. Le tout : ${c.n} parts × ${c.each} = <strong>${c.total}</strong>.`, bars: [lit(c.n, `100 % = ${c.total}`)], act: { type: 'end' } }
       ];
     }
     const n0 = s.b / c.n;
@@ -121,6 +145,7 @@ const MethodKit = {
     if (this.PROBA_KINDS.includes(kind)) return this.probaBuild(kind);
     if (this.PROPOR_KINDS.includes(kind)) return this.proporBuild(kind);
     if (this.STATS_KINDS.includes(kind)) return this.statsBuild(kind);
+    if (kind === 'rep') return this.repBuild();
     const E = ExerciseGenerators, pick = a => E._pick(a);
     if (kind === 'part') {
       const p = pick([10, 20, 25, 30, 40, 50, 60, 75]), u = this.gcd(p, 100), n = 100 / u, k = p / u, pv = E._randInt(3, 24), b = pv * n;
@@ -142,6 +167,16 @@ const MethodKit = {
     return { prompt, val, explain: `${b} + ${p} % = ${up}. Puis ${p} % de ${up} = ${each}, donc ${up} − ${each} = ${val}. Pas ${b} : la 2e base est plus grande.`, schema: { k: 'chain', b, p }, wrongs: [b, up, val - 10, val + 10], diff: 'hard' };
   },
 
+  // Repères : équivalences pourcentage ↔ fraction (« 20 % = 1/…», « …/5 = 60 % »)
+  repBuild() {
+    const E = ExerciseGenerators, p = E._pick([50, 25, 75, 20, 40, 60, 80, 10, 30, 70, 90, 5]), u = this.gcd(p, 100), n = 100 / u, k = p / u;
+    const ask = E._pick(['p', k === 1 ? 'n' : 'k']), schema = { m: 'pct', k: 'rep', p, ask };
+    const why = `${p} % = ${k}/${n} : la barre est coupée en ${n} parts de ${u} % et on en prend ${k}.`;
+    if (ask === 'n') return { prompt: `${p} % s’écrit 1/… (une fraction de la barre). Quel est le nombre manquant ?`, val: n, explain: why, schema, wrongs: [n + 1, n - 1, n * 2, p, n + 5], diff: 'medium' };
+    if (ask === 'k') return { prompt: `${p} % s’écrit …/${n}. Quel est le numérateur manquant ?`, val: k, explain: why, schema, wrongs: [k + 1, k - 1, n - k, n, p], diff: 'medium' };
+    return { prompt: `${k}/${n} d’une barre, c’est ? %`, val: p, unit: '%', explain: why, schema, wrongs: [n, 100 - p, p + 10, p - 10, p * 2], diff: 'medium' };
+  },
+
   // Question prête à poser (id = méthode). Évite les questions récentes (anti-répétition commune)
   question(kind, op, id = 'pct') {
     const E = ExerciseGenerators;
@@ -161,7 +196,11 @@ const MethodKit = {
     stats: [['mean', undefined, 'full'], [['range', 'median'], undefined, 'half'], [['missing', 'add'], undefined, 'none'], [['median', 'add', 'missing'], undefined, 'transfer']],
     propor: [['coef', undefined, 'full'], ['pass', undefined, 'half'], [['coef', 'pass'], undefined, 'none'], ['pass', undefined, 'transfer']]
   },
-  workshop(id = 'pct') { return this.WORKSHOP[id].map(([kind, op, scaffold]) => ({ ...this.question(Array.isArray(kind) ? ExerciseGenerators._pick(kind) : kind, op, id), scaffold })); },
+  // focus = un type précis (point faible, « Les repères ») : 4 questions du même type, aide qui s'estompe
+  workshop(id = 'pct', focus) {
+    const plan = focus ? ['full', 'half', 'none', 'transfer'].map(sc => [focus, undefined, sc]) : this.WORKSHOP[id];
+    return plan.map(([kind, op, scaffold]) => { const q = this.question(Array.isArray(kind) ? ExerciseGenerators._pick(kind) : kind, op, id); return { ...q, scaffold, why: this.whyText(q.schema) }; });
+  },
 
   // Rappel espacé (flash-quiz) : une question facile de la méthode (jamais les enchaînements, trop longs pour un flash)
   REVIEW: { pct: ['part', 'part', 'whole'], proba: ['frac', 'frac', 'compl'], propor: ['coef', 'coef', 'pass'], stats: ['mean', 'range', 'median'] },

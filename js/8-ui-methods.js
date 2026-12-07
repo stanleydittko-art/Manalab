@@ -61,6 +61,25 @@ Object.assign(UI, {
     return `<div class="mbar mtable" style="grid-template-columns:${cols}">${heads}${ops}${row(0, t.labels[0])}${row(1, t.labels[1])}</div>`;
   },
 
+  // --- Manipulation « Couper la barre » : l'élève choisit en combien de parts, la barre se redécoupe ---
+  cutHtml(act, firstBar) {
+    return `<div id="cut-bar">${this.methodBarHtml(firstBar || MethodKit.cutBar(1))}</div>
+      <div class="cut-chips" role="group" aria-label="Nombre de parts">${act.choices.map(k => `<button type="button" class="cut-chip" data-k="${k}">✂️ ${k} parts</button>`).join('')}</div>
+      <div id="cut-msg" class="cut-msg" aria-live="polite">Choisis en combien de parts couper la barre.</div>`;
+  },
+  bindCut(root, act, onOk) {
+    let solved = false;
+    root.querySelectorAll('.cut-chip').forEach(chip => chip.addEventListener('click', () => {
+      if (solved) return;
+      const k = Number(chip.dataset.k), msg = root.querySelector('#cut-msg');
+      AudioFX.play('click');
+      root.querySelector('#cut-bar').innerHTML = this.methodBarHtml(MethodKit.cutBar(k));
+      root.querySelectorAll('.cut-chip').forEach(c => c.classList.toggle('sel', c === chip));
+      if (k === act.ok) { solved = true; chip.classList.add('ok'); msg.className = 'cut-msg ok'; msg.textContent = `✅ ${act.why}`; AudioFX.play('correct'); onOk(); }
+      else { msg.className = 'cut-msg ko'; msg.textContent = `Avec ${k} parts, chaque part vaut ${MethodKit.fmtPct(100 / k)} %. On cherche des parts de ${act.u} % : essaie encore !`; }
+    }));
+  },
+
   // --- Leçon : 3 touches. `onDone(completed)` est appelé à la fin ou à la fermeture ---
   openMethodLesson(schema, onDone, opts = {}) {
     const id = opts.id || 'pct', steps = MethodKit.steps(schema);
@@ -70,7 +89,7 @@ Object.assign(UI, {
       if (onDone) onDone(completed); else { this.closeModal(); this.markDirty(['methods', 'nav']); this.renderDirty(); }
     };
     const draw = () => {
-      const st = steps[i], a = st.act, tap = a.type === 'tap';
+      const st = steps[i], a = st.act, tap = a.type === 'tap', cut = a.type === 'cut';
       picked = [];
       this.openModal(`
         <div class="ml">
@@ -80,17 +99,18 @@ Object.assign(UI, {
             <button type="button" class="ml-x" id="ml-close" aria-label="Fermer">✕</button>
           </div>
           <div class="ml-say">${st.say}</div>
-          ${this.methodBarHtml(st.bars[0], { tap })}
+          ${cut ? this.cutHtml(a, st.bars[0]) : this.methodBarHtml(st.bars[0], { tap })}
           ${a.calc ? `<div class="ml-calc" id="ml-calc" aria-live="polite"><small>Calcul</small> <span>${MethodKit.calcLine(a.calc, [], a.need || 0)}</span></div>` : ''}
           <div class="ml-act">
             ${tap ? `<div class="ml-count" id="ml-count">0 / ${a.need} ${a.unit || 'part'}${a.need > 1 ? 's' : ''}</div>` : ''}
-            <button type="button" class="btn btn-lg ${a.type === 'end' ? 'btn-gold' : 'btn-primary'}" id="ml-go" ${tap ? 'disabled' : ''}>
+            <button type="button" class="btn btn-lg ${a.type === 'end' ? 'btn-gold' : 'btn-primary'}" id="ml-go" ${tap || cut ? 'disabled' : ''}>
               ${a.type === 'btn' ? a.label : a.type === 'end' ? '✅ J’ai compris !' : 'Suivant ➜'}
             </button>
           </div>
         </div>`);
       document.getElementById('ml-close').addEventListener('click', () => leave(false));
       document.getElementById('ml-go').addEventListener('click', () => { AudioFX.play('click'); if (a.type === 'end') { AudioFX.play('correct'); leave(true); } else { i++; draw(); } });
+      if (cut) this.bindCut(document.getElementById('modal-box'), a, () => { document.getElementById('ml-go').disabled = false; });
       if (tap) {
         const go = document.getElementById('ml-go'), cnt = document.getElementById('ml-count');
         document.querySelectorAll('#modal-box .mcell[data-i], #modal-box .mcol[data-i]').forEach(cell => cell.addEventListener('click', () => {
@@ -167,27 +187,31 @@ Object.assign(UI, {
   },
 
   // --- Atelier : 4 questions, l'aide s'estompe (schéma complet → à moitié → rien → autre contexte) ---
-  openMethodWorkshop(id) {
-    const qs = GameEngine.methodWorkshop(id), W = CONFIG.METHODS.WORKSHOP_PASS;
+  openMethodWorkshop(id, focus) {
+    const qs = GameEngine.methodWorkshop(id, focus), W = CONFIG.METHODS.WORKSHOP_PASS;
     const LABEL = { full: 'Avec le schéma complet', half: 'Schéma à moitié', none: 'À toi de jouer', transfer: 'Autre situation' };
     let i = 0, ok = 0;
     const next = () => {
       if (i >= qs.length) return result();
       const q = qs[i], hasBar = q.scaffold === 'full' || q.scaffold === 'half', done = { v: false };
+      const cutMode = q.scaffold === 'half' && (!q.schema.m || q.schema.m === 'pct') && ['part', 'whole', 'rep'].includes(q.schema.k), cc = cutMode ? MethodKit.calc(q.schema) : null;
+      const cutAct = cutMode ? { ok: cc.n, u: cc.u, choices: MethodKit.cutChoices(cc.n), why: q.why } : null;
+      const why = q.why ? `<div class="mw-why">💡 ${q.why}</div>` : '';
       this.openModal(`
         <div class="mw">
           <div class="mw-head"><span class="biome-pill">🎓 Atelier · ${i + 1} / ${qs.length}</span><span class="mw-lvl">${LABEL[q.scaffold]}</span>
             <button type="button" class="ml-x" id="mw-close" aria-label="Fermer">✕</button></div>
-          <div id="mw-bar">${hasBar ? this.methodBarHtml(MethodKit.scaffoldBar(q.schema, q.scaffold)) : ''}</div>
+          <div id="mw-bar">${cutMode ? this.cutHtml(cutAct) : hasBar ? this.methodBarHtml(MethodKit.scaffoldBar(q.schema, q.scaffold)) + (q.scaffold === 'full' ? why : '') : ''}</div>
           <div class="quiz-question-box">${q.prompt}</div>
-          <div class="quiz-choices">${q.choices.map((c, k) => `<button type="button" class="quiz-choice-btn" data-choice="${k}">${c}</button>`).join('')}</div>
+          <div class="quiz-choices">${q.choices.map((c, k) => `<button type="button" class="quiz-choice-btn" data-choice="${k}"${cutMode ? ' disabled' : ''}>${c}</button>`).join('')}</div>
           ${!hasBar ? '<button type="button" class="mq-link" id="mw-hint">💡 Indice : montre-moi le schéma</button>' : ''}
           <div id="mw-fb" class="quiz-feedback"></div>
           <button type="button" class="btn btn-lg btn-primary mq-go" id="mw-next" hidden>${i + 1 >= qs.length ? 'Voir mon résultat' : 'Suite ➜'}</button>
         </div>`);
       document.getElementById('mw-close').addEventListener('click', () => { this.closeModal(); this.markDirty(['methods']); this.renderDirty(); });
       const hint = document.getElementById('mw-hint');
-      if (hint) hint.addEventListener('click', () => { document.getElementById('mw-bar').innerHTML = this.methodBarHtml(MethodKit.scaffoldBar(q.schema, 'half')); hint.remove(); });
+      if (hint) hint.addEventListener('click', () => { document.getElementById('mw-bar').innerHTML = this.methodBarHtml(MethodKit.scaffoldBar(q.schema, 'half')) + why; hint.remove(); });
+      if (cutMode) this.bindCut(document.getElementById('modal-box'), cutAct, () => document.querySelectorAll('#modal-box .quiz-choice-btn').forEach(b => { b.disabled = false; }));
       document.querySelectorAll('#modal-box .quiz-choice-btn').forEach(btn => btn.addEventListener('click', () => {
         if (done.v) return;
         done.v = true;
@@ -214,7 +238,7 @@ Object.assign(UI, {
           <button type="button" class="btn btn-lg btn-primary" id="mw-again">${r.passed ? '↻ Refaire un atelier' : '↻ Réessayer'}</button>
           <button type="button" class="btn btn-sm btn-ghost" id="mw-end">Changer de compétence</button>
         </div>`);
-      document.getElementById('mw-again').addEventListener('click', () => this.openMethodWorkshop(id));
+      document.getElementById('mw-again').addEventListener('click', () => this.openMethodWorkshop(id, focus));
       document.getElementById('mw-end').addEventListener('click', () => { this.closeModal(); this.markDirty(['methods', 'nav']); this.renderDirty(); });
     };
     next();

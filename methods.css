@@ -165,3 +165,15 @@ button.mcol { cursor: pointer; }
 .ws-card { width: 100%; min-height: 64px; display: flex; align-items: center; justify-content: flex-start; gap: 12px; margin: 8px 0 0; border-left: 5px solid #14b8a6; text-align: left; }
 .ws-card.m-proba { border-left-color: #a78bfa; } .ws-card.m-propor { border-left-color: #38bdf8; } .ws-card.m-stats { border-left-color: #fb923c; }
 .ws-go { color: #facc15; font-weight: 800; white-space: nowrap; }
+.cut-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0 4px; }
+.cut-chip { min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 2px solid rgba(46, 242, 224, 0.5); background: rgba(13, 148, 136, 0.18); color: #e6fffb; font-weight: 800; cursor: pointer; }
+.cut-chip.sel { border-color: #facc15; }
+.cut-chip.ok { background: rgba(250, 204, 21, 0.25); border-color: #facc15; color: #fef08a; }
+.cut-msg { min-height: 2.6em; margin: 6px 0; padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.25); font-size: 0.9rem; text-align: center; }
+.cut-msg.ok { color: #bbf7d0; border: 1px solid rgba(74, 222, 128, 0.5); }
+.cut-msg.ko { color: #fecaca; }
+.mw-why { margin: 6px 0; padding: 8px 10px; border-radius: 10px; background: rgba(250, 204, 21, 0.1); font-size: 0.86rem; text-align: center; }
+.mc-actions { display: flex; gap: 8px; }
+.mc-actions .mc-next-btn { flex: 1 1 0; min-height: 44px; font-size: 0.82rem; padding: 6px 10px; }
+.mc-actions .mc-course { flex: 0 0 auto; min-height: 44px; font-weight: 800; color: #bae6fd; border: 2px solid rgba(125, 211, 252, 0.6); background: rgba(56, 189, 248, 0.12); }
+.mc-actions .mc-done-line { flex: 1; padding: 4px; }

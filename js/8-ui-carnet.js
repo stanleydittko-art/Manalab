@@ -20,7 +20,7 @@ Object.assign(UI, {
     const rep = GameEngine.getMethodsReport(), weak = rep.filter(r => r.worst).sort((a, b) => a.worst.pct - b.worst.pct)[0];
     const stars = GameEngine.methodTotalStars(), max = GameEngine.methodMaxStars();
     const line = weak
-      ? `<div class="wk-line"><span>🎯 Point faible : <strong>${weak.icon} ${weak.worst.label}</strong> (${weak.worst.pct} %)</span><button type="button" class="btn btn-sm btn-primary" data-workshop="${weak.id}">🏋️ S’entraîner</button></div>` : '';
+      ? `<div class="wk-line"><span>🎯 Point faible : <strong>${weak.icon} ${weak.worst.label}</strong> (${weak.worst.pct} %)</span><button type="button" class="btn btn-sm btn-primary" data-workshop="${weak.id}" data-kind="${weak.worst.k}">🏋️ S’entraîner</button></div>` : '';
     return `${line}<button type="button" class="wk-carnet" data-exsub="methods"><span>📐 Carnet de méthodes</span><strong>★ ${stars} / ${max}</strong><span>›</span></button>`;
   },
 
@@ -76,10 +76,10 @@ Object.assign(UI, {
       <div class="panel method-card m-${id}${open ? ' open' : ''}">
         <button type="button" class="mc-head" data-open="${id}" aria-expanded="${open}">
           <span class="mc-ic">${me.icon}</span><span class="mc-name"><strong>${me.name}</strong><small>${state3} · ${me.tagline}</small></span>
-          <span class="mc-chev">${open ? '▲' : '▼'}</span>
         </button>
         <div class="mc-stars3" aria-label="${st} étoile${st > 1 ? 's' : ''} sur 3"><span class="${m.lesson ? 'on bronze' : ''}">★<small>Bronze</small></span><span class="${m.workshop ? 'on silver' : ''}">★<small>Argent</small></span><span class="${m.gold ? 'on gold' : ''}">★<small>Or</small></span></div>
-        ${nx.act ? `<button type="button" class="btn btn-primary mc-next-btn" data-next="${nx.act}">${nx.label}</button>` : `<div class="mc-done-line">${nx.label}</div>`}
+        <div class="mc-actions">${nx.act ? `<button type="button" class="btn btn-sm btn-primary mc-next-btn" data-next="${nx.act}">${nx.label}</button>` : `<div class="mc-done-line">${nx.label}</div>`}
+          <button type="button" class="btn btn-sm mc-course" data-open="${id}" aria-expanded="${open}">📖 Cours ${open ? '▲' : '▼'}</button></div>
         ${open ? `
         <div class="mc-recap"><div class="mc-title">À retenir</div><ol>${me.recap.map(t => `<li>${t}</li>`).join('')}</ol></div>
         <div class="mc-title">Leçons (3 touches)</div>
@@ -110,7 +110,9 @@ Object.assign(UI, {
       <div class="panel">
         <div class="panel-header"><div class="panel-title">🏋️ Atelier d’entraînement</div><span class="biome-pill">4 questions</span></div>
         <p class="mc-next">Facultatif. Choisis la compétence à travailler : l’aide du schéma s’estompe peu à peu. ${M.WORKSHOP_PASS} bonnes réponses sur 4 = ★ argent.</p>
-        ${weak ? `<div class="wk-line"><span>🎯 Point faible : <strong>${weak.icon} ${weak.worst.label}</strong> (${weak.worst.pct} %)</span><button type="button" class="btn btn-sm btn-primary" data-workshop="${weak.id}">S’entraîner</button></div>` : ''}
+        ${weak ? `<div class="wk-line"><span>🎯 Point faible : <strong>${weak.icon} ${weak.worst.label}</strong> (${weak.worst.pct} %)</span><button type="button" class="btn btn-sm btn-primary" data-workshop="${weak.id}" data-kind="${weak.worst.k}">S’entraîner</button></div>` : ''}
+        <button type="button" class="btn ws-card m-pct" data-workshop="pct" data-kind="rep">
+          <span class="ws-ic">📏</span><span class="ws-txt"><strong>Les repères : 20 % = 1/5…</strong><small>Équivalences pourcentage ↔ fraction</small></span><span class="ws-go">▶ Lancer</span></button>
         ${cards}
       </div>`;
   },
@@ -131,7 +133,7 @@ Object.assign(UI, {
       AudioFX.play('click');
       this.openMethodLesson(MethodKit.sample(kind), undefined, { id });
     }));
-    c.querySelectorAll('[data-workshop]').forEach(b => b.addEventListener('click', () => { AudioFX.play('click'); this.openMethodWorkshop(b.dataset.workshop); }));
+    c.querySelectorAll('[data-workshop]').forEach(b => b.addEventListener('click', () => { AudioFX.play('click'); this.openMethodWorkshop(b.dataset.workshop, b.dataset.kind || undefined); }));
     c.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => {
       const [kind, id, k] = b.dataset.next.split(':');
       AudioFX.play('click');
