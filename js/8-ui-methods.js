@@ -210,7 +210,7 @@ Object.assign(UI, {
           <div class="moffer-tiki">${Art.tiki(r.passed ? 'celebrate' : 'happy')}</div>
           <h2>${r.passed ? (r.fresh ? '★ Argent débloqué !' : 'Atelier réussi !') : 'Presque !'}</h2>
           <div class="mw-score">${ok} / ${qs.length}</div>
-          <p>${r.passed ? 'Tu maîtrises « ${METHODS[id].name} ». Continue à t’en servir en jeu pour viser l’or !' : `Il faut ${W} bonnes réponses sur ${qs.length}. Revois la leçon, puis réessaie : les questions changent à chaque fois.`}</p>
+          <p>${r.passed ? `Tu maîtrises « ${METHODS[id].name} ». Continue à t’en servir en jeu pour viser l’or !` : `Il faut ${W} bonnes réponses sur ${qs.length}. Revois la leçon, puis réessaie : les questions changent à chaque fois.`}</p>
           <button type="button" class="btn btn-lg btn-primary" id="mw-again">${r.passed ? '↻ Refaire un atelier' : '↻ Réessayer'}</button>
           <button type="button" class="btn btn-sm btn-ghost" id="mw-end">Changer de compétence</button>
         </div>`);
