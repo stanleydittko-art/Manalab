@@ -46,6 +46,7 @@ const MethodKit = {
   answer(s) {
     if (s.m === 'proba') return this.probaAnswer(s);
     if (s.m === 'propor') return this.proporAnswer(s);
+    if (s.m === 'stats') return this.statsAnswer(s);
     const c = this.calc(s);
     return s.k === 'part' ? c.final : s.k === 'whole' ? c.total : c.val;
   },
@@ -69,6 +70,7 @@ const MethodKit = {
   scaffoldBar(s, level) {
     if (s.m === 'proba') return this.probaScaffold(s, level);
     if (s.m === 'propor') return this.proporScaffold(s, level);
+    if (s.m === 'stats') return this.statsScaffold(s, level);
     const c = this.calc(s);
     if (s.k === 'part') return level === 'full' ? this._bar(c.n, `${c.pv}`, c.k, `1 part = ${c.u} %`) : this._bar(c.n, '', 0, `1 part = ${c.u} %`);
     if (s.k === 'whole') return this._bar(c.n, level === 'full' ? `${c.each}` : '?', level === 'full' ? c.k : 0, `1 part = ${c.u} %`);
@@ -79,6 +81,7 @@ const MethodKit = {
   steps(s) {
     if (s.m === 'proba') return this.probaSteps(s);
     if (s.m === 'propor') return this.proporSteps(s);
+    if (s.m === 'stats') return this.statsSteps(s);
     const c = this.calc(s), S = this._s.bind(this);
     if (s.k === 'part') {
       const verb = s.op === 'plus' ? `On l’ajoute : ${s.b} + ${c.val} = ${c.final}.` : s.op === 'minus' ? `On le retire : ${s.b} − ${c.val} = ${c.final}.` : '';
@@ -108,6 +111,7 @@ const MethodKit = {
   build(kind, op) {
     if (this.PROBA_KINDS.includes(kind)) return this.probaBuild(kind);
     if (this.PROPOR_KINDS.includes(kind)) return this.proporBuild(kind);
+    if (this.STATS_KINDS.includes(kind)) return this.statsBuild(kind);
     const E = ExerciseGenerators, pick = a => E._pick(a);
     if (kind === 'part') {
       const p = pick([10, 20, 25, 30, 40, 50, 60, 75]), u = this.gcd(p, 100), n = 100 / u, k = p / u, pv = E._randInt(3, 24), b = pv * n;
@@ -145,12 +149,13 @@ const MethodKit = {
   WORKSHOP: {
     pct: [['part', 'of', 'full'], ['part', undefined, 'half'], ['whole', undefined, 'none'], ['chain', undefined, 'transfer']],
     proba: [['frac', undefined, 'full'], ['compl', undefined, 'half'], [['or', 'tree'], undefined, 'none'], [['and', 'esp'], undefined, 'transfer']],
+    stats: [['mean', undefined, 'full'], [['range', 'median'], undefined, 'half'], [['missing', 'add'], undefined, 'none'], [['median', 'add', 'missing'], undefined, 'transfer']],
     propor: [['coef', undefined, 'full'], ['pass', undefined, 'half'], [['coef', 'pass'], undefined, 'none'], ['pass', undefined, 'transfer']]
   },
   workshop(id = 'pct') { return this.WORKSHOP[id].map(([kind, op, scaffold]) => ({ ...this.question(Array.isArray(kind) ? ExerciseGenerators._pick(kind) : kind, op, id), scaffold })); },
 
   // Rappel espacé (flash-quiz) : une question facile de la méthode (jamais les enchaînements, trop longs pour un flash)
-  REVIEW: { pct: ['part', 'part', 'whole'], proba: ['frac', 'frac', 'compl'], propor: ['coef', 'coef', 'pass'] },
+  REVIEW: { pct: ['part', 'part', 'whole'], proba: ['frac', 'frac', 'compl'], propor: ['coef', 'coef', 'pass'], stats: ['mean', 'range', 'median'] },
   review(id = 'pct') { return { ...this.question(ExerciseGenerators._pick(this.REVIEW[id]), undefined, id), isMethodReview: true }; },
 
   // Exemple tiré au hasard pour revoir une leçon depuis le Carnet

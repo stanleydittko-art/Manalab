@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 85, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 86, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -41,7 +41,7 @@ const CONFIG = {
   // Chronomètres des défis
   FLASH_QUIZ_SEC: 10,
   RECENT_MEMORY: 12,             // jamais la même question parmi les N dernières posées (sauvegardées dans state.recentQ)
-  METHODS: {                     // Carnet de méthodes (schémas en barres, probabilités en schémas, proportionnalité en tableaux, atelier, rappels espacés)
+  METHODS: {                     // Carnet de méthodes (schémas en barres, probabilités en schémas, proportionnalité en tableaux, statistiques en barres, atelier, rappels espacés)
     SNOOZE_AFTER_PASSES: 2,      // après N « Passer » d'affilée, Tiki n'insiste plus pendant SNOOZE_HOURS
     SNOOZE_HOURS: 24,
     WORKSHOP_PASS: 3,            // bonnes réponses sur 4 pour valider l'atelier (★ argent)
@@ -54,7 +54,8 @@ const CONFIG = {
       { stars: 3, label: 'Maître des schémas', shards: 1500, mana: { prismatic: 2 } },
       { stars: 4, label: 'Esprit clair', shards: 800, mana: { pure: 3 } },
       { stars: 6, label: 'Maître des méthodes', shards: 3000, mana: { prismatic: 3 } },
-      { stars: 9, label: 'Génie de Fenua', shards: 6000, mana: { prismatic: 5 } }
+      { stars: 9, label: 'Génie de Fenua', shards: 6000, mana: { prismatic: 5 } },
+      { stars: 12, label: 'Légende du Carnet', shards: 10000, mana: { prismatic: 8 } }
     ]
   },
   FLASH_REVIEW_CHANCE: 0.5,      // flash-quiz : part de questions déjà vues (répétition espacée) ; le reste = questions neuves

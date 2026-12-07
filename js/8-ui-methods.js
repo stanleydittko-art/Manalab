@@ -9,6 +9,7 @@ Object.assign(UI, {
   methodBarHtml(bar, opts = {}) {
     const sel = opts.selected || [];
     if (bar.table) return this.methodTableHtml(bar, opts);
+    if (bar.chart) return this.methodChartHtml(bar, opts);
     const cells = Array.from({ length: bar.n }, (_, i) => {
       const seg = bar.segs ? bar.segs[i] : null;
       const cls = `mcell${bar.segs ? ' seg' : ''}${bar.lit.includes(i) ? ' lit' : ''}${sel.includes(i) ? ' sel' : ''}`;
@@ -17,6 +18,18 @@ Object.assign(UI, {
       return opts.tap ? `<button type="button" class="${cls}" data-i="${i}" style="${style}">${lab}</button>` : `<div class="${cls}" style="${style}">${lab}</div>`;
     }).join('');
     return `<div class="mbar${bar.cols ? ' grid' : ''}" style="--n:${bar.n};--cols:${bar.cols || bar.n}">${bar.top ? `<div class="mbar-top">${bar.top}</div>` : ''}<div class="mbar-cells">${cells}</div></div>`;
+  },
+
+  // Diagramme en barres verticales (statistiques) : hauteurs proportionnelles, repère (moyenne), barres inconnues en pointillés
+  methodChartHtml(bar, opts) {
+    const ch = bar.chart, sel = opts.selected || [];
+    const cols = Array.from({ length: bar.n }, (_, i) => {
+      const cls = `mcol${bar.lit.includes(i) ? ' lit' : ''}${sel.includes(i) ? ' sel' : ''}${ch.unk.includes(i) ? ' unk' : ''}`;
+      const inner = `<span class="mcol-v">${bar.labels[i] == null ? '' : bar.labels[i]}</span><span class="mcol-fill" style="height:${Math.max(6, Math.round(ch.hs[i] / ch.max * 100))}%"></span>`;
+      return opts.tap ? `<button type="button" class="${cls}" data-i="${i}">${inner}</button>` : `<div class="${cls}">${inner}</div>`;
+    }).join('');
+    const line = ch.line ? `<div class="mchart-line" style="bottom:${Math.round(ch.line.v / ch.max * 100)}%"><span>${ch.line.label}</span></div>` : '';
+    return `<div class="mbar">${bar.top ? `<div class="mbar-top">${bar.top}</div>` : ''}<div class="mchart${ch.hide ? ' hide' : ''}">${line}${cols}</div></div>`;
   },
 
   // Tableau à 2 lignes (proportionnalité, tableau de gains) : labels = ligne du haut puis ligne du bas
@@ -65,7 +78,7 @@ Object.assign(UI, {
       document.getElementById('ml-go').addEventListener('click', () => { AudioFX.play('click'); if (a.type === 'end') { AudioFX.play('correct'); leave(true); } else { i++; draw(); } });
       if (tap) {
         const go = document.getElementById('ml-go'), cnt = document.getElementById('ml-count');
-        document.querySelectorAll('#modal-box .mcell[data-i]').forEach(cell => cell.addEventListener('click', () => {
+        document.querySelectorAll('#modal-box .mcell[data-i], #modal-box .mcol[data-i]').forEach(cell => cell.addEventListener('click', () => {
           const k = Number(cell.dataset.i), at = picked.indexOf(k);
           if (at >= 0) picked.splice(at, 1);
           else if (a.ok && !a.ok.includes(k)) { cell.classList.add('shake'); setTimeout(() => cell.classList.remove('shake'), 400); return; }
@@ -180,25 +193,33 @@ Object.assign(UI, {
   },
 
   // --- Onglet Carnet de méthodes ---
+  _mcOpen: null, _mcAll: false,   // fiche ouverte du Carnet, liste complète des paliers
   renderMethods() {
     const c = document.getElementById('tab-methods');
     const stars = GameEngine.methodTotalStars(), max = GameEngine.methodMaxStars(), M = CONFIG.METHODS;
     const ms = GameEngine.methodMilestones(), nextMs = ms.find(m => m.status === 'locked');
     const rewardTxt = m => [m.shards ? `${m.shards} ✦` : '', ...Object.keys(m.mana || {}).map(k => `${m.mana[k]} ${{ raw: '●', pure: '◆', prismatic: '★' }[k]}`)].filter(Boolean).join(' · ');
-    const msHtml = ms.map(m => `
+    const msRow = m => `
       <div class="ms-row ${m.status}">
         <span class="ms-star">★ ${m.stars}</span>
         <span class="ms-info"><strong>${m.label}</strong><small>${rewardTxt(m)}</small></span>
         ${m.status === 'ready' ? `<button type="button" class="btn btn-sm btn-gold" data-ms="${m.idx}">🎁 Réclamer</button>` : m.status === 'claimed' ? '<span class="ms-done">✅</span>' : '<span class="ms-lock">🔒</span>'}
-      </div>`).join('');
+      </div>`;
+    const claimed = ms.filter(m => m.status === 'claimed').length;
+    const shown = this._mcAll ? ms : ms.filter(m => m.status === 'ready' || m === nextMs);   // compact : à réclamer + prochain palier
+    const msHtml = `${!this._mcAll && claimed ? `<div class="ms-claimed">✅ ${claimed} récompense${claimed > 1 ? 's' : ''} déjà reçue${claimed > 1 ? 's' : ''}</div>` : ''}${shown.map(msRow).join('')}
+      <button type="button" class="mq-link" id="ms-toggle">${this._mcAll ? 'Réduire la liste' : `Voir les ${ms.length} paliers`}</button>`;
 
     const cards = Object.keys(METHODS).map(id => {
-      const me = METHODS[id], m = state.methods[id], right = m.recent.reduce((a, b) => a + b, 0);
+      const me = METHODS[id], m = state.methods[id], right = m.recent.reduce((a, b) => a + b, 0), open = this._mcOpen === id, st = GameEngine.methodStars(id);
       const row = (done, txt) => `<div class="mc-cond ${done ? 'done' : ''}">${done ? '★' : '☆'} ${txt}</div>`;
       return `
-      <div class="panel method-card">
-        <div class="mc-head"><span class="mc-ic">${me.icon}</span><div><strong>${me.name}</strong><small>${me.tagline}</small></div>
-          <span class="mc-stars">${'★'.repeat(GameEngine.methodStars(id))}${'☆'.repeat(3 - GameEngine.methodStars(id))}</span></div>
+      <div class="panel method-card${open ? ' open' : ''}">
+        <button type="button" class="mc-head" data-open="${id}" aria-expanded="${open}">
+          <span class="mc-ic">${me.icon}</span><span class="mc-name"><strong>${me.name}</strong><small>${me.tagline}</small></span>
+          <span class="mc-stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span><span class="mc-chev">${open ? '▲' : '▼'}</span>
+        </button>
+        ${open ? `
         <div class="mc-recap"><div class="mc-title">À retenir</div><ol>${me.recap.map(t => `<li>${t}</li>`).join('')}</ol></div>
         <div class="mc-title">Leçons (3 touches)</div>
         <div class="mc-lessons">${Object.keys(me.lessons).map(k => `<button type="button" class="btn btn-sm" data-lesson="${id}:${k}">▶ ${me.lessons[k]}</button>`).join('')}</div>
@@ -206,7 +227,7 @@ Object.assign(UI, {
           ${row(m.lesson, 'Bronze : suivre une leçon')}
           ${row(m.workshop, `Argent : ${M.WORKSHOP_PASS} bonnes réponses sur 4 à l’atelier`)}
           ${row(m.gold, `Or : ${M.GOLD_CORRECT} bonnes sur ${M.GOLD_WINDOW} en jeu (${right} / ${M.GOLD_WINDOW} récentes)`)}
-        </div>
+        </div>` : ''}
       </div>`;
     }).join('');
 
@@ -222,8 +243,12 @@ Object.assign(UI, {
         <p class="mc-next">Facultatif. Choisis la compétence à travailler : 4 questions, l’aide du schéma s’estompe peu à peu. ${M.WORKSHOP_PASS} bonnes réponses = ★ argent.</p>
         ${Object.keys(METHODS).map(id => `<button type="button" class="btn btn-lg ws-pick" data-workshop="${id}"><span class="ws-ic">${METHODS[id].icon}</span><span class="ws-txt"><strong>${METHODS[id].name}</strong><small>${state.methods[id].workshop ? '★ Argent · ' : ''}${state.methods[id].best ? `record ${state.methods[id].best}/4` : 'pas encore tenté'}</small></span><span>▶</span></button>`).join('')}
       </div>
-      ${cards}
-      <div class="panel mc-soon">🔒 Bientôt dans le Carnet : <strong>moyenne, médiane et étendue</strong>. Chaque méthode apporte 3 étoiles.</div>`;
+      <div class="mc-section">📚 Mes méthodes <small>touche une fiche pour l’ouvrir</small></div>
+      ${cards}`;
+    const again = () => { this.markDirty(['methods']); this.renderDirty(); };
+    c.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => { AudioFX.play('click'); this._mcOpen = this._mcOpen === b.dataset.open ? null : b.dataset.open; again(); }));
+    const tg = document.getElementById('ms-toggle');
+    if (tg) tg.addEventListener('click', () => { this._mcAll = !this._mcAll; again(); });
 
     c.querySelectorAll('[data-ms]').forEach(b => b.addEventListener('click', () => {
       const r = GameEngine.claimMethodMilestone(Number(b.dataset.ms));

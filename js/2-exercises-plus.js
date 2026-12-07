@@ -51,20 +51,20 @@
   // ---------------- STATISTIQUES (Plaine) ----------------
   add('easy', { grade: 1, cat: 'stats', make(g) {
     const m = g._randInt(8, 30), a = g._randInt(m - 6, m + 6), b = g._randInt(m - 6, m + 6), c = 3 * m - a - b;
-    return { prompt: `Nids comptés sur 3 îlots : ${a}, ${b} et ${c}. Quelle est la moyenne ?`, val: m, explain: `Somme = ${a + b + c}, puis ${a + b + c} ÷ 3 = ${m}.`, deltas: [-3, -2, -1, 1, 2, 3] };
+    return { prompt: `Nids comptés sur 3 îlots : ${a}, ${b} et ${c}. Quelle est la moyenne ?`, val: m, explain: `Somme = ${a + b + c}, puis ${a + b + c} ÷ 3 = ${m}.`, deltas: [-3, -2, -1, 1, 2, 3], schema: MethodKit.mean([a, b, c]) };
   } });
   add('easy', { grade: 1, cat: 'stats', make(g) {
     const v = uniq(g, 5, 12, 60), mx = Math.max(...v), mn = Math.min(...v);
-    return { prompt: `Hauteurs de 5 plantes (cm) : ${v.join(', ')}. Quelle est l’étendue ?`, val: mx - mn, explain: `Étendue = plus grande − plus petite valeur = ${mx} − ${mn} = ${mx - mn}.`, deltas: [-10, -5, -2, 2, 5, 10] };
+    return { prompt: `Hauteurs de 5 plantes (cm) : ${v.join(', ')}. Quelle est l’étendue ?`, val: mx - mn, explain: `Étendue = plus grande − plus petite valeur = ${mx} − ${mn} = ${mx - mn}.`, deltas: [-10, -5, -2, 2, 5, 10], schema: MethodKit.range(v) };
   } });
   add('medium', { grade: 2, cat: 'stats', make(g) {
     const n = g._pick([5, 7]), v = uniq(g, n, 3, 40), s = [...v].sort((a, b) => a - b), val = s[(n - 1) / 2];
-    return { prompt: `Poids (kg) de ${n} animaux : ${shuffle(v).join(', ')}. Quelle est la médiane ?`, val, explain: `On range : ${s.join(', ')}. La valeur du milieu est ${val}.`, deltas: [-6, -3, -1, 1, 3, 6] };
+    return { prompt: `Poids (kg) de ${n} animaux : ${shuffle(v).join(', ')}. Quelle est la médiane ?`, val, explain: `On range : ${s.join(', ')}. La valeur du milieu est ${val}.`, deltas: [-6, -3, -1, 1, 3, 6], schema: MethodKit.median(v) };
   } });
   add('medium', { grade: 2, cat: 'stats', make(g) {
     const m = g._randInt(10, 40), vals = [g._randInt(m - 8, m + 8), g._randInt(m - 8, m + 8), g._randInt(m - 8, m + 8)];
     vals.push(4 * m - vals.reduce((x, y) => x + y, 0));
-    return { prompt: `Températures relevées (°C) : ${vals.join(', ')}. Quelle est la moyenne ?`, val: m, explain: `Somme = ${4 * m}, puis ${4 * m} ÷ 4 = ${m}.`, deltas: [-4, -2, -1, 1, 2, 4] };
+    return { prompt: `Températures relevées (°C) : ${vals.join(', ')}. Quelle est la moyenne ?`, val: m, explain: `Somme = ${4 * m}, puis ${4 * m} ÷ 4 = ${m}.`, deltas: [-4, -2, -1, 1, 2, 4], schema: MethodKit.mean(vals) };
   } });
   add('medium', { grade: 2, cat: 'stats', make(g) {
     const [n, k] = g._pick([[20, 9], [20, 13], [25, 7], [25, 18], [50, 21], [40, 22], [50, 33]]), val = (k * 100) / n;
@@ -74,17 +74,17 @@
     let m, x;
     do { m = g._randInt(10, 30); x = g._randInt(5, 45); } while ((4 * m + x) % 5 !== 0);
     const val = (4 * m + x) / 5;
-    return { prompt: `La moyenne de 4 mesures est ${m}. On ajoute une 5e mesure égale à ${x}. Nouvelle moyenne ?`, val, explain: `Somme des 4 mesures = 4 × ${m} = ${4 * m}. Avec ${x} : ${4 * m + x}. Puis ÷ 5 = ${val}.`, deltas: [-4, -2, -1, 1, 2, 4] };
+    return { prompt: `La moyenne de 4 mesures est ${m}. On ajoute une 5e mesure égale à ${x}. Nouvelle moyenne ?`, val, explain: `Somme des 4 mesures = 4 × ${m} = ${4 * m}. Avec ${x} : ${4 * m + x}. Puis ÷ 5 = ${val}.`, deltas: [-4, -2, -1, 1, 2, 4], schema: MethodKit.add(m, 4, x) };
   } });
   add('hard', { grade: 3, cat: 'stats', make(g) {
     const m = g._randInt(8, 18), a = g._randInt(m - 4, m + 4), b = g._randInt(m - 4, m + 4), val = 3 * m - a - b;
-    return { prompt: `La moyenne de 3 notes est ${m}. Deux notes valent ${a} et ${b}. Que vaut la 3e note ?`, val, explain: `Total attendu = 3 × ${m} = ${3 * m}. Reste : ${3 * m} − ${a} − ${b} = ${val}.`, deltas: [-4, -2, -1, 1, 2, 4] };
+    return { prompt: `La moyenne de 3 notes est ${m}. Deux notes valent ${a} et ${b}. Que vaut la 3e note ?`, val, explain: `Total attendu = 3 × ${m} = ${3 * m}. Reste : ${3 * m} − ${a} − ${b} = ${val}.`, deltas: [-4, -2, -1, 1, 2, 4], schema: MethodKit.missing(m, [a, b]) };
   } });
   add('hard', { grade: 4, cat: 'stats', make(g) {
     const lo = [g._randInt(4, 12), g._randInt(13, 20)], mid1 = g._randInt(22, 30);
     const mid2 = mid1 + 2 * g._randInt(1, 4), hi = [g._randInt(mid2 + 2, mid2 + 10), g._randInt(mid2 + 11, mid2 + 20)];
     const s = [...lo, mid1, mid2, ...hi], val = (mid1 + mid2) / 2;
-    return { prompt: `Valeurs : ${shuffle(s).join(', ')}. Quelle est la médiane de ces 6 valeurs ?`, val, explain: `On range : ${s.join(', ')}. Les deux valeurs du milieu sont ${mid1} et ${mid2} : leur moyenne est ${val}.`, deltas: [-4, -2, -1, 1, 2, 4] };
+    return { prompt: `Valeurs : ${shuffle(s).join(', ')}. Quelle est la médiane de ces 6 valeurs ?`, val, explain: `On range : ${s.join(', ')}. Les deux valeurs du milieu sont ${mid1} et ${mid2} : leur moyenne est ${val}.`, deltas: [-4, -2, -1, 1, 2, 4], schema: MethodKit.median(s) };
   } });
 
   // ---------------- PROPORTIONNALITÉ (Plaine) ----------------
