@@ -9,12 +9,13 @@ Object.assign(UI, {
   methodBarHtml(bar, opts = {}) {
     const sel = opts.selected || [];
     const cells = Array.from({ length: bar.n }, (_, i) => {
-      const cls = `mcell${bar.lit.includes(i) ? ' lit' : ''}${sel.includes(i) ? ' sel' : ''}`;
+      const seg = bar.segs ? bar.segs[i] : null;
+      const cls = `mcell${bar.segs ? ' seg' : ''}${bar.lit.includes(i) ? ' lit' : ''}${sel.includes(i) ? ' sel' : ''}`;
       const lab = bar.labels[i] == null ? '' : bar.labels[i];
-      return opts.tap ? `<button type="button" class="${cls}" data-i="${i}" style="--d:${i * 35}ms">${lab}</button>`
-        : `<div class="${cls}" style="--d:${i * 35}ms">${lab}</div>`;
+      const style = `--d:${i * 35}ms${seg ? `;flex-grow:${seg.w}` : ''}`;
+      return opts.tap ? `<button type="button" class="${cls}" data-i="${i}" style="${style}">${lab}</button>` : `<div class="${cls}" style="${style}">${lab}</div>`;
     }).join('');
-    return `<div class="mbar" style="--n:${bar.n}">${bar.top ? `<div class="mbar-top">${bar.top}</div>` : ''}<div class="mbar-cells">${cells}</div></div>`;
+    return `<div class="mbar${bar.cols ? ' grid' : ''}" style="--n:${bar.n};--cols:${bar.cols || bar.n}">${bar.top ? `<div class="mbar-top">${bar.top}</div>` : ''}<div class="mbar-cells">${cells}</div></div>`;
   },
 
   // --- Leçon : 3 touches. `onDone(completed)` est appelé à la fin ou à la fermeture ---
@@ -38,7 +39,7 @@ Object.assign(UI, {
           <div class="ml-say">${st.say}</div>
           ${this.methodBarHtml(st.bars[0], { tap })}
           <div class="ml-act">
-            ${tap ? `<div class="ml-count" id="ml-count">0 / ${a.need} part${a.need > 1 ? 's' : ''}</div>` : ''}
+            ${tap ? `<div class="ml-count" id="ml-count">0 / ${a.need} ${a.unit || 'part'}${a.need > 1 ? 's' : ''}</div>` : ''}
             <button type="button" class="btn btn-lg ${a.type === 'end' ? 'btn-gold' : 'btn-primary'}" id="ml-go" ${tap ? 'disabled' : ''}>
               ${a.type === 'btn' ? a.label : a.type === 'end' ? '✅ J’ai compris !' : 'Suivant ➜'}
             </button>
@@ -51,11 +52,12 @@ Object.assign(UI, {
         document.querySelectorAll('#modal-box .mcell[data-i]').forEach(cell => cell.addEventListener('click', () => {
           const k = Number(cell.dataset.i), at = picked.indexOf(k);
           if (at >= 0) picked.splice(at, 1);
+          else if (a.ok && !a.ok.includes(k)) { cell.classList.add('shake'); setTimeout(() => cell.classList.remove('shake'), 400); return; }
           else if (picked.length < a.need) picked.push(k);
           else { cell.classList.add('shake'); setTimeout(() => cell.classList.remove('shake'), 400); return; }
           AudioFX.play('click');
           cell.classList.toggle('sel', picked.includes(k));
-          cnt.textContent = `${picked.length} / ${a.need} part${a.need > 1 ? 's' : ''}`;
+          cnt.textContent = `${picked.length} / ${a.need} ${a.unit || 'part'}${a.need > 1 ? 's' : ''}`;
           go.disabled = picked.length !== a.need;
           cnt.classList.toggle('ok', picked.length === a.need);
         }));
@@ -122,7 +124,7 @@ Object.assign(UI, {
           <div id="mw-bar">${hasBar ? this.methodBarHtml(MethodKit.scaffoldBar(q.schema, q.scaffold)) : ''}</div>
           <div class="quiz-question-box">${q.prompt}</div>
           <div class="quiz-choices">${q.choices.map((c, k) => `<button type="button" class="quiz-choice-btn" data-choice="${k}">${c}</button>`).join('')}</div>
-          ${!hasBar ? '<button type="button" class="mq-link" id="mw-hint">💡 Indice : montre-moi la barre</button>' : ''}
+          ${!hasBar ? '<button type="button" class="mq-link" id="mw-hint">💡 Indice : montre-moi le schéma</button>' : ''}
           <div id="mw-fb" class="quiz-feedback"></div>
           <button type="button" class="btn btn-lg btn-primary mq-go" id="mw-next" hidden>${i + 1 >= qs.length ? 'Voir mon résultat' : 'Suite ➜'}</button>
         </div>`);
@@ -151,9 +153,9 @@ Object.assign(UI, {
           <div class="moffer-tiki">${Art.tiki(r.passed ? 'celebrate' : 'happy')}</div>
           <h2>${r.passed ? (r.fresh ? '★ Argent débloqué !' : 'Atelier réussi !') : 'Presque !'}</h2>
           <div class="mw-score">${ok} / ${qs.length}</div>
-          <p>${r.passed ? 'Tu maîtrises la barre des pourcentages. Continue à t’en servir en jeu pour viser l’or !' : `Il faut ${W} bonnes réponses sur ${qs.length}. Revois la leçon, puis réessaie : les questions changent à chaque fois.`}</p>
+          <p>${r.passed ? 'Tu maîtrises « ${METHODS[id].name} ». Continue à t’en servir en jeu pour viser l’or !' : `Il faut ${W} bonnes réponses sur ${qs.length}. Revois la leçon, puis réessaie : les questions changent à chaque fois.`}</p>
           <button type="button" class="btn btn-lg btn-primary" id="mw-again">${r.passed ? '↻ Refaire un atelier' : '↻ Réessayer'}</button>
-          <button type="button" class="btn btn-sm btn-ghost" id="mw-end">Retour au Carnet</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="mw-end">Changer de compétence</button>
         </div>`);
       document.getElementById('mw-again').addEventListener('click', () => this.openMethodWorkshop(id));
       document.getElementById('mw-end').addEventListener('click', () => { this.closeModal(); this.markDirty(['methods', 'nav']); this.renderDirty(); });
@@ -169,7 +171,7 @@ Object.assign(UI, {
     const rewardTxt = m => [m.shards ? `${m.shards} ✦` : '', ...Object.keys(m.mana || {}).map(k => `${m.mana[k]} ${{ raw: '●', pure: '◆', prismatic: '★' }[k]}`)].filter(Boolean).join(' · ');
     const msHtml = ms.map(m => `
       <div class="ms-row ${m.status}">
-        <span class="ms-star">${'★'.repeat(m.stars)}</span>
+        <span class="ms-star">★ ${m.stars}</span>
         <span class="ms-info"><strong>${m.label}</strong><small>${rewardTxt(m)}</small></span>
         ${m.status === 'ready' ? `<button type="button" class="btn btn-sm btn-gold" data-ms="${m.idx}">🎁 Réclamer</button>` : m.status === 'claimed' ? '<span class="ms-done">✅</span>' : '<span class="ms-lock">🔒</span>'}
       </div>`).join('');
@@ -184,8 +186,6 @@ Object.assign(UI, {
         <div class="mc-recap"><div class="mc-title">À retenir</div><ol>${me.recap.map(t => `<li>${t}</li>`).join('')}</ol></div>
         <div class="mc-title">Leçons (3 touches)</div>
         <div class="mc-lessons">${Object.keys(me.lessons).map(k => `<button type="button" class="btn btn-sm" data-lesson="${id}:${k}">▶ ${me.lessons[k]}</button>`).join('')}</div>
-        <div class="mc-title">Atelier (facultatif)</div>
-        <button type="button" class="btn btn-lg btn-primary" data-workshop="${id}" style="width:100%;">🎓 Atelier : 4 questions${m.best ? ` · record ${m.best}/4` : ''}</button>
         <div class="mc-conds">
           ${row(m.lesson, 'Bronze : suivre une leçon')}
           ${row(m.workshop, `Argent : ${M.WORKSHOP_PASS} bonnes réponses sur 4 à l’atelier`)}
@@ -201,8 +201,13 @@ Object.assign(UI, {
         <p class="mc-next">${nextMs ? `Prochaine récompense : <strong>${nextMs.label}</strong> à ${nextMs.stars} ★` : 'Toutes les récompenses sont à toi, bravo !'}</p>
         ${msHtml}
       </div>
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">🎓 Atelier</div><span class="biome-pill">4 questions</span></div>
+        <p class="mc-next">Facultatif. Choisis la compétence à travailler : 4 questions, l’aide du schéma s’estompe peu à peu. ${M.WORKSHOP_PASS} bonnes réponses = ★ argent.</p>
+        ${Object.keys(METHODS).map(id => `<button type="button" class="btn btn-lg ws-pick" data-workshop="${id}"><span class="ws-ic">${METHODS[id].icon}</span><span class="ws-txt"><strong>${METHODS[id].name}</strong><small>${state.methods[id].workshop ? '★ Argent · ' : ''}${state.methods[id].best ? `record ${state.methods[id].best}/4` : 'pas encore tenté'}</small></span><span>▶</span></button>`).join('')}
+      </div>
       ${cards}
-      <div class="panel mc-soon">🔒 Bientôt dans le Carnet : <strong>proportionnalité</strong>, <strong>moyenne</strong>, <strong>probabilités</strong>. Chaque méthode apporte 3 étoiles.</div>`;
+      <div class="panel mc-soon">🔒 Bientôt dans le Carnet : <strong>proportionnalité</strong> et <strong>moyenne</strong>. Chaque méthode apporte 3 étoiles.</div>`;
 
     c.querySelectorAll('[data-ms]').forEach(b => b.addEventListener('click', () => {
       const r = GameEngine.claimMethodMilestone(Number(b.dataset.ms));

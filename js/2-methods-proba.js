@@ -1,0 +1,106 @@
+/* ==========================================================================
+   [2. DATA - MÉTHODES : PROBABILITÉS]
+   Fiche « Probabilités en schémas » + schémas (jetons, barre des cas, part d'une part).
+   Étend MethodKit (js/2-methods.js). Schémas : frac (cas favorables ÷ possibles), compl (contraire),
+   or (A ou B : on additionne), and (A et B indépendants : une part d'une part). Aucun DOM.
+   ========================================================================== */
+METHODS.proba = {
+  id: 'proba', icon: '🎲', name: 'Probabilités en schémas', tagline: 'Voir les chances avant de calculer',
+  hooks: [
+    'Tu veux voir les chances sur un schéma ?',
+    'Je te montre comment ne plus confondre « et » et « ou » ?',
+    'Une astuce pour VOIR une probabilité avant de la calculer ?'
+  ],
+  lessons: { frac: 'Cas favorables ÷ cas possibles', compl: 'L’événement contraire', or: '« A ou B » : on additionne', and: '« A et B » : une part d’une part' },
+  recap: [
+    'Tous les cas possibles = la <strong>barre entière</strong> = <strong>100 %</strong>.',
+    'Probabilité = <strong>cas favorables ÷ cas possibles</strong> (1 jeton = 100 ÷ nombre de cas).',
+    'Le <strong>contraire</strong> : 100 % − la probabilité de l’événement.',
+    '<strong>A ou B</strong> (jamais en même temps) : on <strong>additionne</strong> les parts. <strong>A et B</strong> (indépendants) : on prend une <strong>part d’une part</strong>, donc on multiplie.'
+  ]
+};
+
+Object.assign(MethodKit, {
+  PROBA_KINDS: ['frac', 'compl', 'or', 'and'],
+
+  // --- Schémas (undefined si les nombres ne s'y prêtent pas) ---
+  frac(fav, tot) { return (tot >= 2 && tot <= 25 && 100 % tot === 0 && fav >= 1 && fav < tot) ? { m: 'proba', k: 'frac', fav, tot } : undefined; },
+  compl(p) { return (Number.isInteger(p) && p >= 1 && p <= 99) ? { m: 'proba', k: 'compl', p } : undefined; },
+  or(a, b) { return (a >= 1 && b >= 1 && a + b < 100) ? { m: 'proba', k: 'or', a, b } : undefined; },
+  and(p1, p2) {
+    const n1 = 100 / this.gcd(p1, 100), n2 = 100 / this.gcd(p2, 100);
+    return (p1 < 100 && p2 < 100 && n1 <= 10 && n2 <= 10 && Number.isInteger(p1 / n2) && (p1 * p2) % 100 === 0) ? { m: 'proba', k: 'and', p1, p2 } : undefined;
+  },
+
+  probaAnswer(s) { return s.k === 'frac' ? (s.fav * 100) / s.tot : s.k === 'compl' ? 100 - s.p : s.k === 'or' ? s.a + s.b : (s.p1 * s.p2) / 100; },
+
+  // Barres : grille de jetons (cols) ou segments proportionnels (segs)
+  _grid(tot, label, lit, top) {
+    const cols = tot <= 5 ? tot : tot <= 10 ? 5 : tot === 20 ? 10 : 5;
+    return { ...this._bar(tot, label, lit, top), cols };
+  },
+  _segs(list, lit, top) { return { segs: list, n: list.length, labels: list.map(x => x.label), lit, top }; },
+
+  probaSteps(s) {
+    const S = this._s.bind(this);
+    if (s.k === 'frac') {
+      const u = 100 / s.tot, val = s.fav * u, many = s.fav > 6;
+      return [
+        { say: `Il y a <strong>${s.tot} cas possibles</strong>, tous aussi probables (un jeton chacun). ${many ? 'Colorie' : 'Touche'} les <strong>${s.fav} cas favorables</strong>.`, bars: [this._grid(s.tot, '', 0, `${s.tot} cas possibles`)], act: many ? { type: 'btn', label: `🎯 Colorier les ${s.fav} cas favorables` } : { type: 'tap', need: s.fav, unit: 'jeton' } },
+        { say: `Tous les cas ensemble = <strong>100 %</strong>. Donc 1 jeton = 100 ÷ ${s.tot} = <strong>${u} %</strong>.`, bars: [this._grid(s.tot, `${u}`, s.fav, `1 jeton = ${u} %`)], act: { type: 'btn', label: '🧮 Additionner les jetons favorables' } },
+        { say: `${s.fav} × ${u} % = <strong>${val} %</strong>. C’est ${s.fav} cas favorables sur ${s.tot} possibles.`, bars: [this._grid(s.tot, `${u}`, s.fav, `${val} %`)], act: { type: 'end' } }
+      ];
+    }
+    if (s.k === 'compl') {
+      const q = 100 - s.p, seg = (l2, lit, top) => this._segs([{ w: s.p, label: `${s.p} %` }, { w: q, label: l2 }], lit, top);
+      return [
+        { say: `Toute la barre = <strong>100 %</strong> des cas possibles. L’événement de départ en prend <strong>${s.p} %</strong> : touche-le.`, bars: [seg('?', [], '100 % des cas')], act: { type: 'tap', need: 1, ok: [0] } },
+        { say: `Le <strong>contraire</strong>, c’est tout le reste de la barre. Les deux parties font ensemble 100 %, donc il reste 100 − ${s.p}.`, bars: [seg('?', [0], '100 % des cas')], act: { type: 'btn', label: '🧮 Calculer le reste' } },
+        { say: `100 − ${s.p} = <strong>${q} %</strong>. Probabilité du contraire = 100 % − probabilité de l’événement.`, bars: [seg(`${q} %`, [1], `contraire : ${q} %`)], act: { type: 'end' } }
+      ];
+    }
+    if (s.k === 'or') {
+      const rest = 100 - s.a - s.b, sum = s.a + s.b, seg = (lit, top) => this._segs([{ w: s.a, label: `${s.a} %` }, { w: s.b, label: `${s.b} %` }, { w: rest, label: 'autres' }], lit, top);
+      return [
+        { say: `Voici la barre des cas (100 %) : une partie pour chaque événement, <strong>sans chevauchement</strong> (ils n’arrivent jamais en même temps). Touche les <strong>2 parties</strong> qui nous intéressent.`, bars: [seg([], '100 % des cas')], act: { type: 'tap', need: 2, ok: [0, 1] } },
+        { say: `« A <strong>ou</strong> B » : on colle les deux parties, donc on <strong>additionne</strong> ${s.a} + ${s.b}.`, bars: [seg([0, 1], 'A ou B')], act: { type: 'btn', label: '➕ Additionner' } },
+        { say: `${s.a} % + ${s.b} % = <strong>${sum} %</strong>.`, bars: [seg([0, 1], `A ou B : ${sum} %`)], act: { type: 'end' } }
+      ];
+    }
+    const u1 = this.gcd(s.p1, 100), n1 = 100 / u1, k1 = s.p1 / u1, n2 = 100 / this.gcd(s.p2, 100), k2 = (s.p2 * n2) / 100, each = s.p1 / n2, val = (s.p1 * s.p2) / 100;
+    return [
+      { say: `1er tirage : ${s.p1} % de chances. Coupe la barre (100 %) en ${n1} parts de ${u1} % et touche les <strong>${k1} part${S(k1)}</strong> réussie${S(k1)}.`, bars: [this._bar(n1, `${u1}`, 0, `1er tirage : ${s.p1} %`)], act: { type: 'tap', need: k1 } },
+      { say: `Pour réussir les <strong>deux</strong>, on reste dans ces ${s.p1} % : c’est la <strong>nouvelle barre</strong>, coupée en ${n2} parts de ${each} %. Le 2e tirage réussit ${s.p2} % de cette barre : touche <strong>${k2} part${S(k2)}</strong>.`, bars: [this._bar(n2, `${each}`, 0, `ces ${s.p1} % = nouvelle barre`)], act: { type: 'tap', need: k2 } },
+      { say: `${k2} × ${each} = <strong>${val} %</strong>. C’est ${s.p2} % de ${s.p1} % : on prend une <strong>part d’une part</strong> (on multiplie).`, bars: [this._bar(n2, `${each}`, k2, `les deux : ${val} %`)], act: { type: 'end' } }
+    ];
+  },
+
+  // Aide de l'atelier : 'full' = schéma terminé ; 'half' = schéma de départ
+  // (jamais le résultat affiché : la légende vient de l'étape 2)
+  probaScaffold(s, level) {
+    const st = this.probaSteps(s);
+    if (level !== 'full') return st[0].bars[0];
+    return s.k === 'compl' || s.k === 'or' ? st[1].bars[0] : { ...st[2].bars[0], top: st[1].bars[0].top };
+  },
+
+  // --- Questions ---
+  probaBuild(kind) {
+    const E = ExerciseGenerators, pick = a => E._pick(a);
+    if (kind === 'frac') {
+      const tot = pick([10, 20, 25]), fav = E._randInt(2, tot - 3), u = 100 / tot, val = fav * u;
+      const prompt = pick([`Un bassin contient ${fav} spécimens Rares sur ${tot}. Probabilité d’en tirer un Rare ?`, `Sur ${tot} œufs, ${fav} sont Épiques. Probabilité d’en tirer un Épique ?`, `Un sac contient ${tot} jetons dont ${fav} dorés. Probabilité de tirer un jeton doré ?`]);
+      return { prompt, val, unit: '%', cat: 'proba', explain: `${tot} cas possibles = 100 %, donc 1 cas = ${u} %. ${fav} cas favorables : ${fav} × ${u} = ${val} %.`, schema: { m: 'proba', k: 'frac', fav, tot }, wrongs: [val + 10, val - 10, val + 5, fav, 100 - val], diff: 'medium' };
+    }
+    if (kind === 'compl') {
+      const p = pick([15, 20, 25, 30, 35, 40, 60, 65, 70, 75, 80]), val = 100 - p;
+      const prompt = pick([`Une mutation a ${p} % de risque d’échouer. Probabilité de réussir ?`, `Dans la Forêt, il pleut avec ${p} % de chances. Probabilité qu’il ne pleuve pas ?`]);
+      return { prompt, val, unit: '%', cat: 'proba', explain: `La barre fait 100 % : le contraire de ${p} %, c’est 100 − ${p} = ${val} %.`, schema: { m: 'proba', k: 'compl', p }, wrongs: [p, val + 10, val - 10, val + 5], diff: 'medium' };
+    }
+    if (kind === 'or') {
+      const a = E._randInt(8, 24), b = E._randInt(3, 14), val = a + b;
+      return { prompt: `Un œuf a ${a} % d’être Épique et ${b} % d’être Légendaire. Probabilité d’avoir un Épique OU un Légendaire ?`, val, unit: '%', cat: 'proba', explain: `Ils ne peuvent pas arriver ensemble : on colle les deux parts, ${a} + ${b} = ${val} %.`, schema: { m: 'proba', k: 'or', a, b }, wrongs: [Math.abs(a - b), val + 5, val - 5, 100 - val], diff: 'hard' };
+    }
+    const [p1, p2] = pick([[50, 50], [50, 20], [40, 50], [80, 50], [60, 50], [20, 50], [40, 25], [20, 60], [60, 80], [80, 20]]), val = (p1 * p2) / 100;
+    return { prompt: `Deux tirages indépendants réussissent avec ${p1} % et ${p2} % de chances. Probabilité de réussir les DEUX ?`, val, unit: '%', cat: 'proba', explain: `On prend ${p2} % de ${p1} % : ${p1} × ${p2} ÷ 100 = ${val} %. Plus petit que chacun, normal : réussir les deux est plus rare.`, schema: { m: 'proba', k: 'and', p1, p2 }, wrongs: [p1 + p2, p1, p2, val + 10, val + 5], diff: 'hard' };
+  }
+});

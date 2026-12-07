@@ -37,7 +37,7 @@ const ExerciseGenerators = {
   },
 
   // Méthode du Carnet liée à une question (si elle a un schéma) : { method, schema }
-  _method(raw) { return raw.schema ? { method: 'pct', schema: raw.schema } : {}; },
+  _method(raw) { return raw.schema ? { method: raw.schema.m || 'pct', schema: raw.schema } : {}; },
 
   _randInt(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -109,7 +109,7 @@ const ExerciseGenerators = {
       { grade: 2, cat: 'proba', make(g) {
         const total = g._pick([10, 20, 25]), fav = g._randInt(2, total - 3);
         const val = Math.round((fav / total) * 100);
-        return { prompt: `Un bassin contient ${fav} spécimens Rares sur ${total} au total. Probabilité de tirer un Rare ?`, val, unit: '%', explain: `${fav} ÷ ${total} = ${val}%.`, deltas: [-15, -10, -5, 5, 10, 15] };
+        return { prompt: `Un bassin contient ${fav} spécimens Rares sur ${total} au total. Probabilité de tirer un Rare ?`, val, unit: '%', explain: `${fav} ÷ ${total} = ${val}%.`, deltas: [-15, -10, -5, 5, 10, 15], schema: MethodKit.frac(fav, total) };
       } },
       { grade: 3, cat: 'pourcentage', make(g) {
         const base = g._pick([50, 80, 100, 120, 200]), pct = g._pick([10, 25, 50]);
@@ -134,15 +134,15 @@ const ExerciseGenerators = {
       } },
       { grade: 2, cat: 'proba', make(g) {
         const fail = g._randInt(15, 75);
-        return { prompt: `Une mutation risquée a ${fail}% de risque d'échouer. Quelle est sa probabilité de réussir ?`, val: 100 - fail, unit: '%', explain: `Les deux probabilités font 100% : 100% − ${fail}% = ${100 - fail}%.`, deltas: [-15, -10, -5, 5, 10, 15] };
+        return { prompt: `Une mutation risquée a ${fail}% de risque d'échouer. Quelle est sa probabilité de réussir ?`, val: 100 - fail, unit: '%', explain: `Les deux probabilités font 100% : 100% − ${fail}% = ${100 - fail}%.`, deltas: [-15, -10, -5, 5, 10, 15], schema: MethodKit.compl(fail) };
       } },
       { grade: 3, cat: 'proba', make(g) {
         const epic = g._randInt(8, 24), leg = g._randInt(3, 14);
-        return { prompt: `Un œuf a ${epic}% d'être Épique et ${leg}% d'être Légendaire. Probabilité d'avoir Épique OU Légendaire ?`, val: epic + leg, unit: '%', explain: `Événements incompatibles : ${epic}% + ${leg}% = ${epic + leg}%.`, deltas: [-8, -4, -2, 2, 4, 8] };
+        return { prompt: `Un œuf a ${epic}% d'être Épique et ${leg}% d'être Légendaire. Probabilité d'avoir Épique OU Légendaire ?`, val: epic + leg, unit: '%', explain: `Événements incompatibles : ${epic}% + ${leg}% = ${epic + leg}%.`, deltas: [-8, -4, -2, 2, 4, 8], schema: MethodKit.or(epic, leg) };
       } },
       { grade: 4, cat: 'proba', make(g) {
         const [p1, p2, val] = g._pick([[50, 50, 25], [50, 20, 10], [40, 50, 20], [80, 50, 40], [60, 50, 30], [20, 50, 10], [40, 25, 10]]);
-        return { prompt: `Deux tirages indépendants ont ${p1}% et ${p2}% de réussite. Probabilité de réussir les DEUX ?`, val, unit: '%', explain: `On multiplie les probabilités : ${p1}% × ${p2}% = (${p1} × ${p2}) ÷ 100 = ${val}%.`, deltas: [-10, -5, 5, 10, 15, 25] };
+        return { prompt: `Deux tirages indépendants ont ${p1}% et ${p2}% de réussite. Probabilité de réussir les DEUX ?`, val, unit: '%', explain: `On multiplie les probabilités : ${p1}% × ${p2}% = (${p1} × ${p2}) ÷ 100 = ${val}%.`, deltas: [-10, -5, 5, 10, 15, 25], schema: MethodKit.and(p1, p2) };
       } },
       { grade: 3, cat: 'pourcentage', make(g) {
         const [pct, base, val] = g._pick([[15, 200, 30], [35, 120, 42], [12, 250, 30], [30, 140, 42], [45, 80, 36], [15, 160, 24]]);
@@ -156,7 +156,7 @@ const ExerciseGenerators = {
       { grade: 3, cat: 'proba', make(g) {
         const [r, b, v] = g._pick([[3, 5, 2], [2, 6, 2], [4, 4, 2], [1, 7, 2], [5, 3, 2]]);
         const total = r + b + v, val = Math.round(((total - r) / total) * 100);
-        return { prompt: `Un sac contient ${r} billes rouges, ${b} bleues et ${v} vertes. Probabilité de NE PAS tirer une rouge ?`, val, unit: '%', explain: `Billes non rouges : ${b} + ${v} = ${b + v} sur ${total}. ${b + v} ÷ ${total} = ${val}%.`, deltas: [-20, -10, -5, 5, 10, 15] };
+        return { prompt: `Un sac contient ${r} billes rouges, ${b} bleues et ${v} vertes. Probabilité de NE PAS tirer une rouge ?`, val, unit: '%', explain: `Billes non rouges : ${b} + ${v} = ${b + v} sur ${total}. ${b + v} ÷ ${total} = ${val}%.`, deltas: [-20, -10, -5, 5, 10, 15], schema: MethodKit.frac(total - r, total) };
       } }
     ]
   },

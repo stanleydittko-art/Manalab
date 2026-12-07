@@ -13,7 +13,7 @@ Object.assign(UI, {
         <div style="font-weight:800;font-size:1rem;color:var(--accent-cyan);">${title}</div>
         ${timeLimitSec ? `<span id="quiz-sec-left" class="biome-pill">${timeLimitSec}s</span>` : '<span class="biome-pill">Sans chrono</span>'}
       </div>
-      ${question.isMethodReview ? '<div style="margin-top:6px;font-size:0.76rem;color:#bae6fd;">📊 Rappel de méthode : une question de la barre des pourcentages</div>' : ''}
+      ${question.isMethodReview ? `<div style="margin-top:6px;font-size:0.76rem;color:#bae6fd;">${METHODS[question.method].icon} Rappel de méthode : ${METHODS[question.method].name}</div>` : ''}
       ${question.isReview ? '<div style="margin-top:6px;font-size:0.76rem;color:#fef08a;">🧠 Question de répétition espacée (déjà rencontrée)</div>' : ''}
       ${timeLimitSec ? `<div class="quiz-timer-track"><div id="quiz-timer-fill" class="quiz-timer-fill" style="width:100%;"></div></div>` : '<div style="height:10px;"></div>'}
       <div class="quiz-question-box">${question.prompt}</div>

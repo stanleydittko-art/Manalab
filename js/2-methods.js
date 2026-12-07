@@ -6,11 +6,11 @@
    ========================================================================== */
 const METHODS = {
   pct: {
-    id: 'pct', icon: '📊', name: 'La barre des pourcentages', tagline: 'Calculer un pourcentage sans se tromper',
+    id: 'pct', icon: '📊', name: 'Schémas en barres', tagline: 'Pourcentages : trouver une part, le tout, enchaîner',
     hooks: [
       'Tu veux ma méthode secrète pour calculer vite ?',
       'Je t’explique en 2 secondes, avec un schéma ?',
-      'Il existe une astuce avec des barres… tu la veux ?'
+      'Il existe une astuce avec un schéma en barres… tu la veux ?'
     ],
     lessons: { part: 'Trouver une part (25 % de 80)', whole: 'Retrouver le tout (40 % valent 48)', chain: 'Augmenter puis diminuer' },
     recap: [
@@ -31,15 +31,22 @@ const MethodKit = {
   // --- Schémas : renvoient undefined si les nombres ne tombent pas juste (pas de schéma, donc pas d'offre de Tiki) ---
   part(p, b, op = 'of') {
     const n = 100 / this.gcd(p, 100);
-    return (n >= 2 && n <= 10 && Number.isInteger(b) && b % n === 0) ? { k: 'part', p, b, op } : undefined;
+    return (n >= 2 && n <= 10 && Number.isInteger(b) && b % n === 0) ? { m: 'pct', k: 'part', p, b, op } : undefined;
   },
   whole(p, part) {
     const u = this.gcd(p, 100), n = 100 / u, k = p / u;
-    return (n >= 2 && n <= 10 && Number.isInteger(part) && part % k === 0) ? { k: 'whole', p, part } : undefined;
+    return (n >= 2 && n <= 10 && Number.isInteger(part) && part % k === 0) ? { m: 'pct', k: 'whole', p, part } : undefined;
   },
   chain(b, p) {
     const n = 100 / p, up = b + (b * p) / 100;
-    return (Number.isInteger(n) && n <= 10 && Number.isInteger(up / n) && Number.isInteger(b / n)) ? { k: 'chain', b, p } : undefined;
+    return (Number.isInteger(n) && n <= 10 && Number.isInteger(up / n) && Number.isInteger(b / n)) ? { m: 'pct', k: 'chain', b, p } : undefined;
+  },
+
+  // Bonne réponse d'un schéma (nombre)
+  answer(s) {
+    if (s.m === 'proba') return this.probaAnswer(s);
+    const c = this.calc(s);
+    return s.k === 'part' ? c.final : s.k === 'whole' ? c.total : c.val;
   },
 
   // Valeurs dérivées d'un schéma
@@ -59,6 +66,7 @@ const MethodKit = {
 
   // Barre « d'aide » de l'atelier : 'full' = parts écrites et allumées ; 'half' = barre coupée, vide
   scaffoldBar(s, level) {
+    if (s.m === 'proba') return this.probaScaffold(s, level);
     const c = this.calc(s);
     if (s.k === 'part') return level === 'full' ? this._bar(c.n, `${c.pv}`, c.k, `1 part = ${c.u} %`) : this._bar(c.n, '', 0, `1 part = ${c.u} %`);
     if (s.k === 'whole') return this._bar(c.n, level === 'full' ? `${c.each}` : '?', level === 'full' ? c.k : 0, `1 part = ${c.u} %`);
@@ -67,6 +75,7 @@ const MethodKit = {
 
   // Étapes de la leçon (3 touches) : { say, bars, act } ; act = { type: 'btn' | 'tap' | 'end', label, need }
   steps(s) {
+    if (s.m === 'proba') return this.probaSteps(s);
     const c = this.calc(s), S = this._s.bind(this);
     if (s.k === 'part') {
       const verb = s.op === 'plus' ? `On l’ajoute : ${s.b} + ${c.val} = ${c.final}.` : s.op === 'minus' ? `On le retire : ${s.b} − ${c.val} = ${c.final}.` : '';
@@ -94,6 +103,7 @@ const MethodKit = {
 
   // --- Générateurs de questions (toujours des nombres entiers, schéma joint) ---
   build(kind, op) {
+    if (this.PROBA_KINDS.includes(kind)) return this.probaBuild(kind);
     const E = ExerciseGenerators, pick = a => E._pick(a);
     if (kind === 'part') {
       const p = pick([10, 20, 25, 30, 40, 50, 60, 75]), u = this.gcd(p, 100), n = 100 / u, k = p / u, pv = E._randInt(3, 24), b = pv * n;
@@ -123,25 +133,20 @@ const MethodKit = {
       q = this.build(kind, op);
       if (!E._isRecent(`MT:${q.prompt}`)) break;
     }
-    const { choices, answerIndex } = E._numChoices(q.val, q.wrongs, v => String(v), 10);
-    return E._remember({ key: `MT:${q.prompt}`, cat: 'pourcentage', difficulty: q.diff, prompt: q.prompt, choices, answerIndex, explain: q.explain, method: id, schema: q.schema, isReview: false });
+    const { choices, answerIndex } = E._numChoices(q.val, q.wrongs, v => `${v}${q.unit || ''}`, 10, q.unit === '%' ? 100 : Infinity);
+    return E._remember({ key: `MT:${q.prompt}`, cat: q.cat || 'pourcentage', difficulty: q.diff, prompt: q.prompt, choices, answerIndex, explain: q.explain, method: q.schema.m || id, schema: q.schema, isReview: false });
   },
 
-  // Atelier : 4 questions, aide qui s'estompe (schéma complet → à moitié → rien → autre contexte)
-  workshop(id = 'pct') {
-    return [
-      { ...this.question('part', 'of', id), scaffold: 'full' },
-      { ...this.question('part', undefined, id), scaffold: 'half' },
-      { ...this.question('whole', undefined, id), scaffold: 'none' },
-      { ...this.question('chain', undefined, id), scaffold: 'transfer' }
-    ];
+  // Atelier : 4 questions, aide qui s'estompe (schéma complet → à moitié → rien → autre contexte). [type, variante, aide]
+  WORKSHOP: {
+    pct: [['part', 'of', 'full'], ['part', undefined, 'half'], ['whole', undefined, 'none'], ['chain', undefined, 'transfer']],
+    proba: [['frac', undefined, 'full'], ['compl', undefined, 'half'], ['or', undefined, 'none'], ['and', undefined, 'transfer']]
   },
+  workshop(id = 'pct') { return this.WORKSHOP[id].map(([kind, op, scaffold]) => ({ ...this.question(kind, op, id), scaffold })); },
 
-  // Rappel espacé (flash-quiz) : une question facile de la méthode (jamais la boucle « −% puis +% », trop longue pour un flash)
-  review(id = 'pct') {
-    const E = ExerciseGenerators;
-    return { ...this.question(E._pick(['part', 'part', 'whole']), undefined, id), isMethodReview: true };
-  },
+  // Rappel espacé (flash-quiz) : une question facile de la méthode (jamais les enchaînements, trop longs pour un flash)
+  REVIEW: { pct: ['part', 'part', 'whole'], proba: ['frac', 'frac', 'compl'] },
+  review(id = 'pct') { return { ...this.question(ExerciseGenerators._pick(this.REVIEW[id]), undefined, id), isMethodReview: true }; },
 
   // Exemple tiré au hasard pour revoir une leçon depuis le Carnet
   sample(kind) { return this.build(kind).schema; }

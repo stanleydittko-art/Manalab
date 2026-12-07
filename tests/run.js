@@ -948,20 +948,22 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   const G = T.GameEngine, K = T.MethodKit, M = T.CONFIG.METHODS, st = T.state(), EG = T.ExerciseGenerators;
   const reset = () => { st.methods = K.blankState(); G._methodSeen = {}; st.recentQ = []; };
   const sch = { k: 'part', p: 25, b: 80, op: 'of' };
-  check('Méthodes : chaque schéma a 3 étapes (jouer, toucher, conclure) et finit par « end »', ['part', 'whole', 'chain'].every(k => { for (let i = 0; i < 40; i++) { const s = K.sample(k), a = K.steps(s); if (a.length !== 3 || a[2].act.type !== 'end' || !a.some(x => x.act.type === 'tap')) return false; } return true; }));
+  check('Méthodes : chaque schéma a 3 étapes (jouer, toucher, conclure) et finit par « end »', ['part', 'whole', 'chain', 'frac', 'compl', 'or', 'and'].every(k => { for (let i = 0; i < 40; i++) { const s = K.sample(k), a = K.steps(s); if (a.length !== 3 || a[2].act.type !== 'end' || (k !== 'frac' && !a.some(x => x.act.type === 'tap'))) return false; } return true; }));
   check('Méthodes : les questions de l\'atelier ont un schéma, 4 choix distincts, bonne réponse cohérente avec la leçon', (() => {
     for (let i = 0; i < 60; i++) {
       const qs = K.workshop('pct');
       if (qs.length !== 4 || qs.map(q => q.scaffold).join() !== 'full,half,none,transfer') return false;
       for (const q of qs) { if (!q.schema || q.method !== 'pct' || new Set(q.choices).size !== 4) return false;
-        const c = K.calc(q.schema), want = q.schema.k === 'part' ? c.final : q.schema.k === 'whole' ? c.total : c.val;
-        if (Number(q.choices[q.answerIndex]) !== want) return false; }
+        if (Number(q.choices[q.answerIndex].replace('%', '')) !== K.answer(q.schema)) return false; }
     }
     return true; })());
+  check('Méthodes : atelier et rappel pour chaque méthode (pourcentages, probabilités) ; réponses à 100 % maximum en probabilités', T.METHODS && Object.keys(T.METHODS).join() === 'pct,proba' && Object.keys(T.METHODS).every(id => { for (let i = 0; i < 40; i++) { const w = K.workshop(id), r = K.review(id);
+    if (w.length !== 4 || w.some(q => q.method !== id) || r.method !== id || !r.isMethodReview) return false;
+    if (id === 'proba' && [...w, r].some(q => q.cat !== 'proba' || q.choices.some(c => !c.endsWith('%') || parseInt(c) > 100))) return false; } return true; }));
   check('Méthodes : les questions de pourcentage du jeu portent leur schéma (seulement si les nombres tombent juste)', (() => {
-    let tagged = 0; for (let i = 0; i < 400; i++) { const q = EG.forCat('pourcentage'); if (q.schema) { tagged++; if (q.method !== 'pct') return false;
-      const c = K.calc(q.schema); const want = q.schema.k === 'part' ? c.final : q.schema.k === 'whole' ? c.total : c.val; if (Number(q.choices[q.answerIndex].replace('%', '')) !== want) return false; } }
-    return tagged > 40; })());
+    const tagged = {}; for (const cat of ['pourcentage', 'proba']) for (let i = 0; i < 500; i++) { const q = EG.forCat(cat); if (q.schema) { tagged[cat] = (tagged[cat] || 0) + 1; if (q.method !== (cat === 'proba' ? 'proba' : 'pct') || q.schema.m !== q.method) return false;
+      if (Number(q.choices[q.answerIndex].replace('%', '')) !== K.answer(q.schema)) return false; } }
+    return tagged.pourcentage > 40 && tagged.proba > 40; })());
   check('Méthodes : 1re erreur = offre plein écran, puis une seule bulle par session, rien après le bronze', (() => {
     reset(); const q = { method: 'pct', schema: sch };
     const a = G.methodOffer(q); G.methodOfferAnswer('pct', true);
@@ -981,6 +983,10 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     const good = G.finishMethodWorkshop('pct', M.WORKSHOP_PASS), s3 = G.methodStars('pct'), again = G.finishMethodWorkshop('pct', 4);
     for (let i = 0; i < M.GOLD_WINDOW; i++) G.recordMethodResult({ method: 'pct' }, i < M.GOLD_CORRECT || i % 2);
     return s0 === 0 && s1 === 1 && !bad.passed && s2 === 1 && good.passed && good.fresh && s3 === 2 && !again.fresh && m.best === 4 && m.gold && G.methodStars('pct') === 3 && G.methodTotalStars() === 3; })());
+  check('Méthodes : l\'aide « schéma complet » de l\'atelier n\'affiche pas le résultat (légende « : N % ») pour les probabilités', (() => { for (let i = 0; i < 300; i++) for (const q of K.workshop('proba')) { const bar = K.scaffoldBar(q.schema, 'full'); if (/:\s*\d+\s*%/.test(bar.top || '') || bar.labels.includes(`${K.answer(q.schema)} %`) && q.schema.k !== 'or') return false; } return true; })());
+  check('Méthodes : chaque famille de schéma de probabilité apparaît dans les questions du jeu', (() => { const seen = new Set(); for (let i = 0; i < 1500; i++) { const q = EG.forCat('proba'); if (q.schema) seen.add(q.schema.k); } return ['frac', 'compl', 'or', 'and'].every(k => seen.has(k)); })());
+  check('Méthodes : chaque méthode a son état, ses étoiles et ses étoiles d\'or indépendantes', (() => { reset(); G.completeMethodLesson('proba'); for (let i = 0; i < M.GOLD_WINDOW; i++) G.recordMethodResult({ method: 'proba' }, true);
+    return G.methodStars('proba') === 2 && G.methodStars('pct') === 0 && G.methodTotalStars() === 2 && G.methodMaxStars() === 6 && Object.keys(st.methods).includes('proba'); })());
   check('Méthodes : la maîtrise en jeu compte les réponses réelles (recordQuestionResult)', (() => {
     reset(); const q = EG.forCat('pourcentage'); let tries = 0; let t = q; while (!t.schema && tries++ < 200) t = EG.forCat('pourcentage');
     for (let i = 0; i < M.GOLD_WINDOW; i++) G.recordQuestionResult(t, true);

@@ -14,7 +14,7 @@
   // ---------------- PROBABILITÉS (Forêt) ----------------
   add('easy', { grade: 2, cat: 'proba', make(g) {
     const n = g._pick([4, 5, 10, 20]), k = g._randInt(1, n - 1), val = (k * 100) / n;
-    return { prompt: `Une roue est partagée en ${n} secteurs égaux dont ${k} sont gagnants. Probabilité de gagner ?`, val, unit: '%', explain: `${k} ÷ ${n} = ${val / 100}, soit ${val}%.`, deltas: [-20, -10, -5, 5, 10, 20] };
+    return { prompt: `Une roue est partagée en ${n} secteurs égaux dont ${k} sont gagnants. Probabilité de gagner ?`, val, unit: '%', explain: `${k} ÷ ${n} = ${val / 100}, soit ${val}%.`, deltas: [-20, -10, -5, 5, 10, 20], schema: MethodKit.frac(k, n) };
   } });
   add('medium', { grade: 3, cat: 'proba', make(g) {
     const [n, k] = g._pick([[20, 7], [20, 3], [25, 6], [25, 11], [50, 17], [40, 14], [40, 6], [50, 9]]);
@@ -33,19 +33,19 @@
   // Probabilités supplémentaires (Forêt) : événement contraire, dé à 10 faces, sac de billes, événements indépendants
   add('easy', { grade: 2, cat: 'proba', make(g) {
     const [r, b, v] = g._pick([[2, 3, 5], [4, 1, 5], [3, 3, 4], [1, 6, 3], [5, 2, 3], [6, 2, 2]]), n = r + b + v, nr = n - r;
-    return { prompt: `Un sac contient ${r} billes rouges, ${b} bleues et ${v} vertes (${n} au total). On tire une bille au hasard. Probabilité qu’elle <strong>ne soit pas rouge</strong> ?`, val: (nr * 100) / n, unit: '%', explain: `Billes non rouges : ${b} + ${v} = ${nr}. Probabilité = ${nr} ÷ ${n} = ${(nr * 100) / n}%.`, deltas: [-20, -10, -5, 5, 10, 20] };
+    return { prompt: `Un sac contient ${r} billes rouges, ${b} bleues et ${v} vertes (${n} au total). On tire une bille au hasard. Probabilité qu’elle <strong>ne soit pas rouge</strong> ?`, val: (nr * 100) / n, unit: '%', explain: `Billes non rouges : ${b} + ${v} = ${nr}. Probabilité = ${nr} ÷ ${n} = ${(nr * 100) / n}%.`, deltas: [-20, -10, -5, 5, 10, 20], schema: MethodKit.frac(nr, n) };
   } });
   add('medium', { grade: 2, cat: 'proba', make(g) {
     const p = g._pick([15, 20, 25, 30, 35, 40, 60, 65, 70, 75, 80]);
-    return { prompt: `Dans la Forêt, il pleut un jour donné avec ${p}% de chances. Quelle est la probabilité qu’il <strong>ne pleuve pas</strong> ?`, val: 100 - p, unit: '%', explain: `L’événement contraire : 100% − ${p}% = ${100 - p}%.`, deltas: [-10, -5, 5, 10, 20] };
+    return { prompt: `Dans la Forêt, il pleut un jour donné avec ${p}% de chances. Quelle est la probabilité qu’il <strong>ne pleuve pas</strong> ?`, val: 100 - p, unit: '%', explain: `L’événement contraire : 100% − ${p}% = ${100 - p}%.`, deltas: [-10, -5, 5, 10, 20], schema: MethodKit.compl(p) };
   } });
   add('medium', { grade: 3, cat: 'proba', make(g) {
     const [txt, k, list] = g._pick([['un multiple de 3', 3, '3, 6 et 9'], ['un nombre premier', 4, '2, 3, 5 et 7'], ['un nombre supérieur à 7', 3, '8, 9 et 10'], ['un nombre pair', 5, '2, 4, 6, 8 et 10']]);
-    return { prompt: `On lance un dé à 10 faces numérotées de 1 à 10. Probabilité d’obtenir ${txt} ?`, val: k * 10, unit: '%', explain: `Cas favorables : ${list}, soit ${k} sur 10. ${k} ÷ 10 = ${k * 10}%.`, deltas: [-20, -10, 10, 20] };
+    return { prompt: `On lance un dé à 10 faces numérotées de 1 à 10. Probabilité d’obtenir ${txt} ?`, val: k * 10, unit: '%', explain: `Cas favorables : ${list}, soit ${k} sur 10. ${k} ÷ 10 = ${k * 10}%.`, deltas: [-20, -10, 10, 20], schema: MethodKit.frac(k, 10) };
   } });
   add('hard', { grade: 4, cat: 'proba', make(g) {
     const a = g._pick([20, 40, 50, 60, 80]), b = g._pick([50, 60, 80]), val = (a * b) / 100;
-    return { prompt: `Deux événements indépendants : le premier arrive avec ${a}% de chances, le second avec ${b}%. Probabilité que <strong>les deux</strong> arrivent ?`, val, unit: '%', explain: `On multiplie : ${a}% × ${b}% = ${a / 100} × ${b / 100} = ${val / 100}, soit ${val}%.`, deltas: [-10, -5, 5, 10, 20] };
+    return { prompt: `Deux événements indépendants : le premier arrive avec ${a}% de chances, le second avec ${b}%. Probabilité que <strong>les deux</strong> arrivent ?`, val, unit: '%', explain: `On multiplie : ${a}% × ${b}% = ${a / 100} × ${b / 100} = ${val / 100}, soit ${val}%.`, deltas: [-10, -5, 5, 10, 20], schema: MethodKit.and(a, b) };
   } });
 
   // ---------------- STATISTIQUES (Plaine) ----------------
