@@ -183,7 +183,7 @@ Object.assign(UI, {
           : '<p>Tu as perdu ton droit d’entrée. Essaie l’avantage de type, un changement de créature ou la Concentration.</p>'}
       </div>
       <div class="arena-stats">
-        <div>⚡ ${r.tired} créature${r.tired > 1 ? 's' : ''} fatiguée${r.tired > 1 ? 's' : ''} (−${CONFIG.ENERGY.FIGHT_COST} % d’énergie).</div>
+        <div>⚡ ${r.tired} créature${r.tired > 1 ? 's' : ''} fatiguée${r.tired > 1 ? 's' : ''} (−${CONFIG.ENERGY.FIGHT_COST} % d’énergie).${state.unlocked.market || state.teacherMode ? ' Elles mangent à la 🍳 Cuisine du Village.' : ''}</div>
         <div>📊 <strong>Bilan de maths</strong></div>
         <div>• Tes attaques ont touché <strong>${f.hits} fois sur ${f.tries}</strong> (${obs} %).</div>
         <div>• Avec les attaques choisies, on attendait <strong>${exp} %</strong> de touches (${this._fx(f.expHits)} sur ${f.tries}). L’écart vient du hasard : plus on joue de coups, plus le résultat se rapproche de la probabilité.</div>

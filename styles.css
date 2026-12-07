@@ -1710,6 +1710,8 @@ html.guide-on .mission-bubble { display: none !important; }
 .mk-sale { color: var(--rar-legendary); }
 .kt-row { display: grid; grid-template-columns: 1fr 44px 36px 44px; gap: 6px; align-items: center; margin: 6px 0; font-size: 0.9rem; }
 .kt-row strong { text-align: center; font-size: 1.1rem; }
+.kt-row.given { grid-template-columns: 1fr auto; }
+.kt-row.given small { opacity: 0.75; }
 
 /* En-tête épuré (build 41) : une ligne Éclats (+ Mana sur Œufs et Exercices), boutons à droite */
 .brand { display: none; }

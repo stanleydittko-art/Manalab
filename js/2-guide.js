@@ -121,6 +121,14 @@ const GUIDE_STEPS = [
       text: 'Choisis tes créatures, compare chance de toucher (%) × dégâts, et résous le plan de bataille pour gagner en puissance. Victoire = Éclats, Mana et préparation du boss.' }),
     onDone: s => { s.seenTips.arena = true; } },
 
+  // ---------- Quand la fatigue se fait sentir : la Cuisine de Tiki ----------
+  { id: 'c3_kitchen', kind: 'spot', ok: true,
+    when: s => (s.unlocked.market || s.teacherMode) && s.arena && s.arena.fights >= 1 && GameEngine.kitchenHungry().length > 0,
+    go: 'Tes créatures sont fatiguées : va au Village (le Marché), la Cuisine de Tiki t’y attend.',
+    aim: () => ({ tab: 'market', sel: '.kitchen-panel',
+      text: 'Une créature fatiguée frappe moins fort. Ici, mets la recette à l’échelle : si elle est pour 2 créatures, pour 6 il faut × 3. Un seul essai : bien calculer coûte moins cher !' }),
+    onDone: s => { s.seenTips.kitchen = true; } },
+
   // ---------- Chapitre 4 : le boss du Lagon ----------
   { id: 'c4_guardian', kind: 'dialog', when: s => s.unlocked.guardian,
     title: 'Une ombre dans le lagon',

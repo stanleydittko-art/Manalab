@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 107, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 108, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -167,11 +167,14 @@ const CONFIG = {
 
   // Énergie des créatures (Arène) : un combat fatigue, le repos et la Cuisine de Tiki la rendent.
   // Une créature fatiguée frappe moins fort (jamais en dessous de POWER_FLOOR) ; aucune pénalité d'absence.
-  ENERGY: { FIGHT_COST: 25, REGEN_PER_MIN: { enclosure: 10, reserve: 4 }, POWER_FLOOR: 0.7 },
+  ENERGY: { FIGHT_COST: 30, REGEN_PER_MIN: { enclosure: 8, reserve: 3 }, POWER_FLOOR: 0.55 },
   // Cuisine de Tiki : recettes en proportionnalité (quantités pour 2 créatures), à mettre à l'échelle
   KITCHEN: {
     RECIPES: { Faune: { a: 3, b: 2 }, Flore: { a: 2, b: 3 }, Marin: { a: 5, b: 2 } },
-    GROUPS: [2, 4, 6, 8], INGREDIENT_COST: 5, MIN_RESTORE: 40, MAX_QTY: 40
+    GROUPS: [2, 4, 6, 8], INGREDIENT_COST: 5, MIN_RESTORE: 25, MAX_QTY: 40,
+    COST_BY_BIOME: { lagoon: 1, forest: 5, plain: 15 }, // multiplie le prix des ingrédients selon la zone la plus avancée (même échelle que BIOME_EGG_COST)
+    HUNGRY_BELOW: 75,   // une créature sous ce % d'énergie « a besoin de manger » (pastille, guide de Tiki)
+    GIVEN_FROM: 4       // dès ce groupe, Tiki verse déjà un ingrédient : l'élève calcule l'autre
   },
 
   // Compagnon de départ : un seul spécimen, non fusionnable, avec un petit bonus de « lien » (jamais de la puissance brute)

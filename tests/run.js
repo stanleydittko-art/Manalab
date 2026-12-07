@@ -679,6 +679,17 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Cuisine : dosage approximatif = restauration partielle (au moins le minimum)', (() => {
     G.setSpecimenEnergy(st.specimens.k1, 0); const r = G.kitchenCook('Faune', 2, 2, 2);
     return r.ok && r.quality < 1 && r.restore >= K.MIN_RESTORE && r.restore < 100; })());
+  check('Cuisine : un groupe n\'est ouvert que s\'il est complet (2 dès 1 créature affamée)', (() => {
+    G.setSpecimenEnergy(st.specimens.k1, 0); G.setSpecimenEnergy(st.specimens.k2, 100); G.setSpecimenEnergy(st.specimens.k3, 100);
+    const small = G.kitchenGroupOpen('Faune', 2) && !G.kitchenGroupOpen('Faune', 4);
+    const big = !G.kitchenCook('Faune', 4, 6, 4).ok; // refusé : un seul spécimen affamé
+    return small && big; })());
+  check('Cuisine : le prix des ingrédients monte avec la zone la plus avancée', (() => {
+    const base = G.kitchenUnitCost(); st.bosses = { lagoon: true }; const forest = G.kitchenUnitCost(); st.bosses = {};
+    return base === K.INGREDIENT_COST && forest === K.INGREDIENT_COST * K.COST_BY_BIOME.forest; })());
+  check('Cuisine : « a faim » = sous HUNGRY_BELOW % d\'énergie', (() => {
+    G.setSpecimenEnergy(st.specimens.k1, K.HUNGRY_BELOW - 1); G.setSpecimenEnergy(st.specimens.k2, K.HUNGRY_BELOW); G.setSpecimenEnergy(st.specimens.k3, 100);
+    return G.kitchenHungry('Faune').length === 1 && G.kitchenHungry().length === 1; })());
   check('Cuisine : refusée sans assez d\'Éclats', (() => { st.shards = 3; G.setSpecimenEnergy(st.specimens.k1, 0); const r = G.kitchenCook('Faune', 2, 3, 2); return !r.ok && st.shards === 3; })());
 }
 
@@ -1005,13 +1016,14 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     const m0 = M.MILESTONES[0];
     return !early && ready && r.ok && !twice && st.shards === m0.shards && st.mana.pure === m0.mana.pure && G.methodClaimable() === 0 && G.methodMilestones()[1].status === 'locked'; })());
   check('Méthodes : avantages durables de l\'or — rien sans or, effet réel avec (œufs, cuisine, recyclage, plans)', (() => {
-    reset();
+    reset(); const bossesBefore = st.bosses; st.bosses = {}; // le prix de la Cuisine suit la zone la plus avancée : on mesure au Lagon
     const egg0 = G.eggCostOf('lagoon'), kit0 = G.kitchenUnitCost(), rec0 = G.recycleBonusPct(), ar0 = G.arenaPlanBonus('hard'), bp0 = G.bossPlanBonus();
     const none = egg0 === T.CONFIG.BIOME_EGG_COST.lagoon && kit0 === T.CONFIG.KITCHEN.INGREDIENT_COST && rec0 === T.CONFIG.RECYCLE.BONUS_PCT && ar0 === T.CONFIG.ARENA.PLAN_BONUS.hard && bp0 === T.CONFIG.BOSSFIGHT.PLAN_BONUS;
     for (const id of ['pct', 'proba', 'propor', 'stats']) st.methods[id].gold = true;
     const P = M.PERKS;
     const on = G.eggCostOf('lagoon') < egg0 && G.eggCostOf('lagoon') === Math.round(egg0 * (100 - P.proba.eggDiscount) / 100) && G.kitchenUnitCost() < kit0
       && G.recycleBonusPct() === rec0 + P.pct.recycleBonus && Math.abs(G.arenaPlanBonus('hard') - ar0 * 1.25) < 1e-9 && Math.abs(G.bossPlanBonus() - bp0 * 1.25) < 1e-9 && G.getEggCost() === G.eggCostOf(G.getBiome());
+    st.bosses = bossesBefore;
     return none && on; })());
   check('Méthodes : relecture automatique — aucune étape, légende ni explication ne contient undefined / NaN / [object, et chaque schéma a une alternative textuelle', (() => {
     const bad = x => /undefined|NaN|\[object|null/.test(String(x));
