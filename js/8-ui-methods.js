@@ -8,6 +8,7 @@ Object.assign(UI, {
   // --- Une barre (méthode de Singapour) : n parts ; `tap` = les parts se touchent ---
   methodBarHtml(bar, opts = {}) {
     const sel = opts.selected || [];
+    if (bar.table) return this.methodTableHtml(bar, opts);
     const cells = Array.from({ length: bar.n }, (_, i) => {
       const seg = bar.segs ? bar.segs[i] : null;
       const cls = `mcell${bar.segs ? ' seg' : ''}${bar.lit.includes(i) ? ' lit' : ''}${sel.includes(i) ? ' sel' : ''}`;
@@ -16,6 +17,21 @@ Object.assign(UI, {
       return opts.tap ? `<button type="button" class="${cls}" data-i="${i}" style="${style}">${lab}</button>` : `<div class="${cls}" style="${style}">${lab}</div>`;
     }).join('');
     return `<div class="mbar${bar.cols ? ' grid' : ''}" style="--n:${bar.n};--cols:${bar.cols || bar.n}">${bar.top ? `<div class="mbar-top">${bar.top}</div>` : ''}<div class="mbar-cells">${cells}</div></div>`;
+  },
+
+  // Tableau à 2 lignes (proportionnalité, tableau de gains) : labels = ligne du haut puis ligne du bas
+  methodTableHtml(bar, opts) {
+    const t = bar.table, c = t.c, sel = opts.selected || [];
+    const cols = `58px ${Array.from({ length: c }, (_, i) => (i ? '30px ' : '') + '1fr').join(' ')}`;
+    const cell = i => {
+      const cls = `mcell${bar.lit.includes(i) ? ' lit' : ''}${sel.includes(i) ? ' sel' : ''}${bar.labels[i] === '?' ? ' unk' : ''}`;
+      const lab = bar.labels[i] == null ? '' : bar.labels[i];
+      return opts.tap ? `<button type="button" class="${cls}" data-i="${i}">${lab}</button>` : `<div class="${cls}">${lab}</div>`;
+    };
+    const row = (r, label) => `<b class="mt-lab">${label}</b>${Array.from({ length: c }, (_, i) => (i ? `<span class="mt-gap">${(t.gaps || [])[i - 1] || ''}</span>` : '') + cell(r * c + i)).join('')}`;
+    const ops = t.ops && t.ops.length ? `<span></span>${Array.from({ length: c }, (_, i) => (i ? `<span class="mt-op">${t.ops[i - 1] || ''}</span>` : '') + '<span></span>').join('')}` : '';
+    const heads = t.heads ? `<span></span>${t.heads.map((h, i) => (i ? '<span></span>' : '') + `<span class="mt-head">${h}</span>`).join('')}` : '';
+    return `<div class="mbar mtable" style="grid-template-columns:${cols}">${heads}${ops}${row(0, t.labels[0])}${row(1, t.labels[1])}</div>`;
   },
 
   // --- Leçon : 3 touches. `onDone(completed)` est appelé à la fin ou à la fermeture ---
@@ -207,7 +223,7 @@ Object.assign(UI, {
         ${Object.keys(METHODS).map(id => `<button type="button" class="btn btn-lg ws-pick" data-workshop="${id}"><span class="ws-ic">${METHODS[id].icon}</span><span class="ws-txt"><strong>${METHODS[id].name}</strong><small>${state.methods[id].workshop ? '★ Argent · ' : ''}${state.methods[id].best ? `record ${state.methods[id].best}/4` : 'pas encore tenté'}</small></span><span>▶</span></button>`).join('')}
       </div>
       ${cards}
-      <div class="panel mc-soon">🔒 Bientôt dans le Carnet : <strong>proportionnalité</strong> et <strong>moyenne</strong>. Chaque méthode apporte 3 étoiles.</div>`;
+      <div class="panel mc-soon">🔒 Bientôt dans le Carnet : <strong>moyenne, médiane et étendue</strong>. Chaque méthode apporte 3 étoiles.</div>`;
 
     c.querySelectorAll('[data-ms]').forEach(b => b.addEventListener('click', () => {
       const r = GameEngine.claimMethodMilestone(Number(b.dataset.ms));

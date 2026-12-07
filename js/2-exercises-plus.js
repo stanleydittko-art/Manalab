@@ -23,11 +23,11 @@
   } });
   add('hard', { grade: 4, cat: 'proba', make(g) {
     const n = g._randInt(2, 4);
-    return { prompt: `On lance une pièce ${n} fois de suite. Combien de séries de résultats différentes existe-t-il ?`, val: 2 ** n, explain: `Chaque lancer a 2 issues : ${Array(n).fill(2).join(' × ')} = ${2 ** n}.`, deltas: [-4, -2, -1, 1, 2, 4] };
+    return { prompt: `On lance une pièce ${n} fois de suite. Combien de séries de résultats différentes existe-t-il ?`, val: 2 ** n, explain: `Chaque lancer a 2 issues : ${Array(n).fill(2).join(' × ')} = ${2 ** n}.`, deltas: [-4, -2, -1, 1, 2, 4], schema: MethodKit.tree(n) };
   } });
   add('hard', { grade: 4, cat: 'proba', make(g) {
     const gain = g._pick([100, 200, 300, 500]), p = g._pick([10, 20, 25, 40, 50]), val = (gain * p) / 100;
-    return { prompt: `Un jeu rapporte ${gain} Éclats avec ${p}% de chance, sinon 0. Gain moyen par partie ?`, val, explain: `Gain moyen (espérance) = ${gain} × ${p}% = ${val} Éclats.`, deltas: [-20, -10, -5, 5, 10, 25] };
+    return { prompt: `Un jeu rapporte ${gain} Éclats avec ${p}% de chance, sinon 0. Gain moyen par partie ?`, val, explain: `Gain moyen (espérance) = ${gain} × ${p}% = ${val} Éclats.`, deltas: [-20, -10, -5, 5, 10, 25], schema: MethodKit.esp(gain, p) };
   } });
 
   // Probabilités supplémentaires (Forêt) : événement contraire, dé à 10 faces, sac de billes, événements indépendants
@@ -91,15 +91,15 @@
   add('easy', { grade: 1, cat: 'propor', make(g) {
     const a = g._randInt(2, 5), u = g._randInt(3, 9), b = g._randInt(6, 12);
     const thing = g._pick(['crabes', 'fleurs', 'oiseaux']);
-    return { prompt: `${a} ${thing} produisent ${a * u} Éclats. Combien en produisent ${b} ?`, val: b * u, explain: `Chaque ${thing.slice(0, -1)} produit ${a * u} ÷ ${a} = ${u} Éclats, donc ${b} × ${u} = ${b * u}.`, deltas: [-u, u, -5, 5, -10, 10] };
+    return { prompt: `${a} ${thing} produisent ${a * u} Éclats. Combien en produisent ${b} ?`, val: b * u, explain: `Chaque ${thing.slice(0, -1)} produit ${a * u} ÷ ${a} = ${u} Éclats, donc ${b} × ${u} = ${b * u}.`, deltas: [-u, u, -5, 5, -10, 10], schema: MethodKit.rate(a, a * u, b, thing, 'Éclats') };
   } });
   add('medium', { grade: 2, cat: 'propor', make(g) {
     const v = g._pick([20, 30, 40, 50, 60, 80]), t = g._randInt(2, 5);
-    return { prompt: `Un tavake vole à ${v} km/h pendant ${t} h. Quelle distance parcourt-il ?`, val: v * t, explain: `Distance = vitesse × temps = ${v} × ${t} = ${v * t} km.`, deltas: [-v, v, -10, 10, -20, 20] };
+    return { prompt: `Un tavake vole à ${v} km/h pendant ${t} h. Quelle distance parcourt-il ?`, val: v * t, explain: `Distance = vitesse × temps = ${v} × ${t} = ${v * t} km.`, deltas: [-v, v, -10, 10, -20, 20], schema: MethodKit.rate(1, v, t, 'heures', 'km') };
   } });
   add('medium', { grade: 2, cat: 'propor', make(g) {
     const [p, q, n] = g._pick([[4, 6, 10], [4, 6, 8], [6, 9, 10], [5, 10, 15], [8, 12, 20], [2, 5, 6], [10, 15, 30]]);
-    return { prompt: `Une recette de poisson cru pour ${p} personnes utilise ${q} citrons. Combien de citrons pour ${n} personnes ?`, val: (q * n) / p, explain: `Pour 1 personne : ${q} ÷ ${p} = ${q / p} citron. Pour ${n} : ${q / p} × ${n} = ${(q * n) / p}.`, deltas: [-4, -2, -1, 1, 2, 4] };
+    return { prompt: `Une recette de poisson cru pour ${p} personnes utilise ${q} citrons. Combien de citrons pour ${n} personnes ?`, val: (q * n) / p, explain: `Pour 1 personne : ${q} ÷ ${p} = ${q / p} citron. Pour ${n} : ${q / p} × ${n} = ${(q * n) / p}.`, deltas: [-4, -2, -1, 1, 2, 4], schema: MethodKit.rate(p, q, n, 'pers.', 'citrons') };
   } });
   add('medium', { grade: 3, cat: 'propor', make(g) {
     const [n, d, val] = g._pick([[50000, 4, 2], [25000, 8, 2], [100000, 3, 3], [20000, 10, 2], [50000, 6, 3], [100000, 5, 5]]);
@@ -107,14 +107,14 @@
   } });
   add('hard', { grade: 3, cat: 'propor', make(g) {
     const v = g._randInt(20, 90), t = g._randInt(2, 5);
-    return { prompt: `Une pirogue parcourt ${v * t} km en ${t} h. Quelle est sa vitesse moyenne (km/h) ?`, val: v, explain: `Vitesse = distance ÷ temps = ${v * t} ÷ ${t} = ${v} km/h.`, deltas: [-10, -5, -2, 2, 5, 10] };
+    return { prompt: `Une pirogue parcourt ${v * t} km en ${t} h. Quelle est sa vitesse moyenne (km/h) ?`, val: v, explain: `Vitesse = distance ÷ temps = ${v * t} ÷ ${t} = ${v} km/h.`, deltas: [-10, -5, -2, 2, 5, 10], schema: MethodKit.rate(t, v * t, 1, 'heures', 'km') };
   } });
   add('hard', { grade: 4, cat: 'propor', make(g) {
     const [a, b, c] = g._pick([[2, 3, 15], [3, 5, 20], [2, 5, 25], [4, 3, 12], [3, 2, 14], [5, 4, 16]]);
-    return { prompt: `Un mélange contient ${a} mesures de Mana pur pour ${b} mesures d’eau. Combien de Mana pur pour ${c} mesures d’eau ?`, val: (a * c) / b, explain: `Coefficient : ${a} ÷ ${b}. Donc ${c} × ${a} ÷ ${b} = ${(a * c) / b}.`, deltas: [-4, -2, -1, 1, 2, 4] };
+    return { prompt: `Un mélange contient ${a} mesures de Mana pur pour ${b} mesures d’eau. Combien de Mana pur pour ${c} mesures d’eau ?`, val: (a * c) / b, explain: `Coefficient : ${a} ÷ ${b}. Donc ${c} × ${a} ÷ ${b} = ${(a * c) / b}.`, deltas: [-4, -2, -1, 1, 2, 4], schema: MethodKit.rate(b, a, c, 'eau', 'Mana') };
   } });
   add('hard', { grade: 4, cat: 'propor', make(g) {
     const m = g._pick([15, 20, 30]), d = g._randInt(3, 9), T = g._randInt(2, 4), val = (d * 60 * T) / m;
-    return { prompt: `Un glisseur parcourt ${d} km en ${m} minutes. Quelle distance en ${T} h, à la même vitesse ?`, val, explain: `${T} h = ${T * 60} min = ${(T * 60) / m} fois ${m} min. Donc ${(T * 60) / m} × ${d} = ${val} km.`, deltas: [-d, d, -6, 6, -12, 12] };
+    return { prompt: `Un glisseur parcourt ${d} km en ${m} minutes. Quelle distance en ${T} h, à la même vitesse ?`, val, explain: `${T} h = ${T * 60} min = ${(T * 60) / m} fois ${m} min. Donc ${(T * 60) / m} × ${d} = ${val} km.`, deltas: [-d, d, -6, 6, -12, 12], schema: MethodKit.rate(m, d, T * 60, 'minutes', 'km') };
   } });
 })();

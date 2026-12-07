@@ -11,17 +11,18 @@ METHODS.proba = {
     'Je te montre comment ne plus confondre « et » et « ou » ?',
     'Une astuce pour VOIR une probabilité avant de la calculer ?'
   ],
-  lessons: { frac: 'Cas favorables ÷ cas possibles', compl: 'L’événement contraire', or: '« A ou B » : on additionne', and: '« A et B » : une part d’une part' },
+  lessons: { frac: 'Cas favorables ÷ cas possibles', compl: 'L’événement contraire', or: '« A ou B » : on additionne', and: '« A et B » : une part d’une part', tree: 'Plusieurs lancers : l’arbre', esp: 'Gain moyen : le tableau' },
   recap: [
     'Tous les cas possibles = la <strong>barre entière</strong> = <strong>100 %</strong>.',
     'Probabilité = <strong>cas favorables ÷ cas possibles</strong> (1 jeton = 100 ÷ nombre de cas).',
     'Le <strong>contraire</strong> : 100 % − la probabilité de l’événement.',
+    '<strong>Plusieurs lancers</strong> : chaque lancer <strong>double</strong> le nombre de séries (arbre). <strong>Gain moyen</strong> : on additionne, ligne par ligne, <strong>chance × gain</strong>.',
     '<strong>A ou B</strong> (jamais en même temps) : on <strong>additionne</strong> les parts. <strong>A et B</strong> (indépendants) : on prend une <strong>part d’une part</strong>, donc on multiplie.'
   ]
 };
 
 Object.assign(MethodKit, {
-  PROBA_KINDS: ['frac', 'compl', 'or', 'and'],
+  PROBA_KINDS: ['frac', 'compl', 'or', 'and', 'tree', 'esp'],
 
   // --- Schémas (undefined si les nombres ne s'y prêtent pas) ---
   frac(fav, tot) { return (tot >= 2 && tot <= 25 && 100 % tot === 0 && fav >= 1 && fav < tot) ? { m: 'proba', k: 'frac', fav, tot } : undefined; },
@@ -32,7 +33,10 @@ Object.assign(MethodKit, {
     return (p1 < 100 && p2 < 100 && n1 <= 10 && n2 <= 10 && Number.isInteger(p1 / n2) && (p1 * p2) % 100 === 0) ? { m: 'proba', k: 'and', p1, p2 } : undefined;
   },
 
-  probaAnswer(s) { return s.k === 'frac' ? (s.fav * 100) / s.tot : s.k === 'compl' ? 100 - s.p : s.k === 'or' ? s.a + s.b : (s.p1 * s.p2) / 100; },
+  tree(n) { return (Number.isInteger(n) && n >= 2 && n <= 4) ? { m: 'proba', k: 'tree', n } : undefined; },
+  esp(gain, p) { return (gain > 0 && p > 0 && p < 100 && (gain * p) % 100 === 0) ? { m: 'proba', k: 'esp', gain, p } : undefined; },
+
+  probaAnswer(s) { return s.k === 'frac' ? (s.fav * 100) / s.tot : s.k === 'compl' ? 100 - s.p : s.k === 'or' ? s.a + s.b : s.k === 'tree' ? 2 ** s.n : s.k === 'esp' ? (s.gain * s.p) / 100 : (s.p1 * s.p2) / 100; },
 
   // Barres : grille de jetons (cols) ou segments proportionnels (segs)
   _grid(tot, label, lit, top) {
@@ -67,6 +71,24 @@ Object.assign(MethodKit, {
         { say: `${s.a} % + ${s.b} % = <strong>${sum} %</strong>.`, bars: [seg([0, 1], `A ou B : ${sum} %`)], act: { type: 'end' } }
       ];
     }
+    if (s.k === 'tree') {
+      const all = 2 ** s.n, lab = (len) => { let l = ['']; for (let i = 0; i < len; i++) l = l.flatMap(x => [x + 'P', x + 'F']); return l; };
+      const grid = (labels, lit, top) => ({ n: labels.length, labels, lit, top, cols: Math.min(8, labels.length) });
+      return [
+        { say: `Un lancer : 2 issues (<strong>P</strong>ile, <strong>F</strong>ace). Avec un 2e lancer, <strong>chaque issue se dédouble</strong> : touche les 2 issues.`, bars: [grid(['P', 'F'], [], 'arbre : 1 lancer')], act: { type: 'tap', need: 2, unit: 'issue' } },
+        { say: `2 × 2 = <strong>4 séries</strong> : PP, PF, FP, FF.${s.n > 2 ? ' Chaque nouveau lancer double encore le nombre de séries.' : ''}`, bars: [grid(lab(2), [], 'arbre : 2 lancers')], act: { type: 'btn', label: s.n > 2 ? `➕ Continuer jusqu’à ${s.n} lancers` : '✅ Voir le résultat' } },
+        { say: `${Array(s.n).fill(2).join(' × ')} = <strong>${all}</strong> séries différentes.`, bars: [grid(Array(all).fill(''), Array.from({ length: all }, (_, i) => i), `${all} séries`)], act: { type: 'end' } }
+      ];
+    }
+    if (s.k === 'esp') {
+      const val = (s.gain * s.p) / 100, q = 100 - s.p;
+      const tb = (c1, c2) => ({ n: 6, labels: [`${s.p} %`, `${s.gain}`, c1, `${q} %`, '0', c2], lit: [], top: '', table: { labels: ['Gagné', 'Perdu'], c: 3, heads: ['chance', 'gain', 'produit'], gaps: ['×', '='] } });
+      return [
+        { say: `Chaque partie : <strong>${s.p} %</strong> de gagner ${s.gain} Éclats, sinon 0. Pour chaque ligne, on multiplie la <strong>chance</strong> par le <strong>gain</strong>. Touche la case « produit » de la ligne <strong>Gagné</strong>.`, bars: [tb('?', '?')], act: { type: 'tap', need: 1, ok: [2], unit: 'case' } },
+        { say: `${s.p} % de ${s.gain} = <strong>${val}</strong>. Ligne « Perdu » : le gain est 0, donc ${q} % × 0 = 0. Touche la case « produit » de la ligne <strong>Perdu</strong>.`, bars: [{ ...tb(`${val}`, '?'), lit: [2] }], act: { type: 'tap', need: 1, ok: [5], unit: 'case' } },
+        { say: `On additionne les lignes : ${val} + 0 = <strong>${val}</strong>. En moyenne, une partie rapporte ${val} Éclats.`, bars: [{ ...tb(`${val}`, '0'), lit: [2, 5] }], act: { type: 'end' } }
+      ];
+    }
     const u1 = this.gcd(s.p1, 100), n1 = 100 / u1, k1 = s.p1 / u1, n2 = 100 / this.gcd(s.p2, 100), k2 = (s.p2 * n2) / 100, each = s.p1 / n2, val = (s.p1 * s.p2) / 100;
     return [
       { say: `1er tirage : ${s.p1} % de chances. Coupe la barre (100 %) en ${n1} parts de ${u1} % et touche les <strong>${k1} part${S(k1)}</strong> réussie${S(k1)}.`, bars: [this._bar(n1, `${u1}`, 0, `1er tirage : ${s.p1} %`)], act: { type: 'tap', need: k1 } },
@@ -79,8 +101,9 @@ Object.assign(MethodKit, {
   // (jamais le résultat affiché : la légende vient de l'étape 2)
   probaScaffold(s, level) {
     const st = this.probaSteps(s);
+    if (s.k === 'esp') return level === 'full' ? st[0].bars[0] : { ...st[0].bars[0], labels: ['', '', '', '', '', ''] };
     if (level !== 'full') return st[0].bars[0];
-    return s.k === 'compl' || s.k === 'or' ? st[1].bars[0] : { ...st[2].bars[0], top: st[1].bars[0].top };
+    return s.k === 'compl' || s.k === 'or' || s.k === 'tree' ? st[1].bars[0] : { ...st[2].bars[0], top: st[1].bars[0].top };
   },
 
   // --- Questions ---
@@ -99,6 +122,14 @@ Object.assign(MethodKit, {
     if (kind === 'or') {
       const a = E._randInt(8, 24), b = E._randInt(3, 14), val = a + b;
       return { prompt: `Un œuf a ${a} % d’être Épique et ${b} % d’être Légendaire. Probabilité d’avoir un Épique OU un Légendaire ?`, val, unit: '%', cat: 'proba', explain: `Ils ne peuvent pas arriver ensemble : on colle les deux parts, ${a} + ${b} = ${val} %.`, schema: { m: 'proba', k: 'or', a, b }, wrongs: [Math.abs(a - b), val + 5, val - 5, 100 - val], diff: 'hard' };
+    }
+    if (kind === 'tree') {
+      const n = E._randInt(2, 4), val = 2 ** n;
+      return { prompt: `On lance une pièce ${n} fois de suite. Combien de séries de résultats différentes existe-t-il ?`, val, cat: 'proba', explain: `Chaque lancer double le nombre de séries : ${Array(n).fill(2).join(' × ')} = ${val}.`, schema: { m: 'proba', k: 'tree', n }, wrongs: [2 * n, n * n, val / 2, val * 2, val - 2], diff: 'hard' };
+    }
+    if (kind === 'esp') {
+      const gain = pick([100, 200, 300, 500]), p = pick([10, 20, 25, 40, 50]), val = (gain * p) / 100;
+      return { prompt: `Un jeu rapporte ${gain} Éclats avec ${p} % de chances, sinon 0. Gain moyen par partie ?`, val, cat: 'proba', explain: `Tableau : ${p} % × ${gain} = ${val} pour « Gagné », 0 pour « Perdu ». Gain moyen : ${val} Éclats.`, schema: { m: 'proba', k: 'esp', gain, p }, wrongs: [gain, gain - val, val + 10, val - 10, p], diff: 'hard' };
     }
     const [p1, p2] = pick([[50, 50], [50, 20], [40, 50], [80, 50], [60, 50], [20, 50], [40, 25], [20, 60], [60, 80], [80, 20]]), val = (p1 * p2) / 100;
     return { prompt: `Deux tirages indépendants réussissent avec ${p1} % et ${p2} % de chances. Probabilité de réussir les DEUX ?`, val, unit: '%', cat: 'proba', explain: `On prend ${p2} % de ${p1} % : ${p1} × ${p2} ÷ 100 = ${val} %. Plus petit que chacun, normal : réussir les deux est plus rare.`, schema: { m: 'proba', k: 'and', p1, p2 }, wrongs: [p1 + p2, p1, p2, val + 10, val + 5], diff: 'hard' };
