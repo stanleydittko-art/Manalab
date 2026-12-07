@@ -1067,6 +1067,10 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     U._dex.q = first.name.slice(0, 4).toLowerCase(); const found = U.dexItems().some(i => i.def.id === first.id); U._dex.q = 'zzzz'; const none = U.dexItems().length; U._dex.q = '';
     const parts = { a: all === total + 1, b: g.length === 1 && g[0].def.id === 'fee_ora', c: leg.length > 0 && leg.every(i => i.def.rarity === 'legendary'), d: miss === all - 1 - before, e: found, f: none === 0, g: U.dexTileHtml(g[0], 0).includes('data-dex="0"') };
     return Object.values(parts).every(Boolean) || console.log(JSON.stringify(parts), all, total, miss, before); })());
+  check('ManaDex : bannière sur la vignette d\'une espèce découverte (pas sur une inconnue) et succès repliables', (() => {
+    reset(); const U = T.UI, id = T.Art.IMAGES.scenes[0], def = T.SPECIES[id];
+    const on = U.dexTileHtml({ def, ent: { discovered: true, chromatic: false, count: 1 }, zone: 'lagoon' }, 0), off = U.dexTileHtml({ def, ent: null, zone: 'lagoon' }, 0), fold = U.achievementsFoldHtml();
+    return on.includes('dex-tile-bg') && on.includes(`${id}_scene.webp`) && !off.includes('dex-tile-bg') && fold.includes('<details') && !/<details[^>]* open/.test(fold) && fold.includes('Succès'); })());
   check('Méthodes : rappel espacé dosé (jamais avant l\'écart, jamais si la méthode est à l\'or, jamais sans leçon ni erreur)', (() => {
     reset(); const rnd = Math.random; Math.random = () => 0;
     st.methods.pct.lesson = true; let n = 0, first = -1;

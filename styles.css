@@ -1767,3 +1767,19 @@ html[data-tab="incubator"] #chip-mana, html[data-tab="exercises"] #chip-mana { d
 .dex-tile.locked { opacity: 0.6; filter: grayscale(0.85); }
 .dex-tile.locked svg, .dex-tile.locked img { filter: brightness(0.15) contrast(1.4); }
 .dex-modal .dex-card { max-width: 100%; }
+.dex-tile { overflow: hidden; }
+.dex-tile-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; z-index: 0; pointer-events: none; }
+.dex-tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 18, 30, 0.05) 30%, rgba(5, 18, 30, 0.88) 100%); z-index: 0; pointer-events: none; }
+.dex-tile > * { position: relative; z-index: 1; }
+.dex-tile > .dex-tile-bg { position: absolute; z-index: 0; }
+.dex-tile-name { text-shadow: 0 1px 3px #000; }
+.achv-fold { margin-top: 14px; border-radius: 12px; border: 1px solid rgba(250, 204, 21, 0.3); background: rgba(5, 18, 30, 0.6); }
+.achv-fold summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 8px 12px; cursor: pointer; font-weight: 800; }
+.achv-fold summary::-webkit-details-marker { display: none; }
+.achv-fold summary::after { content: '▼'; font-size: 0.7rem; color: #7dd3fc; margin-left: 4px; }
+.achv-fold[open] summary::after { content: '▲'; }
+.achv-fold strong { color: #facc15; }
+.achv-mini { flex: 1; max-width: 110px; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden; margin-left: auto; }
+.achv-mini i { display: block; height: 100%; background: linear-gradient(90deg, #22d39c, #facc15); }
+.achv-fold .achv-grid { padding: 0 10px 10px; }
+.achv-fold .achv-grid { grid-template-columns: 1fr 1fr; gap: 6px; } .achv-fold .achv { font-size: 0.74rem; padding: 6px 8px; min-height: 0; }

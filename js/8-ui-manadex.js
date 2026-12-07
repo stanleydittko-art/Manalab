@@ -52,10 +52,21 @@ Object.assign(UI, {
   dexTileHtml(it, i) {
     const found = !!(it.ent && it.ent.discovered), chroma = !!(it.ent && it.ent.chromatic);
     return `<button type="button" class="dex-tile ${found ? '' : 'locked'} rar-b-${it.def.rarity}" data-dex="${i}" aria-label="${found ? it.def.name : 'Spécimen inconnu'}">
+      ${found && Art.sceneUrl(it.def.id) ? `<img class="dex-tile-bg" src="${Art.sceneUrl(it.def.id)}" alt="" draggable="false" loading="lazy" decoding="async" onerror="this.remove()">` : ''}
       <span class="dex-tile-art">${Art.species(it.def.id, chroma)}</span>
       <span class="dex-tile-name">${found ? it.def.name : '???'}</span>
       ${chroma ? '<span class="dex-tile-chroma" aria-hidden="true">🌈</span>' : ''}
     </button>`;
+  },
+
+  // Succès repliables : une ligne de résumé (compteur + barre), la liste complète au toucher
+  _achOpen: false,
+  achievementsFoldHtml() {
+    const n = ACHIEVEMENTS.filter(a => state.achievements[a.id]).length, t = ACHIEVEMENTS.length;
+    const items = ACHIEVEMENTS.map(a => { const got = !!state.achievements[a.id]; return `<div class="achv ${got ? 'got' : ''}"><span class="achv-ico">${got ? a.icon : '🔒'}</span><span>${a.label}</span></div>`; }).join('');
+    return `<details class="achv-fold" id="achv-fold" ${this._achOpen ? 'open' : ''}>
+      <summary><span>🏆 Succès <strong>${n} / ${t}</strong></span><span class="achv-mini"><i style="width:${Math.round(n / Math.max(1, t) * 100)}%"></i></span></summary>
+      <div class="achv-grid">${items}</div></details>`;
   },
 
   renderManaDex() {
@@ -82,7 +93,7 @@ Object.assign(UI, {
         </div>
         <div class="dex-count">${list.length} créature${list.length > 1 ? 's' : ''} affichée${list.length > 1 ? 's' : ''}</div>
         <div class="dex-grid">${list.length ? list.map((it, i) => this.dexTileHtml(it, i)).join('') : '<p class="dex-empty">Aucune créature avec ces filtres.</p>'}</div>
-        ${this.achievementsHtml()}
+        ${this.achievementsFoldHtml()}
       </div>`;
     container.querySelectorAll('[data-dexf]').forEach(b => b.addEventListener('click', () => {
       AudioFX.play('click');
@@ -90,6 +101,8 @@ Object.assign(UI, {
       if (k === 'missing') F.missing = !F.missing; else F[k] = b.dataset.v;
       this.renderManaDex();
     }));
+    const fold = document.getElementById('achv-fold');
+    if (fold) fold.addEventListener('toggle', () => { this._achOpen = fold.open; });
     const qi = document.getElementById('dex-q');
     qi.addEventListener('change', () => { F.q = qi.value; this.renderManaDex(); });
     container.querySelectorAll('[data-dex]').forEach(b => b.addEventListener('click', () => {

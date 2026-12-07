@@ -67,10 +67,13 @@ const Art = {
   },
 
   // Bannière ManaDex (HTML vide si la créature n'en a pas)
-  scene(id) {
-    const f = this.IMAGES.scenes.includes(id) ? `img/creatures/${id}_scene.webp`
+  sceneUrl(id) {
+    return this.IMAGES.scenes.includes(id) ? `img/creatures/${id}_scene.webp`
       : this.IMAGES.boss.includes(id) ? `img/boss/${id}_scene.webp`
       : id === 'gardien_alpha' ? 'img/gardien/gardien_alpha_scene.webp' : null;
+  },
+  scene(id) {
+    const f = this.sceneUrl(id);
     return f ? `<img class="dex-scene" src="${f}" alt="" draggable="false" loading="lazy" decoding="async" onerror="this.remove()">` : '';
   },
 
