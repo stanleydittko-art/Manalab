@@ -95,6 +95,17 @@ Object.assign(UI, {
     draw();
   },
 
+  // --- Bilan de fin de combat : Tiki a gardé les erreurs à méthode (jamais d'interruption pendant l'action) ---
+  methodDeferCardHtml() {
+    const list = GameEngine.methodDeferred();
+    if (!list.length) return '';
+    return `<div class="moffer-bubble defer-card">
+      <div class="mb-tiki">${Art.tiki('think')}</div>
+      <div class="mb-body"><div class="mb-hook">Tiki a repéré ${list.length} erreur${list.length > 1 ? 's' : ''} pendant le combat. On les revoit en 30 secondes ?</div>
+        <div class="mb-btns defer-btns">${list.map((d, i) => `<button type="button" class="btn btn-sm btn-primary" data-action="meth-defer" data-i="${i}">${METHODS[d.method].icon} ${METHODS[d.method].lessons[d.schema.k] || METHODS[d.method].name}</button>`).join('')}</div></div>
+    </div>`;
+  },
+
   // --- Après une erreur sur une question à méthode : le jeu attend (pas de fermeture automatique) ---
   methodAfterError(question, proceed) {
     const id = question.method, hooks = METHODS[id].hooks, hook = () => `« ${ExerciseGenerators._pick(hooks)} »`;

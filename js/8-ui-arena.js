@@ -189,6 +189,7 @@ Object.assign(UI, {
         <div>• Avec les attaques choisies, on attendait <strong>${exp} %</strong> de touches (${this._fx(f.expHits)} sur ${f.tries}). L’écart vient du hasard : plus on joue de coups, plus le résultat se rapproche de la probabilité.</div>
         <div>• Dégâts moyens par tour : <strong>${this._fx(f.dmgDealt / Math.max(1, f.turns))}</strong> (en ${f.turns} tours).</div>
       </div>
+      ${this.methodDeferCardHtml()}
       <div class="arena-actions">
         <button class="btn btn-primary" data-action="arena" data-do="again">↻ Rejouer</button>
         <button class="btn btn-ghost" data-action="arena" data-do="back">Retour</button>
@@ -246,8 +247,8 @@ Object.assign(UI, {
           () => { this.showToast('Concentration manquée… pas de bonus.', 'cyan'); });
         return;
       case 'quit': ar.fight = null; ar.view = 'prep'; ar.foes = null; break;
-      case 'again': ar.view = 'prep'; ar.foes = null; ar.fight = null; if (ar.boss) ar.plan = null; break;
-      case 'back': { const b = ar.boss, won = ar.fight && ar.fight.won; ar.view = 'prep'; ar.foes = null; ar.fight = null; ar.boss = null; if (b === 'final' && won) { this.goToTab('map'); this.openMeteorModal(); return; } this.goToTab(b ? (b === 'final' ? 'map' : 'biome') : 'map'); return; }
+      case 'again': GameEngine.methodDeferClear(); ar.view = 'prep'; ar.foes = null; ar.fight = null; if (ar.boss) ar.plan = null; break;
+      case 'back': { GameEngine.methodDeferClear(); const b = ar.boss, won = ar.fight && ar.fight.won; ar.view = 'prep'; ar.foes = null; ar.fight = null; ar.boss = null; if (b === 'final' && won) { this.goToTab('map'); this.openMeteorModal(); return; } this.goToTab(b ? (b === 'final' ? 'map' : 'biome') : 'map'); return; }
     }
     this.renderArena();
   }

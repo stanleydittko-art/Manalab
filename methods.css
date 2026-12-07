@@ -123,3 +123,11 @@ button.mcol { cursor: pointer; }
 .mc-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .mc-name small { color: var(--text-muted); }
 .mc-chev { color: #7dd3fc; font-size: 0.8rem; }
+
+.defer-card { margin: 12px 0; }
+.defer-btns { flex-direction: column; }
+
+/* Bilan enseignant : méthodes */
+.rp-meth { padding: 8px 10px; margin-bottom: 8px; border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.05); }
+.rp-line { font-size: 0.76rem; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
+.rp-weak { font-size: 0.8rem; color: #fde68a; font-weight: 700; margin-top: 4px; }

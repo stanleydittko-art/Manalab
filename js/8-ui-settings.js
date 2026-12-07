@@ -119,12 +119,23 @@ Object.assign(UI, {
     const missedHtml = r.missed.length === 0
       ? '<div style="font-size:0.84rem;color:var(--text-muted);">Aucune erreur enregistrée.</div>'
       : r.missed.map(m => `<div style="font-size:0.82rem;margin-bottom:6px;">❌ ${m.prompt} <em>(ratée ${m.wrong}×)</em></div>`).join('');
+    // Carnet de méthodes : étoiles, atelier, point faible (au moins 3 essais et moins de 70 %)
+    const mr = GameEngine.getMethodsReport();
+    const mHtml = mr.map(m => `
+      <div class="rp-meth">
+        <div style="display:flex;justify-content:space-between;gap:8px;font-size:0.86rem;"><span>${m.icon} <strong>${m.name}</strong></span><span style="color:#facc15;">${'★'.repeat(m.stars)}${'☆'.repeat(3 - m.stars)}</span></div>
+        <div class="rp-line">Leçon ${m.lesson ? 'vue' : 'non vue'} · Atelier ${m.best ? `${m.best}/4` : 'non tenté'} · Aide de Tiki : ${m.accepted} acceptée${m.accepted > 1 ? 's' : ''}, ${m.declined} passée${m.declined > 1 ? 's' : ''}</div>
+        ${m.kinds.length ? `<div class="rp-line">${m.kinds.map(k => `${k.label} : ${k.pct} % (${k.ok}/${k.total})`).join(' · ')}</div>` : '<div class="rp-line">Pas encore de question avec schéma.</div>'}
+        ${m.worst ? `<div class="rp-weak">⚠️ Point faible : ${m.worst.label} (${m.worst.pct} %)</div>` : ''}
+      </div>`).join('');
     const text = [
       'Bilan ManaLab',
       `Réussite globale : ${fmt(r.pct)} (${r.won}/${r.total})`,
       ...r.rows.map(x => `${x.label} : ${fmt(x.pct)} (${x.ok}/${x.total})`),
       `Meilleure série : ${r.bestStreak} — Œufs : ${r.eggs} — Espèces : ${r.species}`,
-      ...r.missed.map(m => `À revoir : ${m.prompt}`)
+      ...r.missed.map(m => `À revoir : ${m.prompt}`),
+      'Carnet de méthodes :',
+      ...mr.map(m => `${m.name} : ${m.stars}/3 ★ · leçon ${m.lesson ? 'vue' : 'non vue'} · atelier ${m.best ? m.best + '/4' : '—'}${m.worst ? ' · point faible : ' + m.worst.label + ' (' + m.worst.pct + ' %)' : ''}`)
     ].join('\n');
     this.openModal(`
       <div>
@@ -133,6 +144,8 @@ Object.assign(UI, {
         ${rowsHtml}
         <div style="font-weight:800;margin:10px 0 6px;">À revoir</div>
         ${missedHtml}
+        <div style="font-weight:800;margin:14px 0 6px;">📐 Carnet de méthodes</div>
+        ${mHtml}
         <div style="display:flex;gap:10px;margin-top:14px;">
           <button id="rp-back" class="btn btn-ghost" style="flex:1;">Retour</button>
           <button id="rp-copy" class="btn btn-primary" style="flex:1;">📋 Copier</button>

@@ -45,7 +45,9 @@ Object.assign(UI, {
       if (!isCorrect) { try { navigator.vibrate && navigator.vibrate(120); } catch (e) {} }
 
       // Question à méthode (Carnet) ratée : le jeu attend, Tiki peut proposer son aide (jamais pendant le chrono)
-      if (!isCorrect && question.method && question.schema) {
+      const inFight = ['BOSS_WEAK', 'BOSS_ANALYSE', 'ARENA_PLAN', 'ARENA_BOOST'].includes(config.actionType);
+      if (!isCorrect && question.method && question.schema && inFight) GameEngine.methodDefer(question);   // en combat : on garde l'erreur pour le bilan de fin
+      else if (!isCorrect && question.method && question.schema) {
         this.methodAfterError(question, () => { this.closeModal(); if (onFail) onFail(); this.renderDirty(); });
         return;
       }

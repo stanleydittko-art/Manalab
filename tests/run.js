@@ -1016,9 +1016,20 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     reset(); st.methods.pct.lesson = true; const rnd = Math.random; Math.random = () => 0.01; let prev = false, bad = false, got = 0;
     for (let i = 0; i < 40; i++) { const q = EG.flashcard([]); const r = !!q.isMethodReview; if (r && prev) bad = true; if (r) got++; prev = r; }
     Math.random = rnd; return !bad && got > 3; })());
+  check('Bilan enseignant : réussite par type de schéma, point faible (≥ 3 essais et < 70 %), aides acceptées / passées', (() => {
+    reset(); const q = k => ({ method: 'pct', schema: { m: 'pct', k } });
+    [1, 1, 0, 0].forEach(ok => G.recordMethodResult(q('part'), !!ok)); [1, 1, 1, 0].forEach(ok => G.recordMethodResult(q('whole'), !!ok)); G.recordMethodResult(q('chain'), false);
+    G.methodOfferAnswer('pct', true); G.methodOfferAnswer('pct', false); G.methodOfferAnswer('pct', false); G.completeMethodLesson('pct');
+    const r = G.getMethodsReport(), p = r.find(x => x.id === 'pct'), part = p.kinds.find(x => x.k === 'part');
+    return r.length === Object.keys(T.METHODS).length && part.total === 4 && part.pct === 50 && p.worst && p.worst.k === 'part' && p.accepted === 1 && p.declined === 2 && p.lessons === 1 && p.lesson && !r.find(x => x.id === 'proba').worst; })());
+  check('Combat : les erreurs à méthode sont gardées pour le bilan (3 au plus, sans doublon, une fois revues elles disparaissent)', (() => {
+    G.methodDeferClear(); const mk = n => ({ key: 'k' + n, method: 'pct', schema: sch, prompt: 'p' + n });
+    G.methodDefer(mk(1)); G.methodDefer(mk(1)); G.methodDefer(mk(2)); G.methodDefer(mk(3)); G.methodDefer(mk(4)); G.methodDefer({ key: 'x', method: 'pct' });
+    const n = G.methodDeferred().length, took = G.methodDeferTake(0); const after = G.methodDeferred().length; G.methodDeferClear();
+    return n === 3 && took.key === 'k1' && after === 2 && G.methodDeferred().length === 0; })());
   check('Migration : Carnet absent ou abîmé = valeurs sûres', (() => {
     const a = T.Storage.migrate({ stats: {} }), b = T.Storage.migrate({ stats: {}, methods: { claimed: ['x', 2, -1], gap: -3, pct: { lesson: 1, recent: [1, 0, 7, 'a'], best: 'z', snooze: 5 } } });
-    return a.methods.pct.lesson === false && a.methods.claimed.length === 0 && b.methods.claimed.join() === '2' && b.methods.gap === 0 && b.methods.pct.lesson === true && b.methods.pct.recent.join() === '1,0' && b.methods.pct.best === 0 && b.methods.pct.snooze === 5; })());
+    return a.methods.pct.lesson === false && a.methods.claimed.length === 0 && b.methods.claimed.join() === '2' && b.methods.gap === 0 && b.methods.pct.lesson === true && b.methods.pct.recent.join() === '1,0' && b.methods.pct.best === 0 && b.methods.pct.snooze === 5 && Object.keys(b.methods.pct.kinds).length === 0 && T.Storage.migrate({ stats: {}, methods: { pct: { kinds: { part: { ok: 2, total: 1 }, bad: 7 } } } }).methods.pct.kinds.part.total === 2; })());
   reset();
 }
 

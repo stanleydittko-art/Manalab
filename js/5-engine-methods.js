@@ -19,6 +19,8 @@ Object.assign(GameEngine, {
     m.recent.push(ok ? 1 : 0);
     while (m.recent.length > W) m.recent.shift();
     if (!ok) m.wrong++;
+    const kd = question.schema && question.schema.k, c = kd ? (m.kinds[kd] || (m.kinds[kd] = { ok: 0, total: 0 })) : null;   // bilan par type de schéma
+    if (c) { c.total++; if (ok) c.ok++; }
     if (!m.gold && m.recent.length >= W && m.recent.reduce((a, b) => a + b, 0) >= CONFIG.METHODS.GOLD_CORRECT) {
       m.gold = true;
       this.emit('toast', { text: `🥇 ${METHODS[question.method].name} : maîtrise en jeu ! ★`, tone: 'gold' });
@@ -39,6 +41,7 @@ Object.assign(GameEngine, {
     const m = this._mm(id);
     if (!m) return;
     m.offers++;
+    if (accepted) m.accepted++; else m.declined++;
     m.passes = accepted ? 0 : m.passes + 1;
     if (m.passes >= CONFIG.METHODS.SNOOZE_AFTER_PASSES) { m.snooze = Date.now() + CONFIG.METHODS.SNOOZE_HOURS * 3600000; m.passes = 0; }
   },
@@ -49,10 +52,32 @@ Object.assign(GameEngine, {
     if (!m) return false;
     const fresh = !m.lesson;
     m.lesson = true;
+    m.lessons++;
     m.passes = 0;
     if (fresh) this.emit('toast', { text: `★ Bronze : ${METHODS[id].name} !`, tone: 'gold' });
     this.emit('stateChanged', { areas: ['hud', 'nav', 'methods'] });
     return fresh;
+  },
+
+  // --- Erreurs commises en plein combat : Tiki attend la fin (aucune interruption pendant l'action) ---
+  _methodDeferred: [],
+  methodDefer(q) {
+    if (!q || !q.schema || this._methodDeferred.some(d => d.key === q.key) || this._methodDeferred.length >= 3) return;
+    this._methodDeferred.push({ key: q.key, method: q.method, schema: q.schema, prompt: q.prompt });
+  },
+  methodDeferred() { return this._methodDeferred; },
+  methodDeferTake(i) { return this._methodDeferred.splice(i, 1)[0] || null; },
+  methodDeferClear() { this._methodDeferred = []; },
+
+  // --- Bilan enseignant des méthodes : données pures ---
+  getMethodsReport() {
+    return Object.keys(METHODS).map(id => {
+      const me = METHODS[id], m = state.methods[id];
+      const kinds = Object.keys(m.kinds).map(k => ({ k, label: me.lessons[k] || k, ok: m.kinds[k].ok, total: m.kinds[k].total, pct: m.kinds[k].total ? Math.round(m.kinds[k].ok / m.kinds[k].total * 100) : null }));
+      const worst = kinds.filter(x => x.total >= 3 && x.pct < 70).sort((a, b) => a.pct - b.pct)[0] || null;   // « point faible » = au moins 3 essais et moins de 70 %
+      return { id, name: me.name, icon: me.icon, stars: this.methodStars(id), lesson: m.lesson, workshop: m.workshop, gold: m.gold, best: m.best, lessons: m.lessons,
+        accepted: m.accepted, declined: m.declined, recent: m.recent.reduce((a, b) => a + b, 0), window: m.recent.length, kinds, worst };
+    });
   },
 
   methodWorkshop(id) { return MethodKit.workshop(id); },

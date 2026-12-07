@@ -123,7 +123,10 @@ const Storage = {
     for (const id of Object.keys(METHODS)) {
       const o = m[id] && typeof m[id] === 'object' ? m[id] : {};
       out[id] = { lesson: !!o.lesson, workshop: !!o.workshop, gold: !!o.gold, recent: (Array.isArray(o.recent) ? o.recent : []).filter(v => v === 0 || v === 1).slice(-CONFIG.METHODS.GOLD_WINDOW),
-        wrong: num(o.wrong), offers: num(o.offers), passes: num(o.passes), snooze: num(o.snooze), best: num(o.best) };
+        wrong: num(o.wrong), offers: num(o.offers), passes: num(o.passes), snooze: num(o.snooze), best: num(o.best),
+        accepted: num(o.accepted), declined: num(o.declined), lessons: num(o.lessons), kinds: {} };
+      const ks = o.kinds && typeof o.kinds === 'object' ? o.kinds : {};   // réussites par type de schéma (bilan enseignant)
+      for (const k of Object.keys(ks).slice(0, 20)) if (ks[k] && typeof ks[k] === 'object') out[id].kinds[k] = { ok: num(ks[k].ok), total: Math.max(num(ks[k].total), num(ks[k].ok)) };
     }
     return out;
   },

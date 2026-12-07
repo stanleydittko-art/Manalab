@@ -229,6 +229,13 @@ Object.assign(UI, {
           this.openFusionSuspenseModal(el.dataset.species, el.dataset.mode);
           break;
 
+        case 'meth-defer': {   // revoir une erreur gardée pendant le combat
+          AudioFX.play('click');
+          const d = GameEngine.methodDeferTake(Number(el.dataset.i));
+          if (d) this.openMethodLesson(d.schema, () => { this.closeModal(); this.renderArena(); }, { id: d.method });
+          break;
+        }
+
         case 'recycle': {
           const sid = el.dataset.species, def = SPECIES[sid];
           if (!def || GameEngine.recyclableCount(sid) < 1) { this.showToast(GameEngine.recycleSpecimen(sid).msg, 'cyan'); break; }
