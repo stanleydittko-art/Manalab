@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 108, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 109, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -170,8 +170,13 @@ const CONFIG = {
   ENERGY: { FIGHT_COST: 30, REGEN_PER_MIN: { enclosure: 8, reserve: 3 }, POWER_FLOOR: 0.55 },
   // Cuisine de Tiki : recettes en proportionnalité (quantités pour 2 créatures), à mettre à l'échelle
   KITCHEN: {
-    RECIPES: { Faune: { a: 3, b: 2 }, Flore: { a: 2, b: 3 }, Marin: { a: 5, b: 2 } },
-    GROUPS: [2, 4, 6, 8], INGREDIENT_COST: 5, MIN_RESTORE: 25, MAX_QTY: 40,
+    // Plusieurs recettes par type : { base: nb de créatures, a, b: quantités pour ce groupe } ; à mettre à l'échelle pour n créatures (× ou ÷)
+    RECIPES: {
+      Faune: [{ base: 2, a: 6, b: 4 }, { base: 3, a: 6, b: 9 }, { base: 4, a: 8, b: 12 }, { base: 6, a: 12, b: 18 }],
+      Flore: [{ base: 2, a: 4, b: 6 }, { base: 3, a: 9, b: 6 }, { base: 4, a: 12, b: 8 }, { base: 6, a: 18, b: 6 }],
+      Marin: [{ base: 2, a: 10, b: 4 }, { base: 3, a: 15, b: 6 }, { base: 4, a: 20, b: 8 }, { base: 6, a: 30, b: 12 }]
+    },
+    GROUPS: [2, 3, 4, 6, 8], INGREDIENT_COST: 5, MIN_RESTORE: 25, MAX_QTY: 40,
     COST_BY_BIOME: { lagoon: 1, forest: 5, plain: 15 }, // multiplie le prix des ingrédients selon la zone la plus avancée (même échelle que BIOME_EGG_COST)
     HUNGRY_BELOW: 75,   // une créature sous ce % d'énergie « a besoin de manger » (pastille, guide de Tiki)
     GIVEN_FROM: 4       // dès ce groupe, Tiki verse déjà un ingrédient : l'élève calcule l'autre

@@ -126,7 +126,7 @@ const GUIDE_STEPS = [
     when: s => (s.unlocked.market || s.teacherMode) && s.arena && s.arena.fights >= 1 && GameEngine.kitchenHungry().length > 0,
     go: 'Tes créatures sont fatiguées : va au Village (le Marché), la Cuisine de Tiki t’y attend.',
     aim: () => ({ tab: 'market', sel: '.kitchen-panel',
-      text: 'Une créature fatiguée frappe moins fort. Ici, mets la recette à l’échelle : si elle est pour 2 créatures, pour 6 il faut × 3. Un seul essai : bien calculer coûte moins cher !' }),
+      text: 'Une créature fatiguée frappe moins fort. La recette est donnée pour un petit groupe : pour un autre groupe, on multiplie ou on divise. Un seul essai, mais mon tableau 💡 peut t’aider !' }),
     onDone: s => { s.seenTips.kitchen = true; } },
 
   // ---------- Chapitre 4 : le boss du Lagon ----------

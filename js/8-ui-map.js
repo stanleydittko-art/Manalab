@@ -43,7 +43,7 @@ Object.assign(UI, {
     const readyEggs = state.incubators.filter(i => i.unlocked && i.egg && i.egg.remainingSec <= 0).length;
     switch (id) {
       case 'arena': return { status: GameEngine.arenaOpen() ? 'open' : 'locked', badge: 0, sub: GameEngine.arenaOpen() ? '' : CONFIG.PROGRESSION.arena.short };
-      case 'village': return { status: state.unlocked.market ? 'open' : 'locked', badge: GameEngine.marketSaleIsNew() ? 1 : 0, sub: state.unlocked.market ? '' : '🔒' };
+      case 'village': return { status: state.unlocked.market ? 'open' : 'locked', badge: (GameEngine.marketSaleIsNew() ? 1 : 0) + (state.unlocked.market && GameEngine.kitchenHungry().length ? 1 : 0), sub: !state.unlocked.market ? '🔒' : GameEngine.kitchenHungry().length ? '🍳 Faim' : '' };
       case 'lagoon': {
         const boss = !state.bosses.lagoon && GameEngine.canChallengeBoss('lagoon') ? 1 : 0;
         return { status: 'open', badge: boss, sub: state.bosses.lagoon ? BIOMES.lagoon.germ.icon + ' Germe' : (boss ? '⚔️ Boss prêt' : '') };

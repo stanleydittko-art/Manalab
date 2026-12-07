@@ -669,20 +669,31 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     const e1 = G.specimenEnergy(st.specimens.f1), e2 = G.specimenEnergy(st.specimens.f2);
     return f.over && Math.round(e1) === 100 - E.FIGHT_COST && e2 > 99 && G.arenaFighter('tupa_corail', false, 1, 'f1').power < full; })());
   st = fresh(); mk('k1', 'tupa_corail'); mk('k2', 'moo_sables'); mk('k3', 'tiare_luciole');
-  check('Cuisine : quantités mises à l\'échelle (recette pour 2 créatures)', (() => { const n = G.kitchenNeeds('Faune', 6); return n.a === 9 && n.b === 6; })());
-  check('Cuisine : qualité 1 si dosage exact, plus faible sinon, jamais négative', G.kitchenQuality('Faune', 6, 9, 6) === 1 && G.kitchenQuality('Faune', 6, 3, 2) < G.kitchenQuality('Faune', 6, 8, 5) && G.kitchenQuality('Faune', 2, 40, 0) >= 0);
-  check('Cuisine : refusée si personne n\'a faim ou sans ingrédients', !G.kitchenCook('Faune', 2, 3, 2).ok && !G.kitchenCook('Faune', 2, 0, 0).ok);
+  const FR = { base: 2, a: 6, b: 4 }; // recette de test (Faune, pour 2 créatures)
+  check('Cuisine : quantités mises à l\'échelle (× et ÷)', (() => { const up = G.kitchenNeeds(FR, 6), down = G.kitchenNeeds({ base: 6, a: 18, b: 12 }, 3); return up.a === 18 && up.b === 12 && down.a === 9 && down.b === 6; })());
+  check('Cuisine : qualité 1 si dosage exact, plus faible sinon, jamais négative', G.kitchenQuality(FR, 6, 18, 12) === 1 && G.kitchenQuality(FR, 6, 6, 4) < G.kitchenQuality(FR, 6, 16, 11) && G.kitchenQuality(FR, 2, 40, 0) >= 0);
+  check('Cuisine : toutes les recettes tombent juste (entiers ≤ MAX_QTY) pour chaque type et chaque groupe, au moins 2 choix, jamais la même deux fois de suite', (() => {
+    for (const type of Object.keys(K.RECIPES)) for (const n of K.GROUPS) {
+      const fit = K.RECIPES[type].filter(r => G.kitchenFits(r, n)); if (fit.length < 2) return false;
+      let last = -2; for (let i = 0; i < 40; i++) { const id = G.kitchenPick(type, n); if (id === last || !G.kitchenFits(K.RECIPES[type][id], n)) return false; last = id; }
+    } return true; })());
+  check('Cuisine : chaque ingrédient a un schéma de proportionnalité du Carnet (même réponse que le moteur)', (() => {
+    for (const type of Object.keys(K.RECIPES)) for (const n of K.GROUPS) for (const r of K.RECIPES[type]) {
+      if (!G.kitchenFits(r, n)) continue; const need = G.kitchenNeeds(r, n);
+      for (const k of ['a', 'b']) { const s = G.kitchenSchema(r, n, k, 'x'); if (!s || T.MethodKit.proporAnswer(s) !== need[k]) return false; }
+    } return true; })());
+  check('Cuisine : refusée si personne n\'a faim ou sans ingrédients', !G.kitchenCook('Faune', 2, 3, 2, 0).ok && !G.kitchenCook('Faune', 2, 0, 0, 0).ok);
   check('Cuisine : ration parfaite = énergie pleine, ingrédients payés, plus fatigués d\'abord', (() => {
     G.setSpecimenEnergy(st.specimens.k1, 0); G.setSpecimenEnergy(st.specimens.k2, 50);
-    const before = st.shards, r = G.kitchenCook('Faune', 2, 3, 2);
-    return r.ok && r.quality === 1 && r.restore === 100 && before - st.shards === 5 * K.INGREDIENT_COST && G.specimenEnergy(st.specimens.k1) === 100 && G.specimenEnergy(st.specimens.k2) === 100 && G.specimenEnergy(st.specimens.k3) === 100; })());
+    const before = st.shards, r = G.kitchenCook('Faune', 2, 4, 6, 1);
+    return r.ok && r.quality === 1 && r.restore === 100 && before - st.shards === 10 * K.INGREDIENT_COST && G.specimenEnergy(st.specimens.k1) === 100 && G.specimenEnergy(st.specimens.k2) === 100 && G.specimenEnergy(st.specimens.k3) === 100; })());
   check('Cuisine : dosage approximatif = restauration partielle (au moins le minimum)', (() => {
-    G.setSpecimenEnergy(st.specimens.k1, 0); const r = G.kitchenCook('Faune', 2, 2, 2);
+    G.setSpecimenEnergy(st.specimens.k1, 0); const r = G.kitchenCook('Faune', 2, 3, 6, 1);
     return r.ok && r.quality < 1 && r.restore >= K.MIN_RESTORE && r.restore < 100; })());
   check('Cuisine : un groupe n\'est ouvert que s\'il est complet (2 dès 1 créature affamée)', (() => {
     G.setSpecimenEnergy(st.specimens.k1, 0); G.setSpecimenEnergy(st.specimens.k2, 100); G.setSpecimenEnergy(st.specimens.k3, 100);
     const small = G.kitchenGroupOpen('Faune', 2) && !G.kitchenGroupOpen('Faune', 4);
-    const big = !G.kitchenCook('Faune', 4, 6, 4).ok; // refusé : un seul spécimen affamé
+    const big = !G.kitchenCook('Faune', 4, 12, 8, 0).ok; // refusé : un seul spécimen affamé
     return small && big; })());
   check('Cuisine : le prix des ingrédients monte avec la zone la plus avancée', (() => {
     const base = G.kitchenUnitCost(); st.bosses = { lagoon: true }; const forest = G.kitchenUnitCost(); st.bosses = {};
@@ -690,7 +701,19 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Cuisine : « a faim » = sous HUNGRY_BELOW % d\'énergie', (() => {
     G.setSpecimenEnergy(st.specimens.k1, K.HUNGRY_BELOW - 1); G.setSpecimenEnergy(st.specimens.k2, K.HUNGRY_BELOW); G.setSpecimenEnergy(st.specimens.k3, 100);
     return G.kitchenHungry('Faune').length === 1 && G.kitchenHungry().length === 1; })());
-  check('Cuisine : refusée sans assez d\'Éclats', (() => { st.shards = 3; G.setSpecimenEnergy(st.specimens.k1, 0); const r = G.kitchenCook('Faune', 2, 3, 2); return !r.ok && st.shards === 3; })());
+  check('Cuisine : refusée si la recette est celle du groupe (rien à calculer)', !G.kitchenCook('Faune', 2, 6, 4, 0).ok);
+  check('Cuisine : un dosage compte pour la méthode « proportionnalité » (sauf avec l\'aide du tableau)', (() => {
+    G.setSpecimenEnergy(st.specimens.k1, 0); st.shards = 1e6; const m = st.methods.propor, n0 = m.recent.length;
+    G.kitchenCook('Faune', 2, 4, 6, 1, { aid: true }); const aided = m.recent.length;
+    G.setSpecimenEnergy(st.specimens.k1, 0); G.kitchenCook('Faune', 2, 4, 6, 1, {}); const ok = m.recent[m.recent.length - 1];
+    G.setSpecimenEnergy(st.specimens.k1, 0); G.kitchenCook('Faune', 2, 1, 1, 1, {});
+    return aided === n0 && m.recent.length === n0 + 2 && ok === 1 && m.recent[m.recent.length - 1] === 0; })());
+  check('Cuisine : l\'écran se construit pour chaque type et chaque groupe, sans « undefined » ni « NaN »', (() => {
+    const U = T.UI; for (const type of Object.keys(K.RECIPES)) for (const n of K.GROUPS) {
+      U._kt.type = type; U._kt.n = n; U._ktReset(); U._kt.aid = true; const h = U.kitchenHtml(); if (!h.includes('kitchen-panel') || /undefined|NaN|\[object/.test(h)) return false; }
+    U._kt.result = { ok: true, quality: 0.8, restore: 80, fed: ['x'], need: { a: 18, b: 12 }, recipe: FR, n: 6 }; const h2 = U.kitchenHtml(); U._kt.result = null;
+    return h2.includes('× 3') && !/undefined|NaN/.test(h2); })());
+  check('Cuisine : refusée sans assez d\'Éclats', (() => { st.shards = 3; G.setSpecimenEnergy(st.specimens.k1, 0); const r = G.kitchenCook('Faune', 2, 4, 6, 1); return !r.ok && st.shards === 3; })());
 }
 
 // --- Compagnon de départ : œuf, quête, bonus de lien (builds 48-49) ---
