@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 102, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 103, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -235,7 +235,7 @@ const CONFIG = {
     manadex:    { species: 4,     label: 'ManaDex',  hint: 'Découvre 4 espèces' },
     fusion:     {                 label: 'Fusion',   hint: 'Obtiens 2 exemplaires de la même espèce' },
     guardian:   {                 label: 'Boss du Lagon', hint: 'Découvre 7 espèces du Lagon' },
-    arena:      { eggsHatched: 3, label: 'Arène',    hint: 'Fais éclore 3 œufs' },
+    arena:      { eggsHatched: 8, lagoonSpecies: 4, label: 'Arène', hint: 'Fais éclore 8 œufs et découvre 4 espèces du Lagon', short: '🔒 8 œufs + 4 espèces' },
     market:     { eggsHatched: 4, label: 'Marché',   hint: 'Fais éclore 4 œufs' }
   },
 

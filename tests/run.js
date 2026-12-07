@@ -487,7 +487,7 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   const G = T.GameEngine, A = T.CONFIG.ARENA;
   const fresh = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; return st; };
   let st = fresh();
-  check('Arène : verrouillée au départ, ouverte après 3 éclosions', !G.arenaOpen() && (() => { st.stats.eggsHatched = 3; G.checkUnlocks(); return G.arenaOpen() && st.unlocked.arena; })());
+  check('Arène : verrouillée au départ, ouverte après 8 éclosions + 4 espèces du Lagon', !G.arenaOpen() && (() => { st.stats.eggsHatched = 8; G.checkUnlocks(); if (G.arenaOpen()) return false; st.unlocked.producer = true; st.stats.eggsHatched = 3; G.checkUnlocks(); if (G.arenaOpen()) return false; st.stats.eggsHatched = 8; G.checkUnlocks(); if (G.arenaOpen()) return false; const bd = G.biomeDiscovered; G.biomeDiscovered = () => 4; G.checkUnlocks(); G.biomeDiscovered = bd; return G.arenaOpen() && st.unlocked.arena; })());
   st = fresh(); G.unlockAll();
   check('Arène : le mode enseignant l\'ouvre', G.arenaOpen() === true && ['lagoon', 'forest', 'plain'].every(b => G.arenaBiomeOpen(b)));
   check('Arène : ancienne sauvegarde sans bloc arena chargée avec valeurs sûres', (() => { const o = T.createDefaultState(); delete o.arena; const m = T.Storage.migrate(o); return m.arena.wins === 0 && m.arena.prep.forest === 0 && m.unlocked.arena === false; })());

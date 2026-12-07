@@ -13,7 +13,7 @@ Object.assign(GameEngine, {
       manadex: () => this.getDiscoveredCount() >= P.manadex.species,
       fusion: () => this.getFusableGroups().length > 0,
       guardian: () => this.biomeDiscovered('lagoon') >= CONFIG.LAGOON_BOSS.species,
-      arena: () => state.stats.eggsHatched >= P.arena.eggsHatched,
+      arena: () => state.unlocked.producer && state.stats.eggsHatched >= P.arena.eggsHatched && this.biomeDiscovered('lagoon') >= P.arena.lagoonSpecies,
       market: () => state.stats.eggsHatched >= P.market.eggsHatched
     };
     const newly = [];

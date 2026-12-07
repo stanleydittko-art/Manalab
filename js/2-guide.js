@@ -109,6 +109,18 @@ const GUIDE_STEPS = [
       text: 'Avec 3 doublons, la fusion réussit à coup sûr. Avec 2 doublons, 65 % de réussite mais 35 % de risque de perdre une créature. À toi de choisir !' }),
     onDone: s => { s.seenTips.fusion = true; } },
 
+  // ---------- Moment clé : l'Arène s'ouvre ----------
+  { id: 'c3_arena', kind: 'dialog', when: s => s.unlocked.arena,
+    title: 'L’Arène s’ouvre !',
+    text: 'Tu maîtrises la boucle du ManaLab : bravo ! Tu peux maintenant entrer dans l’Arène 🏟️. Tes créatures y affrontent des spécimens sauvages pour te préparer aux gardiens de zone, puis au Gardien Alpha.',
+    button: 'Découvrir l’Arène' },
+
+  { id: 'c3_arena_how', kind: 'spot', ok: true, when: s => s.unlocked.arena,
+    go: 'Sur la carte, touche l’Arène.',
+    aim: () => ({ tab: 'arena', sel: '.arena-panel',
+      text: 'Choisis tes créatures, compare chance de toucher (%) × dégâts, et résous le plan de bataille pour gagner en puissance. Victoire = Éclats, Mana et préparation du boss.' }),
+    onDone: s => { s.seenTips.arena = true; } },
+
   // ---------- Chapitre 4 : le boss du Lagon ----------
   { id: 'c4_guardian', kind: 'dialog', when: s => s.unlocked.guardian,
     title: 'Une ombre dans le lagon',
