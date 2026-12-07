@@ -50,11 +50,11 @@ Object.assign(MethodKit, {
     const S = this._s.bind(this);
     if (s.k === 'frac') {
       const u = 100 / s.tot, val = s.fav * u, fr = x => String(x).replace('.', ',');
-      const T = (bottomR, ops, lit) => ({ n: 4, labels: [`${s.tot}`, `${s.fav}`, '100 %', bottomR], lit, top: '', table: { labels: ['cas', 'chances'], c: 2, ops, gaps: ['→'] } });
+      const T = (bottomR, ops, lit) => ({ n: 4, labels: [`${s.tot}`, `${s.fav}`, '100 %', bottomR], lit, top: '', table: { labels: ['cas', 'chances'], c: 2, vertical: true, vops: ops } });
       return [
-        { say: `Les <strong>${s.tot} cas possibles</strong> sont tous égaux : ensemble, ils font <strong>100 %</strong>. Pour passer de ${s.tot} à 100, par combien multiplier ? 100 ÷ ${s.tot} = <strong>${fr(u)}</strong>.`, bars: [T('?', [], [])], act: { type: 'btn', label: '🧮 Trouver le coefficient', calc: { static: `${s.tot} × ${fr(u)} = 100` } } },
-        { say: `On fait la <strong>même opération</strong> sur la ligne du bas : les ${s.fav} cas favorables valent ${s.fav} × ${fr(u)}. Touche la case à remplir.`, bars: [T('?', [`× ${fr(u)}`], [])], act: { type: 'tap', need: 1, ok: [3], unit: 'case', calc: { pre: `${s.fav} `, term: `× ${fr(u)}`, done: ` = ${fr(val)}` } } },
-        { say: `${s.fav} × ${fr(u)} = <strong>${fr(val)} %</strong>. ${s.fav} cas favorable${S(s.fav)} sur ${s.tot} possibles : c’est un tableau de proportionnalité, comme pour les vitesses.`, bars: [T(`${fr(val)} %`, [`× ${fr(u)}`], [3])], act: { type: 'end' } }
+        { say: `Les <strong>${s.tot} cas possibles</strong> sont tous égaux : ensemble, ils font <strong>100 %</strong>. Pour passer de la ligne « cas » à la ligne « chances » (${s.tot} → 100), par combien multiplier ? 100 ÷ ${s.tot} = <strong>${fr(u)}</strong>.`, bars: [T('?', [`× ?`, ''], [])], act: { type: 'btn', label: '🧮 Trouver le coefficient', calc: { static: `${s.tot} × ${fr(u)} = 100` } } },
+        { say: `Dans la colonne de droite, on fait <strong>la même opération</strong> pour passer de la ligne « cas » à la ligne « chances » : ${s.fav} × ${fr(u)}. Touche la case à remplir.`, bars: [T('?', [`× ${fr(u)}`, `× ${fr(u)}`], [])], act: { type: 'tap', need: 1, ok: [3], unit: 'case', calc: { pre: `${s.fav} `, term: `× ${fr(u)}`, done: ` = ${fr(val)}` } } },
+        { say: `${s.fav} × ${fr(u)} = <strong>${fr(val)} %</strong>. ${s.fav} cas favorable${S(s.fav)} sur ${s.tot} possibles : c’est un tableau de proportionnalité, comme pour les vitesses.`, bars: [T(`${fr(val)} %`, [`× ${fr(u)}`, `× ${fr(u)}`], [3])], act: { type: 'end' } }
       ];
     }
     if (s.k === 'conv') {

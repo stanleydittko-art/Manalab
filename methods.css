@@ -177,3 +177,4 @@ button.mcol { cursor: pointer; }
 .mc-actions .mc-next-btn { flex: 1 1 0; min-height: 44px; font-size: 0.82rem; padding: 6px 10px; }
 .mc-actions .mc-course { flex: 0 0 auto; min-height: 44px; font-weight: 800; color: #bae6fd; border: 2px solid rgba(125, 211, 252, 0.6); background: rgba(56, 189, 248, 0.12); }
 .mc-actions .mc-done-line { flex: 1; padding: 4px; }
+.mt-vop { text-align: center; color: #fef08a; font-weight: 900; font-size: 0.95rem; white-space: nowrap; min-height: 1.2em; }
