@@ -50,8 +50,8 @@ Object.assign(MethodKit, {
     if (s.k === 'frac') {
       const u = 100 / s.tot, val = s.fav * u, many = s.fav > 6, fr = x => String(x).replace('.', ',');
       return [
-        { say: `Il y a <strong>${s.tot} cas possibles</strong>, tous aussi probables (un jeton chacun). ${many ? 'Colorie' : 'Touche'} les <strong>${s.fav} cas favorables</strong>.`, bars: [this._grid(s.tot, '', 0, `${s.tot} cas possibles`)], act: many ? { type: 'btn', label: `🎯 Colorier les ${s.fav} cas favorables` } : { type: 'tap', need: s.fav, unit: 'jeton', calc: { term: `${fr(100 / s.tot)} %`, done: ` = ${fr(s.fav * 100 / s.tot)} %` } } },
-        { say: `Tous les cas ensemble = <strong>100 %</strong>. Donc 1 jeton = 100 ÷ ${s.tot} = <strong>${fr(u)} %</strong>.`, bars: [this._grid(s.tot, `${fr(u)}`, s.fav, `1 jeton = ${fr(u)} %`)], act: { type: 'btn', label: '🧮 Additionner les jetons favorables' } },
+        { say: `Il y a <strong>${s.tot} cas possibles</strong>, tous aussi probables (un jeton chacun). ${many ? 'Colorie' : 'Touche'} les <strong>${s.fav} cas favorables</strong>.`, bars: [this._grid(s.tot, '', 0, `${s.tot} cas possibles`)], act: many ? { type: 'btn', label: `🎯 Colorier les ${s.fav} cas favorables`, calc: { static: `${s.fav} cas favorables sur ${s.tot}` } } : { type: 'tap', need: s.fav, unit: 'jeton', calc: { term: `${fr(100 / s.tot)} %`, done: ` = ${fr(s.fav * 100 / s.tot)} %` } } },
+        { say: `Tous les cas ensemble = <strong>100 %</strong>. Donc 1 jeton = 100 ÷ ${s.tot} = <strong>${fr(u)} %</strong>.`, bars: [this._grid(s.tot, `${fr(u)}`, s.fav, `1 jeton = ${fr(u)} %`)], act: { type: 'btn', label: '🧮 Additionner les jetons favorables', calc: { static: `${s.fav} × ${fr(u)} % = ?` } } },
         { say: `${s.fav} × ${fr(u)} % = <strong>${fr(val)} %</strong>. C’est ${s.fav} cas favorables sur ${s.tot} possibles.`, bars: [this._grid(s.tot, `${fr(u)}`, s.fav, `${fr(val)} %`)], act: { type: 'end' } }
       ];
     }
@@ -59,7 +59,7 @@ Object.assign(MethodKit, {
       const q = 100 - s.p, seg = (l2, lit, top) => this._segs([{ w: s.p, label: `${s.p} %` }, { w: q, label: l2 }], lit, top);
       return [
         { say: `Toute la barre = <strong>100 %</strong> des cas possibles. L’événement de départ en prend <strong>${s.p} %</strong> : touche-le.`, bars: [seg('?', [], '100 % des cas')], act: { type: 'tap', need: 1, ok: [0], calc: { pre: '100 % − ', term: `${s.p} %`, done: ` = ${100 - s.p} %` } } },
-        { say: `Le <strong>contraire</strong>, c’est tout le reste de la barre. Les deux parties font ensemble 100 %, donc il reste 100 − ${s.p}.`, bars: [seg('?', [0], '100 % des cas')], act: { type: 'btn', label: '🧮 Calculer le reste' } },
+        { say: `Le <strong>contraire</strong>, c’est tout le reste de la barre. Les deux parties font ensemble 100 %, donc il reste 100 − ${s.p}.`, bars: [seg('?', [0], '100 % des cas')], act: { type: 'btn', label: '🧮 Calculer le reste', calc: { static: `100 − ${s.p} = ?` } } },
         { say: `100 − ${s.p} = <strong>${q} %</strong>. Probabilité du contraire = 100 % − probabilité de l’événement.`, bars: [seg(`${q} %`, [1], `contraire : ${q} %`)], act: { type: 'end' } }
       ];
     }
@@ -67,7 +67,7 @@ Object.assign(MethodKit, {
       const rest = 100 - s.a - s.b, sum = s.a + s.b, seg = (lit, top) => this._segs([{ w: s.a, label: `${s.a} %` }, { w: s.b, label: `${s.b} %` }, { w: rest, label: 'autres' }], lit, top);
       return [
         { say: `Voici la barre des cas (100 %) : une partie pour chaque événement, <strong>sans chevauchement</strong> (ils n’arrivent jamais en même temps). Touche les <strong>2 parties</strong> qui nous intéressent.`, bars: [seg([], '100 % des cas')], act: { type: 'tap', need: 2, ok: [0, 1], calc: { terms: [`${s.a} %`, `${s.b} %`], done: ` = ${sum} %` } } },
-        { say: `« A <strong>ou</strong> B » : on colle les deux parties, donc on <strong>additionne</strong> ${s.a} + ${s.b}.`, bars: [seg([0, 1], 'A ou B')], act: { type: 'btn', label: '➕ Additionner' } },
+        { say: `« A <strong>ou</strong> B » : on colle les deux parties, donc on <strong>additionne</strong> ${s.a} + ${s.b}.`, bars: [seg([0, 1], 'A ou B')], act: { type: 'btn', label: '➕ Additionner', calc: { static: `${s.a} % + ${s.b} % = ?` } } },
         { say: `${s.a} % + ${s.b} % = <strong>${sum} %</strong>.`, bars: [seg([0, 1], `A ou B : ${sum} %`)], act: { type: 'end' } }
       ];
     }
@@ -76,7 +76,7 @@ Object.assign(MethodKit, {
       const grid = (labels, lit, top) => ({ n: labels.length, labels, lit, top, cols: Math.min(8, labels.length) });
       return [
         { say: `Un lancer : 2 issues (<strong>P</strong>ile, <strong>F</strong>ace). Avec un 2e lancer, <strong>chaque issue se dédouble</strong> : touche les 2 issues.`, bars: [grid(['P', 'F'], [], 'arbre : 1 lancer')], act: { type: 'tap', need: 2, unit: 'issue', calc: { term: '2', done: ' = 4 séries' } } },
-        { say: `2 × 2 = <strong>4 séries</strong> : PP, PF, FP, FF.${s.n > 2 ? ' Chaque nouveau lancer double encore le nombre de séries.' : ''}`, bars: [grid(lab(2), [], 'arbre : 2 lancers')], act: { type: 'btn', label: s.n > 2 ? `➕ Continuer jusqu’à ${s.n} lancers` : '✅ Voir le résultat' } },
+        { say: `2 × 2 = <strong>4 séries</strong> : PP, PF, FP, FF.${s.n > 2 ? ' Chaque nouveau lancer double encore le nombre de séries.' : ''}`, bars: [grid(lab(2), [], 'arbre : 2 lancers')], act: { type: 'btn', label: s.n > 2 ? `➕ Continuer jusqu’à ${s.n} lancers` : '✅ Voir le résultat', calc: { static: s.n > 2 ? `${Array(s.n).fill(2).join(' × ')} = ?` : '2 × 2 = 4 séries' } } },
         { say: `${Array(s.n).fill(2).join(' × ')} = <strong>${all}</strong> séries différentes.`, bars: [grid(Array(all).fill(''), Array.from({ length: all }, (_, i) => i), `${all} séries`)], act: { type: 'end' } }
       ];
     }

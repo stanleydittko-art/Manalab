@@ -47,7 +47,7 @@ Object.assign(MethodKit, {
       const cmp = (x, y) => (x > y ? '>' : x < y ? '<' : '=');
       return [
         { say: `On veut passer de <strong>${s.a}</strong> à <strong>${s.b}</strong> ${s.qa} : en haut, c’est <strong>${c.op}</strong>. En bas, on fait <strong>la même opération</strong> : touche la case à remplir.`, bars: [T([s.a, s.b], [s.A, '?'], [c.op])], act: { type: 'tap', need: 1, ok: [3], unit: 'case', calc: { pre: `${s.A} `, term: c.op, done: ` = ${c.val}` } } },
-        { say: `${s.A} ${c.op} = <strong>${c.val}</strong> ${s.qb}.`, bars: [T([s.a, s.b], [s.A, c.val], [c.op], [3])], act: { type: 'btn', label: '🔎 Vérifier avec le bon sens' } },
+        { say: `${s.A} ${c.op} = <strong>${c.val}</strong> ${s.qb}.`, bars: [T([s.a, s.b], [s.A, c.val], [c.op], [3])], act: { type: 'btn', label: '🔎 Vérifier avec le bon sens', calc: { static: `${s.b} ${cmp(s.b, s.a)} ${s.a}  →  ${c.val} ${cmp(c.val, s.A)} ${s.A} ?` } } },
         { say: `Vérification : ${s.b} ${s.qa} ${cmp(s.b, s.a)} ${s.a} ${s.qa}, donc ${c.val} ${s.qb} ${cmp(c.val, s.A)} ${s.A} ${s.qb}. Les deux lignes évoluent dans le même sens.`, bars: [T([s.a, s.b], [s.A, c.val], [c.op], [3])], act: { type: 'end' } }
       ];
     }

@@ -58,7 +58,7 @@ Object.assign(MethodKit, {
       const n = s.vals.length, sum = this._sum(s.vals), m = sum / n;
       return [
         { say: `${n} valeurs : ${s.vals.join(', ')}. Pour trouver la moyenne, on <strong>additionne tout</strong> : touche chaque barre pour l’ajouter.`, bars: [C(s.vals, { top: 'les valeurs' })], act: { type: 'tap', need: n, unit: 'barre', calc: { terms: s.vals.map(String), done: ` = ${sum}` } } },
-        { say: `Somme = ${s.vals.join(' + ')} = <strong>${sum}</strong>. On partage en ${n} parts égales : ${sum} ÷ ${n} = <strong>${m}</strong>.`, bars: [C(s.vals, { line: { v: m, label: `moyenne ${m}` }, top: 'le niveau de partage' })], act: { type: 'btn', label: '⚖️ Égaliser les barres' } },
+        { say: `Somme = ${s.vals.join(' + ')} = <strong>${sum}</strong>. On partage en ${n} parts égales : ${sum} ÷ ${n} = <strong>${m}</strong>.`, bars: [C(s.vals, { line: { v: m, label: `moyenne ${m}` }, top: 'le niveau de partage' })], act: { type: 'btn', label: '⚖️ Égaliser les barres', calc: { static: `${sum} ÷ ${n} = ?` } } },
         { say: `Toutes les barres arrivent à <strong>${m}</strong> : c’est la <strong>moyenne</strong>.`, bars: [C(s.vals.map(() => m), { line: { v: m, label: `moyenne ${m}` }, lit: s.vals.map((_, i) => i), ref: Math.max(...s.vals), top: 'barres égalisées' })], act: { type: 'end' } }
       ];
     }
@@ -66,14 +66,14 @@ Object.assign(MethodKit, {
       const hi = Math.max(...s.vals), lo = Math.min(...s.vals), ih = s.vals.indexOf(hi), il = s.vals.indexOf(lo);
       return [
         { say: `Touche la <strong>plus grande</strong> barre et la <strong>plus petite</strong>.`, bars: [C(s.vals, { top: 'les valeurs' })], act: { type: 'tap', need: 2, ok: [ih, il], unit: 'barre', calc: { slots: [{ c: ih, t: `${hi}` }, { c: il, t: `${lo}` }], join: ' − ', done: ` = ${hi - lo}` } } },
-        { say: `Plus grande : <strong>${hi}</strong>. Plus petite : <strong>${lo}</strong>. L’étendue mesure l’<strong>écart</strong> entre les deux.`, bars: [C(s.vals, { lit: [ih, il], top: 'les extrêmes' })], act: { type: 'btn', label: '📏 Mesurer l’écart' } },
+        { say: `Plus grande : <strong>${hi}</strong>. Plus petite : <strong>${lo}</strong>. L’étendue mesure l’<strong>écart</strong> entre les deux.`, bars: [C(s.vals, { lit: [ih, il], top: 'les extrêmes' })], act: { type: 'btn', label: '📏 Mesurer l’écart', calc: { static: `${hi} − ${lo} = ?` } } },
         { say: `${hi} − ${lo} = <strong>${hi - lo}</strong>. L’étendue est ${hi - lo}.`, bars: [C(s.vals, { lit: [ih, il], top: `étendue : ${hi - lo}` })], act: { type: 'end' } }
       ];
     }
     if (s.k === 'median') {
       const a = this._sorted(s.vals), n = a.length, odd = n % 2 === 1, mid = odd ? [(n - 1) / 2] : [n / 2 - 1, n / 2], val = this.statsAnswer(s);
       return [
-        { say: `Pour la médiane, il faut d’abord <strong>ranger</strong> les ${n} valeurs du plus petit au plus grand.`, bars: [C(this._scramble(s.vals), { top: 'en désordre' })], act: { type: 'btn', label: '↕️ Ranger par ordre croissant' } },
+        { say: `Pour la médiane, il faut d’abord <strong>ranger</strong> les ${n} valeurs du plus petit au plus grand.`, bars: [C(this._scramble(s.vals), { top: 'en désordre' })], act: { type: 'btn', label: '↕️ Ranger par ordre croissant', calc: { static: this._sorted(s.vals).join(' ≤ ') } } },
         { say: odd ? `Rangées. Il y a ${n} valeurs : la médiane est celle du <strong>milieu</strong> (la ${(n + 1) / 2}e). Touche-la.` : `Rangées. Il y a ${n} valeurs (nombre pair) : on prend les <strong>deux du milieu</strong>. Touche-les.`, bars: [C(a, { top: 'rangées' })], act: { type: 'tap', need: mid.length, ok: mid, unit: 'barre', calc: { terms: a.map(String), pre: odd ? 'médiane = ' : 'médiane = (', post: odd ? '' : ')', done: odd ? '' : ` ÷ 2 = ${String(val).replace('.', ',')}` } } },
         { say: odd ? `La médiane est <strong>${val}</strong> : autant de valeurs en dessous qu’au-dessus.` : `(${a[n / 2 - 1]} + ${a[n / 2]}) ÷ 2 = <strong>${val}</strong>. La médiane est la moyenne des deux du milieu.`, bars: [C(a, { lit: mid, top: `médiane : ${val}` })], act: { type: 'end' } }
       ];
@@ -82,14 +82,14 @@ Object.assign(MethodKit, {
       const n = s.known.length + 1, tot = n * s.mean, ks = this._sum(s.known), val = tot - ks, unk = [n - 1];
       return [
         { say: `La moyenne est <strong>${s.mean}</strong> : si les ${n} notes étaient égales, elles vaudraient toutes ${s.mean}. Touche les ${n} barres pour trouver le <strong>total</strong>.`, bars: [C(Array(n).fill(s.mean), { top: `${n} barres égales à ${s.mean}` })], act: { type: 'tap', need: n, unit: 'barre', calc: { term: `${s.mean}`, done: ` = ${n * s.mean}` } } },
-        { say: `Total = ${n} × ${s.mean} = <strong>${tot}</strong>. Les notes connues font ${s.known.join(' + ')} = ${ks}. Il manque <strong>${tot} − ${ks}</strong>.`, bars: [C([...s.known, 0], { unk, ref: s.mean, top: `total ${tot}` })], act: { type: 'btn', label: '🧮 Calculer ce qui manque' } },
+        { say: `Total = ${n} × ${s.mean} = <strong>${tot}</strong>. Les notes connues font ${s.known.join(' + ')} = ${ks}. Il manque <strong>${tot} − ${ks}</strong>.`, bars: [C([...s.known, 0], { unk, ref: s.mean, top: `total ${tot}` })], act: { type: 'btn', label: '🧮 Calculer ce qui manque', calc: { static: `${tot} − ${ks} = ?` } } },
         { say: `${tot} − ${ks} = <strong>${val}</strong>. La note manquante vaut ${val}.`, bars: [C([...s.known, val], { lit: unk, top: `total ${tot}` })], act: { type: 'end' } }
       ];
     }
     const tot = s.n * s.mean, all = tot + s.x, nn = s.n + 1, val = all / nn;
     return [
       { say: `La moyenne de ${s.n} mesures est <strong>${s.mean}</strong>. Touche les ${s.n} barres pour trouver leur <strong>total</strong> : ${s.n} × ${s.mean}.`, bars: [C(Array(s.n).fill(s.mean), { top: `${s.n} mesures égales à ${s.mean}` })], act: { type: 'tap', need: s.n, unit: 'barre', calc: { term: `${s.mean}`, done: ` = ${s.n * s.mean}` } } },
-      { say: `Total = ${s.n} × ${s.mean} = <strong>${tot}</strong>. On ajoute une mesure de ${s.x} : ${tot} + ${s.x} = <strong>${all}</strong>, pour ${nn} mesures.`, bars: [C([...Array(s.n).fill(s.mean), s.x], { lit: [s.n], top: `nouveau total ${all}` })], act: { type: 'btn', label: '➗ Partager entre ' + nn } },
+      { say: `Total = ${s.n} × ${s.mean} = <strong>${tot}</strong>. On ajoute une mesure de ${s.x} : ${tot} + ${s.x} = <strong>${all}</strong>, pour ${nn} mesures.`, bars: [C([...Array(s.n).fill(s.mean), s.x], { lit: [s.n], top: `nouveau total ${all}` })], act: { type: 'btn', label: '➗ Partager entre ' + nn, calc: { static: `${all} ÷ ${nn} = ?` } } },
       { say: `${all} ÷ ${nn} = <strong>${val}</strong>. Nouvelle moyenne : ${val}.`, bars: [C(Array(nn).fill(val), { line: { v: val, label: `moyenne ${val}` }, lit: Array.from({ length: nn }, (_, i) => i), ref: Math.max(s.mean, s.x), top: 'barres égalisées' })], act: { type: 'end' } }
     ];
   },
