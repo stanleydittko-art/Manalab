@@ -36,7 +36,7 @@ function createDefaultState() {
     market: { reservoir: 0, potions: 0, targetEgg: null, saleSeen: '' }, // Marché : niveau du réservoir, potions, œuf ciblé, dernier jour de soldes vu
     achievements: {},
     catStats: {},   // bilan par catégorie : { calcul: { ok, total }, pourcentage: {...}, proba: {...} }
-    settings: { bigFont: false, contrast: false },
+    settings: { bigFont: false, contrast: false, calm: false },
     grade: 4,       // niveau de classe des exercices (1=6e … 4=3e / tous), réglé par l'enseignant
 
     // Enclos : 1 débloqué au départ contenant déjà le 1er Tupa Corail

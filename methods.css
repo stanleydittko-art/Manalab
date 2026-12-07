@@ -80,7 +80,7 @@ button.mcell { cursor: pointer; }
 .mc-cond.done { color: #fef08a; font-weight: 700; }
 .mc-soon { font-size: 0.86rem; color: var(--text-muted); text-align: center; }
 
-@media (prefers-reduced-motion: reduce) { .mcell, .mcell.shake { animation: none; } .mc-prog-fill { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mcell, .mcell.shake, .mcol.shake { animation: none; } .mc-prog-fill { transition: none; } }
 
 /* Segments proportionnels (probabilités) et grille de jetons */
 .mcell.seg { flex-basis: 0; min-width: 34px; }
@@ -133,3 +133,6 @@ button.mcol { cursor: pointer; }
 .rp-weak { font-size: 0.8rem; color: #fde68a; font-weight: 700; margin-top: 4px; }
 .mc-perk{margin-top:8px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.05);font-size:.85rem;opacity:.7}
 .mc-perk.on{opacity:1;background:rgba(255,200,60,.14)}
+.calm .mcell, .calm .mcell.shake, .calm .mcol.shake { animation: none; }
+.calm .mc-prog-fill { transition: none; }
+.calm .tab-section { animation: none; }

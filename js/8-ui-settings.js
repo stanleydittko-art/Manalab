@@ -8,6 +8,7 @@ Object.assign(UI, {
     const root = document.documentElement;
     root.classList.toggle('big-font', !!state.settings.bigFont);
     root.classList.toggle('high-contrast', !!state.settings.contrast);
+    root.classList.toggle('calm', !!state.settings.calm);
   },
 
   openSettingsModal() {
@@ -19,6 +20,7 @@ Object.assign(UI, {
           <button id="set-sound" class="btn btn-ghost">${state.soundEnabled ? '🔊' : '🔇'} Son : ${state.soundEnabled ? 'OUI' : 'NON'}</button>
           <button id="set-font" class="btn btn-ghost">🔠 Grande police : ${st.bigFont ? 'OUI' : 'NON'}</button>
           <button id="set-contrast" class="btn btn-ghost">🌓 Contraste élevé : ${st.contrast ? 'OUI' : 'NON'}</button>
+          <button id="set-calm" class="btn btn-ghost">🕊️ Moins d’animations : ${st.calm ? 'OUI' : 'NON'}</button>
           <button id="set-save" class="btn btn-ghost">💾 Sauvegarde (export / import)</button>
           <button id="set-teacher" class="btn btn-ghost">🎓 Mode enseignant</button>
           <button id="set-reset" class="btn btn-danger">↺ Nouvelle partie</button>
@@ -30,6 +32,7 @@ Object.assign(UI, {
     const on = (id, fn) => document.getElementById(id).addEventListener('click', fn);
     on('set-sound', () => { state.soundEnabled = !state.soundEnabled; if (state.soundEnabled) AudioFX.play('click'); Storage.save(); this.openSettingsModal(); });
     on('set-font', () => { st.bigFont = !st.bigFont; this.applySettings(); Storage.save(); this.openSettingsModal(); });
+    on('set-calm', () => { st.calm = !st.calm; this.applySettings(); Storage.save(); this.openSettingsModal(); });
     on('set-contrast', () => { st.contrast = !st.contrast; this.applySettings(); Storage.save(); this.openSettingsModal(); });
     on('set-save', () => this.openSaveModal());
     on('set-teacher', () => this.openTeacherModal());

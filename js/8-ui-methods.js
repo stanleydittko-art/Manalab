@@ -6,7 +6,21 @@
    ========================================================================== */
 Object.assign(UI, {
   // --- Une barre (méthode de Singapour) : n parts ; `tap` = les parts se touchent ---
+  // Alternative textuelle d'un schéma (lecteur d'écran) : « ? » devient « case à trouver »
+  methodBarAlt(bar) {
+    const L = (bar.labels || []).map(l => (l === '?' ? 'inconnu' : (l === '' || l == null ? 'vide' : l)));
+    const t = bar.table;
+    if (t) { const c = t.c; return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}.${t.ops && t.ops.length ? ` Opérations : ${t.ops.join(', ')}.` : ''}`; }
+    if (bar.chart) return `Diagramme en barres, ${bar.n} barres : ${L.join(', ')}.${bar.chart.line ? ` Repère : ${bar.chart.line.label}.` : ''}`;
+    return `Schéma en barre de ${bar.n} parties${bar.top ? ` (${String(bar.top).replace(/<[^>]*>/g, '')})` : ''} : ${L.join(', ')}. ${bar.lit.length} partie${bar.lit.length > 1 ? 's' : ''} colorée${bar.lit.length > 1 ? 's' : ''}.`;
+  },
+
   methodBarHtml(bar, opts = {}) {
+    const html = this._methodBarInner(bar, opts), alt = this.methodBarAlt(bar).replace(/"/g, '&quot;');
+    return `<div role="group" aria-label="${alt}">${html}</div>`;
+  },
+
+  _methodBarInner(bar, opts = {}) {
     const sel = opts.selected || [];
     if (bar.table) return this.methodTableHtml(bar, opts);
     if (bar.chart) return this.methodChartHtml(bar, opts);

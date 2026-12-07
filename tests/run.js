@@ -1013,6 +1013,16 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     const on = G.eggCostOf('lagoon') < egg0 && G.eggCostOf('lagoon') === Math.round(egg0 * (100 - P.proba.eggDiscount) / 100) && G.kitchenUnitCost() < kit0
       && G.recycleBonusPct() === rec0 + P.pct.recycleBonus && Math.abs(G.arenaPlanBonus('hard') - ar0 * 1.25) < 1e-9 && Math.abs(G.bossPlanBonus() - bp0 * 1.25) < 1e-9 && G.getEggCost() === G.eggCostOf(G.getBiome());
     return none && on; })());
+  check('Méthodes : relecture automatique — aucune étape, légende ni explication ne contient undefined / NaN / [object, et chaque schéma a une alternative textuelle', (() => {
+    const bad = x => /undefined|NaN|\[object|null/.test(String(x));
+    for (const id of Object.keys(T.METHODS)) for (const kind of Object.keys(T.METHODS[id].lessons)) for (let i = 0; i < 60; i++) {
+      const q = K.question(kind, undefined, id), sc = q.schema; if (!sc) return false;
+      if (bad(q.prompt) || bad(q.explain)) return false;
+      for (const stp of K.steps(sc)) { if (bad(stp.say) || !stp.say.trim() || !stp.act) return false; for (const b of stp.bars) { const alt = T.UI.methodBarAlt(b); if (bad(alt) || alt.length < 20) return false; } }
+      for (const lv of ['full', 'half']) { const alt = T.UI.methodBarAlt(K.scaffoldBar(sc, lv)); if (bad(alt)) return false; }
+    }
+    return true; })());
+  check('Réglages : option « moins d\'animations » (calm) présente et à faux par défaut', st.settings.calm === false);
   check('Méthodes : rappel espacé dosé (jamais avant l\'écart, jamais si la méthode est à l\'or, jamais sans leçon ni erreur)', (() => {
     reset(); const rnd = Math.random; Math.random = () => 0;
     st.methods.pct.lesson = true; let n = 0, first = -1;

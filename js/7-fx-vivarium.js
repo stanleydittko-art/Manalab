@@ -16,6 +16,7 @@ const Vivarium = {
   _pos: {},            // dernière position connue par spécimen (survit aux re-rendus)
 
   reducedMotion() {
+    if (state.settings && state.settings.calm) return true;
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   },
 
