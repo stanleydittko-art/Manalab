@@ -25,7 +25,7 @@ Object.assign(MethodKit, {
   PROBA_KINDS: ['frac', 'compl', 'or', 'and', 'tree', 'esp'],
 
   // --- Schémas (undefined si les nombres ne s'y prêtent pas) ---
-  frac(fav, tot) { return (tot >= 2 && tot <= 25 && 100 % tot === 0 && fav >= 1 && fav < tot) ? { m: 'proba', k: 'frac', fav, tot } : undefined; },
+  frac(fav, tot) { return (tot >= 2 && ((tot <= 25 && 100 % tot === 0) || tot === 40 || tot === 50) && fav >= 1 && fav < tot) ? { m: 'proba', k: 'frac', fav, tot } : undefined; },
   compl(p) { return (Number.isInteger(p) && p >= 1 && p <= 99) ? { m: 'proba', k: 'compl', p } : undefined; },
   or(a, b) { return (a >= 1 && b >= 1 && a + b < 100) ? { m: 'proba', k: 'or', a, b } : undefined; },
   and(p1, p2) {
@@ -40,7 +40,7 @@ Object.assign(MethodKit, {
 
   // Barres : grille de jetons (cols) ou segments proportionnels (segs)
   _grid(tot, label, lit, top) {
-    const cols = tot <= 5 ? tot : tot <= 10 ? 5 : tot === 20 ? 10 : 5;
+    const cols = tot <= 5 ? tot : tot <= 10 ? 5 : (tot === 20 || tot >= 40) ? 10 : 5;
     return { ...this._bar(tot, label, lit, top), cols };
   },
   _segs(list, lit, top) { return { segs: list, n: list.length, labels: list.map(x => x.label), lit, top }; },
@@ -48,11 +48,11 @@ Object.assign(MethodKit, {
   probaSteps(s) {
     const S = this._s.bind(this);
     if (s.k === 'frac') {
-      const u = 100 / s.tot, val = s.fav * u, many = s.fav > 6;
+      const u = 100 / s.tot, val = s.fav * u, many = s.fav > 6, fr = x => String(x).replace('.', ',');
       return [
         { say: `Il y a <strong>${s.tot} cas possibles</strong>, tous aussi probables (un jeton chacun). ${many ? 'Colorie' : 'Touche'} les <strong>${s.fav} cas favorables</strong>.`, bars: [this._grid(s.tot, '', 0, `${s.tot} cas possibles`)], act: many ? { type: 'btn', label: `🎯 Colorier les ${s.fav} cas favorables` } : { type: 'tap', need: s.fav, unit: 'jeton' } },
-        { say: `Tous les cas ensemble = <strong>100 %</strong>. Donc 1 jeton = 100 ÷ ${s.tot} = <strong>${u} %</strong>.`, bars: [this._grid(s.tot, `${u}`, s.fav, `1 jeton = ${u} %`)], act: { type: 'btn', label: '🧮 Additionner les jetons favorables' } },
-        { say: `${s.fav} × ${u} % = <strong>${val} %</strong>. C’est ${s.fav} cas favorables sur ${s.tot} possibles.`, bars: [this._grid(s.tot, `${u}`, s.fav, `${val} %`)], act: { type: 'end' } }
+        { say: `Tous les cas ensemble = <strong>100 %</strong>. Donc 1 jeton = 100 ÷ ${s.tot} = <strong>${fr(u)} %</strong>.`, bars: [this._grid(s.tot, `${fr(u)}`, s.fav, `1 jeton = ${fr(u)} %`)], act: { type: 'btn', label: '🧮 Additionner les jetons favorables' } },
+        { say: `${s.fav} × ${fr(u)} % = <strong>${fr(val)} %</strong>. C’est ${s.fav} cas favorables sur ${s.tot} possibles.`, bars: [this._grid(s.tot, `${fr(u)}`, s.fav, `${fr(val)} %`)], act: { type: 'end' } }
       ];
     }
     if (s.k === 'compl') {
