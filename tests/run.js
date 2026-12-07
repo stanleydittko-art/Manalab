@@ -1057,6 +1057,16 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     const rep = K.workshop('pct', 'rep'), foc = K.workshop('pct', 'chain');
     return rep.length === 4 && rep.every(q => q.schema.k === 'rep' && Number(String(q.choices[q.answerIndex]).replace('%', '')) === K.answer(q.schema)) && foc.every(q => q.schema.k === 'chain') && K.workshop('pct').every(q => q.why !== undefined)
       && K.whyText(K.part(60, 40)).includes('20 %') && K.whyText({ k: 'part', p: 60, b: 40 }).includes('5 parts'); })());
+  check('ManaDex : filtres (zone, rareté, manquants, recherche) et Fe\'e Ora hors du compte des espèces', (() => {
+    reset(); st.teacherMode = true; st.guardianDefeated = true; st.ritualDone = true;
+    const U = T.UI, all = U.dexItems().length, total = G.visibleSpeciesCount(), before = Object.values(st.manadex).filter(e => e.discovered).length;
+    U._dex.zone = 'guardian'; const g = U.dexItems(); U._dex.zone = 'all';
+    U._dex.rar = 'legendary'; const leg = U.dexItems(); U._dex.rar = 'all';
+    U._dex.missing = true; const miss = U.dexItems().length; U._dex.missing = false;
+    const first = T.SPECIES_LIST.find(x => !(st.manadex[x.id] && st.manadex[x.id].discovered)); st.manadex[first.id] = { discovered: true, chromatic: false, count: 1 };
+    U._dex.q = first.name.slice(0, 4).toLowerCase(); const found = U.dexItems().some(i => i.def.id === first.id); U._dex.q = 'zzzz'; const none = U.dexItems().length; U._dex.q = '';
+    const parts = { a: all === total + 1, b: g.length === 1 && g[0].def.id === 'fee_ora', c: leg.length > 0 && leg.every(i => i.def.rarity === 'legendary'), d: miss === all - 1 - before, e: found, f: none === 0, g: U.dexTileHtml(g[0], 0).includes('data-dex="0"') };
+    return Object.values(parts).every(Boolean) || console.log(JSON.stringify(parts), all, total, miss, before); })());
   check('Méthodes : rappel espacé dosé (jamais avant l\'écart, jamais si la méthode est à l\'or, jamais sans leçon ni erreur)', (() => {
     reset(); const rnd = Math.random; Math.random = () => 0;
     st.methods.pct.lesson = true; let n = 0, first = -1;
