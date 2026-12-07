@@ -1023,6 +1023,16 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     }
     return true; })());
   check('Réglages : option « moins d\'animations » (calm) présente et à faux par défaut', st.settings.calm === false);
+  check('Méthodes : calcul en direct — chaque étape à toucher a sa ligne, qui se construit touche après touche et se termine par « = » (sans undefined/NaN)', (() => {
+    let taps = 0;
+    for (const id of Object.keys(T.METHODS)) for (const kind of Object.keys(T.METHODS[id].lessons)) for (let i = 0; i < 40; i++) {
+      const sc = K.question(kind, undefined, id).schema;
+      for (const stp of K.steps(sc)) { const a = stp.act; if (a.type !== 'tap') continue; taps++;
+        if (!a.calc) return false;
+        const cells = a.ok || Array.from({ length: a.need }, (_, j) => j), start = K.calcLine(a.calc, [], a.need);
+        const mid = K.calcLine(a.calc, cells.slice(0, Math.max(0, a.need - 1)), a.need), end = K.calcLine(a.calc, cells.slice(0, a.need), a.need);
+        if ([start, mid, end].some(x => /undefined|NaN/.test(x)) || !start.includes('?') || end.includes('?') || (a.calc.done && !end.includes('='))) return false; } }
+    return taps > 100; })());
   check('Méthodes : rappel espacé dosé (jamais avant l\'écart, jamais si la méthode est à l\'or, jamais sans leçon ni erreur)', (() => {
     reset(); const rnd = Math.random; Math.random = () => 0;
     st.methods.pct.lesson = true; let n = 0, first = -1;

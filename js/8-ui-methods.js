@@ -81,6 +81,7 @@ Object.assign(UI, {
           </div>
           <div class="ml-say">${st.say}</div>
           ${this.methodBarHtml(st.bars[0], { tap })}
+          ${a.calc ? `<div class="ml-calc" id="ml-calc" aria-live="polite"><small>Calcul</small> <span>${MethodKit.calcLine(a.calc, [], a.need || 0)}</span></div>` : ''}
           <div class="ml-act">
             ${tap ? `<div class="ml-count" id="ml-count">0 / ${a.need} ${a.unit || 'part'}${a.need > 1 ? 's' : ''}</div>` : ''}
             <button type="button" class="btn btn-lg ${a.type === 'end' ? 'btn-gold' : 'btn-primary'}" id="ml-go" ${tap ? 'disabled' : ''}>
@@ -103,6 +104,8 @@ Object.assign(UI, {
           cnt.textContent = `${picked.length} / ${a.need} ${a.unit || 'part'}${a.need > 1 ? 's' : ''}`;
           go.disabled = picked.length !== a.need;
           cnt.classList.toggle('ok', picked.length === a.need);
+          const cl = document.querySelector('#ml-calc span');
+          if (cl) { cl.textContent = MethodKit.calcLine(a.calc, picked, a.need); cl.parentNode.classList.toggle('ok', picked.length === a.need); }
         }));
       }
     };
