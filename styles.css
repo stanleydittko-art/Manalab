@@ -1432,7 +1432,9 @@ html.high-contrast {
    Carte de l'île & navigation par lieu
    ========================================================================== */
 /* Le bouton Journal de l'en-tête porte sa pastille */
-#btn-journal { position: relative; }
+/* Les pastilles (.tab-badge) sont en position absolue : leur parent doit être positionné, sinon elles se collent au coin d'un ancêtre lointain. */
+.hud-actions .btn, .place-tab { position: relative; }
+:where(:has(> .tab-badge)) { position: relative; }   /* filet de sécurité (priorité nulle : une règle explicite du parent l'emporte) */
 .place-switch { display: flex; gap: 8px; margin-bottom: 12px; }
 .place-switch[hidden] { display: none; }
 .place-tab {

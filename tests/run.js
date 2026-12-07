@@ -1086,6 +1086,10 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     const hist = [{ key: 'M:x', question: { key: 'M:x', difficulty: 'hard', cat: 'pourcentage', prompt: 'x', choices: ['1', '2', '3', '4'], answerIndex: 0, explain: 'x' }, correctCount: 0, wrongCount: 5, lastSeen: 1 }];
     for (let i = 0; i < 400; i++) { const q = E.flashcard(hist); if (!q.auto && !q.isMethodReview) return false; }
     return T.CONFIG.FLASH_QUIZ_SEC >= 12; })());
+  check('Pastilles : tout parent d\'une .tab-badge est positionné (règle de sécurité CSS + boutons de l\'en-tête + sous-onglets)', (() => {
+    const css = fs.readFileSync('styles.css', 'utf8'), html = fs.readFileSync('index.html', 'utf8');
+    const hud = (html.match(/<div class="hud-actions">[\s\S]*?<\/div>/) || [''])[0];
+    return /:where\(:has\(> \.tab-badge\)\)\s*\{\s*position:\s*relative/.test(css) && /\.hud-actions \.btn, \.place-tab\s*\{\s*position:\s*relative/.test(css) && (hud.match(/class="btn /g) || []).length >= 5; })());
   check('Méthodes : rappel espacé dosé (jamais avant l\'écart, jamais si la méthode est à l\'or, jamais sans leçon ni erreur)', (() => {
     reset(); const rnd = Math.random; Math.random = () => 0;
     st.methods.pct.lesson = true; let n = 0, first = -1;
