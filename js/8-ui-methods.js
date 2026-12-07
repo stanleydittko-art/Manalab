@@ -63,6 +63,14 @@ Object.assign(UI, {
       const vops = `<span></span>${Array.from({ length: c }, (_, i) => `<span class="mt-vop">${t.vops && t.vops[i] ? `↓ ${t.vops[i]}` : ''}</span>`).join('')}`;
       return `<div class="mbar mtable" style="grid-template-columns:${vc}">${vrow(0)}${vops}${vrow(1)}</div>`;
     }
+    if (t.ops && t.ops.length) { // l'opération se lit ENTRE les deux lignes : elle s'applique aux deux (cellule de liaison sur 2 lignes)
+      const off = t.heads ? 1 : 0, at = (r, col, span) => `grid-row:${r}${span ? ' / span 2' : ''};grid-column:${col}`;
+      const cellAt = (r, i) => cell(r * c + i).replace(/^<(\w+)/, `<$1 style="${at(r + 1 + off, 2 + 2 * i)}"`);
+      const parts = [t.heads ? `<span style="grid-row:1;grid-column:1"></span>${t.heads.map((h, i) => `<span class="mt-head" style="grid-row:1;grid-column:${2 + 2 * i}">${h}</span>`).join('')}` : ''];
+      for (let r = 0; r < 2; r++) parts.push(`<b class="mt-lab" style="${at(r + 1 + off, 1)}">${t.labels[r]}</b>`, ...Array.from({ length: c }, (_, i) => cellAt(r, i)));
+      for (let i = 1; i < c; i++) parts.push(`<span class="mt-link" style="${at(1 + off, 1 + 2 * i, true)}"><span class="mt-op">${t.ops[i - 1] || ''}</span><span class="mt-ar">→</span></span>`);
+      return `<div class="mbar mtable" style="grid-template-columns:${cols}">${parts.join('')}</div>`;
+    }
     return `<div class="mbar mtable" style="grid-template-columns:${cols}">${heads}${ops}${row(0, t.labels[0])}${row(1, t.labels[1])}</div>`;
   },
 
