@@ -14,7 +14,7 @@ METHODS.proba = {
   lessons: { conv: 'Une chance sur 5 = 20 %', frac: 'Cas favorables ÷ cas possibles', compl: 'L’événement contraire', or: '« A ou B » : on additionne', and: '« A et B » : une part d’une part', tree: 'Plusieurs lancers : l’arbre', esp: 'Gain moyen : le tableau' },
   recap: [
     'Tous les cas possibles = la <strong>barre entière</strong> = <strong>100 %</strong>.',
-    'Probabilité = <strong>cas favorables ÷ cas possibles</strong> (1 jeton = 100 ÷ nombre de cas).',
+    'Probabilité = <strong>cas favorables ÷ cas possibles</strong>. Au tableau : cas possibles ↔ <strong>100 %</strong>, on trouve le coefficient (× 5…) et on l’applique aux cas favorables.',
     'Le <strong>contraire</strong> : 100 % − la probabilité de l’événement.',
     '<strong>Plusieurs lancers</strong> : chaque lancer <strong>double</strong> le nombre de séries (arbre). <strong>Gain moyen</strong> : on additionne, ligne par ligne, <strong>chance × gain</strong>.',
     '<strong>A ou B</strong> (jamais en même temps) : on <strong>additionne</strong> les parts. <strong>A et B</strong> (indépendants) : on prend une <strong>part d’une part</strong>, donc on multiplie.'
@@ -48,7 +48,16 @@ Object.assign(MethodKit, {
 
   probaSteps(s) {
     const S = this._s.bind(this);
-    if (s.k === 'frac' || s.k === 'conv') {
+    if (s.k === 'frac') {
+      const u = 100 / s.tot, val = s.fav * u, fr = x => String(x).replace('.', ',');
+      const T = (bottomR, ops, lit) => ({ n: 4, labels: [`${s.tot}`, `${s.fav}`, '100 %', bottomR], lit, top: '', table: { labels: ['cas', 'chances'], c: 2, ops, gaps: ['→'] } });
+      return [
+        { say: `Les <strong>${s.tot} cas possibles</strong> sont tous égaux : ensemble, ils font <strong>100 %</strong>. Pour passer de ${s.tot} à 100, par combien multiplier ? 100 ÷ ${s.tot} = <strong>${fr(u)}</strong>.`, bars: [T('?', [], [])], act: { type: 'btn', label: '🧮 Trouver le coefficient', calc: { static: `${s.tot} × ${fr(u)} = 100` } } },
+        { say: `On fait la <strong>même opération</strong> sur la ligne du bas : les ${s.fav} cas favorables valent ${s.fav} × ${fr(u)}. Touche la case à remplir.`, bars: [T('?', [`× ${fr(u)}`], [])], act: { type: 'tap', need: 1, ok: [3], unit: 'case', calc: { pre: `${s.fav} `, term: `× ${fr(u)}`, done: ` = ${fr(val)}` } } },
+        { say: `${s.fav} × ${fr(u)} = <strong>${fr(val)} %</strong>. ${s.fav} cas favorable${S(s.fav)} sur ${s.tot} possibles : c’est un tableau de proportionnalité, comme pour les vitesses.`, bars: [T(`${fr(val)} %`, [`× ${fr(u)}`], [3])], act: { type: 'end' } }
+      ];
+    }
+    if (s.k === 'conv') {
       const u = 100 / s.tot, val = s.fav * u, many = s.fav > 6, fr = x => String(x).replace('.', ','), conv = s.k === 'conv';
       const cut = { say: conv
           ? `« ${s.fav} chance${S(s.fav)} sur ${s.tot} » veut dire : ${s.tot} cas possibles, tous égaux. La barre entière (<strong>100 %</strong>) représente tous les cas : on la coupe en <strong>${s.tot} parts égales</strong>, une par cas. Coupe-la !`
@@ -108,7 +117,8 @@ Object.assign(MethodKit, {
   probaScaffold(s, level) {
     const st = this.probaSteps(s);
     if (s.k === 'esp') return level === 'full' ? st[0].bars[0] : { ...st[0].bars[0], labels: ['', '', '', '', '', ''] };
-    if (level !== 'full') return s.k === 'frac' || s.k === 'conv' ? st[1].bars[0] : st[0].bars[0];
+    if (s.k === 'frac') return level === 'full' ? st[1].bars[0] : st[0].bars[0];
+    if (level !== 'full') return s.k === 'conv' ? st[1].bars[0] : st[0].bars[0];
     return s.k === 'compl' || s.k === 'or' || s.k === 'tree' ? st[1].bars[0] : { ...st[2].bars[0], top: st[1].bars[0].top };
   },
 
