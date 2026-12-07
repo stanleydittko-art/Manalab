@@ -122,9 +122,15 @@ const GUIDE_STEPS = [
     onDone: s => { s.seenTips.arena = true; } },
 
   // ---------- Quand la fatigue se fait sentir : la Cuisine de Tiki ----------
-  { id: 'c3_kitchen', kind: 'spot', ok: true,
+  { id: 'c3_kitchen', kind: 'spot',
     when: s => (s.unlocked.market || s.teacherMode) && s.arena && s.arena.fights >= 1 && GameEngine.kitchenHungry().length > 0,
-    go: 'Tes créatures sont fatiguées : va au Village (le Marché), la Cuisine de Tiki t’y attend.',
+    go: 'Tes créatures sont fatiguées : va au Village, la Cuisine de Tiki t’y attend.',
+    aim: () => ({ tab: 'market', sel: '.vil-house[data-house="kitchen"]',
+      text: 'Touche la Cuisine : la maison qui fume.' }),
+    done: () => UI._vil === 'kitchen' },
+
+  { id: 'c3_kitchen_how', kind: 'spot', ok: true, when: s => s.guide.done.c3_kitchen, skipIf: () => UI._vil !== 'kitchen',
+    go: 'Retourne dans la Cuisine de Tiki.',
     aim: () => ({ tab: 'market', sel: '.kitchen-panel',
       text: 'Une créature fatiguée frappe moins fort. La recette est donnée pour un petit groupe : pour un autre groupe, on multiplie ou on divise. Un seul essai, mais mon tableau 💡 peut t’aider !' }),
     onDone: s => { s.seenTips.kitchen = true; } },

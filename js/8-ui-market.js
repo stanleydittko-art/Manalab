@@ -4,11 +4,8 @@
    Aucune règle ici : tout passe par GameEngine.market*.
    ========================================================================== */
 Object.assign(UI, {
-  renderMarket() {
-    const c = document.getElementById('tab-market');
-    if (!c) return;
-    state.market.saleSeen = GameEngine.marketDayKey();
-    this.markDirty(['nav']);
+  // Étal du Marché (le village — js/8-ui-village.js — choisit quel écran afficher)
+  marketShopHtml() {
     const M = CONFIG.MARKET, mk = state.market, sale = GameEngine.marketSale();
     const cards = MARKET_DATA.ORDER.map(id => {
       const it = MARKET_DATA.ITEMS[id], base = GameEngine.marketPrice(id), onSale = !!sale && sale.id === id;
@@ -28,10 +25,10 @@ Object.assign(UI, {
         <button class="btn ${can ? 'btn-gold' : 'btn-ghost'}" data-action="market" data-do="buy" data-id="${id}" ${base === null ? 'disabled' : ''}>${label}</button>
       </div>`;
     }).join('');
-    c.innerHTML = `<div class="panel">
+    return `<div class="panel">
       <div class="panel-header"><div><div class="panel-title">🛖 Marché ${this.tipBtn('market')}</div>
         ${sale ? `<div class="panel-desc">🏷️ <strong>−${sale.pct} % sur ${MARKET_DATA.ITEMS[sale.id].name}</strong> : calcule le prix à la caisse.</div>` : ''}</div></div>
-      <div class="mk-list">${cards}</div></div>${this.kitchenHtml()}`;
+      <div class="mk-list">${cards}</div></div>`;
   },
 
   _mkToast(r, pct) {
@@ -41,6 +38,7 @@ Object.assign(UI, {
   },
 
   marketAction(d) {
+    if (d.do === 'vil') return this.villageAction(d);
     if (d.do.startsWith('kt-')) return this.kitchenAction(d);
     if (d.do === 'type') { this.closeModal(); this._mkCheckout('egg', d.type); return; }
     if (d.do !== 'buy') return;

@@ -40,7 +40,7 @@ const ctx = {
 ctx.window = ctx; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 const src = scripts.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__t = { MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART };', ctx);
+vm.runInContext(src + '\n;this.__t = { VillageArt, MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART };', ctx);
 const T = ctx.__t;
 check('Les 13+ scripts se chargent sans erreur', true);
 
@@ -713,6 +713,17 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
       U._kt.type = type; U._kt.n = n; U._ktReset(); U._kt.aid = true; const h = U.kitchenHtml(); if (!h.includes('kitchen-panel') || /undefined|NaN|\[object/.test(h)) return false; }
     U._kt.result = { ok: true, quality: 0.8, restore: 80, fed: ['x'], need: { a: 18, b: 12 }, recipe: FR, n: 6 }; const h2 = U.kitchenHtml(); U._kt.result = null;
     return h2.includes('× 3') && !/undefined|NaN/.test(h2); })());
+  check('Village : la place a 3 maisons (Marché, Case de Tiki, Cuisine), sans « undefined », et le Marché/la Cuisine ont leur propre écran', (() => {
+    const U = T.UI, bad = h => /undefined|NaN|\[object/.test(h);
+    U._vil = 'square'; const sq = U.villageHtml();
+    const houses = ['market', 'tiki', 'kitchen'].every(h => sq.includes(`data-house="${h}"`)) && !bad(sq) && !sq.includes('kitchen-panel');
+    for (const p of ['day', 'dusk', 'night']) if (bad(T.VillageArt.scene(p))) return false;
+    U._vil = 'kitchen'; const k = U.kitchenHtml(); const ks = k.includes('kitchen-panel');
+    U._vil = 'square'; return houses && ks; })());
+  check('Village : une créature affamée allume la Cuisine (pastille, fumée), sinon elle est éteinte', (() => {
+    const U = T.UI; G.setSpecimenEnergy(st.specimens.k1, 0); const on = U.villageInfo().kitchen;
+    G.setSpecimenEnergy(st.specimens.k1, 100); G.setSpecimenEnergy(st.specimens.k2, 100); G.setSpecimenEnergy(st.specimens.k3, 100); const off = U.villageInfo().kitchen;
+    return on.lit && on.badge >= 1 && T.VillageArt.house('kitchen', on).includes('vil-smoke') && !off.lit && off.badge === 0 && !T.VillageArt.house('kitchen', off).includes('vil-smoke'); })());
   check('Cuisine : refusée sans assez d\'Éclats', (() => { st.shards = 3; G.setSpecimenEnergy(st.specimens.k1, 0); const r = G.kitchenCook('Faune', 2, 4, 6, 1); return !r.ok && st.shards === 3; })());
 }
 

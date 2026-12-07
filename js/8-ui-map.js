@@ -67,6 +67,7 @@ Object.assign(UI, {
   goToPlace(id) {
     const info = this.placeInfo(id);
     if (id === 'village') {
+      this._vil = 'square';   // on arrive toujours sur la place du village
       this.goToTab('market');
     } else if (id === 'lagoon') {
       this.viewBiome = 'lagoon'; this.switchTab('biome');
