@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 100, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 101, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -39,7 +39,7 @@ const CONFIG = {
   INSTABILITY_PENALTY: 0.5,      // -50% de production tant que non stabilisé
 
   // Chronomètres des défis
-  FLASH_QUIZ_SEC: 10,
+  FLASH_QUIZ_SEC: 12,            // chrono des flash-quiz : questions « automatismes » uniquement (js/2-exercises-auto.js)
   RECENT_MEMORY: 12,             // jamais la même question parmi les N dernières posées (sauvegardées dans state.recentQ)
   METHODS: {                     // Carnet de méthodes (schémas en barres, probabilités en schémas, proportionnalité en tableaux, statistiques en barres, atelier, rappels espacés)
     SNOOZE_AFTER_PASSES: 2,      // après N « Passer » d'affilée, Tiki n'insiste plus pendant SNOOZE_HOURS

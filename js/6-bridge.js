@@ -40,7 +40,7 @@ const EffortBridge = {
       title = opts.title || title;
     } else if (difficulty === 'flash' || actionType === 'STABILIZE' || actionType === 'ACCELERATE' || actionType === 'COLLECT' || actionType === 'ARENA_BOOST') {
       question = ExerciseGenerators.flashcard(state.questionHistory);
-      timeLimitSec = CONFIG.FLASH_QUIZ_SEC;
+      timeLimitSec = question.isMethodReview ? null : CONFIG.FLASH_QUIZ_SEC;   // le rappel de méthode (réflexion) se fait sans chrono
       title = actionType === 'STABILIZE' ? '🧬 Stabilisation ADN (Flash-Quiz Mémoire)'
         : actionType === 'COLLECT' ? '💎 Récolte des Éclats (Flash-Quiz)'
         : actionType === 'ARENA_BOOST' ? '🎯 Concentration (Flash-Quiz)'

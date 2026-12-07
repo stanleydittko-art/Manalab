@@ -76,7 +76,7 @@ T.ExerciseGenerators.grade = 4;
     for (let i = 0; i < 300; i++) { const q = EGx.flashcard(hist); if (prev && q.key === prev) rep++; prev = q.key; }
   }
   check('Flash-quiz : jamais deux fois de suite la même question (même avec un historique d’une seule question ratée)', rep === 0, String(rep));
-  let revs = 0; for (let i = 0; i < 400; i++) if (EGx.flashcard([{ key: 'E:zz' + i, question: { key: 'E:zz' + i, prompt: 'p', choices: ['1', '2', '3', '4'], answerIndex: 0, explain: 'x', difficulty: 'easy' }, correctCount: 0, wrongCount: 2, lastSeen: 1 }]).isReview) revs++;
+  let revs = 0; for (let i = 0; i < 400; i++) if (EGx.flashcard([{ key: 'E:zz' + i, question: { key: 'E:zz' + i, prompt: 'p', choices: ['1', '2', '3', '4'], answerIndex: 0, explain: 'x', difficulty: 'easy', auto: true }, correctCount: 0, wrongCount: 2, lastSeen: 1 }]).isReview) revs++;
   { const st = T.state(); st.recentQ = []; for (let i = 0; i < 30; i++) EGx.easy([]); check('Anti-répétition : mémoire sauvegardée dans state.recentQ, plafonnée (CONFIG.RECENT_MEMORY)', st.recentQ.length === T.CONFIG.RECENT_MEMORY && st.recentQ.every(k => typeof k === 'string'));
     const m1 = T.Storage.migrate({ stats: {}, recentQ: [1, 'E:a', 'E:b'] }), m2 = T.Storage.migrate({ stats: {} });
     check('Migration : recentQ absent = [], valeurs invalides retirées', Array.isArray(m2.recentQ) && m2.recentQ.length === 0 && m1.recentQ.join() === 'E:a,E:b'); }
@@ -1071,6 +1071,21 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     reset(); const U = T.UI, id = T.Art.IMAGES.scenes[0], def = T.SPECIES[id];
     const on = U.dexTileHtml({ def, ent: { discovered: true, chromatic: false, count: 1 }, zone: 'lagoon' }, 0), off = U.dexTileHtml({ def, ent: null, zone: 'lagoon' }, 0), fold = U.achievementsFoldHtml();
     return on.includes('dex-tile-bg') && on.includes(`${id}_scene.webp`) && !off.includes('dex-tile-bg') && fold.includes('<details') && !/<details[^>]* open/.test(fold) && fold.includes('Succès'); })());
+  check('Automatismes : questions courtes, un seul pas, réponse valide, 4 choix, 5 compétences, seul le flash-quiz les utilise', (() => {
+    const E = T.ExerciseGenerators, cats = new Set(); let ok = true;
+    for (let i = 0; i < 1500 && ok; i++) {
+      const q = E.auto(); cats.add(q.cat);
+      const ans = q.choices[q.answerIndex];
+      ok = q.auto === true && q.key.startsWith('A:') && q.prompt.length <= 60 && q.choices.length === 4 && new Set(q.choices).size === 4 && ans !== undefined && !/undefined|NaN/.test(q.prompt + q.explain + q.choices.join()) && !q.schema;
+    }
+    // chaque modèle, seul : la bonne réponse figure bien parmi les choix et vaut la valeur annoncée
+    for (const k of E.AUTO) for (let i = 0; i < 80 && ok; i++) { const r = k.make(E), c = E._buildChoices(r.val, r.unit, r.deltas); ok = Number.isInteger(r.val) && r.val > 0 && c.choices[c.answerIndex] === `${r.val}${r.unit || ''}` && new Set(c.choices).size === 4; }
+    return ok && ['calcul', 'pourcentage', 'proba', 'stats', 'propor'].every(c => cats.has(c)) && E.AUTO.length >= 20; })());
+  check('Flash-quiz : uniquement des automatismes (neufs ou rejoués), jamais de question de réflexion sous chrono', (() => {
+    reset(); const E = T.ExerciseGenerators, st0 = T.state(); st0.methods.gap = 0;
+    const hist = [{ key: 'M:x', question: { key: 'M:x', difficulty: 'hard', cat: 'pourcentage', prompt: 'x', choices: ['1', '2', '3', '4'], answerIndex: 0, explain: 'x' }, correctCount: 0, wrongCount: 5, lastSeen: 1 }];
+    for (let i = 0; i < 400; i++) { const q = E.flashcard(hist); if (!q.auto && !q.isMethodReview) return false; }
+    return T.CONFIG.FLASH_QUIZ_SEC >= 12; })());
   check('Méthodes : rappel espacé dosé (jamais avant l\'écart, jamais si la méthode est à l\'or, jamais sans leçon ni erreur)', (() => {
     reset(); const rnd = Math.random; Math.random = () => 0;
     st.methods.pct.lesson = true; let n = 0, first = -1;

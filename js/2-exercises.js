@@ -230,10 +230,10 @@ const ExerciseGenerators = {
     const mr = typeof GameEngine !== 'undefined' && GameEngine.methodReviewQuestion ? GameEngine.methodReviewQuestion() : null;   // rappel espacé d'une méthode du Carnet (dosé)
     if (mr) return mr;
     if (history && history.length > 0 && Math.random() < CONFIG.FLASH_REVIEW_CHANCE) {
-      const due = history.filter(h => h.question && !this._isRecent(h.key))
+      const due = history.filter(h => h.question && h.question.auto && !this._isRecent(h.key))   // seulement des automatismes : jamais une question de réflexion sous chrono
         .sort((a, b) => ((b.wrongCount - b.correctCount) - (a.wrongCount - a.correctCount)) || (a.lastSeen - b.lastSeen));
       if (due.length > 0) return this._remember({ ...this._pick(due.slice(0, 4)).question, isReview: true });
     }
-    return { ...this.easy(), isReview: false };
+    return this.auto();
   }
 };

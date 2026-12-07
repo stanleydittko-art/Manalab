@@ -45,6 +45,7 @@ manalab/
     ├── 2-biomes.js       # BIOMES (Lagon/Forêt/Plaine : boss, germe, compétence), SKILLS, ENDINGS
     ├── 2-data-biomes.js  # SVG des 12 espèces Forêt/Plaine (EXTRA_SPECIES_ART) + SVG des 3 boss (getBossSVG)
     ├── 2-exercises-plus.js # Exercices proba (extra), stats, proportionnalité (KINDS)
+    ├── 2-exercises-auto.js # Automatismes : questions éclair (1 pas, énoncé court) réservées aux épreuves chronométrées
     ├── 2-art.js          # Art.species/egg/guardian/tiki : images WebP (img/…) + repli SVG automatique
     ├── 2-exercises.js    # Générateurs d'exercices (niveau de classe, catégories)
     ├── 2-tips.js         # Textes d'aide ❓ et liste des succès
@@ -310,3 +311,4 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 - **Build 98** : correctif ManaDex — `list.map(cardOf)` passait l'index/la liste comme paramètres `ent`/`lockedMsg` ajoutés au build 97 (« [object Object] » dans les fiches). Toujours appeler `list.map(d => cardOf(d))`.
 - **Build 99** : **ManaDex en vignettes** (`js/8-ui-manadex.js`, `renderManaDex` sorti de 8-ui-tabs.js) : grille de 3 vignettes (image, nom, bordure de rareté, 🌈 si chromatique), filtres non sauvegardés `UI._dex` (zone Tout/Lagon/Forêt/Plaine/Gardien, rareté, ❓ Manquants, recherche par nom — seulement les espèces découvertes), un appui ouvre la fiche complète (`dexCardHtml`) en modale. Fe'e Ora = zone « 👑 Gardien », toujours hors du compte x / total (`dexItems`).
 - **Build 100** : ManaDex — les **bannières** (`Art.sceneUrl`) servent de fond aux vignettes des espèces découvertes (image paresseuse, voile sombre pour lire le nom) ; **succès repliables** (`achievementsFoldHtml`, `<details>` fermé par défaut, résumé « n / 15 » + mini-barre, état `UI._achOpen` conservé quand on change de filtre).
+- **Build 101** : **automatismes pour les épreuves chronométrées** (`js/2-exercises-auto.js`, `ExerciseGenerators.AUTO` + `auto()`) : 23 modèles à un seul pas (double/moitié, ×10, ÷10, compléments, tables ; 50/10/25 % de, fractions simples ; roue, contraire, « f chances sur t » ; moyenne de 2, étendue/médiane de 3 ; ×k, prix unitaire, vitesse), énoncé ≤ 60 caractères, réponse de tête en 3–6 s, flag `auto: true`, clé `A:`. `flashcard()` n'en tire plus que des automatismes (neufs ou rejoués : seules les questions `auto` de l'historique reviennent) ; le rappel de méthode du Carnet dans un flash se fait désormais **sans chrono** ; `FLASH_QUIZ_SEC` 10 → 12. L'onglet Exercices (sans chrono) garde les questions de réflexion.
