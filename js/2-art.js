@@ -16,7 +16,7 @@ const Art = {
       'aito_vent', 'apetahi_aurore', 'auti_rubis', 'fei_braise', 'mape_racine', 'moa_ariki', 'omamao_ombre', 'otaha_tempete', 'puaa_herbe', 'tavake_comete', 'upe_mousse', 'vini_saphir',
       'tavake_magma', 'upe_frondaison', 'tiare_lanterne', 'maito_zephyr', 'veri_braise', 'veri_brasier', 'veri_magma', 'mao_lagon', 'mao_recif', 'mao_ariki', 'haari_mutant', 'haari_pousse', 'haari_ora', 'fee_ora'],   // hybrides (tavake_magma) et compagnons (9 stades)
     eggs: ['oeuf', 'oeuf_surcharge', 'oeuf_fissure1', 'oeuf_fissure2', 'oeuf_coquille', 'oeuf_veri', 'oeuf_mao', 'oeuf_haari'],   // + œufs de départ des compagnons
-    scenes: ['tupa_corail', 'tiare_luciole', 'moo_sables', 'tupa_lave', 'tiare_volt', 'maito_neon', 'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'moo_celeste', 'tupa_solaire',
+    scenes: ['tavake_magma', 'tupa_corail', 'tiare_luciole', 'moo_sables', 'tupa_lave', 'tiare_volt', 'maito_neon', 'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'moo_celeste', 'tupa_solaire',
       'aito_vent', 'apetahi_aurore', 'auti_rubis', 'fei_braise', 'mape_racine', 'moa_ariki', 'omamao_ombre', 'otaha_tempete', 'puaa_herbe', 'tavake_comete', 'upe_mousse', 'vini_saphir', 'veri_braise', 'mao_lagon', 'haari_mutant', 'upe_frondaison', 'tiare_lanterne', 'maito_zephyr'],   // bannières 16:9 du ManaDex (<id>_scene.webp)
     mystery: ['veri_braise', 'mao_lagon', 'haari_mutant'],   // bannières « mystère » des compagnons : <id>_scene_s1.webp (stade 1) et _s2.webp (stade 2)
     boss: ['leviathan', 'banian', 'torea'],   // img/boss/<id>.webp (600×500) + <id>_scene.webp (bannière)
