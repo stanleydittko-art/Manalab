@@ -221,7 +221,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
     check('Fusion simple : un seul légendaire atteignable (Tupa d’Or Solaire), famille crabe', T.SPECIES_LIST.filter(d => d.fusionLegend).map(d => d.id).join() === 'tupa_solaire' && T.SPECIES.tupa_solaire.family === 'crabe');
     check('Fusion simple : Tupa Corail → Tupa de Lave', G.fusionPool(T.SPECIES.tupa_corail).pool.map(s => s.id).join() === 'tupa_lave');
     check('Fusion simple : Tupa de Lave → Tupa Cristal (épique) ; Tupa Cristal et Tavake Magma → Tupa d’Or Solaire', G.fusionPool(T.SPECIES.tupa_lave).pool.map(s => s.id).join() === 'tupa_diamant' && ['tupa_diamant', 'tavake_magma'].every(id => { const fp = G.fusionPool(T.SPECIES[id]); return fp.targetRarity === 'legendary' && fp.pool.map(s => s.id).join() === 'tupa_solaire'; }));
-    check('Fusion simple : Maito Néon → murène ou raie (poisson), jamais la tortue', G.fusionPool(T.SPECIES.maito_neon).pool.map(s => s.id).sort().join() === 'fai_eclipse,puhi_plasma');
+    check('Fusion simple : Maito Néon → murène (poisson épique), jamais la tortue ni la raie légendaire', G.fusionPool(T.SPECIES.maito_neon).pool.map(s => s.id).sort().join() === 'puhi_plasma');
     check('Fusion simple : oiseaux = oiseaux (Vini Saphir → pigeon ou Tavake Comète)', G.fusionPool(T.SPECIES.vini_saphir).pool.every(s => s.family === 'oiseau'));
     const finals = ['moo_sables', 'puaa_herbe', 'tiare_volt', 'mape_racine', 'auti_rubis', 'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'omamao_ombre', 'otaha_tempete', 'upe_frondaison', 'tiare_lanterne', 'maito_zephyr', 'moo_celeste', 'apetahi_aurore', 'moa_ariki', 'tupa_solaire'];
     check('Fusion simple : formes finales (sans rareté supérieure de leur famille)', finals.every(id => G.isFinalForm(T.SPECIES[id])) && !G.isFinalForm(T.SPECIES.tupa_corail) && !G.isFinalForm(T.SPECIES.tavake_comete));
@@ -242,18 +242,18 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
     const fin = st0(); for (let i = 0; i < 3; i++) G.createSpecimen('honu_cristal', false);
     check('Fusion simple : une forme finale refuse la fusion', G.executeFusion('honu_cristal', 'safe').ok === false && Object.keys(fin.specimens).length === 3);
     // recyclage
-    const rc = st0(); const sh0 = rc.shards; G.createSpecimen('honu_cristal', false); G.createSpecimen('honu_cristal', false);
-    const info = G.recycleInfo(T.SPECIES.honu_cristal), out = G.recycleSpecimen('honu_cristal');
+    const rc = st0(); const sh0 = rc.shards; G.createSpecimen('puhi_plasma', false); G.createSpecimen('puhi_plasma', false);
+    const info = G.recycleInfo(T.SPECIES.puhi_plasma), out = G.recycleSpecimen('puhi_plasma');
     check('Recyclage : % du prix d’un œuf (épique du Lagon = 60 % de 40 = 24 ✦), un exemplaire consommé', out.ok && info.gain === 24 && rc.shards - sh0 === 24 && Object.keys(rc.specimens).length === 1);
     const recWant = (d, q) => { const i = G.recycleInfo(d), B = T.CONFIG.RECYCLE.BONUS_PCT; return { gain: i.gain + ' ✦', pct: i.pct + ' %', egg: i.eggCost + ' ✦', two: 2 * i.gain + ' ✦', bonus: i.gain + Math.round(i.gain * B / 100) + ' ✦' }[q.kind]; };
-    { let okR = true; const kinds = new Set(); for (let i = 0; i < 100; i++) { const q = G.recycleQuestion(T.SPECIES.honu_cristal); kinds.add(q.kind); if (new Set(q.choices).size !== 4 || q.choices[q.answerIndex] !== recWant(T.SPECIES.honu_cristal, q) || q.cat !== 'pourcentage') okR = false; }
+    { let okR = true; const kinds = new Set(); for (let i = 0; i < 100; i++) { const q = G.recycleQuestion(T.SPECIES.puhi_plasma); kinds.add(q.kind); if (new Set(q.choices).size !== 4 || q.choices[q.answerIndex] !== recWant(T.SPECIES.puhi_plasma, q) || q.cat !== 'pourcentage') okR = false; }
       check('Recyclage : questions de % valides (4 choix distincts, bonne réponse selon la variante), 5 variantes', okR && kinds.size === 5); }
-    { let prevK = null, same = 0; for (let i = 0; i < 100; i++) { const q = G.recycleQuestion(T.SPECIES.honu_cristal); if (q.kind === prevK) same++; prevK = q.kind; } check('Recyclage : jamais la même variante deux fois de suite', same === 0); }
-    const rb = st0(); const sb = rb.shards; G.createSpecimen('honu_cristal', false); G.createSpecimen('honu_cristal', false);
-    check('Recyclage : calcul juste = +50 % d’Éclats (24 → 36)', G.recycleSpecimen('honu_cristal', true).gain === 36 && rb.shards - sb === 36);
+    { let prevK = null, same = 0; for (let i = 0; i < 100; i++) { const q = G.recycleQuestion(T.SPECIES.puhi_plasma); if (q.kind === prevK) same++; prevK = q.kind; } check('Recyclage : jamais la même variante deux fois de suite', same === 0); }
+    const rb = st0(); const sb = rb.shards; G.createSpecimen('puhi_plasma', false); G.createSpecimen('puhi_plasma', false);
+    check('Recyclage : calcul juste = +50 % d’Éclats (24 → 36)', G.recycleSpecimen('puhi_plasma', true).gain === 36 && rb.shards - sb === 36);
     { let okQ = true; for (const d of T.SPECIES_LIST.filter(x => G.isFinalForm(x))) for (let i = 0; i < 10; i++) { const q = G.recycleQuestion(d); if (new Set(q.choices).size !== 4 || q.choices[q.answerIndex] !== recWant(d, q) || q.choices.some(c => /-|NaN/.test(c))) okQ = false; } check('Recyclage : questions valides pour toutes les formes finales', okQ); }
-    st0(); G.createSpecimen('honu_cristal', false); G.createSpecimen('honu_cristal', false);
-    check('Recyclage : jamais le dernier exemplaire', G.recycleSpecimen('honu_cristal').ok === true && G.recycleSpecimen('honu_cristal').ok === false && Object.keys(T.state().specimens).length === 1);
+    st0(); G.createSpecimen('puhi_plasma', false); G.createSpecimen('puhi_plasma', false);
+    check('Recyclage : jamais le dernier exemplaire', G.recycleSpecimen('puhi_plasma').ok === true && G.recycleSpecimen('puhi_plasma').ok === false && Object.keys(T.state().specimens).length === 1);
     const rc2 = st0(); G.createSpecimen('moo_celeste', true); G.createSpecimen('moo_celeste', true);
     check('Recyclage : jamais un Chromatique', G.recycleSpecimen('moo_celeste').ok === false && Object.keys(rc2.specimens).length === 2);
     const rc3 = st0(); G.createSpecimen('tupa_corail', false); G.createSpecimen('tupa_corail', false); G.createSpecimen('tupa_corail', false);
@@ -441,8 +441,8 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
 {
   const G = T.GameEngine, BI = T.BIOMES, mk = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; return st; };
   const forest = T.SPECIES_LIST.filter(d => d.biome === 'forest' && !d.fusionOnly), plain = T.SPECIES_LIST.filter(d => d.biome === 'plain' && !d.fusionOnly), lagoon = T.SPECIES_LIST.filter(d => d.biome === 'lagoon' && !d.fusionOnly);
-  check('Biomes : 12 espèces Lagon, 6 Forêt, 6 Plaine (œufs) + 4 hybrides, toutes avec un biome', lagoon.length === 12 && forest.length === 6 && plain.length === 6 && T.SPECIES_LIST.length === 28 && T.SPECIES_LIST.every(d => d.biome));
-  check('Biomes : chaque biome a 2 communes, 2 rares, 1 épique, 1 légendaire (Forêt/Plaine)', [forest, plain].every(l => ['common', 'rare'].every(r => l.filter(d => d.rarity === r).length === 2) && l.filter(d => d.rarity === 'epic').length === 1 && l.filter(d => d.rarity === 'legendary').length === 1));
+  check('Biomes : 10 espèces Lagon, 8 Forêt, 6 Plaine (œufs) + 4 hybrides, toutes avec un biome', lagoon.length === 10 && forest.length === 8 && plain.length === 6 && T.SPECIES_LIST.length === 28 && T.SPECIES_LIST.every(d => d.biome));
+  check('Biomes : Forêt et Plaine ont 2 communes et 2 rares ; épiques/légendaires : Forêt 2/2, Plaine 1/1 ; légendaires des œufs : Lagon Marin, Forêt Flore + Faune, Plaine Faune', [forest, plain].every(l => ['common', 'rare'].every(r => l.filter(d => d.rarity === r).length === 2)) && [forest, plain].map(l => ['epic', 'legendary'].map(r => l.filter(d => d.rarity === r).length).join()).join('|') === '2,2|1,1' && lagoon.filter(d => d.rarity === 'legendary' && !d.fusionLegend).map(d => d.type).join() === 'Marin' && forest.filter(d => d.rarity === 'legendary').map(d => d.type).sort().join() === 'Faune,Flore' && plain.filter(d => d.rarity === 'legendary').map(d => d.type).join() === 'Faune');
   check('Biomes : boss SVG pour chaque biome', T.BIOME_ORDER.every(id => T.getBossSVG(BI[id].boss.id).includes('<svg')) && T.Art.boss('final').includes('<img'));
   check('Biomes : un germe et un boss par biome', T.BIOME_ORDER.every(id => BI[id].germ.name && BI[id].boss.name && BI[id].cats.length > 0));
   let st = mk();

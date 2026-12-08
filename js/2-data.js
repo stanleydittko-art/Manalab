@@ -261,16 +261,16 @@ const SPECIES = {
   },
   // ÉPIQUES (4)
   honu_cristal: {
-    id: 'honu_cristal', family: 'reptile', name: 'Honu Cristal', rarity: 'epic', type: 'Marin', prod: 18, biome: 'lagoon',
-    desc: 'Tortue ancestrale à carapace d’améthyste capable de diffracter le Mana pur.'
+    id: 'honu_cristal', family: 'reptile', name: 'Honu Cristal', rarity: 'epic', type: 'Marin', prod: 30, biome: 'forest',
+    desc: 'Tortue ancestrale des mares de la forêt, à carapace d’améthyste capable de diffracter le Mana pur.'
   },
   puhi_plasma: {
     id: 'puhi_plasma', family: 'poisson', name: 'Puhi Plasma', rarity: 'epic', type: 'Marin', prod: 20, biome: 'lagoon',
     desc: 'Murène des récifs profonds entourée d’une aura de plasma instable.'
   },
   fai_eclipse: {
-    id: 'fai_eclipse', family: 'poisson', name: 'Fai Éclipse', rarity: 'epic', type: 'Marin', prod: 22, biome: 'lagoon',
-    desc: 'Raie manta silencieuse portant l’empreinte lumineuse d’une éclipse totale.'
+    id: 'fai_eclipse', family: 'poisson', name: 'Fai Éclipse', rarity: 'legendary', type: 'Marin', prod: 42, biome: 'lagoon',
+    desc: 'Souveraine silencieuse du lagon : une raie manta portant l’empreinte lumineuse d’une éclipse totale.'
   },
   tupa_diamant: {
     id: 'tupa_diamant', family: 'crabe', name: 'Tupa Cristal', rarity: 'epic', type: 'Faune', prod: 20, biome: 'lagoon',
@@ -278,7 +278,7 @@ const SPECIES = {
   },
   // LÉGENDAIRES (2)
   moo_celeste: {
-    id: 'moo_celeste', family: 'reptile', name: "Mo'o Céleste", rarity: 'legendary', type: 'Faune', prod: 40, biome: 'lagoon',
+    id: 'moo_celeste', family: 'reptile', name: "Mo'o Céleste", rarity: 'legendary', type: 'Faune', prod: 60, biome: 'forest',
     desc: 'Spécimen mythique né directement du fragment d’étoile Te Feti’a.'
   },
   tupa_solaire: {
