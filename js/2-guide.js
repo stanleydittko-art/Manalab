@@ -143,7 +143,7 @@ const GUIDE_STEPS = [
   // ---------- Chapitre 4 : le boss du Lagon ----------
   { id: 'c4_guardian', kind: 'dialog', when: s => s.unlocked.guardian,
     title: 'Une ombre dans le lagon',
-    text: () => `Tu as découvert ${CONFIG.LAGOON_BOSS.species} espèces du Lagon. Tohorā, le Léviathan, veille sur l’eau. Pour l’apaiser, il faut maîtriser le calcul, les pourcentages et les probabilités. Tes jauges te montrent où tu en es. Chaque gardien de zone donne un germe : trois germes ouvrent le Volcan, où le Gardien Alpha protège la Pierre.`,
+    text: () => `Tu as découvert ${CONFIG.LAGOON_BOSS.species} espèces du Lagon. Tohorā, le Léviathan, veille sur l’eau. Pour l’apaiser, il faut maîtriser le calcul, les pourcentages et les probabilités. Tes jauges te montrent où tu en es. Chaque gardien protège un germe tombé du ciel et te le confie une fois apaisé : trois germes ouvrent le Volcan, où le Gardien Alpha protège la Pierre.`,
     button: 'Voir la Zone' },
 
   { id: 'c4_volcano', kind: 'spot', ok: true, when: s => s.unlocked.guardian,

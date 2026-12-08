@@ -14,7 +14,9 @@ const StoryArt = {
   meteor() {
     return `<svg viewBox="0 0 200 110" role="img" aria-label="Une météorite traverse le ciel au-dessus d'un volcan">${this._sky}${this._stars}
       <line x1="22" y1="6" x2="93" y2="49" stroke="url(#sa-tail)" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="95" cy="50" r="4.5" fill="#ffd27a"/>${this._volcano}</svg>`;
+      <circle cx="95" cy="50" r="4.5" fill="#ffd27a"/>
+      <g fill="#ffd27a" opacity=".85"><circle cx="118" cy="34" r="2.2"/><circle cx="146" cy="26" r="2"/><circle cx="172" cy="40" r="2"/></g>
+      <g stroke="#ffd27a" stroke-width="1" stroke-dasharray="1.5 3" opacity=".6"><path d="M95 50 L118 34"/><path d="M95 50 L146 26"/><path d="M95 50 L172 40"/></g>${this._volcano}</svg>`;
   },
 
   // 1 : la Pierre qui chante (ondes sonores)

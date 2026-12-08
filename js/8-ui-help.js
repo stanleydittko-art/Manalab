@@ -13,7 +13,7 @@ Object.assign(UI, {
     ['Chromatique 🌈', 'Une variante très rare d’une créature : elle produit trois fois plus.'],
     ['Synergie', 'Deux types différents dans le même enclos donnent un bonus de production.'],
     ['Maîtrise', 'Tes réponses récentes. Les boss attendent un bon taux de réussite, même aux questions Difficiles.'],
-    ['Biome et germe', 'Chaque biome (Lagon, Forêt, Plaine) a un boss. Le vaincre donne un germe ; avec les trois, le Volcan s’ouvre.']
+    ['Biome et germe', 'Chaque biome (Lagon, Forêt, Plaine) a un boss. Le vaincre te vaut le germe tombé du ciel près de lui ; avec les trois, le Volcan s’ouvre.']
   ],
 
   LOOP: ['⚡ Exercice', '✨ Mana', '🥚 Œuf', '🦎 Créature', '💎 Éclats', '🔓 Améliorations'],

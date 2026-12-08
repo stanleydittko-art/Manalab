@@ -64,6 +64,7 @@ Object.assign(StoryArt, {
   },
 
   // --- Lot 2 : Lagon, Forêt, Plaine, Volcan, Fins ---
+  _glow(x, y, c) { return `<circle cx="${x}" cy="${y}" r="9" fill="${c}" opacity=".3"/><circle cx="${x}" cy="${y}" r="4.5" fill="${c}" stroke="#fff" stroke-width="1.2"/>`; },
   _stars(pts) { return pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#fff" opacity=".85"/>`).join(''); },
   _svg(label, inner) { return `<svg viewBox="0 0 200 110" role="img" aria-label="${label}">${inner}</svg>`; },
   _waves(y, c = '#a5f3fc', o = .6) { return `<path d="M0 ${y} q25 -5 50 0 t50 0 t50 0 t50 0" fill="none" stroke="${c}" stroke-width="1.4" opacity="${o}"/>`; },
@@ -85,7 +86,7 @@ Object.assign(StoryArt, {
       <path d="M30 78 C34 54 78 48 118 58 C140 64 156 74 172 70 L184 60 L180 82 C168 86 156 84 144 88 C100 98 44 98 30 78Z" fill="#1e3a5f"/>
       <path d="M60 84 C90 94 130 92 150 86 C130 98 80 100 60 84Z" fill="#e0f2fe" opacity=".85"/><circle cx="52" cy="70" r="2" fill="#fff"/>
       <path d="M84 52 q4 -16 -4 -22 M84 52 q-4 -16 4 -22" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>
-      ${this._waves(92, '#a5f3fc', .5)}`);
+      ${this._waves(92, '#a5f3fc', .5)}${this._glow(168, 96, '#2dd4bf')}`);
   },
   // Tumu Ora : le grand banian aux racines qui relient la forêt
   pageBossForest() {
@@ -94,21 +95,22 @@ Object.assign(StoryArt, {
     return this._svg('Un immense banian aux racines aériennes', `${this._night('bf', '#14532d', '#86efac')}<rect y="92" width="200" height="18" fill="#166534"/>
       ${roots}<rect x="94" y="52" width="12" height="40" fill="#78350f"/>${hang}
       <circle cx="100" cy="34" r="28" fill="#15803d"/><circle cx="72" cy="46" r="20" fill="#16a34a"/><circle cx="128" cy="46" r="20" fill="#16a34a"/><circle cx="100" cy="22" r="16" fill="#22c55e"/>
-      <circle cx="60" cy="20" r="1.8" fill="#fef08a"/><circle cx="150" cy="30" r="1.8" fill="#fef08a"/><circle cx="40" cy="60" r="1.8" fill="#fef08a"/><circle cx="168" cy="64" r="1.8" fill="#fef08a"/>`);
+      <circle cx="60" cy="20" r="1.8" fill="#fef08a"/><circle cx="150" cy="30" r="1.8" fill="#fef08a"/><circle cx="40" cy="60" r="1.8" fill="#fef08a"/><circle cx="168" cy="64" r="1.8" fill="#fef08a"/>${this._glow(40, 100, '#4ade80')}`);
   },
   // Tōrea : le pluvier en vol au-dessus de l'océan, route en pointillés
   pageBossPlain() {
     return this._svg('Un oiseau migrateur au-dessus de l\'océan', `${this._night('bp', '#38bdf8', '#fef3c7')}<rect y="82" width="200" height="28" fill="#0e7490"/>${this._waves(90, '#fff', .5)}
       <path d="M10 100 C50 40 120 90 190 20" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round" opacity=".9"/>
       <g transform="translate(112 46)"><path d="M-22 6 Q-10 -14 0 2 Q10 -14 22 6 Q10 -2 0 8 Q-10 -2 -22 6Z" fill="#92400e"/><ellipse cx="0" cy="6" rx="9" ry="4.5" fill="#fbbf24"/><circle cx="9" cy="4" r="3" fill="#92400e"/><path d="M12 4 l6 1 l-6 1Z" fill="#451a03"/></g>
-      <circle cx="30" cy="22" r="11" fill="#fde047" opacity=".9"/>`);
+      <circle cx="30" cy="22" r="11" fill="#fde047" opacity=".9"/>${this._glow(160, 100, '#fbbf24')}`);
   },
   // Rythme de la Pierre : trois battements courts, un long
   pageRythme() {
     const bar = (x, w, c) => `<rect x="${x}" y="52" width="${w}" height="12" rx="6" fill="${c}"/>`;
     return this._svg('Trois battements courts puis un long', `${this._night('mr', '#0b0f2a', '#2a1650')}${this._stars([[24, 16], [70, 28], [150, 18], [184, 34]])}
       ${bar(22, 14, '#fbbf24')}${bar(46, 14, '#fbbf24')}${bar(70, 14, '#fbbf24')}${bar(96, 40, '#f472b6')}${bar(148, 14, '#fbbf24')}${bar(172, 14, '#fbbf24')}
-      <path d="M12 86 q14 -14 28 0 t28 0 t28 0 t28 0 t28 0 t28 0" fill="none" stroke="#67e8f9" stroke-width="2" opacity=".7"/>`);
+      <path d="M12 90 q14 -14 28 0 t28 0 t28 0 t28 0 t28 0 t28 0" fill="none" stroke="#67e8f9" stroke-width="2" opacity=".7"/>
+      <text x="56" y="40" font-size="9" font-weight="700" text-anchor="middle" fill="#fde68a">3 courts</text><text x="116" y="40" font-size="9" font-weight="700" text-anchor="middle" fill="#f9a8d4">1 long</text>`);
   },
   // Composition de la Pierre : un secteur de Mana pur
   pageComposition() {
@@ -138,7 +140,7 @@ Object.assign(StoryArt, {
   pagePlanted() {
     return this._svg('Trois pousses sortent du cratère, une onde bleue se répand', `${this._night('ep', '#0c4a6e', '#bae6fd')}<path d="M0 110 L50 62 L150 62 L200 110Z" fill="#7c2d12"/><ellipse cx="100" cy="62" rx="50" ry="8" fill="#451a03"/>
       <circle cx="100" cy="62" r="20" fill="none" stroke="#38bdf8" stroke-width="2" opacity=".8"/><circle cx="100" cy="62" r="40" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity=".5"/>
-      <path d="M86 62 V46 M100 62 V36 M114 62 V46" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/><circle cx="86" cy="44" r="5" fill="#2dd4bf"/><circle cx="100" cy="34" r="5" fill="#4ade80"/><circle cx="114" cy="44" r="5" fill="#fbbf24"/>`);
+      <path d="M86 62 V46 M100 62 V36 M114 62 V46" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/><path d="M92 62 C96 54 104 54 108 62Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1"/><circle cx="86" cy="44" r="5" fill="#2dd4bf"/><circle cx="100" cy="34" r="5" fill="#4ade80"/><circle cx="114" cy="44" r="5" fill="#fbbf24"/>`);
   },
   // Chercheur : le laboratoire (loupe, carnet, éprouvette)
   pageKeep() {
