@@ -273,6 +273,7 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 - **Build 131** : pastilles de la carte : fin disque translucide + liseré + halo (effet intermédiaire) ; prompt `docs/village/prompt_portrait.md` (village en portrait par extension de l'image existante).
 - **Build 132** : Village en portrait (`img/village/village_{day,dusk,night}_portrait.webp`, 1006×1564) : scène pleine largeur sans défilement, maisons repositionnées (38 % de large). Les fonds paysage `village_{day,dusk,night}.webp` ne sont plus utilisés : à supprimer après validation du propriétaire.
 - **Build 133** : maisons du Village recentrées dans les trois zones dégagées (Marché 5 %, Cuisine 57 %, Case de Tiki centrée sous l'arbre).
+- Doc : `docs/monstres/prompts_refonte_epiques_legendaires.md` (prompts de refonte Mo'o Céleste, Tupa Solaire, 'Ōmāma'o Ombre, Tiare 'Apetahi Aurore : mutation-clé et design par rareté).
 
 ## Combat de boss de biome (builds 57-58)
 - Les 3 boss de biome (Tohorā, Tumu Ora, Tōrea) se jouent comme un combat d'équipe dans l'écran d'Arène (`UI._ar.boss = id`). Le Gardien Alpha garde l'ancien duel de questions (`openBossModal('final')`/`runBossRound`). Entrée : onglet Expédition → « Défier le boss » (`data-action="boss-fight"` → `UI.bossFightEnter`). Conditions de déverrouillage (`BOSS_REQ`) et récompenses (`grantBossVictory`) inchangées ; entrée gratuite, défaite sans perte (fatigue des créatures seulement).
