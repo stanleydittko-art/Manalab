@@ -6,7 +6,8 @@
    ========================================================================== */
 const Story = {
   hero() { return STORY.heroes[state.story.hero] || null; },
-  heroName() { const h = this.hero(); return h ? h.name : ''; },
+  // Pseudo choisi ; à défaut, le nom de l'ancien héros (anciennes parties) ; sinon vide
+  heroName() { if (state.story.name) return state.story.name; const h = this.hero(); return h ? h.name : ''; },
 
   unreadCount() {
     return STORY.fragments.filter(f => state.story.known[f.id] && !state.story.read[f.id]).length;
@@ -54,9 +55,10 @@ Object.assign(UI, {
          <p class="story-text">Choisis un œuf mystérieux. Pour le faire éclore, il faudra le chauffer, le nourrir et le réveiller. Ton compagnon restera à tes côtés : on ne peut pas le fusionner.</p>
          ${this.companionPickHtml(this._compPick)}`
       : isHero
-      ? `<h2 class="story-title">Qui es-tu ?</h2>
-         <p class="story-text">Choisis ton nom de chercheur, inspiré des légendes polynésiennes.</p>
-         <div class="hero-grid">${Object.keys(STORY.heroes).map(k => this.heroCardHtml(k)).join('')}</div>`
+      ? `<h2 class="story-title">Comment dois-je t’appeler ?</h2>
+         <p class="story-text">Choisis un pseudo (pas ton nom de famille). Tu pourras le changer dans le Journal.</p>
+         <input id="intro-name" class="name-input" type="text" maxlength="${CONFIG.PLAYER_NAME.MAX}" placeholder="Chercheur" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Ton pseudo" value="${state.story.name}">
+         <div class="name-chips">${CONFIG.PLAYER_NAME.SUGGESTIONS.map(n => `<button type="button" class="place-tab" data-name="${n}">${n}</button>`).join('')}</div>`
       : `<div class="story-scene">${StoryArt.scene(step)}</div>
          <h2 class="story-title">${STORY.intro[step].title}</h2>
          <p class="story-text">${STORY.intro[step].text}</p>`;
@@ -67,7 +69,7 @@ Object.assign(UI, {
         <div class="story-dots">${dots}</div>
         <div class="story-actions">
           <button id="story-skip" class="btn btn-ghost">${replay ? 'Fermer' : 'Passer'}</button>
-          <button id="story-next" class="btn btn-primary" ${(isHero && !state.story.hero) || (isComp && !this._compPick) ? 'disabled' : ''}>
+          <button id="story-next" class="btn btn-primary" ${isComp && !this._compPick ? 'disabled' : ''}>
             ${last ? 'Entrer au ManaLab ▶' : 'Suivant ▶'}
           </button>
         </div>
@@ -75,24 +77,18 @@ Object.assign(UI, {
     document.getElementById('story-skip').addEventListener('click', () => this.finishIntro(replay));
     document.getElementById('story-next').addEventListener('click', () => {
       AudioFX.play('click');
+      if (isHero) GameEngine.setPlayerName(document.getElementById('intro-name').value);   // facultatif : vide = « chercheur »
       if (last) this.finishIntro(replay); else this.showIntro(step + 1, replay);
     });
-    document.querySelectorAll('.hero-card[data-hero]').forEach(btn => btn.addEventListener('click', () => {
-      state.story.hero = btn.dataset.hero;
+    document.querySelectorAll('.name-chips [data-name]').forEach(btn => btn.addEventListener('click', () => {
       AudioFX.play('click');
-      this.showIntro(step, replay);
+      document.getElementById('intro-name').value = btn.dataset.name;
     }));
     document.querySelectorAll('.hero-card[data-comp]').forEach(btn => btn.addEventListener('click', () => {
       this._compPick = btn.dataset.comp;
       AudioFX.play('click');
       this.showIntro(step, replay);
     }));
-  },
-
-  heroCardHtml(key) {
-    const h = STORY.heroes[key];
-    return `<button class="hero-card ${state.story.hero === key ? 'selected' : ''}" data-hero="${key}">
-      <span class="hero-ic">${h.icon}</span><strong>${h.name}</strong><small>${h.motto}</small></button>`;
   },
 
   finishIntro(replay) {
@@ -113,13 +109,10 @@ Object.assign(UI, {
   // --- Onglet Journal ---
   renderJournal() {
     const c = document.getElementById('tab-journal');
-    const hero = Story.hero();
-    const heroHtml = hero
-      ? `<div class="hero-box"><div class="hero-ic">${hero.icon}</div>
-          <div><strong>${hero.name}</strong> <em>— ${hero.motto}</em>
-            <details><summary>📜 La légende de ${hero.name}</summary><p>${hero.legend}</p></details></div></div>`
-      : `<div class="hero-box" style="flex-direction:column;align-items:stretch;"><strong>Choisis ton nom de chercheur</strong>
-          <div class="hero-grid">${Object.keys(STORY.heroes).map(k => this.heroCardHtml(k)).join('')}</div></div>`;
+    const name = Story.heroName();
+    const heroHtml = `<div class="hero-box"><div class="hero-ic">📓</div>
+        <div style="flex:1;"><strong>Carnet de ${name || 'chercheur'}</strong>
+          <div><button id="journal-name" class="btn btn-sm btn-ghost">✏️ ${name ? 'Changer de pseudo' : 'Choisir mon pseudo'}</button></div></div></div>`;
 
     const total = STORY.fragments.length;
     const open = STORY.fragments.filter(f => state.story.known[f.id]);
@@ -146,13 +139,15 @@ Object.assign(UI, {
       </div>`;
 
     document.getElementById('journal-replay').addEventListener('click', () => this.showIntro(0, true));
-    c.querySelectorAll('.hero-card[data-hero]').forEach(btn => btn.addEventListener('click', () => {
-      state.story.hero = btn.dataset.hero;
+    document.getElementById('journal-name').addEventListener('click', () => {
       AudioFX.play('click');
+      const v = window.prompt(`Ton pseudo (${CONFIG.PLAYER_NAME.MAX} lettres max, pas de nom de famille) :`, state.story.name || '');
+      if (v === null) return;
+      GameEngine.setPlayerName(v);
       Storage.save();
       this.markDirty(['journal']);
       this.renderDirty();
-    }));
+    });
 
     // Les pages affichées sont désormais lues
     let changed = false;

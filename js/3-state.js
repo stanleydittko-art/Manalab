@@ -30,7 +30,7 @@ function createDefaultState() {
     bosses: { lagoon: false, forest: false, plain: false },
     biomeStart: {},  // { forest: { wins, cat: {proba: n…} } } : bonnes réponses au moment de l'ouverture
     ending: { planted: false, choice: null, secret: false },
-    story: { introSeen: false, hero: null, known: {}, read: {} }, // histoire : intro vue, héros choisi, pages du Journal
+    story: { introSeen: false, hero: null, name: '', known: {}, read: {} }, // histoire : intro vue, ancien héros (anciennes parties), pseudo du joueur, pages du Journal
     arena: { fights: 0, wins: 0, prep: { lagoon: 0, forest: 0, plain: 0 }, cleared: { lagoon: {}, forest: {}, plain: {} } }, // Arène : combats, victoires, points de préparation des boss
     companion: { uid: null, nick: '', changed: false, quest: null, owned: [] }, // compagnon actif, (nick : ancien champ, le surnom est sur le spécimen), déjà changé ?, quête de l'œuf { egg, base, fed }, autres compagnons (uids)
     market: { reservoir: 0, potions: 0, targetEgg: null, saleSeen: '' }, // Marché : niveau du réservoir, potions, œuf ciblé, dernier jour de soldes vu
@@ -190,6 +190,7 @@ const Storage = {
     merged.companion.nick = '';
     const cq = merged.companion.quest;
     merged.companion.quest = cq && CONFIG.COMPANION.EGGS.includes(cq.egg) ? { egg: cq.egg, base: Number(cq.base) || 0, fed: !!cq.fed } : null;
+    merged.story.name = typeof merged.story.name === 'string' ? merged.story.name.replace(/[^\p{L}\p{M}\p{N} '’-]/gu, '').trim().slice(0, CONFIG.PLAYER_NAME.MAX) : '';   // pseudo : texte propre et court
     if (!Array.isArray(merged.questionHistory)) merged.questionHistory = [];
     if (!Array.isArray(merged.recentAnswers)) merged.recentAnswers = [];
     merged.methods = Storage._migrateMethods(merged.methods);

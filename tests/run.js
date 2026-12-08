@@ -294,6 +294,16 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   check('Histoire : nouvelle partie = seulement le prologue', open.length === 1 && open[0] === 'prologue', open.join(','));
   check('Histoire : intro non vue + aucun héros par défaut', fresh.story.introSeen === false && fresh.story.hero === null);
   check('Histoire : 5 écrans d’intro + 2 héros', T.STORY.intro.length === 5 && Object.keys(T.STORY.heroes).length === 2);
+  // Pseudo du joueur (build 114)
+  {
+    const G = T.GameEngine, st = T.state(), M = T.CONFIG.PLAYER_NAME.MAX;
+    check('Pseudo : nettoyé (pas de HTML ni de symboles), espaces réduits, longueur limitée, accents et apostrophes gardés',
+      G.cleanPlayerName('<b>Léa</b>') === 'bLéab' && G.cleanPlayerName('  Mo  ana ') === 'Mo ana' && G.cleanPlayerName('x'.repeat(40)).length === M && G.cleanPlayerName("Hina-Tiare d’O") === "Hina-Tiare d’O" && G.cleanPlayerName('"><script>') === 'script' && G.cleanPlayerName(null) === '');
+    G.setPlayerName('Tane'); const named = T.Story.heroName(); G.setPlayerName(''); st.story.hero = 'rata'; const legacy = T.Story.heroName(); st.story.hero = null; const none = T.Story.heroName();
+    check('Pseudo : le nom choisi prime, sinon l\'ancien héros, sinon rien (Tiki dit « chercheur »)', named === 'Tane' && legacy === 'Rata' && none === '');
+    check('Pseudo : valeur par défaut vide et migration sûre (ancienne partie, nom absent ou piégé)', T.createDefaultState().story.name === '' && T.Storage.migrate({ stats: { eggsHatched: 4 } }).story.name === '' && T.Storage.migrate({ story: { introSeen: true, name: '<img onerror=x>' } }).story.name === 'img onerrorx' && T.Storage.migrate({ story: { name: 42 } }).story.name === '');
+    check('Histoire : les légendes de Rata et Hina sont des pages du Journal (3 et 6 éclosions)', (() => { const f = id => T.STORY.fragments.find(x => x.id === id); const d = T.createDefaultState(); const a = f('legend_rata'), b = f('legend_hina'); if (!a || !b || a.text.length < 50) return false; d.stats.eggsHatched = 3; const r3 = a.test(d) && !b.test(d); d.stats.eggsHatched = 6; return r3 && b.test(d); })());
+  }
   // Ancienne sauvegarde sans `story`
   const oldPlayer = T.Storage.migrate({ stats: { eggsHatched: 4 }, unlocked: { enclosures: true } });
   const oldNew = T.Storage.migrate({ stats: { eggsHatched: 0 } });

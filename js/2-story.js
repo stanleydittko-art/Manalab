@@ -20,12 +20,10 @@ const STORY = {
       text: 'Incube les œufs, observe les créatures, mesure leurs chances d’apparition. Le Mana ne choisit pas au hasard… ou pas tout à fait. Comprendre ses probabilités, c’est comprendre la Pierre.' }
   ],
 
-  // Héros jouable : un nom tiré des légendes polynésiennes (choix purement narratif)
+  // Anciens héros (parties créées avant le pseudo libre) : leur nom reste affiché ; leurs légendes sont des pages du Journal
   heroes: {
-    rata: { name: 'Rata', icon: '🛶', motto: 'Observer et respecter le vivant',
-      legend: 'Dans des légendes de Tahiti et des îles voisines, Rata abat un arbre pour construire sa pirogue sans demander la permission à la forêt. Le lendemain, l’arbre s’est relevé ! Rata recommence avec respect, et les esprits de la forêt l’aident. Un bon chercheur observe et respecte le vivant.' },
-    hina: { name: 'Hina', icon: '🌙', motto: 'Lever les yeux et poser des questions',
-      legend: 'Dans de nombreuses légendes polynésiennes, Hina est la femme qui s’élève jusqu’à la Lune, d’où l’on raconte qu’elle veille sur les îles. Une bonne chercheuse lève les yeux, observe et se pose des questions.' }
+    rata: { name: 'Rata', icon: '🛶', motto: 'Observer et respecter le vivant' },
+    hina: { name: 'Hina', icon: '🌙', motto: 'Lever les yeux et poser des questions' }
   },
 
   // Pages du Journal : se débloquent avec la progression. test(state) -> bool
@@ -42,6 +40,12 @@ const STORY = {
     { id: 'species3', title: 'Pourquoi tant de communes ?', hint: 'Découvre 3 espèces',
       text: 'Les créatures communes sortent bien plus souvent que les légendaires. Chaque rareté a une probabilité. Le Mana peut la modifier, jamais la supprimer.',
       test: s => Object.values(s.manadex).filter(e => e.discovered).length >= 3 },
+    { id: 'legend_rata', title: 'La légende de Rata', hint: 'Fais éclore 3 œufs',
+      text: 'Dans des légendes de Tahiti et des îles voisines, Rata abat un arbre pour construire sa pirogue sans demander la permission à la forêt. Le lendemain, l’arbre s’est relevé ! Rata recommence avec respect, et les esprits de la forêt l’aident. Un bon chercheur observe et respecte le vivant.',
+      test: s => s.stats.eggsHatched >= 3 },
+    { id: 'legend_hina', title: 'La légende de Hina', hint: 'Fais éclore 6 œufs',
+      text: 'Dans de nombreuses légendes polynésiennes, Hina est la femme qui s’élève jusqu’à la Lune, d’où l’on raconte qu’elle veille sur les îles. Une bonne chercheuse lève les yeux, observe et se pose des questions.',
+      test: s => s.stats.eggsHatched >= 6 },
     { id: 'eggs10', title: 'Théorie et réalité', hint: 'Fais éclore 10 œufs',
       text: 'Sur 10 œufs, tu n’obtiens jamais exactement les pourcentages annoncés. Mais plus tu en ouvres, plus la fréquence observée se rapproche de la probabilité : c’est la loi des grands nombres.',
       test: s => s.stats.eggsHatched >= 10 },

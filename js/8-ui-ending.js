@@ -59,6 +59,7 @@ Object.assign(UI, {
       : '<p class="help-sub" style="font-size:0.78rem;">🔒 Une autre fin se cache peut-être… Les expéditeurs écoutent ceux qui ont tout observé : complète le ManaDex de chaque biome.</p>';
     this._endingBox(`
       ${fresh ? '<span class="chromatic-badge">🌺 FIN DE L’HISTOIRE</span>' : ''}
+      ${fresh && Story.heroName() ? `<p class="help-sub">Bravo ${Story.heroName()} !</p>` : ''}
       <h2 style="margin-top:10px;">${f.title}</h2>
       <p class="meteor-text">${f.text}</p>
       <p class="help-sub">Tu peux continuer à jouer : compléter le ManaDex, chercher les Chromatiques, rejouer les boss.</p>

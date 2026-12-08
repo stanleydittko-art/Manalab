@@ -4,6 +4,10 @@
    Extension de GameEngine (défini dans 5-engine.js) — ZÉRO accès au DOM.
    ========================================================================== */
 Object.assign(GameEngine, {
+  // --- Pseudo du joueur : texte propre (lettres, chiffres, espaces, ' et -), court ; vide = « chercheur » ---
+  cleanPlayerName(raw) { return String(raw == null ? '' : raw).replace(/[^\p{L}\p{M}\p{N} '’-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, CONFIG.PLAYER_NAME.MAX); },
+  setPlayerName(raw) { state.story.name = this.cleanPlayerName(raw); this.emit('stateChanged', { areas: ['journal'] }); return state.story.name; },
+
   // --- Progression par paliers (ZÉRO DOM : renvoie des données / émet des événements) ---
   checkUnlocks() {
     const P = CONFIG.PROGRESSION;

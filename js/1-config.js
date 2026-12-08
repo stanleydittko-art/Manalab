@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 113, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 114, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -181,6 +181,9 @@ const CONFIG = {
     HUNGRY_BELOW: 75,   // une créature sous ce % d'énergie « a besoin de manger » (pastille, guide de Tiki)
     GIVEN_FROM: 4       // dès ce groupe, Tiki verse déjà un ingrédient : l'élève calcule l'autre
   },
+
+  // Pseudo du joueur (facultatif, choisi dans l'intro, modifiable dans le Journal) : lettres, chiffres, espaces, ' et - seulement
+  PLAYER_NAME: { MAX: 14, SUGGESTIONS: ['Rata', 'Hina', 'Tane', 'Tiare', 'Moana', 'Teva'] },
 
   // Compagnon de départ : un seul spécimen, non fusionnable, avec un petit bonus de « lien » (jamais de la puissance brute)
   COMPANION: {
