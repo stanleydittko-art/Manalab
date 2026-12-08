@@ -69,13 +69,13 @@ Object.assign(UI, {
         <strong>${ARENA_DATA.DIFF_LABEL[d]}</strong><small>${A.ENEMY_COUNT[d]} ennemi${A.ENEMY_COUNT[d] > 1 ? 's' : ''}</small>
         <small>−${Utils.formatNum(GameEngine.arenaCost(ar.biome, d))} / +${Utils.formatNum(GameEngine.arenaReward(ar.biome, d))} ✦</small></button>`).join('');
     const foes = ar.foes.map(f => `<div class="arena-foe-mini"><div class="afm-fig">${art(f)}</div>
-      <strong>${f.name}</strong><small>${ARENA_DATA.TYPE_ICON[f.type] || ''} ⚔️ ${f.power}</small></div>`).join('');
+      <strong>${f.name}</strong><small>${ARENA_DATA.TYPE_ICON[f.type] || ''} ${f.type}</small><small>⚔️ ${f.power}</small></div>`).join('');
     const { slots, cards } = this._arenaTeamHtml(roster, team);
     return `
       <div class="panel-header arena-head"><div class="panel-title">🏟️ Arène ${this.tipBtn('arena')}</div></div>
       <div class="arena-step"><h3 class="arena-h">① Terrain</h3><div class="place-switch" style="display:flex;">${biomes}</div><div class="arena-diffs">${diffs}</div></div>
-      <div class="arena-step"><h3 class="arena-h">② Adversaires <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="reroll">🎲 Autres</button></h3>
-        <div class="arena-foes">${foes}</div></div>
+      <div class="arena-step"><h3 class="arena-h">② Adversaires <span class="arena-h-btns"><button class="btn btn-sm btn-ghost arena-mini-btn arena-types-btn" data-action="arena" data-do="types">🧠 Types</button><button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="reroll">🎲 Autres</button></span></h3>
+        <div class="arena-foes">${foes}</div>${this.typeLegendHtml(ar.foes)}</div>
       <div class="arena-step"><h3 class="arena-h">③ Équipe <small>(ordre 1·2·3)</small> <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="auto" title="Les plus puissantes, celle qui a l’avantage de type en premier">⭐ Conseillée</button></h3>
         <div class="arena-slots">${slots}</div>
         <div class="arena-pickrow">${cards}</div></div>
@@ -191,6 +191,7 @@ Object.assign(UI, {
       ${this.methodDeferCardHtml()}
       <div class="arena-actions">
         <button class="btn btn-primary" data-action="arena" data-do="again">↻ Rejouer</button>
+        ${r.won ? '' : '<button class="btn btn-ghost" data-action="arena" data-do="types">🧠 Revoir les types</button>'}
         <button class="btn btn-ghost" data-action="arena" data-do="back">Retour</button>
       </div>`;
   },
@@ -204,6 +205,7 @@ Object.assign(UI, {
       case 'diff': if (!GameEngine.arenaDiffOpen(ar.biome, d.id)) break; ar.diff = d.id; ar.foes = null; break;
       case 'reroll': ar.foes = null; break;
       case 'auto': ar.teamSet = true; ar.team = GameEngine.arenaAutoTeam(GameEngine.arenaRoster(), ar.boss ? [GameEngine.bossFighter(ar.boss)] : ar.foes); break;
+      case 'types': this.typesLesson(); return;
       case 'teamopen': this.arenaTeamOpen(); return;
       case 'mv': { const i = ar.team.indexOf(d.id), j = i + Number(d.dir); if (i >= 0 && j >= 0 && j < ar.team.length) [ar.team[i], ar.team[j]] = [ar.team[j], ar.team[i]]; ar.teamSet = true; break; }
       case 'lead': { const i = ar.team.indexOf(d.id); if (i > 0) ar.team.unshift(ar.team.splice(i, 1)[0]); break; }

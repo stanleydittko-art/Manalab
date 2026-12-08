@@ -28,7 +28,7 @@ for (const f of fs.readdirSync(path.join(root, 'js'))) {
 
 // --- 2. Environnement navigateur minimal ---
 const mkEl = () => ({ style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
-  addEventListener() {}, appendChild() {}, querySelector: () => mkEl(), textContent: '', innerHTML: '', remove() {}, click() {} });
+  addEventListener() {}, appendChild() {}, querySelector: () => mkEl(), querySelectorAll: () => [], textContent: '', innerHTML: '', remove() {}, click() {} });
 const els = {};
 const store = {};
 const ctx = {
@@ -1251,6 +1251,11 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Sélecteur d\'équipe : le panneau et la légende des types se génèrent', typeof UIx.typeLegendHtml(foes) === 'string' && UIx.typeLegendHtml(foes).includes('Flore') && (UIx._ar.foes = foes, UIx._ar.boss = null, UIx._ar.team = [], typeof UIx.atpHtml() === 'string'));
   st.specimens = saved;
 }
+
+// --- Arène : leçon des types ---
+check('Leçon des types : la bonne réponse bat toujours le type de l\'ennemi (+25 %), 3 choix distincts', Object.keys(T.ARENA_DATA.BEATS).every(foe => { const q = T.GameEngine.arenaTypeQuiz(foe); return T.GameEngine.arenaTypeMult(q.answer, foe) > 1 && new Set(q.choices).size === 3 && q.choices.includes(q.answer); }));
+check('Leçon des types : le schéma et chaque écran se génèrent', (() => { const U = T.UI; U.typesLesson(); return typeof U.typeTriangleSvg() === 'string' && [0, 1, 2, 3, 4].every(s => { U._tl.step = s; U._tl.picked = s === 2 ? 'Flore' : null; U.tlRender(); return true; }) && T.state().seenTips.arenaTypes === true; })());
+check('Guide : l\'étape « types de l\'Arène » existe et se passe d\'elle-même après 3 combats', (() => { const st = T.GUIDE_STEPS.find(s => s.id === 'c3_arena_types'); return !!st && st.skipIf({ seenTips: {}, arena: { fights: 3 } }) && !st.skipIf({ seenTips: {}, arena: { fights: 0 } }); })());
 
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

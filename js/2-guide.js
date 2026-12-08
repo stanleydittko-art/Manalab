@@ -126,6 +126,14 @@ const GUIDE_STEPS = [
       text: 'Choisis tes créatures, compare chance de toucher (%) × dégâts, et résous le plan de bataille pour gagner en puissance. Victoire = Éclats, Mana et préparation du boss.' }),
     onDone: s => { s.seenTips.arena = true; } },
 
+  // Le triangle des types : une mini-leçon dans l'Arène (passée d'office après 3 combats ou si l'élève l'a déjà ouverte)
+  { id: 'c3_arena_types', kind: 'spot', when: s => s.unlocked.arena,
+    skipIf: s => s.seenTips.arenaTypes || (s.arena && s.arena.fights >= 3),
+    go: 'Dans l’Arène, apprends à choisir tes créatures selon leur type.',
+    aim: () => ({ tab: 'arena', sel: '.arena-types-btn',
+      text: 'Touche « 🧠 Types » : Flore, Marin et Faune se battent en triangle. Bien choisir, c’est +25 % de dégâts !' }),
+    done: s => !!s.seenTips.arenaTypes },
+
   // ---------- Quand la fatigue se fait sentir : la Cuisine de Tiki ----------
   { id: 'c3_kitchen', kind: 'spot',
     when: s => (s.unlocked.market || s.teacherMode) && s.arena && s.arena.fights >= 1 && GameEngine.kitchenHungry().length > 0,

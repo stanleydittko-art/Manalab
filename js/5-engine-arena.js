@@ -121,6 +121,12 @@ Object.assign(GameEngine, {
     return { foe, state: mults[0] > 1 ? 'ok' : best >= 0 ? 'move' : 'none', idx: best, pct: Math.round(CONFIG.ARENA.TYPE_ADV * 100) };
   },
 
+  // Leçon des types : pour un type d'ennemi, le type qui l'attaque avec avantage + 3 choix (ordre mélangé)
+  arenaTypeQuiz(foeType) {
+    const B = ARENA_DATA.BEATS, choices = Object.keys(B).sort(() => Math.random() - 0.5);
+    return { foe: foeType, answer: Object.keys(B).find(t => B[t] === foeType), choices };
+  },
+
   // Bilan de types d'un combattant face à une liste d'adversaires : nombre d'avantages et de désavantages
   arenaMatch(f, foes) {
     let adv = 0, dis = 0;
