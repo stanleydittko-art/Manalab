@@ -220,7 +220,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
     check('Fusion simple : résultat = même type, même famille, rareté supérieure, jamais d’hybride', bad.length === 0, bad.join(' '));
     check('Fusion simple : un seul légendaire atteignable (Tupa d’Or Solaire), famille crabe', T.SPECIES_LIST.filter(d => d.fusionLegend).map(d => d.id).join() === 'tupa_solaire' && T.SPECIES.tupa_solaire.family === 'crabe');
     check('Fusion simple : Tupa Corail → Tupa de Lave', G.fusionPool(T.SPECIES.tupa_corail).pool.map(s => s.id).join() === 'tupa_lave');
-    check('Fusion simple : Tupa de Lave et Tavake Magma → Tupa d’Or Solaire (saut de l’épique pour la Lave)', ['tupa_lave', 'tavake_magma'].every(id => { const fp = G.fusionPool(T.SPECIES[id]); return fp.targetRarity === 'legendary' && fp.pool.map(s => s.id).join() === 'tupa_solaire'; }));
+    check('Fusion simple : Tupa de Lave → Tupa Cristal (épique) ; Tupa Cristal et Tavake Magma → Tupa d’Or Solaire', G.fusionPool(T.SPECIES.tupa_lave).pool.map(s => s.id).join() === 'tupa_diamant' && ['tupa_diamant', 'tavake_magma'].every(id => { const fp = G.fusionPool(T.SPECIES[id]); return fp.targetRarity === 'legendary' && fp.pool.map(s => s.id).join() === 'tupa_solaire'; }));
     check('Fusion simple : Maito Néon → murène ou raie (poisson), jamais la tortue', G.fusionPool(T.SPECIES.maito_neon).pool.map(s => s.id).sort().join() === 'fai_eclipse,puhi_plasma');
     check('Fusion simple : oiseaux = oiseaux (Vini Saphir → pigeon ou Tavake Comète)', G.fusionPool(T.SPECIES.vini_saphir).pool.every(s => s.family === 'oiseau'));
     const finals = ['moo_sables', 'puaa_herbe', 'tiare_volt', 'mape_racine', 'auti_rubis', 'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'omamao_ombre', 'otaha_tempete', 'upe_frondaison', 'tiare_lanterne', 'maito_zephyr', 'moo_celeste', 'apetahi_aurore', 'moa_ariki', 'tupa_solaire'];
@@ -228,7 +228,11 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
     // exécution réelle : 3 Tupa de Lave → Tupa d'Or Solaire ; chaque fusion sûre garde type + famille
     st0().bosses = { lagoon: true, forest: true, plain: true }; for (let i = 0; i < 3; i++) G.createSpecimen('tupa_lave', false);
     const r = G.executeFusion('tupa_lave', 'safe');
-    check('Fusion simple : 3 Tupa de Lave donnent un Tupa d’Or Solaire (3 consommés, 1 créé)', r.ok && r.newDef.id === 'tupa_solaire' && Object.keys(T.state().specimens).length === 1);
+    check('Fusion simple : 3 Tupa de Lave donnent un Tupa Cristal (3 consommés, 1 créé)', r.ok && r.newDef.id === 'tupa_diamant' && Object.keys(T.state().specimens).length === 1);
+    st0().specimens = {}; for (let i = 0; i < 3; i++) G.createSpecimen('tupa_diamant', false);
+    const r2 = G.executeFusion('tupa_diamant', 'safe');
+    check('Fusion simple : 3 Tupa Cristal donnent un Tupa d’Or Solaire (3 consommés, 1 créé)', r2.ok && r2.newDef.id === 'tupa_solaire' && Object.keys(T.state().specimens).length === 1);
+    st0().specimens = {};
     let aber = 0;
     for (const d of T.SPECIES_LIST.filter(x => !G.isFinalForm(x))) for (let k = 0; k < 20; k++) {
       const stx = st0(); stx.bosses = { lagoon: true, forest: true, plain: true }; for (let i = 0; i < 3; i++) G.createSpecimen(d.id, false);
@@ -437,7 +441,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
 {
   const G = T.GameEngine, BI = T.BIOMES, mk = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; return st; };
   const forest = T.SPECIES_LIST.filter(d => d.biome === 'forest' && !d.fusionOnly), plain = T.SPECIES_LIST.filter(d => d.biome === 'plain' && !d.fusionOnly), lagoon = T.SPECIES_LIST.filter(d => d.biome === 'lagoon' && !d.fusionOnly);
-  check('Biomes : 11 espèces Lagon, 6 Forêt, 6 Plaine (œufs) + 4 hybrides, toutes avec un biome', lagoon.length === 11 && forest.length === 6 && plain.length === 6 && T.SPECIES_LIST.length === 27 && T.SPECIES_LIST.every(d => d.biome));
+  check('Biomes : 12 espèces Lagon, 6 Forêt, 6 Plaine (œufs) + 4 hybrides, toutes avec un biome', lagoon.length === 12 && forest.length === 6 && plain.length === 6 && T.SPECIES_LIST.length === 28 && T.SPECIES_LIST.every(d => d.biome));
   check('Biomes : chaque biome a 2 communes, 2 rares, 1 épique, 1 légendaire (Forêt/Plaine)', [forest, plain].every(l => ['common', 'rare'].every(r => l.filter(d => d.rarity === r).length === 2) && l.filter(d => d.rarity === 'epic').length === 1 && l.filter(d => d.rarity === 'legendary').length === 1));
   check('Biomes : boss SVG pour chaque biome', T.BIOME_ORDER.every(id => T.getBossSVG(BI[id].boss.id).includes('<svg')) && T.Art.boss('final').includes('<img'));
   check('Biomes : un germe et un boss par biome', T.BIOME_ORDER.every(id => BI[id].germ.name && BI[id].boss.name && BI[id].cats.length > 0));

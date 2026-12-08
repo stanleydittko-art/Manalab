@@ -198,7 +198,7 @@ function getSpeciesSVG(speciesId, isChromatic) {
       <circle cx="62" cy="45" r="4.8" fill="#fff"/><circle cx="62" cy="45" r="2.2" fill="#0ea5e9"/>`
   };
 
-  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${aura}${art[speciesId] || (typeof EXTRA_SPECIES_ART !== 'undefined' && EXTRA_SPECIES_ART[speciesId]) || ''}</svg>`;
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${aura}${art[speciesId] || art[{ tupa_diamant: 'tupa_lave' }[speciesId]] || (typeof EXTRA_SPECIES_ART !== 'undefined' && EXTRA_SPECIES_ART[speciesId]) || ''}</svg>`;
 }
 
 function getEggSVG(isSupercharged) {
@@ -259,7 +259,7 @@ const SPECIES = {
     id: 'maito_neon', family: 'poisson', name: 'Maito Néon', rarity: 'rare', type: 'Marin', prod: 10, biome: 'lagoon',
     desc: 'Poisson chirurgien bioluminescent qui trace des sillages fluo sous la passe.'
   },
-  // ÉPIQUES (3)
+  // ÉPIQUES (4)
   honu_cristal: {
     id: 'honu_cristal', family: 'reptile', name: 'Honu Cristal', rarity: 'epic', type: 'Marin', prod: 18, biome: 'lagoon',
     desc: 'Tortue ancestrale à carapace d’améthyste capable de diffracter le Mana pur.'
@@ -271,6 +271,10 @@ const SPECIES = {
   fai_eclipse: {
     id: 'fai_eclipse', family: 'poisson', name: 'Fai Éclipse', rarity: 'epic', type: 'Marin', prod: 22, biome: 'lagoon',
     desc: 'Raie manta silencieuse portant l’empreinte lumineuse d’une éclipse totale.'
+  },
+  tupa_diamant: {
+    id: 'tupa_diamant', family: 'crabe', name: 'Tupa Cristal', rarity: 'epic', type: 'Faune', prod: 20, biome: 'lagoon',
+    desc: 'Sa carapace s’est cristallisée en facettes irisées où brillent des spirales koru. On raconte que trois d’entre eux, réunis, réveillent le Tupa d’Or du lagon.'
   },
   // LÉGENDAIRES (2)
   moo_celeste: {

@@ -140,6 +140,7 @@ const STORY = {
     upe_frondaison: 'Beaucoup d’oiseaux dispersent les graines : elles voyagent dans leur ventre ou collées à leurs plumes, puis germent loin de l’arbre d’origine. C’est une des façons dont les forêts se déplacent !',
     tiare_lanterne: 'Au fond de l’océan, la baudroie agite au bout d’une « canne » une lanterne vivante : des bactéries lumineuses y fabriquent de la lumière. Cette lumière attire ses proies dans l’obscurité !',
     maito_zephyr: 'Le poisson volant ne vole pas vraiment : il prend de l’élan sous l’eau, jaillit hors de l’eau et plane grâce à ses grandes nageoires. Il peut parcourir plusieurs dizaines de mètres pour échapper aux prédateurs !',
+    tupa_diamant: 'Un cristal se forme quand les atomes s’alignent en un motif régulier : c’est pour ça que ses facettes sont plates et brillent. La lumière qui y entre est courbée (réfraction) et se sépare en couleurs, d’où ses reflets d’arc-en-ciel.',
     tupa_solaire: 'Il stocke l’énergie du soleil sous forme de Mana, un peu comme une feuille qui fait la photosynthèse.'
   }
 };

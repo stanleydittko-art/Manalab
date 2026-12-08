@@ -3,7 +3,7 @@
    ZÉRO DOM. Étend GameEngine (Object.assign).
    - Fusion simple : même TYPE et même FAMILLE (SPECIES[id].family), rareté suivante, hors hybrides (fusionOnly).
      Seul un légendaire marqué `fusionLegend` (Tupa d'Or Solaire) est atteignable ; on peut lui « sauter » une rareté vide
-     (3 Tupa de Lave -> Solaire). Sans rareté supérieure = « forme finale » : pas de fusion simple (recyclage possible).
+     (ex. : 3 Tupa Cristal -> Solaire ; les Tupa de Lave donnent d'abord un Tupa Cristal). Sans rareté supérieure = « forme finale » : pas de fusion simple (recyclage possible).
    - Fusion croisée : 2 espèces d'une recette (FUSION_RECIPES) => un hybride précis.
    ========================================================================== */
 Object.assign(GameEngine, {
