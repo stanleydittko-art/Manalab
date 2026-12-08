@@ -121,6 +121,13 @@ Object.assign(GameEngine, {
     return { foe, state: mults[0] > 1 ? 'ok' : best >= 0 ? 'move' : 'none', idx: best, pct: Math.round(CONFIG.ARENA.TYPE_ADV * 100) };
   },
 
+  // Bilan de types d'un combattant face à une liste d'adversaires : nombre d'avantages et de désavantages
+  arenaMatch(f, foes) {
+    let adv = 0, dis = 0;
+    (foes || []).forEach(x => { const m = this.arenaTypeMult(f.type, x.type); if (m > 1) adv++; else if (m < 1) dis++; });
+    return { adv, dis };
+  },
+
   // Meilleure équipe : les plus puissantes, celle qui a l'avantage de type sur le 1er ennemi passe en premier
   arenaAutoTeam(roster, foes) {
     const team = roster.slice(0, CONFIG.ARENA.TEAM_SIZE), adv = this.arenaLeadAdvice(team, foes || []);

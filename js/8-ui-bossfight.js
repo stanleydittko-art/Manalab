@@ -27,7 +27,7 @@ Object.assign(UI, {
     const ar = this._ar, id = ar.boss, B = this._bossBiome(id), C = CONFIG.BOSSFIGHT, foe = GameEngine.bossFighter(id), BF = C.BOSSES[id];
     const roster = GameEngine.arenaRoster();
     ar.team = ar.team.filter(u => roster.some(r => r.uid === u));
-    if (ar.team.length === 0 && !ar.teamSet) ar.team = GameEngine.arenaAutoTeam(roster, [foe]);
+    if (ar.team.length === 0 && !ar.teamSet && state.arena.fights < 1) ar.team = GameEngine.arenaAutoTeam(roster, [foe]);
     const team = ar.team.map(u => roster.find(r => r.uid === u));
     const sy = GameEngine.arenaSynergy(team), { slots, cards } = this._arenaTeamHtml(roster, team);
     const adv = GameEngine.arenaLeadAdvice(team, [foe]);
@@ -58,8 +58,8 @@ Object.assign(UI, {
           <span>${this._typePill(foe.type)} · ⚔️ ${foe.power} · ❤️ ${foe.hpMax} PV</span></div></div>
       <div class="boss-chips">${chips}</div>
       <details class="boss-more"><summary>📖 Voir les règles</summary>${rules}</details>
-      <div class="arena-step"><h3 class="arena-h">Équipe <small>(ordre 1·2·3)</small> <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="auto">⭐ Auto</button></h3>
-        <div class="arena-slots">${slots}</div><div class="arena-roster">${cards}</div></div>
+      <div class="arena-step"><h3 class="arena-h">Équipe <small>(ordre 1·2·3)</small> <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="auto" title="Les plus puissantes, celle qui a l’avantage de type en premier">⭐ Conseillée</button></h3>
+        <div class="arena-slots">${slots}</div><div class="arena-pickrow">${cards}</div></div>
       <div class="arena-stats arena-analysis${pl ? '' : ' plan-todo'}"><h3 class="arena-h">🧮 Plan de bataille ${this.tipBtn('bossPlan')}</h3>${plan}${tip}
         <div class="ac-syn">${sy.syn ? `✨ Synergie <strong>${sy.syn.name}</strong> : +${Math.round(sy.bonus * 100)} % de dégâts` : '💡 Mélange les types pour une synergie.'}</div></div>
       <div class="arena-go-gap"></div>`;

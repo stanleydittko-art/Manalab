@@ -326,3 +326,35 @@ html:not([data-arena="prep"]) .arena-go { display: none; }
 
 /* Combat : le chromatique garde sa teinte, mais pas son anneau (il faisait un cercle étrange autour du sprite) */
 html[data-arena="fight"] .art-wrap.chroma::after { display: none; }
+
+/* Choix de l'équipe (build 123) */
+.arena-slot.full { cursor: default; padding-bottom: 2px; }
+.as-card { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; padding: 4px 0 0; background: none; border: 0; color: inherit; font: inherit; text-align: center; cursor: pointer; min-width: 0; }
+.as-card strong, .as-card small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.as-move { display: flex; gap: 4px; width: 100%; justify-content: center; margin-top: 2px; }
+.as-move button { flex: 1; min-height: 40px; border-radius: 8px; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.08); color: inherit; font-size: 0.9rem; cursor: pointer; }
+.as-move button:disabled { opacity: 0.35; cursor: default; }
+.arena-pickrow { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.arena-pickbtn { width: 100%; min-height: 48px; }
+.atp .arena-slots { margin: 8px 0; }
+.atp-slot { min-height: 76px; }
+.atp-grid { grid-template-columns: repeat(3, 1fr); }
+.atp-tile .res-tile-rate { font-size: 0.66rem; }
+.atp-tile.sel { border-color: var(--accent-cyan); box-shadow: 0 0 10px rgba(46, 242, 224, 0.35); background: rgba(46, 242, 224, 0.12); }
+.atp-ms { display: flex; gap: 3px; }
+.atp-m { padding: 0 5px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; }
+.atp-m.good { background: rgba(34, 211, 156, 0.25); color: #6ee7b7; }
+.atp-m.bad { background: rgba(251, 113, 133, 0.25); color: #fda4af; }
+.atp-sel { position: absolute; bottom: 3px; left: 4px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-cyan); color: #04141f; font-size: 0.7rem; font-weight: 800; }
+.atp-actions { display: flex; gap: 8px; position: sticky; bottom: -20px; z-index: 2; padding: 10px 20px; margin: 10px -20px -20px; background: #04111d; border-top: 1px solid rgba(46, 242, 224, 0.25); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.atp-actions .btn { flex: 1; min-height: 46px; }
+.type-legend { margin: 4px 0; padding: 6px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); font-size: 0.78rem; }
+.tl-tri { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
+.tl-t { font-weight: 800; white-space: nowrap; }
+.tl-ar { color: var(--accent-cyan); font-size: 0.7rem; }
+.tl-foes { margin-top: 4px; text-align: center; color: var(--text-muted); }
+.arena-slot.full.slot-rare { border-color: rgba(56, 189, 248, 0.7); }
+.arena-slot.full.slot-epic { border-color: rgba(192, 132, 252, 0.8); }
+.arena-slot.full.slot-legendary { border-color: rgba(250, 204, 21, 0.9); box-shadow: 0 0 10px rgba(250, 204, 21, 0.25); }
+.atp-actions .btn { white-space: nowrap; }
+.atp-actions .btn:first-child { flex: 0 0 40%; }

@@ -36,16 +36,15 @@ Object.assign(UI, {
     const ar = this._ar, A = CONFIG.ARENA, art = u => Art.species(u.speciesId, u.chromatic);
     const slots = Array.from({ length: A.TEAM_SIZE }, (_, i) => {
       const u = team[i];
-      return u ? `<button class="arena-slot full" data-action="arena" data-do="pick" data-id="${u.uid}" aria-label="Retirer ${u.name}">
-          <span class="arena-order">${i + 1}</span><div class="afm-fig">${art(u)}</div><strong>${u.companion ? '💞 ' : ''}${u.name}</strong><small>${ARENA_DATA.TYPE_ICON[u.type] || ''} ⚔️ ${u.power} · ❤️ ${u.hpMax}</small></button>`
+      return u ? `<div class="arena-slot full slot-${SPECIES[u.speciesId].rarity}"><span class="arena-order">${i + 1}</span>
+          <button type="button" class="as-card" data-action="arena" data-do="pick" data-id="${u.uid}" aria-label="Retirer ${u.name}"><div class="afm-fig">${art(u)}</div><strong>${u.companion ? '💞 ' : ''}${u.name}</strong>
+            <small>${ARENA_DATA.TYPE_ICON[u.type] || ''} ${u.type}</small><small>⚔️ ${u.power} · ❤️ ${u.hpMax}</small></button>
+          <div class="as-move"><button type="button" data-action="arena" data-do="mv" data-id="${u.uid}" data-dir="-1" aria-label="Reculer d’une place" ${i === 0 ? 'disabled' : ''}>◀</button><button type="button" data-action="arena" data-do="mv" data-id="${u.uid}" data-dir="1" aria-label="Avancer d’une place" ${i === team.length - 1 ? 'disabled' : ''}>▶</button></div></div>`
         : `<div class="arena-slot"><span class="arena-order">${i + 1}</span><div class="arena-plus">＋</div><small>Choisis</small></div>`;
     }).join('');
-    const cards = roster.map(r => {
-      const i = ar.team.indexOf(r.uid);
-      return `<button class="arena-pick ${i >= 0 ? 'sel' : ''}" data-action="arena" data-do="pick" data-id="${r.uid}">
-        ${i >= 0 ? `<span class="arena-order">${i + 1}</span>` : ''}<div class="afm-fig">${art(r)}</div>
-        <strong>${r.companion ? '💞 ' : ''}${r.name}</strong><small>${ARENA_DATA.TYPE_ICON[r.type] || ''} ⚔️ ${r.power}${r.energy < 100 ? ` · ⚡${r.energy}%` : ''}</small></button>`;
-    }).join('');
+    // Le carrousel de toutes les créatures est remplacé par le sélecteur (8-ui-arena-team.js)
+    const cards = `${team.length ? '' : '<p class="ac-help">Compose ton équipe : choisis tes créatures, ou prends l’équipe conseillée.</p>'}
+      <button type="button" class="btn btn-primary arena-pickbtn" data-action="arena" data-do="teamopen">🔎 Choisir mes créatures <small>(${roster.length})</small></button>`;
 
     return { slots, cards };
   },
@@ -55,7 +54,7 @@ Object.assign(UI, {
     const ar = this._ar, A = CONFIG.ARENA;
     const roster = GameEngine.arenaRoster();
     ar.team = ar.team.filter(u => roster.some(r => r.uid === u));
-    if (ar.team.length === 0 && !ar.teamSet) ar.team = roster.slice(0, A.TEAM_SIZE).map(r => r.uid);
+    if (ar.team.length === 0 && !ar.teamSet && state.arena.fights < 1) ar.team = roster.slice(0, A.TEAM_SIZE).map(r => r.uid); // premier combat : équipe prête ; ensuite, c'est à toi de la composer
     if (!ar.foes) { ar.foes = GameEngine.arenaPreview(ar.biome, ar.diff); ar.plan = null; ar.chart = false; } // nouveaux ennemis = nouveau calcul
     const team = ar.team.map(u => roster.find(r => r.uid === u));
     const sy = GameEngine.arenaSynergy(team);
@@ -77,9 +76,9 @@ Object.assign(UI, {
       <div class="arena-step"><h3 class="arena-h">① Terrain</h3><div class="place-switch" style="display:flex;">${biomes}</div><div class="arena-diffs">${diffs}</div></div>
       <div class="arena-step"><h3 class="arena-h">② Adversaires <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="reroll">🎲 Autres</button></h3>
         <div class="arena-foes">${foes}</div></div>
-      <div class="arena-step"><h3 class="arena-h">③ Équipe <small>(ordre 1·2·3)</small> <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="auto">⭐ Auto</button></h3>
+      <div class="arena-step"><h3 class="arena-h">③ Équipe <small>(ordre 1·2·3)</small> <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="auto" title="Les plus puissantes, celle qui a l’avantage de type en premier">⭐ Conseillée</button></h3>
         <div class="arena-slots">${slots}</div>
-        <div class="arena-roster">${cards}</div></div>
+        <div class="arena-pickrow">${cards}</div></div>
       ${this._arenaPlan(team, ar.foes, sy)}
       <div class="arena-go-gap"></div>`;
   },
@@ -205,6 +204,8 @@ Object.assign(UI, {
       case 'diff': if (!GameEngine.arenaDiffOpen(ar.biome, d.id)) break; ar.diff = d.id; ar.foes = null; break;
       case 'reroll': ar.foes = null; break;
       case 'auto': ar.teamSet = true; ar.team = GameEngine.arenaAutoTeam(GameEngine.arenaRoster(), ar.boss ? [GameEngine.bossFighter(ar.boss)] : ar.foes); break;
+      case 'teamopen': this.arenaTeamOpen(); return;
+      case 'mv': { const i = ar.team.indexOf(d.id), j = i + Number(d.dir); if (i >= 0 && j >= 0 && j < ar.team.length) [ar.team[i], ar.team[j]] = [ar.team[j], ar.team[i]]; ar.teamSet = true; break; }
       case 'lead': { const i = ar.team.indexOf(d.id); if (i > 0) ar.team.unshift(ar.team.splice(i, 1)[0]); break; }
       case 'bstart': case 'bweak': case 'bspecial': case 'bplan': case 'banalyse': return this.bossAction(d);
       case 'chart': ar.chart = !ar.chart; break;

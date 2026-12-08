@@ -1233,5 +1233,24 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   st.specimens = saved; st.enclosures.forEach((e, i) => e.slots = savedEnc[i]);
 }
 
+// --- Arène : sélecteur d'équipe (tri, filtres, regroupement, badges de type) ---
+{
+  const st = T.state(), G = T.GameEngine, UIx = T.UI, saved = st.specimens;
+  st.specimens = {};
+  const mk = id => G.createSpecimen(id, false);
+  const byType = ty => T.SPECIES_LIST.filter(d => !d.companionOnly && !d.ritualOnly && !d.fusionOnly && d.type === ty);
+  const fl = byType('Flore')[0], ma = byType('Marin')[0], fa = byType('Faune')[0];
+  mk(fl.id); mk(fl.id); mk(ma.id); mk(fa.id);
+  const roster = G.arenaRoster(), F = { type: 'all', sort: 'match', group: true };
+  const foes = [{ type: 'Marin', power: 10 }]; // Flore bat Marin ; Marin bat Faune
+  const items = UIx.arenaPickItems(roster, F, foes);
+  check('Sélecteur d\'équipe : regroupement par espèce, tous les exemplaires conservés', items.length === 3 && items.reduce((n, i) => n + i.uids.length, 0) === 4 && UIx.arenaPickItems(roster, { ...F, group: false }, foes).length === 4);
+  check('Sélecteur d\'équipe : tri « contre les ennemis » met l\'avantage de type en premier, le désavantage en dernier', items[0].type === 'Flore' && items[0].adv === 1 && items[items.length - 1].type === 'Faune' && items[items.length - 1].dis === 1);
+  check('Sélecteur d\'équipe : filtre de type et tri par puissance décroissante', UIx.arenaPickItems(roster, { ...F, type: 'Marin' }, foes).every(i => i.type === 'Marin') && (p => p.every((v, i) => !i || p[i - 1] >= v))(UIx.arenaPickItems(roster, { ...F, sort: 'power' }, foes).map(i => i.power)));
+  check('Arène : arenaMatch compte avantages et désavantages face à plusieurs ennemis', (m => m.adv === 1 && m.dis === 1)(G.arenaMatch({ type: 'Marin' }, [{ type: 'Faune' }, { type: 'Flore' }, { type: 'Marin' }])));
+  check('Sélecteur d\'équipe : le panneau et la légende des types se génèrent', typeof UIx.typeLegendHtml(foes) === 'string' && UIx.typeLegendHtml(foes).includes('Flore') && (UIx._ar.foes = foes, UIx._ar.boss = null, UIx._ar.team = [], typeof UIx.atpHtml() === 'string'));
+  st.specimens = saved;
+}
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);
