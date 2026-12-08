@@ -319,9 +319,9 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
     st.story.known = {}; const empty = T.Story.bookPages(); st.story.known = save.known; st.story.read = save.read;
     check('Livre : sans page débloquée, seule la page cachée reste (pas d\'erreur)', empty.length === 1 && empty[0].locked);
   }
-  check('Journal : les 11 pages du chapitre « Premiers pas » ont une illustration (sans « undefined »), les autres tombent sur le bandeau de chapitre', (() => {
-    const ids = T.STORY.fragments.filter(f => f.chapter === 'start').map(f => f.id);
-    return ids.length === 11 && ids.every(id => { const h = T.StoryArt.page(id); return h.length > 50 && /<svg|story-creatures|jb-solo/.test(h) && !/undefined|NaN|\[object/.test(h); }) && T.StoryArt.page('boss_lagoon') === ''; })());
+  check('Journal : les 25 pages du livre ont une illustration (sans « undefined »), une page inconnue tombe sur le bandeau de chapitre', (() => {
+    const ids = T.STORY.fragments.map(f => f.id);
+    return ids.length === 25 && ids.every(id => { const h = T.StoryArt.page(id); return h.length > 50 && /<svg|story-creatures|jb-solo/.test(h) && !/undefined|NaN|\[object/.test(h); }) && T.StoryArt.page('inconnue') === ''; })());
   // Ancienne sauvegarde sans `story`
   const oldPlayer = T.Storage.migrate({ stats: { eggsHatched: 4 }, unlocked: { enclosures: true } });
   const oldNew = T.Storage.migrate({ stats: { eggsHatched: 0 } });

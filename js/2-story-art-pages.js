@@ -2,7 +2,7 @@
    [2. HISTOIRE - ILLUSTRATIONS DES PAGES DU JOURNAL]
    Une scène SVG (repère 200 x 110) par page du livre : StoryArt.page(id) -> HTML, ou '' (bandeau de chapitre).
    Les scènes de l'intro sont réutilisées ; les créatures viennent d'Art.* (image + repli SVG).
-   Lot 1 : chapitre « Premiers pas ». Données visuelles pures, aucun texte de jeu.
+   Lots 1 et 2 : toutes les pages du livre. Données visuelles pures, aucun texte de jeu.
    ========================================================================== */
 Object.assign(StoryArt, {
   _night(id, top = '#050b1f', bottom = '#14305a') {
@@ -63,12 +63,112 @@ Object.assign(StoryArt, {
     return `<div class="jb-solo fuse-bg"><div>${Art.species('tupa_corail', false)}</div><b>+</b><div>${Art.species('tupa_corail', false)}</div><b>→</b><div>${Art.species('tupa_lave', false)}</div></div>`;
   },
 
+  // --- Lot 2 : Lagon, Forêt, Plaine, Volcan, Fins ---
+  _stars(pts) { return pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#fff" opacity=".85"/>`).join(''); },
+  _svg(label, inner) { return `<svg viewBox="0 0 200 110" role="img" aria-label="${label}">${inner}</svg>`; },
+  _waves(y, c = '#a5f3fc', o = .6) { return `<path d="M0 ${y} q25 -5 50 0 t50 0 t50 0 t50 0" fill="none" stroke="${c}" stroke-width="1.4" opacity="${o}"/>`; },
+
+  // Arène : deux créatures face à face, une barre de « chances »
+  pageArena() {
+    return `<div class="jb-solo arena-bg"><div>${Art.species('tupa_corail', false)}</div><b>⚔️</b><div>${Art.species('tupa_lave', false)}</div></div>`;
+  },
+  // Le chant s'accélère : ondes sonores autour de la Pierre, qui se resserrent
+  pageSpecies7() {
+    const rings = [14, 24, 36, 50, 66].map((r, i) => `<circle cx="100" cy="62" r="${r}" fill="none" stroke="#67e8f9" stroke-width="${2 - i * .25}" opacity="${.9 - i * .15}"/>`).join('');
+    return this._svg('Des ondes bleues autour de la Pierre', `${this._night('s7', '#07142c', '#0f3a5c')}${this._stars([[20, 16], [60, 30], [150, 14], [180, 40], [30, 70]])}${rings}
+      <path d="M100 44 C112 56 114 64 100 80 C86 64 88 56 100 44Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>`);
+  },
+  // Tohorā : la baleine à bosse dans le lagon
+  pageBossLagoon() {
+    return this._svg('Une baleine à bosse dans le lagon', `<defs><linearGradient id="bl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#0369a1"/></linearGradient></defs>
+      <rect width="200" height="110" fill="url(#bl)"/><circle cx="165" cy="24" r="12" fill="#fde047" opacity=".9"/><rect y="40" width="200" height="70" fill="#0e7490" opacity=".75"/>${this._waves(40, '#fff', .7)}
+      <path d="M30 78 C34 54 78 48 118 58 C140 64 156 74 172 70 L184 60 L180 82 C168 86 156 84 144 88 C100 98 44 98 30 78Z" fill="#1e3a5f"/>
+      <path d="M60 84 C90 94 130 92 150 86 C130 98 80 100 60 84Z" fill="#e0f2fe" opacity=".85"/><circle cx="52" cy="70" r="2" fill="#fff"/>
+      <path d="M84 52 q4 -16 -4 -22 M84 52 q-4 -16 4 -22" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>
+      ${this._waves(92, '#a5f3fc', .5)}`);
+  },
+  // Tumu Ora : le grand banian aux racines qui relient la forêt
+  pageBossForest() {
+    const roots = [[70, 108], [88, 110], [112, 110], [132, 108]].map(([x, y]) => `<path d="M100 70 Q${(100 + x) / 2} 90 ${x} ${y}" stroke="#78350f" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('');
+    const hang = [64, 80, 120, 136].map(x => `<path d="M${x} 44 V72" stroke="#92400e" stroke-width="2"/>`).join('');
+    return this._svg('Un immense banian aux racines aériennes', `${this._night('bf', '#14532d', '#86efac')}<rect y="92" width="200" height="18" fill="#166534"/>
+      ${roots}<rect x="94" y="52" width="12" height="40" fill="#78350f"/>${hang}
+      <circle cx="100" cy="34" r="28" fill="#15803d"/><circle cx="72" cy="46" r="20" fill="#16a34a"/><circle cx="128" cy="46" r="20" fill="#16a34a"/><circle cx="100" cy="22" r="16" fill="#22c55e"/>
+      <circle cx="60" cy="20" r="1.8" fill="#fef08a"/><circle cx="150" cy="30" r="1.8" fill="#fef08a"/><circle cx="40" cy="60" r="1.8" fill="#fef08a"/><circle cx="168" cy="64" r="1.8" fill="#fef08a"/>`);
+  },
+  // Tōrea : le pluvier en vol au-dessus de l'océan, route en pointillés
+  pageBossPlain() {
+    return this._svg('Un oiseau migrateur au-dessus de l\'océan', `${this._night('bp', '#38bdf8', '#fef3c7')}<rect y="82" width="200" height="28" fill="#0e7490"/>${this._waves(90, '#fff', .5)}
+      <path d="M10 100 C50 40 120 90 190 20" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round" opacity=".9"/>
+      <g transform="translate(112 46)"><path d="M-22 6 Q-10 -14 0 2 Q10 -14 22 6 Q10 -2 0 8 Q-10 -2 -22 6Z" fill="#92400e"/><ellipse cx="0" cy="6" rx="9" ry="4.5" fill="#fbbf24"/><circle cx="9" cy="4" r="3" fill="#92400e"/><path d="M12 4 l6 1 l-6 1Z" fill="#451a03"/></g>
+      <circle cx="30" cy="22" r="11" fill="#fde047" opacity=".9"/>`);
+  },
+  // Rythme de la Pierre : trois battements courts, un long
+  pageRythme() {
+    const bar = (x, w, c) => `<rect x="${x}" y="52" width="${w}" height="12" rx="6" fill="${c}"/>`;
+    return this._svg('Trois battements courts puis un long', `${this._night('mr', '#0b0f2a', '#2a1650')}${this._stars([[24, 16], [70, 28], [150, 18], [184, 34]])}
+      ${bar(22, 14, '#fbbf24')}${bar(46, 14, '#fbbf24')}${bar(70, 14, '#fbbf24')}${bar(96, 40, '#f472b6')}${bar(148, 14, '#fbbf24')}${bar(172, 14, '#fbbf24')}
+      <path d="M12 86 q14 -14 28 0 t28 0 t28 0 t28 0 t28 0 t28 0" fill="none" stroke="#67e8f9" stroke-width="2" opacity=".7"/>`);
+  },
+  // Composition de la Pierre : un secteur de Mana pur
+  pageComposition() {
+    const pie = (a0, a1, c) => { const r = 34, cx = 100, cy = 56, p = a => [cx + r * Math.sin(a), cy - r * Math.cos(a)]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `<path d="M${cx} ${cy} L${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1} ${y1}Z" fill="${c}" stroke="#0f172a" stroke-width="1.5"/>`; };
+    return this._svg('Un diagramme circulaire : la roche et le Mana pur', `${this._night('mc', '#0a1626', '#12304f')}${pie(0, 2.2, '#94a3b8')}${pie(2.2, 2 * Math.PI, '#38bdf8')}
+      <text x="140" y="94" font-size="9" fill="#e2e8f0" font-weight="700">✦ Mana</text><text x="44" y="94" font-size="9" fill="#cbd5e1" font-weight="700">roche</text>`);
+  },
+  // Hasard réglé : dés et courbe en cloche
+  pageProba() {
+    const bars = [6, 12, 22, 34, 22, 12, 6].map((h, i) => `<rect x="${44 + i * 16}" y="${92 - h * 1.5}" width="12" height="${h * 1.5}" rx="2" fill="${i === 3 ? '#fbbf24' : '#38bdf8'}"/>`).join('');
+    return this._svg('Un histogramme en cloche et un dé', `${this._night('mp', '#0a1626', '#1e1b4b')}${bars}<path d="M14 92 H186" stroke="#e2e8f0" stroke-width="1.5"/>
+      <g transform="translate(150 22)"><rect width="26" height="26" rx="5" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/><circle cx="7" cy="7" r="2.4" fill="#0f172a"/><circle cx="13" cy="13" r="2.4" fill="#0f172a"/><circle cx="19" cy="19" r="2.4" fill="#0f172a"/></g>`);
+  },
+  // Le Gardien se souvient : la pieuvre dans la caldeira
+  pageGuardian() {
+    const arms = [[-44, 6], [-30, 20], [-14, 28], [14, 28], [30, 20], [44, 6]].map(([dx, dy]) => `<path d="M100 62 q${dx} ${dy * .5} ${dx * 1.2} ${dy + 18}" stroke="#a21caf" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('');
+    return this._svg('Une pieuvre ancienne dans le cratère du volcan', `${this._night('gd', '#3b0764', '#fb7185')}<path d="M0 110 L40 50 L70 64 L100 56 L130 64 L160 50 L200 110Z" fill="#431407"/><path d="M70 110 L100 68 L130 110Z" fill="#0e7490"/>
+      ${arms}<ellipse cx="100" cy="54" rx="22" ry="20" fill="#c026d3"/><circle cx="92" cy="52" r="4" fill="#fff"/><circle cx="108" cy="52" r="4" fill="#fff"/><circle cx="93" cy="53" r="2" fill="#0f172a"/><circle cx="109" cy="53" r="2" fill="#0f172a"/>`);
+  },
+  // Message de la Pierre : trois germes
+  pageMeteorFinal() {
+    const germ = (x, c, l) => `<circle cx="${x}" cy="56" r="14" fill="${c}" opacity=".95"/><circle cx="${x - 4}" cy="52" r="4" fill="#fff" opacity=".5"/><text x="${x}" y="84" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">${l}</text>`;
+    return this._svg('Trois germes de couleurs différentes qui brillent', `${this._night('mf', '#050b1f', '#2e1065')}${this._stars([[20, 18], [60, 30], [140, 16], [182, 28]])}
+      <path d="M100 8 V30" stroke="#fde68a" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round"/>${germ(52, '#2dd4bf', 'corail')}${germ(100, '#4ade80', 'Ora')}${germ(148, '#fbbf24', 'vents')}`);
+  },
+  // Fins : germes plantés dans le cratère, onde bleue
+  pagePlanted() {
+    return this._svg('Trois pousses sortent du cratère, une onde bleue se répand', `${this._night('ep', '#0c4a6e', '#bae6fd')}<path d="M0 110 L50 62 L150 62 L200 110Z" fill="#7c2d12"/><ellipse cx="100" cy="62" rx="50" ry="8" fill="#451a03"/>
+      <circle cx="100" cy="62" r="20" fill="none" stroke="#38bdf8" stroke-width="2" opacity=".8"/><circle cx="100" cy="62" r="40" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity=".5"/>
+      <path d="M86 62 V46 M100 62 V36 M114 62 V46" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/><circle cx="86" cy="44" r="5" fill="#2dd4bf"/><circle cx="100" cy="34" r="5" fill="#4ade80"/><circle cx="114" cy="44" r="5" fill="#fbbf24"/>`);
+  },
+  // Chercheur : le laboratoire (loupe, carnet, éprouvette)
+  pageKeep() {
+    return this._svg('Un laboratoire avec un carnet et une loupe', `${this._night('ek', '#134e4a', '#99f6e4')}<rect y="74" width="200" height="36" fill="#78350f"/>
+      <rect x="30" y="52" width="48" height="26" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="2"/><path d="M54 52 V78 M38 60 H50 M38 66 H50 M58 60 H70 M58 66 H70" stroke="#92400e" stroke-width="1.4"/>
+      <circle cx="132" cy="50" r="16" fill="#bae6fd" fill-opacity=".5" stroke="#475569" stroke-width="3"/><path d="M144 62 L160 78" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+      <path d="M92 40 h10 v26 a6 6 0 0 1 -10 0Z" fill="#a7f3d0" stroke="#475569" stroke-width="1.6"/>`);
+  },
+  // Le Mana retourne à l'île : lucioles bleues qui se dispersent sur l'île
+  pageReturn() {
+    const d = [[40, 30], [70, 44], [100, 24], [130, 40], [160, 28], [56, 58], [148, 56], [112, 52]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 2.4 : 3.2}" fill="#7dd3fc" opacity=".9"/>`).join('');
+    return this._svg('Des lueurs bleues se dispersent au-dessus de l\'île', `${this._night('er', '#0b1d3a', '#164e63')}${this._stars([[18, 14], [182, 16], [90, 12]])}${d}<rect y="84" width="200" height="26" fill="#0c4a6e"/>${this._waves(92, '#7dd3fc', .5)}
+      <path d="M50 88 Q100 52 150 88Z" fill="#14532d"/><path d="M80 88 Q100 66 120 88Z" fill="#166534"/>`);
+  },
+  // Réponse aux expéditeurs : point, trait, point vers les étoiles
+  pageSecret() {
+    return this._svg('Un signal point, trait, point part vers les étoiles', `${this._night('es', '#020617', '#312e81')}${this._stars([[20, 20], [50, 50], [90, 16], [140, 30], [176, 18], [160, 64], [30, 78], [120, 70]])}
+      <circle cx="46" cy="86" r="5" fill="#fde68a"/><rect x="62" y="82" width="26" height="8" rx="4" fill="#fde68a"/><circle cx="104" cy="86" r="5" fill="#fde68a"/>
+      <path d="M118 80 C140 60 160 44 176 24" fill="none" stroke="#fde68a" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/><path d="M176 14 l3 7 7 1 -5 5 1 7 -6 -4 -6 4 1 -7 -5 -5 7 -1Z" fill="#fff"/>`);
+  },
+
   // Image de la page (ou '' : bandeau de chapitre)
   page(id) {
     const map = {
       prologue: () => this.meteor(), first_egg: () => this.lab(), stone_sings: () => this.stone(), blue_dust: () => this.dust(), species3: () => this.creatures(),
       enclosures: () => this.pageEnclosure(), legend_rata: () => this.pageRata(), legend_hina: () => this.pageHina(), eggs10: () => this.pageEggs10(),
-      chroma: () => this.pageChroma(), fusion: () => this.pageFusion()
+      chroma: () => this.pageChroma(), fusion: () => this.pageFusion(),
+      arena: () => this.pageArena(), species7: () => this.pageSpecies7(), boss_lagoon: () => this.pageBossLagoon(), boss_forest: () => this.pageBossForest(), boss_plain: () => this.pageBossPlain(),
+      meteor_calcul: () => this.pageRythme(), meteor_pourcentage: () => this.pageComposition(), meteor_proba: () => this.pageProba(), guardian: () => this.pageGuardian(), meteor_final: () => this.pageMeteorFinal(),
+      end_planted: () => this.pagePlanted(), end_keep: () => this.pageKeep(), end_return: () => this.pageReturn(), end_secret: () => this.pageSecret()
     };
     return map[id] ? map[id]() : '';
   }
