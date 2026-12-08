@@ -134,6 +134,15 @@ Object.assign(GameEngine, {
     return { adv, dis };
   },
 
+  // Pour chaque adversaire : le meilleur de l'équipe face à lui (idx, mult > 1 avantage, 1 neutre, < 1 désavantage partout)
+  arenaMatchups(team, foes) {
+    return (foes || []).map(foe => {
+      let best = -1, bm = 0;
+      team.forEach((t, i) => { const m = this.arenaTypeMult(t.type, foe.type); if (best < 0 || m > bm || (m === bm && t.power > team[best].power)) { best = i; bm = m; } });
+      return { foe, idx: best, mult: bm };
+    });
+  },
+
   // Meilleure équipe : les plus puissantes, celle qui a l'avantage de type sur le 1er ennemi passe en premier
   arenaAutoTeam(roster, foes) {
     const team = roster.slice(0, CONFIG.ARENA.TEAM_SIZE), adv = this.arenaLeadAdvice(team, foes || []);

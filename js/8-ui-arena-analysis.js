@@ -30,11 +30,16 @@ Object.assign(UI, {
   _acAdvice(team, foes) {
     const ad = GameEngine.arenaLeadAdvice(team, foes), ic = t => ARENA_DATA.TYPE_ICON[t] || '';
     if (!ad) return '';
-    if (ad.state === 'ok') return `<div class="ac-tip">✅ Ton n°1 a l'avantage de type sur ${ad.foe.name} ${ic(ad.foe.type)} (+${ad.pct} % de dégâts).</div>`;
-    if (ad.state === 'none') return `<div class="ac-tip">💡 Aucun avantage de type contre ${ad.foe.name} ${ic(ad.foe.type)} : compte sur la puissance.</div>`;
+    // Les ennemis suivants : qui, dans l'équipe, est le mieux placé face à chacun (le 1er duel a son propre conseil, avec bouton)
+    const rest = GameEngine.arenaMatchups(team, foes).slice(1).map((m, k) => {
+      const t = team[m.idx], pct = Math.round(Math.abs(m.mult - 1) * 100);
+      return `<div class="ac-tip">${m.mult > 1 ? '✅' : m.mult < 1 ? '⚠️' : '💡'} Ennemi ${k + 2} : ${m.foe.name} ${ic(m.foe.type)} — ${m.mult > 1 ? `${t.name} ${ic(t.type)} a l'avantage (+${pct} %).` : m.mult < 1 ? `toute ton équipe est désavantagée (−${pct} %) : un autre type serait mieux.` : 'aucun avantage de type, compte sur la puissance.'}</div>`;
+    }).join('');
+    if (ad.state === 'ok') return `<div class="ac-tip">✅ Ton n°1 a l'avantage de type sur ${ad.foe.name} ${ic(ad.foe.type)} (+${ad.pct} % de dégâts).</div>${rest}`;
+    if (ad.state === 'none') return `<div class="ac-tip">💡 Aucun avantage de type contre ${ad.foe.name} ${ic(ad.foe.type)} : compte sur la puissance.</div>${rest}`;
     const t = team[ad.idx];
     return `<div class="ac-tip">💡 ${t.name} ${ic(t.type)} a l'avantage de type sur ${ad.foe.name} ${ic(ad.foe.type)} (+${ad.pct} %).
-      <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="lead" data-id="${t.uid}">⬆️ En 1er</button></div>`;
+      <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="lead" data-id="${t.uid}">⬆️ En 1er</button></div>${rest}`;
   },
 
   // Carte « Plan de bataille » : calcul sur les ennemis -> bonus de dégâts ; graphique (correction) une fois répondu

@@ -1257,5 +1257,8 @@ check('Leçon des types : la bonne réponse bat toujours le type de l\'ennemi (+
 check('Leçon des types : le schéma et chaque écran se génèrent', (() => { const U = T.UI; U.typesLesson(); return typeof U.typeTriangleSvg() === 'string' && [0, 1, 2, 3, 4].every(s => { U._tl.step = s; U._tl.picked = s === 2 ? 'Flore' : null; U.tlRender(); return true; }) && T.state().seenTips.arenaTypes === true; })());
 check('Guide : l\'étape « types de l\'Arène » existe et se passe d\'elle-même après 3 combats', (() => { const st = T.GUIDE_STEPS.find(s => s.id === 'c3_arena_types'); return !!st && st.skipIf({ seenTips: {}, arena: { fights: 3 } }) && !st.skipIf({ seenTips: {}, arena: { fights: 0 } }); })());
 
+check('Arène : arenaMatchups donne, pour chaque ennemi, le meilleur de l\'équipe (avantage > neutre > désavantage)', (() => { const G = T.GameEngine, team = [{ type: 'Faune', power: 9 }, { type: 'Flore', power: 5 }], m = G.arenaMatchups(team, [{ type: 'Marin' }, { type: 'Faune' }, { type: 'Flore' }]);
+  return m[0].idx === 1 && m[0].mult > 1 && m[1].idx === 0 && m[1].mult === 1 && m[2].idx === 0 && m[2].mult > 1; })());
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);
