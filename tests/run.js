@@ -727,6 +727,16 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Cuisine : refusée sans assez d\'Éclats', (() => { st.shards = 3; G.setSpecimenEnergy(st.specimens.k1, 0); const r = G.kitchenCook('Faune', 1, 2, 3, 1); return !r.ok && st.shards === 3; })());
 }
 
+// --- Intro rejouée : pas de second choix d'œuf (un seul compagnon) ---
+{
+  const G = T.GameEngine, st = (Object.assign(T.state(), T.createDefaultState()), T.state());
+  st.companion.uid = null; st.companion.quest = null;
+  const fresh = T.UI.introNeedsCompanion();
+  G.chooseCompanion(T.CONFIG.COMPANION.EGGS[0]);
+  const waiting = T.UI.introNeedsCompanion();   // œuf choisi mais pas encore éclos (uid vide)
+  check('Intro rejouée : le choix d\'œuf n\'est proposé que sans compagnon ni œuf en attente', fresh === true && waiting === false && !!st.companion.quest);
+}
+
 // --- Compagnon de départ : œuf, quête, bonus de lien (builds 48-49) ---
 {
   const G = T.GameEngine, C = T.CONFIG.COMPANION, Q = C.QUEST;

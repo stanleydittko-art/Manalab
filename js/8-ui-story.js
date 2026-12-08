@@ -38,10 +38,13 @@ const Story = {
 };
 
 Object.assign(UI, {
+  // Un seul compagnon : plus de choix d'œuf s'il y a un compagnon OU un œuf de départ en quête (uid vide tant qu'il n'a pas éclos)
+  introNeedsCompanion() { return !state.companion.uid && !state.companion.quest; },
+
   // --- Introduction (étapes 0..N-1 = histoire, étape N = choix du héros) ---
   showIntro(step, replay) {
     const n = STORY.intro.length;
-    const needComp = !state.companion.uid;               // étape « compagnon » seulement si tu n'en as pas encore
+    const needComp = this.introNeedsCompanion();        // étape « compagnon » seulement si tu n'as ni compagnon ni œuf en attente
     const total = n + 1 + (needComp ? 1 : 0);
     const isComp = needComp && step === n + 1;
     const isHero = step === n;
@@ -94,7 +97,7 @@ Object.assign(UI, {
 
   finishIntro(replay) {
     state.story.introSeen = true;
-    if (this._compPick && !state.companion.uid) GameEngine.chooseCompanion(this._compPick);
+    if (this._compPick && this.introNeedsCompanion()) GameEngine.chooseCompanion(this._compPick);
     this._compPick = null;
     this.closeModal();
     Story.checkNew();
