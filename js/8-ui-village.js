@@ -29,22 +29,7 @@ Object.assign(UI, {
         <span class="vil-label">${h.icon} ${h.label}${i.locked ? ' 🔒' : ''}${i.sub ? `<small>${i.sub}</small>` : ''}</span>
       </button>`;
     }).join('');
-    return `<div class="vil-full"><div class="vil-pan" id="vil-pan">
-      <div class="vil-scene vil-${A.period(hour)}">${A.scene(A.period(hour))}${houses}</div></div>
-      <button type="button" class="vil-arrow l" data-vil-pan="-1" aria-label="Voir à gauche">◀</button>
-      <button type="button" class="vil-arrow r" data-vil-pan="1" aria-label="Voir à droite">▶</button></div>`;
-  },
-
-  // Village plein écran : centre la vue au premier affichage, mémorise le défilement, flèches ◀▶
-  villageBind() {
-    const pan = document.getElementById('vil-pan');
-    if (!pan) return;
-    const max = () => pan.scrollWidth - pan.clientWidth;
-    pan.scrollLeft = this._vilScroll == null ? max() / 2 : this._vilScroll;
-    pan.addEventListener('scroll', () => { this._vilScroll = pan.scrollLeft; });
-    document.querySelectorAll('#tab-market [data-vil-pan]').forEach(b => b.addEventListener('click', () => {
-      pan.scrollBy ? pan.scrollBy({ left: Number(b.dataset.vilPan) * pan.clientWidth * 0.6, behavior: 'smooth' }) : (pan.scrollLeft += Number(b.dataset.vilPan) * pan.clientWidth * 0.6);
-    }));
+    return `<div class="vil-full"><div class="vil-scene vil-${A.period(hour)}">${A.scene(A.period(hour))}${houses}</div></div>`;
   },
 
   _villageBack() {
@@ -63,7 +48,6 @@ Object.assign(UI, {
       c.innerHTML = `${this._villageBack()}${this.kitchenHtml()}`;
     } else {
       c.innerHTML = this.villageHtml();
-      this.villageBind();
     }
   },
 

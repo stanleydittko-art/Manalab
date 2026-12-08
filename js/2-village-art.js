@@ -11,9 +11,9 @@ const VillageArt = {
 
   // Maisons : position en % de la place (left, top, largeur), icône, nom, action
   HOUSES: {
-    market:  { left: 2,  top: 46, w: 32, icon: '🛖', label: 'Marché' },
-    tiki:    { left: 34, top: 12, w: 32, icon: '📐', label: 'Case de Tiki' },
-    kitchen: { left: 66, top: 46, w: 32, icon: '🍳', label: 'Cuisine' }
+    market:  { left: 0,  top: 55, w: 38, icon: '🛖', label: 'Marché' },
+    tiki:    { left: 31, top: 22, w: 38, icon: '📐', label: 'Case de Tiki' },
+    kitchen: { left: 62, top: 55, w: 38, icon: '🍳', label: 'Cuisine' }
   },
 
   // Moment de la journée d'après l'heure réelle (l'élève voit le jour tomber)
@@ -21,7 +21,7 @@ const VillageArt = {
 
   // Place : image `img/village/village_<période>.webp` posée sur le dessin SVG ; si l'image manque (onerror), le SVG reste visible
   scene(period = 'day') {
-    return `${this.sceneSvg(period)}<img class="vil-bg vil-photo" src="img/village/village_${period}.webp" alt="" draggable="false" decoding="async" onerror="this.remove()">`;
+    return `${this.sceneSvg(period)}<img class="vil-bg vil-photo" src="img/village/village_${period}_portrait.webp" alt="" draggable="false" decoding="async" onerror="this.remove()">`;
   },
 
   sceneSvg(period = 'day') {

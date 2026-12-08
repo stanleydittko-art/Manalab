@@ -1,12 +1,8 @@
 /* ==========================================================================
    Village : place illustrée avec maisons à toucher (js/8-ui-village.js, js/2-village-art.js)
    ========================================================================== */
-.vil-full { position: relative; --vh: max(360px, calc(100dvh - 175px)); }
-.vil-pan { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; border-radius: var(--radius-md); border: 1px solid var(--glass-border); }
-.vil-pan::-webkit-scrollbar { display: none; }
-.vil-scene { position: relative; height: var(--vh); aspect-ratio: 6 / 5; min-width: 100%; overflow: hidden; background: #7dd3fc; }
-.vil-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--glass-border); background: rgba(4, 20, 31, 0.6); color: #fff; font-size: 1rem; z-index: 3; cursor: pointer; }
-.vil-arrow.l { left: 6px; } .vil-arrow.r { right: 6px; }
+.vil-full { position: relative; }
+.vil-scene { position: relative; width: 100%; aspect-ratio: 1006 / 1564; margin: 0 auto; overflow: hidden; border-radius: var(--radius-md); border: 1px solid var(--glass-border); background: #7dd3fc; }
 .vil-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .vil-photo { object-fit: cover; }   /* image 3D posée sur le SVG de repli */
 .vil-house {
