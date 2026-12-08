@@ -1213,5 +1213,25 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   reset();
 }
 
+// --- Réserve : regroupement, filtres, tri, enclos libres ---
+{
+  const st = T.state(), G = T.GameEngine, UIx = T.UI, saved = st.specimens, savedEnc = st.enclosures.map(e => e.slots.slice());
+  st.specimens = {}; st.enclosures.forEach(e => e.slots = e.slots.map(() => null));
+  const ids = T.SPECIES_LIST.filter(d => !d.companionOnly && !d.ritualOnly && !d.fusionOnly);
+  const a = ids[0], b = ids.find(d => d.type !== a.type);
+  G.createSpecimen(a.id, false); G.createSpecimen(a.id, false); G.createSpecimen(a.id, true); G.createSpecimen(b.id, false);
+  const F = { sort: 'rarity', type: 'all', rar: 'all', chroma: false, group: true };
+  const g = UIx.reserveItems(F), flat = UIx.reserveItems({ ...F, group: false });
+  check('Réserve : regroupement par espèce (chroma à part) et total conservé', g.length === 3 && g.reduce((n, i) => n + i.uids.length, 0) === 4 && flat.length === 4);
+  check('Réserve : filtres type et chroma', UIx.reserveItems({ ...F, type: b.type }).every(i => i.def.type === b.type) && UIx.reserveItems({ ...F, chroma: true }).length === 1 && UIx.reserveItems({ ...F, rar: 'nope' }).length === 0);
+  const prod = UIx.reserveItems({ ...F, sort: 'prod' }).map(i => i.rate);
+  check('Réserve : tri par production décroissante', prod.every((r, i) => i === 0 || prod[i - 1] >= r));
+  const nfree = UIx.reserveFreeEnclosures().reduce((n, x) => n + x.free, 0);
+  G.assignSpecimenToEnclosure(g[0].uids[0], UIx.reserveFreeEnclosures()[0].enc.id);
+  check('Réserve : placer un spécimen le retire de la liste et libère une place de moins', UIx.reserveItems(F).reduce((n, i) => n + i.uids.length, 0) === 3 && UIx.reserveFreeEnclosures().reduce((n, x) => n + x.free, 0) === nfree - 1);
+  check('Réserve : le panneau se génère (liste vide ou pleine) sans erreur', typeof UIx.reserveInnerHtml() === 'string' && (st.specimens = {}, UIx.reserveInnerHtml().includes('Réserve vide')));
+  st.specimens = saved; st.enclosures.forEach((e, i) => e.slots = savedEnc[i]);
+}
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

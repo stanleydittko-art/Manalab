@@ -58,33 +58,6 @@ Object.assign(UI, {
       </div>`;
     }).join('');
 
-    // Réserve (spécimens non placés)
-    const reserve = GameEngine.getReserveSpecimens();
-    const unlockedEnclosures = state.enclosures.filter(e => e.unlocked);
-    const hasFreeSlot = unlockedEnclosures.some(e => e.slots.includes(null));
-
-    const reserveHtml = reserve.length === 0
-      ? `<div style="text-align:center;padding:18px;color:var(--text-muted);font-size:0.86rem;">
-          Réserve vide. Fais éclore des œufs !
-        </div>`
-      : `<div class="inventory-grid">
-          ${reserve.map(sp => {
-            const def = SPECIES[sp.speciesId];
-            return `<div class="specimen-card ${sp.chromatic ? 'chromatic-card' : ''}">
-              <div class="creature-svg-sm">${Art.species(def.id, sp.chromatic)}</div>
-              <div style="font-weight:800;font-size:0.86rem;">${def.name}</div>
-              <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
-                <span class="rarity-pill rar-${def.rarity}">${CONFIG.RARITY_LABELS[def.rarity]}</span>
-                <span class="type-pill">${def.type}</span>
-                ${sp.chromatic ? '<span class="chromatic-badge">🌈 Chroma</span>' : ''}
-              </div>
-              <div style="font-size:0.78rem;color:var(--accent-cyan);font-weight:700;">+${Utils.formatRate(Utils.specimenRate(def, sp.chromatic))} Éclats/s</div>
-              <button class="btn btn-sm btn-primary" style="width:100%;" data-action="place-auto" data-uid="${sp.uid}" ${hasFreeSlot ? '' : 'disabled'}>
-                ${hasFreeSlot ? '🏝️ Placer en enclos' : 'Enclos pleins'}
-              </button>
-            </div>`;
-          }).join('')}
-        </div>`;
 
     container.innerHTML = `
       <div class="panel">
@@ -110,13 +83,8 @@ Object.assign(UI, {
         </div>
       </div>
 
-      <div class="panel">
-        <div class="panel-header">
-          <div>
-            <div class="panel-title">📦 Réserve (${reserve.length})</div>
-          </div>
-        </div>
-        ${reserveHtml}
+      <div class="panel" id="reserve-panel">
+        ${this.reserveInnerHtml()}
       </div>
     `;
     Vivarium.mount();

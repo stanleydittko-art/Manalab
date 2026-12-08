@@ -120,23 +120,19 @@ Object.assign(UI, {
           GameEngine.removeSpecimenFromEnclosure(el.dataset.uid);
           break;
 
-        case 'place-auto': {
+        case 'res-f':
           AudioFX.play('click');
-          const freeEnc = state.enclosures.find(enc => enc.unlocked && enc.slots.includes(null));
-          if (freeEnc) GameEngine.assignSpecimenToEnclosure(el.dataset.uid, freeEnc.id);
+          this.reserveFilter(el.dataset);
           break;
-        }
 
-        case 'quick-fill': {
-          const reserve = GameEngine.getReserveSpecimens();
-          if (reserve.length > 0) {
-            AudioFX.play('click');
-            GameEngine.assignSpecimenToEnclosure(reserve[0].uid, Number(el.dataset.enc));
-          } else {
-            this.showToast('Aucun spécimen en réserve. Incube un œuf !', 'cyan');
-          }
+        case 'res-open':
+          AudioFX.play('click');
+          this.reserveOpen(el.dataset.i);
           break;
-        }
+
+        case 'quick-fill':
+          this.reservePick(Number(el.dataset.enc));
+          break;
 
         case 'unlock-enclosure':
           GameEngine.unlockEnclosure(Number(el.dataset.enc));
