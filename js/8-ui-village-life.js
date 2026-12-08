@@ -42,7 +42,7 @@ Object.assign(UI, {
   villageLifeHtml(period) {
     const m = this.villageTikiMsg(period);
     const walkers = this.VIL_WANDER.map(w => `<button type="button" class="vil-walker" data-action="market" data-do="chat" data-w="${w.id}" aria-label="${SPECIES[w.id].name}"
-        style="top:${w.y}%;width:${w.size}%;--from:${w.from}%;--to:${w.to}%;--dur:${w.dur}s"><span class="vil-face" style="--dur:${w.dur}s">${Art.species(w.id)}</span></button>`).join('');
+        style="top:${w.y}%;width:${w.size}%;--from:${w.from}%;--to:${w.to}%;--dur:${w.dur}s"><span class="vil-face ${w.to < w.from ? 'rev' : ''}" style="--dur:${w.dur}s">${Art.species(w.id)}</span></button>`).join('');
     return `<div class="vil-fx-layer" aria-hidden="true">${this.villageAmbientHtml(period)}</div>${walkers}
       <button type="button" class="vil-tiki ${m.urgent ? 'urgent' : ''}" data-action="market" data-do="chat" data-w="tiki" aria-label="Tiki">
         <span class="vil-bubble" id="vil-bubble">${m.text}</span><span class="vil-tiki-art" data-mood="${m.mood}">${Art.tiki(m.mood)}</span>
