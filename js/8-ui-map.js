@@ -92,16 +92,30 @@ Object.assign(UI, {
     return ids.join('|') + `|c${sp ? sp.speciesId + (sp.nick || '') : ''}${GameEngine.companionQuest() ? 'q' : ''}${GameEngine.companionReadyCount()}` + (m ? this.placeOfTab(m.tab) : '');
   },
 
+  _fogPrev: {},   // zones qui étaient fermées au dernier affichage (la brume se dissipe quand elles s'ouvrent)
+
+  // Brume de Mana sur les zones fermées (Forêt, Plaine, Volcan) ; à l'ouverture, elle se dissipe en fondu (.lift)
+  mapFogHtml() {
+    return Object.keys(MapArt.FOG).map(id => {
+      const locked = this.placeInfo(id).status === 'locked', lift = !locked && this._fogPrev[id];
+      this._fogPrev[id] = locked;
+      if (!locked && !lift) return '';
+      const f = MapArt.FOG[id];
+      return `<img class="map-fog${lift ? ' lift' : ''}" src="img/carte/carte_brume.webp" alt="" draggable="false" decoding="async" onerror="this.remove()" data-fog="${id}"
+        style="left:${(f.x / MapArt.W * 100).toFixed(2)}%;top:${(f.y / MapArt.H * 100).toFixed(2)}%;width:${(f.w / MapArt.W * 100).toFixed(2)}%;"${lift ? ' onanimationend="this.remove()"' : ''}>`;
+    }).join('');
+  },
+
   renderMap() {
     const container = document.getElementById('tab-map');
     const open = { lagoon: true, forest: GameEngine.biomeOpen('forest'), plain: GameEngine.biomeOpen('plain'), volcano: GameEngine.volcanoOpen() };
     const spots = this.PLACES.map(p => {
       const info = this.placeInfo(p.id);
-      const pos = MapArt.spots[p.id];
+      const pos = MapArt.spots[p.id], pi = MapArt.spotsImg[p.id];
       const sub = info.sub || (info.status === 'locked' ? '🔒' : (info.status === 'done' ? '✅' : ''));
       return `<button class="map-spot ${info.status}" data-action="go-place" data-place="${p.id}" aria-label="${p.label}"
-          style="left:${(pos.x / MapArt.W * 100).toFixed(2)}%;top:${(pos.y / MapArt.H * 100).toFixed(2)}%;">
-        <span class="map-ic">${p.icon}</span>
+          style="--x:${(pi.x / MapArt.W * 100).toFixed(2)}%;--y:${(pi.y / MapArt.H * 100).toFixed(2)}%;--fx:${(pos.x / MapArt.W * 100).toFixed(2)}%;--fy:${(pos.y / MapArt.H * 100).toFixed(2)}%;">
+        <span class="map-ic img"><img src="img/carte/${MapArt.ICON_FILE[p.id]}.webp" alt="" draggable="false" decoding="async" onerror="this.parentNode.classList.remove('img');this.replaceWith('${p.icon}')"></span>
         ${info.badge > 0 ? `<span class="map-badge">${info.badge}</span>` : ''}
         <span class="map-label">${p.label}${sub ? `<small>${sub}</small>` : ''}</span>
       </button>`;
@@ -111,7 +125,7 @@ Object.assign(UI, {
       <div class="panel map-panel">
         ${this.questChipHtml()}
         ${this.companionMapHtml()}
-        <div class="map-wrap">${MapArt.svg(open)}${spots}</div>
+        <div class="map-wrap">${MapArt.svg(open)}${this.mapFogHtml()}${spots}</div>
       </div>`;
     this._mapSig = this.mapSignature();
     const mission = GameEngine.getMission();

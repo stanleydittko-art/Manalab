@@ -1260,5 +1260,19 @@ check('Guide : l\'étape « types de l\'Arène » existe et se passe d\'elle-mê
 check('Arène : arenaMatchups donne, pour chaque ennemi, le meilleur de l\'équipe (avantage > neutre > désavantage)', (() => { const G = T.GameEngine, team = [{ type: 'Faune', power: 9 }, { type: 'Flore', power: 5 }], m = G.arenaMatchups(team, [{ type: 'Marin' }, { type: 'Faune' }, { type: 'Flore' }]);
   return m[0].idx === 1 && m[0].mult > 1 && m[1].idx === 0 && m[1].mult === 1 && m[2].idx === 0 && m[2].mult > 1; })());
 
+// --- Carte en images 3D : positions, sentiers, brume, repli ---
+check('Carte 3D : chaque lieu a sa position, son icône et ses sentiers (illustration et repli SVG), brume sur Forêt/Plaine/Volcan fermés', (() => {
+  const M = T.MapArt, U = T.UI, ids = U.PLACES.map(p => p.id);
+  const trails = M.trails({ lagoon: true, forest: true, plain: true, volcano: true }, true);
+  const st = T.state(), sv = { t: st.teacherMode, b: { ...st.bosses } }; st.teacherMode = false; Object.keys(st.bosses).forEach(k => { st.bosses[k] = false; });
+  U._fogPrev = {}; const fog = U.mapFogHtml(); st.teacherMode = sv.t; Object.assign(st.bosses, sv.b);
+  return ids.every(id => M.spotsImg[id] && M.ICON_FILE[id]) && M.PATHS.length === 6 && M.PATHS_IMG.length === 6 && M.LIT.length === 6 && (trails.match(/<path/g) || []).length === 12
+    && M.svg({}).includes('map-photo') && M.svg({}).includes('map-svg-fb') && ['forest', 'plain', 'volcano'].every(id => fog.includes(`data-fog="${id}"`)); })());
+check('Carte 3D : la brume se dissipe (classe lift) quand une zone s\'ouvre, puis disparaît', (() => {
+  const U = T.UI, st = T.state(), sv = { t: st.teacherMode, b: { ...st.bosses } }; st.teacherMode = false; Object.keys(st.bosses).forEach(k => { st.bosses[k] = false; });
+  U._fogPrev = {}; U.mapFogHtml();
+  st.teacherMode = true; const lift = U.mapFogHtml(), after = U.mapFogHtml(); st.teacherMode = sv.t; Object.assign(st.bosses, sv.b);
+  return lift.includes('lift') && !after.includes('data-fog'); })());
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

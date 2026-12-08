@@ -17,16 +17,26 @@ const MapArt = {
     volcano: { x: 180, y: 120 }
   },
 
-  // Sentiers : { d, lit } — « lit » = sentier ouvert (doré), sinon pointillé discret
-  trails(open) {
-    const t = [
-      { d: 'M82 450 C140 456 205 436 252 388', lit: open.lagoon },
-      { d: 'M252 388 C346 340 112 334 138 258', lit: open.forest },
-      { d: 'M138 258 C152 208 218 196 192 140', lit: open.plain },
-      { d: 'M192 140 C186 136 182 128 180 120', lit: open.volcano },
-      { d: 'M138 258 C112 252 86 258 62 268', lit: open.forest },
-      { d: 'M192 140 C226 146 262 158 288 182', lit: open.plain }
-    ];
+  // Sur l'illustration 3D (img/carte/carte_ile.webp, même repère 360 x 520) : positions, sentiers, brume et fichiers d'icônes
+  spotsImg: {
+    village: { x: 108, y: 390 },
+    lagoon:  { x: 241, y: 374 },
+    forest:  { x: 90,  y: 239 },
+    plain:   { x: 288, y: 182 },
+    arena:   { x: 168, y: 284 },
+    volcano: { x: 180, y: 120 }
+  },
+  ICON_FILE: { village: 'lieu_village', lagoon: 'lieu_lagon', forest: 'lieu_foret', plain: 'lieu_plaine', arena: 'lieu_arene', volcano: 'lieu_volcan' },
+  FOG: { forest: { x: 90, y: 239, w: 168 }, plain: { x: 288, y: 182, w: 160 }, volcano: { x: 180, y: 120, w: 200 } }, // brume de Mana sur les zones fermées (centre, largeur)
+
+  // Tracés des 6 sentiers (même ordre que LIT : le sentier est doré quand ce lieu est ouvert)
+  PATHS: ['M82 450 C140 456 205 436 252 388', 'M252 388 C346 340 112 334 138 258', 'M138 258 C152 208 218 196 192 140', 'M192 140 C186 136 182 128 180 120', 'M138 258 C112 252 86 258 62 268', 'M192 140 C226 146 262 158 288 182'],
+  PATHS_IMG: ['M108 390 C150 402 200 394 241 374', 'M241 374 C230 330 200 305 168 284', 'M168 284 C140 230 205 190 192 140', 'M192 140 C186 136 182 128 180 120', 'M168 284 C140 275 112 258 90 239', 'M192 140 C226 146 262 158 288 182'],
+  LIT: ['lagoon', 'forest', 'plain', 'volcano', 'forest', 'plain'],
+
+  // Sentiers : « lit » = sentier ouvert (doré), sinon pointillé discret. img : tracés adaptés à l'illustration 3D
+  trails(open, img) {
+    const t = (img ? this.PATHS_IMG : this.PATHS).map((d, i) => ({ d, lit: open[this.LIT[i]] }));
     return t.map(p => p.lit
       ? `<path d="${p.d}" fill="none" stroke="#fde68a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 9" opacity=".95"/>
          <path d="${p.d}" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" opacity=".5"/>`
@@ -42,8 +52,15 @@ const MapArt = {
     return `<circle cx="${x}" cy="${y}" r="${r}" fill="#166534"/><circle cx="${x - 3}" cy="${y - 3}" r="${r * 0.55}" fill="#22c55e" opacity=".6"/>`;
   },
 
+  // Carte : l'illustration 3D (si elle charge) recouvre le dessin SVG de repli, avec les sentiers dynamiques par-dessus.
+  // Si l'image manque (onerror), la classe `no-img` du .map-wrap remet le dessin SVG, ses sentiers et ses positions.
   svg(open) {
-    return `<svg class="map-svg" viewBox="0 0 ${this.W} ${this.H}" role="img" aria-label="Carte de l'île de Fenua : le labo, le lagon et le volcan" xmlns="http://www.w3.org/2000/svg">
+    return `${this.baseSvg(open)}<img class="map-photo" src="img/carte/carte_ile.webp" alt="" draggable="false" decoding="async" onerror="this.closest('.map-wrap').classList.add('no-img')">
+      <svg class="map-svg map-trails" viewBox="0 0 ${this.W} ${this.H}" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">${this.trails(open, true)}</svg>`;
+  },
+
+  baseSvg(open) {
+    return `<svg class="map-svg map-svg-fb" viewBox="0 0 ${this.W} ${this.H}" role="img" aria-label="Carte de l'île de Fenua : le labo, le lagon et le volcan" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="ma-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06222e"/><stop offset="1" stop-color="#0a4a5a"/></linearGradient>
         <linearGradient id="ma-land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b4a3a"/><stop offset="1" stop-color="#1f6b4a"/></linearGradient>
