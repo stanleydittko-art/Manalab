@@ -1167,6 +1167,8 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     U._dex.zone = 'guardian'; const g = U.dexItems(); U._dex.zone = 'all';
     U._dex.rar = 'legendary'; const leg = U.dexItems(); U._dex.rar = 'all';
     U._dex.missing = true; const miss = U.dexItems().length; U._dex.missing = false;
+    const typesOk = ['Faune', 'Flore', 'Marin'].every(x => { U._dex.type = x; const l = U.dexItems(); return l.length > 0 && l.every(i => i.def.type === x); }); U._dex.type = 'all';
+    check('ManaDex : le filtre par type (Faune, Flore, Marin) ne garde que ce type', typesOk && U.dexItems().length === all);
     const first = T.SPECIES_LIST.find(x => !(st.manadex[x.id] && st.manadex[x.id].discovered)); st.manadex[first.id] = { discovered: true, chromatic: false, count: 1 };
     U._dex.q = first.name.slice(0, 4).toLowerCase(); const found = U.dexItems().some(i => i.def.id === first.id); U._dex.q = 'zzzz'; const none = U.dexItems().length; U._dex.q = '';
     const parts = { a: all === total + 1, b: g.length === 1 && g[0].def.id === 'fee_ora', c: leg.length > 0 && leg.every(i => i.def.rarity === 'legendary'), d: miss === all - 1 - before, e: found, f: none === 0, g: U.dexTileHtml(g[0], 0).includes('data-dex="0"') };

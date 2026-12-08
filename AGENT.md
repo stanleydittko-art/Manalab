@@ -278,6 +278,7 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 - **Build 136** : vie de la place du Village (`js/8-ui-village-life.js`) : Tiki avec bulle de conseil selon la situation (œuf prêt, réservoir, faim, soldes, récompense), 2 monstres communs qui se promènent (Tupa Corail, Mo'o des sables, cliquables), pétales le jour et lucioles le soir/la nuit ; coupé en mode calme et reduced-motion.
 - **Build 137** : le Mo'o des sables regarde dans le sens de sa marche (les sprites regardent à droite : demi-tour inversé pour les promeneurs qui partent vers la gauche).
 - **Build 138** : nouvelle espèce épique **Tupa Cristal** (`tupa_diamant`, Faune, Lagon, 20/s, image + bannière) qui complète la lignée des tupa ; le **Tupa d'Or Solaire** ne s'obtient plus que par fusion de 3 Tupa Cristal (le Tupa de Lave donne un Tupa Cristal) ; images refaites : Mo'o Céleste, Tupa Solaire, 'Ōmāma'o Ombre, Tiare 'Apetahi Aurore (sprites + bannières). 28 espèces. Anciennes versions dans l'historique git.
+- **Build 139** : ManaDex : filtre par type (Tous types / Faune / Flore / Marin) ; l'Arène avait déjà ce filtre dans le sélecteur d'équipe.
 - Doc : `docs/monstres/prompts_refonte_epiques_legendaires.md` (prompts de refonte Mo'o Céleste, Tupa Solaire, 'Ōmāma'o Ombre, Tiare 'Apetahi Aurore : mutation-clé et design par rareté).
 
 ## Combat de boss de biome (builds 57-58)

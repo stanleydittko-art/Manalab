@@ -4,7 +4,7 @@
    Le Fe'e Ora (Rituel du Gardien) a sa propre entrée, hors du compte des espèces.
    ========================================================================== */
 Object.assign(UI, {
-  _dex: { zone: 'all', rar: 'all', missing: false, q: '' },   // filtres du ManaDex (non sauvegardés)
+  _dex: { zone: 'all', type: 'all', rar: 'all', missing: false, q: '' },   // filtres du ManaDex (non sauvegardés)
 
   // Fiche complète d'une espèce (ouverte par la vignette). ent : entrée du ManaDex ; lockedMsg : texte avant découverte
   dexCardHtml(def, ent, lockedMsg) {
@@ -44,7 +44,7 @@ Object.assign(UI, {
     const q = F.q.trim().toLowerCase();
     return items.filter(it => {
       const found = !!(it.ent && it.ent.discovered);
-      return (F.zone === 'all' || it.zone === F.zone) && (F.rar === 'all' || it.def.rarity === F.rar) && !(F.missing && found)
+      return (F.zone === 'all' || it.zone === F.zone) && (F.type === 'all' || it.def.type === F.type) && (F.rar === 'all' || it.def.rarity === F.rar) && !(F.missing && found)
         && (!q || (found && it.def.name.toLowerCase().includes(q)));
     });
   },
@@ -78,6 +78,8 @@ Object.assign(UI, {
     if (!zones.some(z => z[0] === F.zone && z[2])) F.zone = 'all';
     const chip = (act, val, label, on, dis) => `<button type="button" class="dex-chip ${on ? 'on' : ''}" data-dexf="${act}" data-v="${val}" ${dis ? 'disabled' : ''} aria-pressed="${on}">${label}</button>`;
     const rars = [['all', 'Toutes'], ...Object.keys(CONFIG.RARITY_LABELS).map(r => [r, CONFIG.RARITY_LABELS[r]])];
+    const ti = typeof ARENA_DATA !== 'undefined' ? ARENA_DATA.TYPE_ICON : {};
+    const types = [['all', 'Tous types'], ...['Faune', 'Flore', 'Marin'].map(x => [x, `${ti[x] || ''} ${x}`.trim()])];
     const list = this.dexItems();
     container.innerHTML = `
       <div class="panel">
@@ -88,6 +90,7 @@ Object.assign(UI, {
         <div class="progress-track" style="margin-bottom:10px;"><div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#22d39c,#38bdf8,#facc15);"></div></div>
         <div class="dex-filters">
           <div class="dex-row">${zones.map(z => chip('zone', z[0], z[2] ? z[1] : `🔒 ${z[1].split(' ').slice(1).join(' ')}`, F.zone === z[0], !z[2])).join('')}</div>
+          <div class="dex-row">${types.map(x => chip('type', x[0], x[1], F.type === x[0])).join('')}</div>
           <div class="dex-row">${rars.map(r => chip('rar', r[0], r[1], F.rar === r[0])).join('')}</div>
           <div class="dex-row dex-search"><input id="dex-q" type="search" placeholder="🔎 Chercher un nom…" value="${F.q.replace(/"/g, '&quot;')}" aria-label="Chercher une créature"><button type="button" class="dex-chip ${F.missing ? 'on' : ''}" data-dexf="missing" data-v="" aria-pressed="${F.missing}">❓ Manquants</button></div>
         </div>
