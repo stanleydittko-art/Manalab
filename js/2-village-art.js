@@ -11,9 +11,9 @@ const VillageArt = {
 
   // Maisons : position en % de la place (left, top, largeur), icône, nom, action
   HOUSES: {
-    market:  { left: 0,  top: 55, w: 38, icon: '🛖', label: 'Marché' },
-    tiki:    { left: 31, top: 22, w: 38, icon: '📐', label: 'Case de Tiki' },
-    kitchen: { left: 62, top: 55, w: 38, icon: '🍳', label: 'Cuisine' }
+    market:  { left: 5,  top: 57, w: 38, icon: '🛖', label: 'Marché' },
+    tiki:    { left: 31, top: 20, w: 38, icon: '📐', label: 'Case de Tiki' },
+    kitchen: { left: 57, top: 57, w: 38, icon: '🍳', label: 'Cuisine' }
   },
 
   // Moment de la journée d'après l'heure réelle (l'élève voit le jour tomber)
