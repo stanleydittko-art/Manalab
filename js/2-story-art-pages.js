@@ -11,14 +11,15 @@ Object.assign(StoryArt, {
 
   // Enclos : trois types de créatures (orbes) qui se renforcent (liens lumineux)
   pageEnclosure() {
-    const orb = (x, y, c, l) => `<circle cx="${x}" cy="${y}" r="13" fill="${c}" opacity=".95"/><circle cx="${x - 4}" cy="${y - 4}" r="4" fill="#fff" opacity=".45"/><text x="${x}" y="${y + 26}" font-size="7" font-weight="700" text-anchor="middle" fill="#e2e8f0">${l}</text>`;
-    const post = x => `<rect x="${x}" y="70" width="4" height="26" rx="1.5" fill="#7c5a2e"/>`;
+    const orb = (x, y, c, e, l) => `<circle cx="${x}" cy="${y}" r="15" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y + 6}" font-size="16" text-anchor="middle">${e}</text>
+      <rect x="${x - 17}" y="${y + 19}" width="34" height="11" rx="5.5" fill="#0f172a" opacity=".82"/><text x="${x}" y="${y + 27.5}" font-size="7.5" font-weight="700" text-anchor="middle" fill="#fff">${l}</text>`;
+    const post = x => `<rect x="${x}" y="76" width="4" height="24" rx="1.5" fill="#7c5a2e"/>`;
     return `<svg viewBox="0 0 200 110" role="img" aria-label="Un enclos où trois types de créatures se renforcent">
       <defs><linearGradient id="pe-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#e0f2fe"/></linearGradient></defs>
       <rect width="200" height="110" fill="url(#pe-sky)"/><path d="M0 62 Q50 54 100 62 T200 60 V110 H0Z" fill="#86efac"/><path d="M0 80 H200 V110 H0Z" fill="#4ade80"/>
-      ${[8, 48, 88, 128, 168].map(post).join('')}<rect x="6" y="76" width="188" height="4" rx="2" fill="#a16207"/><rect x="6" y="88" width="188" height="4" rx="2" fill="#a16207"/>
-      <g stroke="#fde047" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 5" fill="none"><path d="M64 52 L100 36"/><path d="M100 36 L136 52"/><path d="M64 52 L136 52"/></g>
-      ${orb(64, 52, '#fb923c', 'Faune')}${orb(100, 36, '#4ade80', 'Flore')}${orb(136, 52, '#38bdf8', 'Marin')}</svg>`;
+      ${[8, 48, 88, 128, 168].map(post).join('')}<rect x="6" y="80" width="188" height="4" rx="2" fill="#a16207"/><rect x="6" y="90" width="188" height="4" rx="2" fill="#a16207"/>
+      <g stroke="#fde047" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 5" fill="none"><path d="M52 48 L100 24"/><path d="M100 24 L148 48"/><path d="M52 48 L148 48"/></g>
+      ${orb(52, 48, '#fb923c', '🐾', 'Faune')}${orb(100, 24, '#22c55e', '🌿', 'Flore')}${orb(148, 48, '#38bdf8', '🌊', 'Marin')}</svg>`;
   },
 
   // Rata : la pirogue sur l'eau, l'arbre sacré qui se relève sur le rivage
