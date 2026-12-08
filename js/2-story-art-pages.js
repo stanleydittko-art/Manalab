@@ -162,10 +162,27 @@ Object.assign(StoryArt, {
       <path d="M118 80 C140 60 160 44 176 24" fill="none" stroke="#fde68a" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/><path d="M176 14 l3 7 7 1 -5 5 1 7 -6 -4 -6 4 1 -7 -5 -5 7 -1Z" fill="#fff"/>`);
   },
 
+  // Poussière bleue : le Mana s'échappe du volcan, mais brille plus fort sur trois zones (lagon, forêt, plaine)
+  pageDust() {
+    const halo = (x, y, c) => `<circle cx="${x}" cy="${y}" r="17" fill="${c}" opacity=".28"/><circle cx="${x}" cy="${y}" r="10" fill="${c}" opacity=".45"/>`;
+    const critter = (x, y, c) => `<ellipse cx="${x}" cy="${y + 2}" rx="6" ry="4.6" fill="#0f172a" stroke="${c}" stroke-width="1.6"/><circle cx="${x - 2}" cy="${y}" r="1" fill="#fff"/><circle cx="${x + 2}" cy="${y}" r="1" fill="#fff"/><path d="M${x - 3} ${y - 3} l-1.5 -3 M${x + 3} ${y - 3} l1.5 -3" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/>`;
+    return this._svg('Le volcan laisse échapper une poussière bleue qui brille plus fort sur trois zones : lagon, forêt et plaine', `${this._night('bd', '#050b1f', '#12305a')}${this._stars([[16, 14], [48, 28], [84, 12], [124, 20], [170, 12], [186, 34]])}
+      <path d="M160 12 a9 9 0 1 0 8 13 a7 7 0 1 1 -8 -13Z" fill="#f1f5f9"/>
+      <path d="M0 84 Q50 76 100 84 T200 82 V110 H0Z" fill="#0c3a57"/><path d="M0 98 Q60 90 120 98 T200 96 V110 H0Z" fill="#14532d"/>
+      <path d="M118 84 Q150 80 200 84 V110 H118Z" fill="#a16207" opacity=".55"/>
+      <path d="M88 24 Q100 4 112 24 Q124 50 138 78 H62 Q76 50 88 24Z" fill="#38bdf8" opacity=".18"/><path d="M92 26 Q100 10 108 26 Q118 50 128 78 H72 Q82 50 92 26Z" fill="#38bdf8" opacity=".22"/>
+      <path d="M50 90 L82 56 L100 46 L118 56 L150 90Z" fill="#071426" stroke="#0e2a47" stroke-width="1.5"/><path d="M90 48 Q100 40 110 48 Q100 54 90 48Z" fill="#7dd3fc"/>
+      <path d="M100 44 V28" stroke="#bae6fd" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+      <g fill="#7dd3fc" opacity=".75"><circle cx="76" cy="50" r="1.6"/><circle cx="64" cy="64" r="1.6"/><circle cx="124" cy="48" r="1.6"/><circle cx="138" cy="62" r="1.6"/></g>
+      ${halo(34, 82, '#2dd4bf')}${halo(100, 91, '#4ade80')}${halo(168, 84, '#fbbf24')}
+      ${critter(34, 80, '#2dd4bf')}${critter(100, 89, '#4ade80')}${critter(168, 82, '#fbbf24')}
+      <text x="100" y="17" font-size="15" font-weight="800" text-anchor="middle" fill="#fde68a">?</text>`);
+  },
+
   // Image de la page (ou '' : bandeau de chapitre)
   page(id) {
     const map = {
-      prologue: () => this.meteor(), first_egg: () => this.lab(), stone_sings: () => this.stone(), blue_dust: () => this.dust(), species3: () => this.creatures(),
+      prologue: () => this.meteor(), first_egg: () => this.lab(), stone_sings: () => this.stone(), blue_dust: () => this.pageDust(), species3: () => this.creatures(),
       enclosures: () => this.pageEnclosure(), legend_rata: () => this.pageRata(), legend_hina: () => this.pageHina(), eggs10: () => this.pageEggs10(),
       chroma: () => this.pageChroma(), fusion: () => this.pageFusion(),
       arena: () => this.pageArena(), species7: () => this.pageSpecies7(), boss_lagoon: () => this.pageBossLagoon(), boss_forest: () => this.pageBossForest(), boss_plain: () => this.pageBossPlain(),
