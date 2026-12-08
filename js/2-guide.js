@@ -84,6 +84,11 @@ const GUIDE_STEPS = [
     text: () => `Prochain objectif : découvrir ${CONFIG.LAGOON_BOSS.species} espèces du Lagon. Le bouton 💡 Aide, en haut, me fait revenir si tu hésites.`,
     button: 'À moi de jouer !' },
 
+  { id: 'c2_team', kind: 'dialog', when: s => s.stats.eggsHatched >= 3,
+    title: 'Pourquoi une équipe ?',
+    text: 'Tes créatures ne font pas que produire des Éclats : elles forment l’équipe qui explorera le Lagon, la Forêt et la Plaine pour t’approcher de la Pierre. Les types qui se renforcent (synergies) feront la différence.',
+    button: 'Compris !' },
+
   // ---------- Chapitre 3 : la base s'agrandit ----------
   { id: 'c3_pity', kind: 'spot', ok: true, when: s => s.unlocked.producer,
     go: 'Nouveauté : va voir l’onglet Œufs.',
@@ -138,7 +143,7 @@ const GUIDE_STEPS = [
   // ---------- Chapitre 4 : le boss du Lagon ----------
   { id: 'c4_guardian', kind: 'dialog', when: s => s.unlocked.guardian,
     title: 'Une ombre dans le lagon',
-    text: () => `Tu as découvert ${CONFIG.LAGOON_BOSS.species} espèces du Lagon. Tohorā, le Léviathan, veille sur l’eau. Pour l’apaiser, il faut maîtriser le calcul, les pourcentages et les probabilités. Tes jauges te montrent où tu en es.`,
+    text: () => `Tu as découvert ${CONFIG.LAGOON_BOSS.species} espèces du Lagon. Tohorā, le Léviathan, veille sur l’eau. Pour l’apaiser, il faut maîtriser le calcul, les pourcentages et les probabilités. Tes jauges te montrent où tu en es. Chaque gardien de zone donne un germe : trois germes ouvrent le Volcan, où le Gardien Alpha protège la Pierre.`,
     button: 'Voir la Zone' },
 
   { id: 'c4_volcano', kind: 'spot', ok: true, when: s => s.unlocked.guardian,
@@ -164,6 +169,6 @@ const GUIDE_STEPS = [
 
   { id: 'c7_volcano', kind: 'dialog', when: s => s.bosses && s.bosses.plain,
     title: 'Les trois germes',
-    text: 'Le Grand Migrateur t’a confié la dernière graine. Les trois germes réunis ouvrent le Volcan : au sommet, la Pierre qui chante et le Gardien Alpha t’attendent.',
+    text: 'Le Grand Migrateur t’a confié la dernière graine. Les trois germes réunis ouvrent le Volcan : au sommet, la Pierre qui chante et le Gardien Alpha t’attendent. Apaise-le pour déchiffrer ses mystères.',
     button: 'Gravir le Volcan' }
 ];

@@ -40,7 +40,7 @@ const ctx = {
 ctx.window = ctx; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 const src = scripts.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__t = { VillageArt, MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART };', ctx);
+vm.runInContext(src + '\n;this.__t = { StoryArt, VillageArt, MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART };', ctx);
 const T = ctx.__t;
 check('Les 13+ scripts se chargent sans erreur', true);
 
@@ -293,7 +293,8 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   const open = T.STORY.fragments.filter(f => f.test(fresh)).map(f => f.id);
   check('Histoire : nouvelle partie = seulement le prologue', open.length === 1 && open[0] === 'prologue', open.join(','));
   check('Histoire : intro non vue + aucun héros par défaut', fresh.story.introSeen === false && fresh.story.hero === null);
-  check('Histoire : 5 écrans d’intro + 2 héros', T.STORY.intro.length === 5 && Object.keys(T.STORY.heroes).length === 2);
+  check('Histoire : intro courte (3 écrans, chacun avec une scène connue) + anciens héros gardés pour les anciennes parties', T.STORY.intro.length === 3 && T.STORY.intro.every(e => e.title && e.text.length < 220 && /<svg|story-creatures/.test(T.StoryArt.scene(e.scene))) && Object.keys(T.STORY.heroes).length === 2);
+  check('Histoire : l\'intro cite le but (Gardien, Pierre) et les anciens écrans sont devenus des pages du Journal', /Gardien/.test(T.STORY.intro[2].text) && /Pierre/.test(T.STORY.intro[2].text) && ['stone_sings', 'blue_dust'].every(id => T.STORY.fragments.some(f => f.id === id)));
   // Pseudo du joueur (build 114)
   {
     const G = T.GameEngine, st = T.state(), M = T.CONFIG.PLAYER_NAME.MAX;

@@ -8,17 +8,14 @@ const STORY = {
 
   // Introduction (une scène + 1 à 3 phrases courtes par écran)
   intro: [
-    { title: 'La nuit de la météorite',
-      text: 'Il y a quelques mois, une météorite a traversé le ciel de Fenua et s’est enfoncée dans le cratère du volcan Mou’a Ora. Aucune explosion, aucun dégât. Le calme est revenu.' },
-    { title: 'La Pierre qui chante',
-      text: 'Pendant des semaines, rien. Seulement un son grave et régulier, que l’on entend la nuit près du cratère. Les habitants l’appellent la Pierre qui chante.' },
-    { title: 'La poussière bleue',
-      text: 'Puis une poussière bleue, le Mana, s’est échappée du volcan. Partout où elle se pose, les coraux, les fleurs et les animaux se mettent à briller… et à muter.' },
-    { title: 'Des créatures apparaissent',
-      text: 'Dans le lagon, des créatures jamais vues naissent d’œufs mutants. Personne ne sait pourquoi. Les anciens de l’île ont fait appel au ManaLab, un laboratoire de recherche.' },
-    { title: 'Ta mission',
-      text: 'Incube les œufs, observe les créatures, mesure leurs chances d’apparition. Le Mana ne choisit pas au hasard… ou pas tout à fait. Comprendre ses probabilités, c’est comprendre la Pierre.' }
+    { title: 'La Pierre qui chante', scene: 'meteor',
+      text: 'Une météorite est tombée dans le cratère du volcan Mou’a Ora. Depuis, une Pierre chante la nuit : un message que personne ne sait lire.' },
+    { title: 'Le Mana et les créatures', scene: 'creatures',
+      text: 'Une poussière bleue, le Mana, s’est échappée du volcan. Partout, des créatures mutantes naissent d’œufs. Le ManaLab t’appelle pour les étudier.' },
+    { title: 'Ta mission', scene: 'lab',
+      text: 'Un Gardien veille sur la Pierre, troublé par le Mana. Apaise-le pour déchiffrer ses mystères : élève des créatures, étudie leurs probabilités et forme ta meilleure équipe.' }
   ],
+
 
   // Anciens héros (parties créées avant le pseudo libre) : leur nom reste affiché ; leurs légendes sont des pages du Journal
   heroes: {
@@ -34,6 +31,12 @@ const STORY = {
     { id: 'first_egg', title: 'Premier échantillon', hint: 'Fais éclore ton premier œuf',
       text: 'Ton premier œuf s’est ouvert : une mutation ! Note bien le résultat, mais une seule observation ne prouve rien. Il faudra en faire des dizaines.',
       test: s => s.stats.eggsHatched >= 1 },
+    { id: 'stone_sings', title: 'La Pierre qui chante', hint: 'Fais éclore 2 œufs',
+      text: 'Pendant des semaines, rien. Seulement un son grave et régulier, que l’on entend la nuit près du cratère. Les habitants l’appellent la Pierre qui chante.',
+      test: s => s.stats.eggsHatched >= 2 },
+    { id: 'blue_dust', title: 'La poussière bleue', hint: 'Fais éclore 4 œufs',
+      text: 'Puis une poussière bleue, le Mana, s’est échappée du volcan. Partout où elle se pose, les coraux, les fleurs et les animaux se mettent à briller… et à muter.',
+      test: s => s.stats.eggsHatched >= 4 },
     { id: 'enclosures', title: 'Un écosystème qui s’équilibre', hint: 'Débloque les enclos',
       text: 'Dans un enclos, la Faune, la Flore et le Marin se renforcent entre eux. Comme dans un vrai écosystème, la diversité rend le milieu plus productif.',
       test: s => !!s.unlocked.enclosures },

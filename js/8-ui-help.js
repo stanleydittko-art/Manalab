@@ -119,7 +119,7 @@ Object.assign(UI, {
       <div class="help-box">
         <div class="tiki tiki-lg" data-mood="happy">${Art.tiki()}</div>
         <h2>🌋 Vers la météorite</h2>
-        <p class="help-sub">Réunis les trois germes pour ouvrir le volcan Mou’a Ora, où la Pierre qui chante t’attend. Voici le chemin :</p>
+        <p class="help-sub">Apaise le Gardien pour déchiffrer les mystères de la Pierre qui chante. Réunis d’abord les trois germes pour ouvrir le volcan Mou’a Ora. Voici le chemin :</p>
         <ul class="quest-list">${rows}</ul>
         ${this.masteryHtml()}
         <button id="quest-close" class="btn btn-primary" style="width:100%;">Compris</button>

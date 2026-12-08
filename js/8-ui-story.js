@@ -59,7 +59,7 @@ Object.assign(UI, {
          <p class="story-text">Choisis un pseudo (pas ton nom de famille). Tu pourras le changer dans le Journal.</p>
          <input id="intro-name" class="name-input" type="text" maxlength="${CONFIG.PLAYER_NAME.MAX}" placeholder="Chercheur" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Ton pseudo" value="${state.story.name}">
          <div class="name-chips">${CONFIG.PLAYER_NAME.SUGGESTIONS.map(n => `<button type="button" class="place-tab" data-name="${n}">${n}</button>`).join('')}</div>`
-      : `<div class="story-scene">${StoryArt.scene(step)}</div>
+      : `<div class="story-scene">${StoryArt.scene(STORY.intro[step].scene)}</div>
          <h2 class="story-title">${STORY.intro[step].title}</h2>
          <p class="story-text">${STORY.intro[step].text}</p>`;
     const last = step === total - 1;

@@ -48,7 +48,9 @@ const StoryArt = {
     return `<div class="story-creatures"><div class="story-tiki">${Art.tiki()}</div><div class="story-egg">${Art.egg(false)}</div></div>`;
   },
 
-  scene(i) {
-    return [() => this.meteor(), () => this.stone(), () => this.dust(), () => this.creatures(), () => this.lab()][i]();
+  // Scène par nom ('meteor' | 'stone' | 'dust' | 'creatures' | 'lab')
+  scene(name) {
+    const f = { meteor: this.meteor, stone: this.stone, dust: this.dust, creatures: this.creatures, lab: this.lab }[name] || this.meteor;
+    return f.call(this);
   }
 };
