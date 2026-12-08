@@ -307,6 +307,18 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   }
   check('Histoire : chaque page du Journal appartient à un chapitre connu, chaque chapitre a au moins une page', (() => { const ids = T.STORY.chapters.map(c => c.id); return T.STORY.fragments.every(f => ids.includes(f.chapter)) && ids.every(c => T.STORY.fragments.some(f => f.chapter === c)) && T.STORY.chapters.every(c => c.title && c.icon && c.color); })());
   check('Guide : les chapitres affichés sont numérotés dans l\'ordre (1 Lagon, 2 Forêt, 3 Plaine, 4 Volcan), « Chapitre 1 » ne ferme plus les premiers pas', (() => { const g = id => T.GUIDE_STEPS.find(x => x.id === id); return /Chapitre 1/.test(g('c1_end').chapter) && /Chapitre 2/.test(g('c5_meteor').chapter) && /Chapitre 3/.test(g('c6_plain').chapter) && /Chapitre 4/.test(g('c7_volcano').chapter) && !/Chapitre 1 terminé/.test(g('c1_end').title); })());
+  // Journal en livre (build 117)
+  {
+    const st = T.state(), U = T.UI, bad = h => /undefined|NaN|\[object/.test(h);
+    const save = { known: st.story.known, read: st.story.read };
+    st.story.known = { prologue: true, first_egg: true, boss_lagoon: true }; st.story.read = { prologue: true };
+    const pages = T.Story.bookPages();
+    check('Livre : pages débloquées dans l\'ordre des chapitres, puis UNE page « à débloquer » (indice seulement)', pages.length === 4 && pages.slice(0, 3).map(p => p.f.id).join() === 'prologue,first_egg,boss_lagoon' && pages[3].locked && !pages.slice(0, 3).some(p => p.locked));
+    const html = pages.map((p, i) => U._jbPageHtml(p, i, 3, 'next')).join('') + U._jbTocHtml(pages) + U._jbCoverHtml(3, 25, 1, 'Léa');
+    check('Livre : page, sommaire et couverture se construisent sans « undefined » ; la page cachée ne révèle pas son texte', !bad(html) && html.includes('Carnet de Léa') && html.includes('turn-next') && !U._jbPageHtml(pages[3], 3, 3, null).includes(pages[3].f.text.slice(0, 30)) && U._jbTocHtml(pages).includes('???'));
+    st.story.known = {}; const empty = T.Story.bookPages(); st.story.known = save.known; st.story.read = save.read;
+    check('Livre : sans page débloquée, seule la page cachée reste (pas d\'erreur)', empty.length === 1 && empty[0].locked);
+  }
   // Ancienne sauvegarde sans `story`
   const oldPlayer = T.Storage.migrate({ stats: { eggsHatched: 4 }, unlocked: { enclosures: true } });
   const oldNew = T.Storage.migrate({ stats: { eggsHatched: 0 } });

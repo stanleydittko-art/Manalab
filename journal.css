@@ -1,0 +1,71 @@
+/* ==========================================================================
+   Journal en livre : couverture, pages parchemin, marque-pages par chapitre, sommaire
+   (js/8-ui-journal.js). Animations coupées par « Moins d'animations » / mouvement réduit.
+   ========================================================================== */
+.jb-tools { display: flex; gap: 8px; margin-bottom: 8px; }
+.jb-tools .btn { flex: 1; min-height: 44px; }
+
+/* Couverture */
+.jb-cover {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  width: 78%; max-width: 300px; aspect-ratio: 3 / 4; margin: 14px auto 8px; padding: 18px; color: #fde68a; cursor: pointer;
+  border: 0; border-radius: 6px 14px 14px 6px; font: inherit; text-align: center; transform-origin: left center;
+  background: linear-gradient(135deg, #7c2d12 0%, #451a03 70%); -webkit-tap-highlight-color: transparent;
+  box-shadow: inset 0 0 0 3px #b45309, inset 0 0 0 6px #451a03, inset 10px 0 14px rgba(0, 0, 0, 0.45), 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+.jb-cover svg { width: 46%; height: auto; }
+.jb-cover strong { font-size: 1.15rem; line-height: 1.2; }
+.jb-cover small { opacity: 0.8; font-size: 0.78rem; }
+.jb-cover-cta { margin-top: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(0, 0, 0, 0.35); font-size: 0.78rem; font-weight: 800; }
+.jb-cover-badge { top: 8px; right: 8px; }
+.jb-cover.opening { animation: jb-cover-open 0.62s ease-in forwards; }
+@keyframes jb-cover-open { to { transform: perspective(900px) rotateY(-105deg); opacity: 0.1; } }
+
+/* Marque-pages : un par chapitre (au moins une page lue ou à lire) */
+.jb-tabs { display: flex; gap: 4px; margin-top: 4px; }
+.jb-tab {
+  position: relative; flex: 1; min-width: 44px; min-height: 44px; border: 0; border-top: 4px solid var(--c); border-radius: 8px 8px 0 0;
+  background: rgba(255, 255, 255, 0.08); color: inherit; font: inherit; font-size: 1.15rem; cursor: pointer;
+}
+.jb-tab.active { background: #f4e9cf; }
+.jb-dot { position: absolute; top: 3px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: #ef4444; border: 1.5px solid #04141f; }
+
+/* Livre et page parchemin */
+.jb-book { padding: 8px; border-radius: 0 0 10px 10px; background: linear-gradient(135deg, #7c2d12, #451a03); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4); }
+.jb-swipe { touch-action: pan-y; }
+.jb-page {
+  display: flex; flex-direction: column; min-height: 300px; overflow: hidden; border-radius: 3px 8px 8px 3px; color: #3b2a14;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0) 14px), #f4e9cf; border-left: 5px solid var(--c);
+  transform-origin: left center;
+}
+.jb-page.turn-next { animation: jb-turn-next 0.4s ease-out; }
+.jb-page.turn-prev { animation: jb-turn-prev 0.4s ease-out; transform-origin: right center; }
+@keyframes jb-turn-next { from { transform: perspective(1000px) rotateY(62deg); opacity: 0.35; } to { transform: none; opacity: 1; } }
+@keyframes jb-turn-prev { from { transform: perspective(1000px) rotateY(-62deg); opacity: 0.35; } to { transform: none; opacity: 1; } }
+.jb-art { aspect-ratio: 200 / 110; background: #0a1626; }
+.jb-art svg { width: 100%; height: 100%; display: block; }
+.jb-art .story-creatures { height: 100%; margin: 0; border-radius: 0; }
+.jb-art-ph { height: 100%; display: grid; place-items: center; font-size: 3rem; background: radial-gradient(circle at 50% 40%, var(--c), #0a1626 80%); }
+.jb-art-ph.locked { filter: grayscale(1) brightness(0.55); }
+.jb-body { padding: 10px 14px 14px; max-height: 260px; overflow-y: auto; }
+.jb-chap { display: block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #7c5a2e; }
+.jb-page h3 { font-size: 1.05rem; margin: 3px 0 6px; color: #2a1d0b; }
+.jb-text { font-size: 0.9rem; line-height: 1.5; }
+.jb-page.locked { background: #cdbf9d; }
+.jb-page.locked .jb-text { color: #5a4a2c; font-weight: 700; }
+
+/* Navigation et sommaire */
+.jb-nav { display: flex; gap: 8px; margin-top: 10px; }
+.jb-nav .btn { min-height: 44px; }
+.jb-nav .btn:first-child, .jb-nav .btn:last-child { flex: 0 0 56px; }
+.jb-nav #jb-toc { flex: 1; }
+.jb-toc { padding: 10px 12px; border-radius: 3px 8px 8px 3px; background: #f4e9cf; color: #3b2a14; max-height: 420px; overflow-y: auto; }
+.jb-toc-ch { border-left: 4px solid var(--c); padding-left: 8px; margin-bottom: 10px; }
+.jb-toc-ch > strong { display: block; margin-bottom: 4px; font-size: 0.85rem; }
+.jb-toc-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; min-height: 40px; padding: 4px 6px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; font-size: 0.85rem; text-align: left; cursor: pointer; }
+button.jb-toc-row:active { background: rgba(124, 90, 46, 0.18); }
+.jb-toc-row.locked { cursor: default; opacity: 0.65; flex-wrap: wrap; }
+.jb-toc-row small { color: #7c5a2e; }
+
+.calm .jb-page.turn-next, .calm .jb-page.turn-prev, .calm .jb-cover.opening { animation: none; }
+@media (prefers-reduced-motion: reduce) { .jb-page.turn-next, .jb-page.turn-prev, .jb-cover.opening { animation: none; } }

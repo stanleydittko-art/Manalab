@@ -1,7 +1,7 @@
 /* ==========================================================================
    [8. UI - HISTOIRE]
-   Introduction racontée par Tiki (rejouable), choix du héros, onglet Journal
-   (pages débloquées par la progression) et détection des nouvelles pages.
+   Introduction racontée par Tiki (rejouable), choix du pseudo et détection des nouvelles pages
+   du Journal (le livre lui-même : js/8-ui-journal.js).
    Lecture de `state` uniquement : aucune règle de jeu ici.
    ========================================================================== */
 const Story = {
@@ -104,54 +104,5 @@ Object.assign(UI, {
       Mascot.say(`Bienvenue au ManaLab${name ? ', ' + name : ''} !`, 'celebrate', 4200);
     }
     this.renderDirty();
-  },
-
-  // --- Onglet Journal ---
-  renderJournal() {
-    const c = document.getElementById('tab-journal');
-    const name = Story.heroName();
-    const heroHtml = `<div class="hero-box"><div class="hero-ic">📓</div>
-        <div style="flex:1;"><strong>Carnet de ${name || 'chercheur'}</strong>
-          <div><button id="journal-name" class="btn btn-sm btn-ghost">✏️ ${name ? 'Changer de pseudo' : 'Choisir mon pseudo'}</button></div></div></div>`;
-
-    const total = STORY.fragments.length;
-    const open = STORY.fragments.filter(f => state.story.known[f.id]);
-    const pagesHtml = STORY.fragments.map(f => {
-      if (!state.story.known[f.id]) {
-        return `<div class="journal-page locked"><strong>🔒 Page cachée</strong><small>${f.hint}</small></div>`;
-      }
-      const fresh = !state.story.read[f.id];
-      return `<div class="journal-page ${fresh ? 'fresh' : ''}">
-        <strong>${f.title} ${fresh ? '<span class="pill-new">Nouveau</span>' : ''}</strong><p>${f.text}</p></div>`;
-    }).join('');
-
-    c.innerHTML = `
-      <div class="panel">
-        <div class="panel-header">
-          <div>
-            <div class="panel-title">📖 Journal</div>
-          </div>
-          <span class="biome-pill">${open.length} / ${total} pages</span>
-        </div>
-        ${heroHtml}
-        <div class="journal-list">${pagesHtml}</div>
-        <button id="journal-replay" class="btn btn-sm btn-ghost" style="width:100%;margin:10px 0;">↻ Revoir l’introduction</button>
-      </div>`;
-
-    document.getElementById('journal-replay').addEventListener('click', () => this.showIntro(0, true));
-    document.getElementById('journal-name').addEventListener('click', () => {
-      AudioFX.play('click');
-      const v = window.prompt(`Ton pseudo (${CONFIG.PLAYER_NAME.MAX} lettres max, pas de nom de famille) :`, state.story.name || '');
-      if (v === null) return;
-      GameEngine.setPlayerName(v);
-      Storage.save();
-      this.markDirty(['journal']);
-      this.renderDirty();
-    });
-
-    // Les pages affichées sont désormais lues
-    let changed = false;
-    for (const f of open) if (!state.story.read[f.id]) { state.story.read[f.id] = true; changed = true; }
-    if (changed) { this.markDirty(['nav']); Storage.save(); }
   }
 });
