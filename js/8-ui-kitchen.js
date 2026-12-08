@@ -11,7 +11,7 @@ Object.assign(UI, {
   // Tiki a déjà versé un ingrédient (exact) et l'élève calcule l'autre
   _ktReset() {
     const kt = this._kt, K = CONFIG.KITCHEN;
-    if (!GameEngine.kitchenGroupOpen(kt.type, kt.n)) kt.n = K.GROUPS[0];
+    if (!GameEngine.kitchenGroupOpen(kt.type, kt.n)) kt.n = GameEngine.kitchenBestGroup(kt.type);
     kt.rid = GameEngine.kitchenPick(kt.type, kt.n);
     kt.a = 0; kt.b = 0; kt.given = null; kt.aid = false;
     if (kt.n >= K.GIVEN_FROM && kt.rid >= 0) { kt.given = Math.random() < 0.5 ? 'a' : 'b'; kt[kt.given] = GameEngine.kitchenNeeds(K.RECIPES[kt.type][kt.rid], kt.n)[kt.given]; }
@@ -28,7 +28,7 @@ Object.assign(UI, {
 
   kitchenHtml() {
     const kt = this._kt, K = CONFIG.KITCHEN;
-    if (kt.n > K.GROUPS[0] && !GameEngine.kitchenGroupOpen(kt.type, kt.n)) this._ktReset(); // le groupe choisi n'a plus assez de créatures affamées
+    if (!GameEngine.kitchenGroupOpen(kt.type, kt.n) && kt.n !== GameEngine.kitchenBestGroup(kt.type)) this._ktReset(); // le groupe choisi n'a plus assez de créatures affamées
     if (kt.rid < 0 || !K.RECIPES[kt.type][kt.rid] || !GameEngine.kitchenFits(K.RECIPES[kt.type][kt.rid], kt.n)) this._ktReset();
     const R = K.RECIPES[kt.type][kt.rid], I = KITCHEN_DATA.INGREDIENTS[kt.type];
     const targets = GameEngine.kitchenTargets(kt.type, kt.n), cost = (kt.a + kt.b) * GameEngine.kitchenUnitCost();
@@ -69,7 +69,7 @@ Object.assign(UI, {
 
   kitchenAction(d) {
     const kt = this._kt, K = CONFIG.KITCHEN;
-    if (d.do === 'kt-type') { kt.type = d.id; kt.result = null; this._ktReset(); }
+    if (d.do === 'kt-type') { kt.type = d.id; kt.result = null; kt.n = GameEngine.kitchenBestGroup(kt.type); this._ktReset(); }
     else if (d.do === 'kt-n') { kt.n = Number(d.id); kt.result = null; this._ktReset(); }
     else if (d.do === 'kt-other') { kt.result = null; this._ktReset(); }
     else if (d.do === 'kt-aid') kt.aid = true;

@@ -42,8 +42,10 @@ Object.assign(GameEngine, {
     const lim = CONFIG.KITCHEN.HUNGRY_BELOW;
     return Object.values(state.specimens).filter(sp => (!type || SPECIES[sp.speciesId].type === type) && this.specimenEnergy(sp) < lim);
   },
-  // Un groupe n'est proposé que s'il est « plein » : on ne paie pas pour des créatures qui n'ont pas faim (le groupe de 2 reste ouvert dès 1 créature)
-  kitchenGroupOpen(type, n) { const t = this.kitchenTargets(type, n).length; return n === CONFIG.KITCHEN.GROUPS[0] ? t >= 1 : t >= n; },
+  // Un groupe n'est proposé que s'il est « plein » : on ne paie pas pour des créatures qui n'ont pas faim (le groupe de 1 sert quand une seule a faim)
+  kitchenGroupOpen(type, n) { return this.kitchenTargets(type, n).length >= n; },
+  // Le plus grand groupe complet (toutes les créatures affamées mangent, dans la limite des groupes proposés) ; au moins le plus petit
+  kitchenBestGroup(type) { const open = CONFIG.KITCHEN.GROUPS.filter(g => this.kitchenGroupOpen(type, g)); return open.length ? Math.max(...open) : CONFIG.KITCHEN.GROUPS[0]; },
   // Schéma de proportionnalité (Carnet) d'un ingrédient : créatures ↔ quantité ; undefined si le groupe est celui de la recette
   kitchenSchema(recipe, n, key, icon) { return MethodKit.rate(recipe.base, recipe[key], n, '👥', icon); },
 
