@@ -19,7 +19,12 @@ const VillageArt = {
   // Moment de la journée d'après l'heure réelle (l'élève voit le jour tomber)
   period(hour) { return hour >= 7 && hour < 18 ? 'day' : hour >= 18 && hour < 21 ? 'dusk' : 'night'; },
 
+  // Place : image `img/village/village_<période>.webp` posée sur le dessin SVG ; si l'image manque (onerror), le SVG reste visible
   scene(period = 'day') {
+    return `${this.sceneSvg(period)}<img class="vil-bg vil-photo" src="img/village/village_${period}.webp" alt="" draggable="false" decoding="async" onerror="this.remove()">`;
+  },
+
+  sceneSvg(period = 'day') {
     const sky = { day: ['#7dd3fc', '#e0f2fe'], dusk: ['#f97316', '#fde68a'], night: ['#0b1d3a', '#1e3a5f'] }[period];
     const sea = { day: '#38bdf8', dusk: '#0e7490', night: '#0c3a57' }[period];
     const sand = { day: '#fde7b0', dusk: '#e9c98a', night: '#7a6a55' }[period];
@@ -38,8 +43,14 @@ const VillageArt = {
     </svg>`;
   },
 
-  // Dessin d'une maison. o : { lit (fumée / lumière), sale (fanion de soldes) }
+  // Maison : image 3D (variante « allumée » de la Cuisine, « soldes » du Marché) ; si elle manque, le dessin SVG ci-dessous prend le relais
   house(id, o = {}) {
+    const file = id === 'kitchen' && o.lit ? 'maison_kitchen_lit' : id === 'market' && o.sale ? 'maison_market_sale' : `maison_${id}`;
+    return `<span class="vil-art"><img class="vil-img" src="img/village/${file}.webp" alt="" draggable="false" decoding="async" onerror="this.parentNode.classList.add('no-img')">${this.houseSvg(id, o)}</span>`;
+  },
+
+  // Dessin d'une maison (repli). o : { lit (fumée / lumière), sale (fanion de soldes) }
+  houseSvg(id, o = {}) {
     const wood = '#7c5a2e', thatch = '#c08a3e', thatchDark = '#8a5f24';
     const roof = (x, y, w, h) => `<path d="M${x - w / 2} ${y} L${x} ${y - h} L${x + w / 2} ${y} Z" fill="${thatch}" stroke="${thatchDark}" stroke-width="2" stroke-linejoin="round"/>
       <path d="M${x - w / 4} ${y - 2} L${x - 4} ${y - h + 8} M${x + w / 4} ${y - 2} L${x + 4} ${y - h + 8}" stroke="${thatchDark}" stroke-width="1.5" fill="none"/>`;

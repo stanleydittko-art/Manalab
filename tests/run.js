@@ -751,7 +751,7 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Village : une créature affamée allume la Cuisine (pastille, fumée), sinon elle est éteinte', (() => {
     const U = T.UI; G.setSpecimenEnergy(st.specimens.k1, 0); const on = U.villageInfo().kitchen;
     G.setSpecimenEnergy(st.specimens.k1, 100); G.setSpecimenEnergy(st.specimens.k2, 100); G.setSpecimenEnergy(st.specimens.k3, 100); const off = U.villageInfo().kitchen;
-    return on.lit && on.badge >= 1 && T.VillageArt.house('kitchen', on).includes('vil-smoke') && !off.lit && off.badge === 0 && !T.VillageArt.house('kitchen', off).includes('vil-smoke'); })());
+    return on.lit && on.badge >= 1 && T.VillageArt.house('kitchen', on).includes('vil-smoke') && T.VillageArt.house('kitchen', on).includes('maison_kitchen_lit') && T.VillageArt.house('kitchen', off).includes('maison_kitchen.webp') && !off.lit && off.badge === 0 && !T.VillageArt.house('kitchen', off).includes('vil-smoke'); })());
   check('Cuisine : refusée sans assez d\'Éclats', (() => { st.shards = 3; G.setSpecimenEnergy(st.specimens.k1, 0); const r = G.kitchenCook('Faune', 1, 2, 3, 1); return !r.ok && st.shards === 3; })());
 }
 
