@@ -123,7 +123,7 @@ const UI = {
     bInc.style.display = readyEggs > 0 ? 'grid' : 'none';
     bInc.textContent = readyEggs;
 
-    const encAlert = state.enclosures.filter(e => e.unlocked && e.unstable).length + (GameEngine.isReservoirAlert() ? 1 : 0);
+    const encAlert = state.enclosures.filter(e => e.unlocked && e.unstable).length + (GameEngine.isReservoirAlert() ? 1 : 0) + (GameEngine.companionReadyCount() > 0 ? 1 : 0); // le compagnon est dans l'onglet Enclos
     const bEnc = document.getElementById('badge-enclosures');
     bEnc.style.display = encAlert > 0 ? 'grid' : 'none';
     bEnc.textContent = encAlert;

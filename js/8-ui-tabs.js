@@ -66,6 +66,7 @@ Object.assign(UI, {
             <div class="panel-title">🏝️ Enclos ${this.tipBtn('enclosures')}</div>
           </div>
         </div>
+        ${this.companionMapHtml()}
         ${Vivarium.sceneHtml()}
         ${this.reservoirHtml()}
         <div class="enclosures-grid">${enclosuresHtml}</div>

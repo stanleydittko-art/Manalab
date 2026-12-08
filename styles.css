@@ -1448,8 +1448,8 @@ html.high-contrast {
 html[data-place="map"] .brand { display: none; }
 html[data-place="map"] #chip-streak, html[data-place="map"] #chip-dex, html[data-place="map"] .brand-sub { display: none !important; }
 
-.map-panel { padding: 8px; }
-.map-wrap { container-type: inline-size; position: relative; margin: 0 auto; width: min(100%, calc((100vh - 400px) * 0.6923)); width: min(100%, calc((100dvh - 400px) * 0.6923)); aspect-ratio: 360 / 520; border-radius: var(--radius-md); overflow: hidden; }
+.map-panel { padding: 6px; }
+.map-wrap { container-type: inline-size; position: relative; margin: 0 auto; width: 100%; aspect-ratio: 360 / 520;   /* pleine largeur : la carte peut dépasser l'écran, on la fait défiler */ border-radius: var(--radius-md); overflow: hidden; }
 .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .map-photo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
 .map-wrap:not(.no-img) .map-svg-fb { display: none; }   /* l'illustration 3D est là : le dessin SVG ne sert que de repli */
@@ -1472,7 +1472,14 @@ html[data-place="map"] #chip-streak, html[data-place="map"] #chip-dex, html[data
   box-shadow: 0 0 14px rgba(46, 242, 224, 0.55);
 }
 .map-wrap.no-img .map-spot { left: var(--fx); top: var(--fy); }
-.map-ic.img { width: clamp(44px, 16cqw, 60px); height: clamp(44px, 16cqw, 60px); }   /* même pastille lumineuse qu'avant (repère tactile) ; le diorama 3D dépasse un peu du rond */
+.map-ic.img { width: clamp(48px, 17cqw, 66px); height: clamp(48px, 17cqw, 66px); background: radial-gradient(circle at 35% 28%, #1f7488, #04202b 75%); border: 3px solid #8ffff3;
+  box-shadow: 0 0 0 4px rgba(4, 20, 31, 0.78), 0 0 0 6px rgba(46, 242, 224, 0.5), 0 0 22px rgba(46, 242, 224, 0.85), inset 0 0 10px rgba(0, 0, 0, 0.55); }
+.map-ic.img::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; border: 2px solid rgba(143, 255, 243, 0.75); animation: map-ring 2.4s ease-out infinite; pointer-events: none; }   /* anneau qui « respire » : repère « touche-moi » */
+.map-spot.locked .map-ic.img::after, .map-spot.soon .map-ic.img::after { display: none; }
+.map-spot.done .map-ic.img { border-color: var(--accent-amber); box-shadow: 0 0 0 4px rgba(4, 20, 31, 0.78), 0 0 0 6px rgba(251, 191, 36, 0.6), 0 0 22px rgba(251, 191, 36, 0.8), inset 0 0 10px rgba(0, 0, 0, 0.55); }
+.map-spot.done .map-ic.img::after { border-color: rgba(251, 191, 36, 0.7); }
+@keyframes map-ring { 0% { transform: scale(0.92); opacity: 0.9; } 100% { transform: scale(1.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .map-ic.img::after { animation: none; opacity: 0.55; } }   /* même pastille lumineuse qu'avant (repère tactile) ; le diorama 3D dépasse un peu du rond */
 .map-ic.img img { position: absolute; left: 50%; top: 44%; width: 138%; height: 138%; transform: translate(-50%, -50%); object-fit: contain; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55)); }
 .map-label {
   display: flex; flex-direction: column; align-items: center; line-height: 1.1;

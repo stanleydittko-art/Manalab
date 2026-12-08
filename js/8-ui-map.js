@@ -124,7 +124,6 @@ Object.assign(UI, {
     container.innerHTML = `
       <div class="panel map-panel">
         ${this.questChipHtml()}
-        ${this.companionMapHtml()}
         <div class="map-wrap">${MapArt.svg(open)}${this.mapFogHtml()}${spots}</div>
       </div>`;
     this._mapSig = this.mapSignature();
