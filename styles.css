@@ -1791,3 +1791,6 @@ html[data-tab="incubator"] #chip-mana, html[data-tab="exercises"] #chip-mana { d
 /* Pseudo du joueur (intro) */
 .name-input { width: 100%; min-height: 48px; margin: 8px 0; padding: 10px 14px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.08); color: inherit; font: inherit; font-size: 1.1rem; text-align: center; }
 .name-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 8px; }
+
+/* Étiquette de chapitre des dialogues du guide */
+.guide-chapter { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-amber); margin-bottom: 4px; }

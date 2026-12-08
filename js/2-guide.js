@@ -6,7 +6,7 @@
      - 'dialog' : fenêtre plein écran avec Tiki (moments forts uniquement)
      - 'spot'   : l'écran s'assombrit, seul l'élément à toucher reste éclairé
    Chaque étape : { id, kind, skipIf(s), ... }
-     dialog : title, text (texte ou fonction(s)), button
+     dialog : title, text (texte ou fonction(s)), button, chapter (étiquette facultative « Chapitre N · Lieu »)
      spot   : aim(s) -> { tab, sel, text }, go (texte pendant le trajet), done(s) | ok:true
    Textes courts (25 mots max), pour des élèves de 4e / 3e.
    ========================================================================== */
@@ -79,8 +79,8 @@ const GUIDE_STEPS = [
           text: `Il te manque ${Math.ceil(CONFIG.EGG_SHARD_COST - s.shards)} ✦ : chaque bonne réponse en rapporte aussi.` },
     done: s => s.stats.eggsHatched >= 2 || GUIDE_INCUBATING(s) },
 
-  { id: 'c1_end', kind: 'dialog',
-    title: 'Chapitre 1 terminé !',
+  { id: 'c1_end', kind: 'dialog', chapter: 'Chapitre 1 · Le Lagon',
+    title: 'Premiers pas terminés !',
     text: () => `Prochain objectif : découvrir ${CONFIG.LAGOON_BOSS.species} espèces du Lagon. Le bouton 💡 Aide, en haut, me fait revenir si tu hésites.`,
     button: 'À moi de jouer !' },
 
@@ -152,7 +152,7 @@ const GUIDE_STEPS = [
       text: 'Voici le Léviathan. Le défi se mérite : la liste te dit ce qu’il te manque. Chaque boss vaincu donne un germe !' }) },
 
   // ---------- Chapitres 5 à 7 : Forêt, Plaine, Volcan ----------
-  { id: 'c5_meteor', kind: 'dialog', when: s => s.bosses && s.bosses.lagoon,
+  { id: 'c5_meteor', kind: 'dialog', chapter: 'Chapitre 2 · La Forêt des Murmures', when: s => s.bosses && s.bosses.lagoon,
     title: 'La Forêt s’ouvre !',
     text: 'Le Léviathan t’a confié un germe de corail. Un nouveau chemin mène à la Forêt des Murmures : ses œufs coûtent plus cher, mais rapportent plus. Ici, on travaille les probabilités.',
     button: 'En route !' },
@@ -162,12 +162,12 @@ const GUIDE_STEPS = [
     aim: () => ({ tab: 'map', sel: '.map-spot[data-place="forest"]',
       text: 'Touche la Forêt pour explorer et choisir l’origine de tes œufs.' }) },
 
-  { id: 'c6_plain', kind: 'dialog', when: s => s.bosses && s.bosses.forest,
+  { id: 'c6_plain', kind: 'dialog', chapter: 'Chapitre 3 · La Plaine des Vents', when: s => s.bosses && s.bosses.forest,
     title: 'La Plaine des Vents',
     text: 'L’Ancien Banian t’a donné sa graine. La Plaine s’ouvre : moyennes, médianes, échelles et vitesses. Les scientifiques de Fenua y comptent les oiseaux !',
     button: 'Allons-y' },
 
-  { id: 'c7_volcano', kind: 'dialog', when: s => s.bosses && s.bosses.plain,
+  { id: 'c7_volcano', kind: 'dialog', chapter: 'Chapitre 4 · Le Volcan', when: s => s.bosses && s.bosses.plain,
     title: 'Les trois germes',
     text: 'Le Grand Migrateur t’a confié la dernière graine. Les trois germes réunis ouvrent le Volcan : au sommet, la Pierre qui chante et le Gardien Alpha t’attendent. Apaise-le pour déchiffrer ses mystères.',
     button: 'Gravir le Volcan' }

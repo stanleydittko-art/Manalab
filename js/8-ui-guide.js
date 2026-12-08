@@ -131,6 +131,7 @@ const Guide = {
     l.innerHTML = `
       <div class="guide-dialog">
         <div class="tiki tiki-lg" data-mood="celebrate">${Art.tiki()}</div>
+        ${st.chapter ? `<div class="guide-chapter">${st.chapter}</div>` : ''}
         <h2>${st.title}</h2>
         <p>${text}</p>
         <button class="btn btn-primary btn-lg" data-guide="next">${st.button || 'OK'}</button>
