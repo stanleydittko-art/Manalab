@@ -748,6 +748,12 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     for (const p of ['day', 'dusk', 'night']) if (bad(T.VillageArt.scene(p))) return false;
     U._vil = 'kitchen'; const k = U.kitchenHtml(); const ks = k.includes('kitchen-panel');
     U._vil = 'square'; return houses && ks; })());
+  check('Village : Tiki donne un conseil selon la situation, deux petits monstres se promènent, l\'ambiance change selon le moment', (() => {
+    const U = T.UI, bad = h => /undefined|NaN|\[object/.test(h);
+    const ps = ['day', 'dusk', 'night'].map(p => U.villageLifeHtml(p));
+    const ok = ps.every(h => !bad(h) && h.includes('vil-tiki') && (h.match(/vil-walker/g) || []).length >= 2 && h.includes('vil-bubble'));
+    const m = U.villageTikiMsg('day'), idle = U.VIL_IDLE.night.length >= 3;
+    return ok && !!m.text && !!m.mood && idle && ps[0].includes('petal') && ps[2].includes('fly') && U.VIL_WANDER.every(w => T.SPECIES[w.id] && T.SPECIES[w.id].rarity === 'common'); })());
   check('Village : une créature affamée allume la Cuisine (pastille, fumée), sinon elle est éteinte', (() => {
     const U = T.UI; G.setSpecimenEnergy(st.specimens.k1, 0); const on = U.villageInfo().kitchen;
     G.setSpecimenEnergy(st.specimens.k1, 100); G.setSpecimenEnergy(st.specimens.k2, 100); G.setSpecimenEnergy(st.specimens.k3, 100); const off = U.villageInfo().kitchen;

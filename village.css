@@ -28,3 +28,30 @@
 @keyframes vil-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 .calm .vil-smoke, .calm .vil-house.pulse .vil-art { animation: none; }
 @media (prefers-reduced-motion: reduce) { .vil-smoke, .vil-house.pulse .vil-art { animation: none; } }
+
+/* --- Vie de la place : Tiki + bulle, promeneurs, ambiance --- */
+.vil-tiki { position: absolute; left: 50%; bottom: 13%; transform: translateX(-50%); width: 34%; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.vil-bubble { position: relative; padding: 6px 9px; border-radius: 12px; background: #fff8e6; color: #3b2a14; font-size: 0.7rem; font-weight: 700; line-height: 1.25; text-align: center; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
+.vil-bubble::after { content: ''; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); border: 6px solid transparent; border-bottom: 0; border-top-color: #fff8e6; }
+.vil-tiki.urgent .vil-bubble { box-shadow: 0 0 0 2px #fbbf24, 0 0 12px rgba(251, 191, 36, 0.7); }
+.vil-tiki-art, .vil-tiki-art .tiki, .vil-tiki-art .art-wrap, .vil-tiki-art img, .vil-tiki-art svg { display: block; width: clamp(54px, 17cqw, 72px); height: clamp(54px, 17cqw, 72px); filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.4)); }
+.vil-scene { container-type: inline-size; }
+.vil-walker { position: absolute; left: var(--from); z-index: 3; min-width: 44px; min-height: 44px; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  animation: vil-walk var(--dur) ease-in-out infinite alternate; }
+.vil-face { display: block; width: 100%; animation: vil-turn calc(var(--dur) * 2) steps(1, end) infinite; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4)); }
+.vil-face .art-wrap, .vil-face svg, .vil-face img { width: 100%; height: auto; display: block; }
+.vil-walker.hop .vil-face { animation: vil-hop 0.5s ease-out; }
+.vil-tiki.hop .vil-tiki-art { animation: vil-hop 0.5s ease-out; }
+@keyframes vil-walk { from { left: var(--from); } to { left: var(--to); } }
+@keyframes vil-turn { 0% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+@keyframes vil-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-14px); } }
+.vil-fx-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+.vil-fx { position: absolute; left: var(--l); top: var(--t); display: block; }
+.vil-fx.petal { width: 8px; height: 5px; border-radius: 80% 0 80% 0; background: #fda4af; opacity: 0; animation: vil-petal var(--s) linear var(--d) infinite; }
+.vil-fx.fly { width: 5px; height: 5px; border-radius: 50%; background: #fde68a; box-shadow: 0 0 8px 3px rgba(253, 230, 138, 0.85); opacity: 0; animation: vil-fly var(--s) ease-in-out var(--d) infinite; }
+@keyframes vil-petal { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 15% { opacity: 0.9; } 100% { transform: translate(40px, 120px) rotate(300deg); opacity: 0; } }
+@keyframes vil-fly { 0%, 100% { transform: translate(0, 0); opacity: 0; } 30% { opacity: 1; } 50% { transform: translate(14px, -18px); opacity: 0.4; } 70% { opacity: 1; } }
+.calm .vil-fx, .calm .vil-walker, .calm .vil-face { animation: none; }
+.calm .vil-fx { display: none; }
+@media (prefers-reduced-motion: reduce) { .vil-fx, .vil-walker, .vil-face { animation: none; } .vil-fx { display: none; } }

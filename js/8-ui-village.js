@@ -29,7 +29,7 @@ Object.assign(UI, {
         <span class="vil-label">${h.icon} ${h.label}${i.locked ? ' 🔒' : ''}${i.sub ? `<small>${i.sub}</small>` : ''}</span>
       </button>`;
     }).join('');
-    return `<div class="vil-full"><div class="vil-scene vil-${A.period(hour)}">${A.scene(A.period(hour))}${houses}</div></div>`;
+    return `<div class="vil-full"><div class="vil-scene vil-${A.period(hour)}">${A.scene(A.period(hour))}${houses}${this.villageLifeHtml(A.period(hour))}</div></div>`;
   },
 
   _villageBack() {

@@ -275,6 +275,7 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 - **Build 133** : maisons du Village recentrées dans les trois zones dégagées (Marché 5 %, Cuisine 57 %, Case de Tiki centrée sous l'arbre).
 - **Build 134** : Marché et Cuisine replacés sur les zones désignées par le propriétaire (centres à 21 % et 81 % de large, 52 % de haut, largeur 34 %).
 - **Build 135** : icônes de la carte : contour blanc fin (effet autocollant) + halo blanc qui respire, sans disque ; doré si terminé, grisé si verrouillé.
+- **Build 136** : vie de la place du Village (`js/8-ui-village-life.js`) : Tiki avec bulle de conseil selon la situation (œuf prêt, réservoir, faim, soldes, récompense), 2 monstres communs qui se promènent (Tupa Corail, Mo'o des sables, cliquables), pétales le jour et lucioles le soir/la nuit ; coupé en mode calme et reduced-motion.
 - Doc : `docs/monstres/prompts_refonte_epiques_legendaires.md` (prompts de refonte Mo'o Céleste, Tupa Solaire, 'Ōmāma'o Ombre, Tiare 'Apetahi Aurore : mutation-clé et design par rareté).
 
 ## Combat de boss de biome (builds 57-58)

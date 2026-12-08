@@ -39,6 +39,7 @@ Object.assign(UI, {
 
   marketAction(d) {
     if (d.do === 'vil') return this.villageAction(d);
+    if (d.do === 'chat') return this.villageChat(d);
     if (d.do.startsWith('kt-')) return this.kitchenAction(d);
     if (d.do === 'type') { this.closeModal(); this._mkCheckout('egg', d.type); return; }
     if (d.do !== 'buy') return;
