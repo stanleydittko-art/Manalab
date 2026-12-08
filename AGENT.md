@@ -271,7 +271,7 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 - **Build 129** : pastilles de la carte allégées (plus de disque : halo lumineux qui suit la silhouette du lieu, doré si terminé) ; Village plein écran (scène défilable horizontalement, centrée, flèches ◀▶, sans cadre).
 - **Build 130** : 8 monstres refaits avec mutations plus marquées (Vini Saphir, Tiare Volt, Mo'o des sables, Maito néon, Tavake comète, Otaha Tempête, Moa Ariki, Tavake Magma) : images 3D + bannières remplacées (mêmes noms), bannière de Tavake Magma ajoutée. À vérifier par le propriétaire (anciennes versions dans l'historique git).
 - **Build 131** : pastilles de la carte : fin disque translucide + liseré + halo (effet intermédiaire) ; prompt `docs/village/prompt_portrait.md` (village en portrait par extension de l'image existante).
-- **Build 132** : Village en portrait (`img/village/village_{day,dusk,night}_portrait.webp`, 1006×1564) : scène pleine largeur sans défilement, maisons repositionnées (38 % de large). Les fonds paysage `village_{day,dusk,night}.webp` ne sont plus utilisés : à supprimer après validation du propriétaire.
+- **Build 132** : Village en portrait (`img/village/village_{day,dusk,night}_portrait.webp`, 1006×1564) : scène pleine largeur sans défilement, maisons repositionnées (38 % de large). Les anciens fonds paysage `village_{day,dusk,night}.webp` ont été supprimés (build 140, nettoyage).
 - **Build 133** : maisons du Village recentrées dans les trois zones dégagées (Marché 5 %, Cuisine 57 %, Case de Tiki centrée sous l'arbre).
 - **Build 134** : Marché et Cuisine replacés sur les zones désignées par le propriétaire (centres à 21 % et 81 % de large, 52 % de haut, largeur 34 %).
 - **Build 135** : icônes de la carte : contour blanc fin (effet autocollant) + halo blanc qui respire, sans disque ; doré si terminé, grisé si verrouillé.
@@ -279,6 +279,7 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 - **Build 137** : le Mo'o des sables regarde dans le sens de sa marche (les sprites regardent à droite : demi-tour inversé pour les promeneurs qui partent vers la gauche).
 - **Build 138** : nouvelle espèce épique **Tupa Cristal** (`tupa_diamant`, Faune, Lagon, 20/s, image + bannière) qui complète la lignée des tupa ; le **Tupa d'Or Solaire** ne s'obtient plus que par fusion de 3 Tupa Cristal (le Tupa de Lave donne un Tupa Cristal) ; images refaites : Mo'o Céleste, Tupa Solaire, 'Ōmāma'o Ombre, Tiare 'Apetahi Aurore (sprites + bannières). 28 espèces. Anciennes versions dans l'historique git.
 - **Build 139** : ManaDex : filtre par type (Tous types / Faune / Flore / Marin) ; l'Arène avait déjà ce filtre dans le sélecteur d'équipe.
+- **Build 140** : nettoyage : suppression des 3 anciens fonds de village paysage (non référencés, ~360 Ko). Toutes les autres images de `img/` sont référencées par `sw.js`.
 - Doc : `docs/monstres/prompts_refonte_epiques_legendaires.md` (prompts de refonte Mo'o Céleste, Tupa Solaire, 'Ōmāma'o Ombre, Tiare 'Apetahi Aurore : mutation-clé et design par rareté).
 
 ## Combat de boss de biome (builds 57-58)
