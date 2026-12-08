@@ -273,6 +273,7 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 - **Build 131** : pastilles de la carte : fin disque translucide + liseré + halo (effet intermédiaire) ; prompt `docs/village/prompt_portrait.md` (village en portrait par extension de l'image existante).
 - **Build 132** : Village en portrait (`img/village/village_{day,dusk,night}_portrait.webp`, 1006×1564) : scène pleine largeur sans défilement, maisons repositionnées (38 % de large). Les fonds paysage `village_{day,dusk,night}.webp` ne sont plus utilisés : à supprimer après validation du propriétaire.
 - **Build 133** : maisons du Village recentrées dans les trois zones dégagées (Marché 5 %, Cuisine 57 %, Case de Tiki centrée sous l'arbre).
+- **Build 134** : Marché et Cuisine replacés sur les zones désignées par le propriétaire (centres à 21 % et 81 % de large, 52 % de haut, largeur 34 %).
 - Doc : `docs/monstres/prompts_refonte_epiques_legendaires.md` (prompts de refonte Mo'o Céleste, Tupa Solaire, 'Ōmāma'o Ombre, Tiare 'Apetahi Aurore : mutation-clé et design par rareté).
 
 ## Combat de boss de biome (builds 57-58)
