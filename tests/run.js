@@ -857,6 +857,8 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   const G = T.GameEngine, C = T.CONFIG.COMPANION, E = C.EVO;
   const fresh = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; return st; };
   const hatch = (st, egg) => { G.chooseCompanion(egg); st.stats.exercisesWon += C.QUEST.WARM; G.companionQuestHatch({ rare: C.QUEST.RARE_MIN }); return G.finishCompanionQuest(C.QUEST.TRIAL_PASS).specimen; };
+  const master = (sp, n) => { const line = G.companionLineOf(sp.speciesId), m = C.EXTRA.CAT[line], keys = Object.keys(T.METHODS[m].lessons).slice(0, n === undefined ? E.S2_LESSONS : n); keys.forEach(k => { T.state().methods[m].kinds[k] = { ok: E.LESSON_OK, total: E.LESSON_OK }; }); };
+  const bossPlan = sp => { sp.bossPlans = { [E.S3_BOSS]: true }; };
   const minEpic = Math.min(...T.SPECIES_LIST.filter(d => d.rarity === 'epic').map(d => d.prod));
   check('Évolution : 3 lignées de 3 stades, réservées, avec bonus croissant et production sous l\'épique', Object.entries(C.LINES).every(([line, ids]) => ids.length === 3 && ids.every((id, i) => {
     const d = T.SPECIES[id], b = C.CHOICES[id]; return d && d.companionOnly && d.line === line && d.stage === i + 1 && b && !T.SPECIES_LIST.some(x => x.id === id) && d.prod < minEpic && (i === 0 || (b.value > C.CHOICES[ids[i - 1]].value && d.prod > T.SPECIES[ids[i - 1]].prod)); })));
@@ -874,20 +876,39 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     if (!f) return false;
     f.won = true; f.fought = ['t0']; G._arenaFinish(f);
     return sp.wins === 1; })());
-  check('Évolution stade 2 : exige les victoires ET la bonne réponse', (() => {
-    st = fresh(); const sp = hatch(st, 'veri_braise'); G.setCompanionNick('Zozo');
-    const a = G.companionEvolution(); sp.wins = E.S2_WINS - 1; const b = G.companionEvolution(); sp.wins = E.S2_WINS; const c = G.companionEvolution();
-    const noQuiz = !G.evolveCompanion(false).ok && sp.speciesId === 'veri_braise';
+  check('Évolution stade 2 : exige 3 leçons maîtrisées de la méthode de la lignée (3 bonnes réponses ET 70 % de réussite)', (() => {
+    st = fresh(); const sp = hatch(st, 'mao_lagon'); G.setCompanionNick('Zozo');
+    const a = G.companionEvolution(); master(sp, E.S2_LESSONS - 1); const b = G.companionEvolution();
+    const m = C.EXTRA.CAT.mao, ks = Object.keys(T.METHODS[m].lessons), lastK = ks[E.S2_LESSONS - 1];
+    st.methods[m].kinds[lastK] = { ok: 3, total: 6 }; const c0 = G.companionEvolution(), refused = !G.evolveCompanion(true).ok;   // 50 % seulement : pas maîtrisée
+    st.methods[m].kinds[lastK] = { ok: 3, total: 4 }; const c = G.companionEvolution();
     const r = G.evolveCompanion(true);
-    return a.stage === 1 && !a.ready && !b.ready && c.ready && c.needsQuiz && noQuiz && r.ok && sp.speciesId === 'veri_brasier' && G.isCompanion(sp.uid) && sp.nick === 'Zozo' && r.speciesDef.name === 'Véri Brasier'; })());
-  check('Évolution stade 3 : boss de la Plaine ET Plans de bataille réussis avec lui', (() => {
-    st = fresh(); const sp = hatch(st, 'mao_lagon'); sp.wins = E.S2_WINS; G.evolveCompanion(true);
-    sp.plans = E.S3_PLANS; const noBoss = !G.companionEvolution().ready && !G.evolveCompanion(false).ok;
-    st.bosses[E.S3_BOSS] = true; sp.plans = E.S3_PLANS - 1; const fewPlans = !G.companionEvolution().ready;
-    sp.plans = E.S3_PLANS; const r = G.evolveCompanion(false);
-    return noBoss && fewPlans && r.ok && sp.speciesId === 'mao_ariki' && G.companionEvolution().next === null && !G.evolveCompanion(true).ok; })());
+    return a.stage === 1 && !a.ready && !b.ready && !c0.ready && c.ready && !c.needsQuiz && a.lessons.method === 'stats' && r.ok && sp.speciesId === 'mao_recif' && G.isCompanion(sp.uid) && sp.nick === 'Zozo' && r.speciesDef.id === 'mao_recif' && refused; })());
+  check('Évolution stade 2 : les lignées suivent leur méthode (Ma\'o = statistiques, Ha\'ari = probabilités) et le plafond s\'adapte', (() => {
+    st = fresh(); const s1 = hatch(st, 'mao_lagon'); const L1 = G.companionEvolution().lessons;
+    st = fresh(); const s2 = hatch(st, 'haari_mutant'); const L2 = G.companionEvolution().lessons;
+    st = fresh(); const s3 = hatch(st, 'veri_braise'); const L3 = G.companionEvolution().lessons; master(s3, 1); const half = !G.companionEvolution().ready; master(s3, 2); const full = G.companionEvolution().ready;
+    return L1.method === 'stats' && L2.method === 'proba' && L1.need === 3 && L2.need === 3 && L3.method === 'propor' && L3.need === 2 && half && full; })());
+  check('Évolution : chaque leçon des méthodes peut être maîtrisée (la question générée porte bien le type de la leçon)', Object.keys(T.METHODS).every(m => Object.keys(T.METHODS[m].lessons).every(k => { for (let i = 0; i < 8; i++) { const q = T.MethodKit.question(k, undefined, m); if (!q.schema || q.schema.k !== k || q.method !== m) return false; } return true; })));
+  check('Évolution : les questions de l\'atelier comptent pour la maîtrise de la leçon', (() => {
+    st = fresh(); hatch(st, 'veri_braise'); const q = T.MethodKit.question('coef', undefined, 'propor');
+    for (let i = 0; i < 3; i++) G.recordLessonResult(q, true);
+    return G.lessonMastered('propor', 'coef') && !G.lessonMastered('propor', 'pass') && st.methods.propor.recent.length === 0; })());
+  check('Évolution stade 3 : boss de la Forêt vaincu ET Plan de bataille réussi contre lui avec le compagnon dans l\'équipe', (() => {
+    st = fresh(); const sp = hatch(st, 'mao_lagon'); master(sp); G.evolveCompanion(true);
+    bossPlan(sp); const noBoss = !G.companionEvolution().ready && !G.evolveCompanion(false).ok;
+    st.bosses[E.S3_BOSS] = true; sp.bossPlans = {}; const noPlan = !G.companionEvolution().ready;
+    bossPlan(sp); const r = G.evolveCompanion(false);
+    return noBoss && noPlan && r.ok && sp.speciesId === 'mao_ariki' && G.companionEvolution().next === null && !G.evolveCompanion(true).ok; })());
+  check('Évolution stade 3 : le Plan de bataille du boss de la Forêt est compté (compagnon dans l\'équipe, calcul juste)', (() => {
+    st = fresh(); const sp = hatch(st, 'veri_braise'); st.teacherMode = true; st.shards = 1000; master(sp); G.evolveCompanion(true);
+    st.specimens.t0 = { uid: 't0', speciesId: 'tupa_lave', chromatic: false, enclosureId: null };
+    G.bossFightStart(['t0'], E.S3_BOSS, 0.05); const none = !sp.bossPlans;
+    G.bossFightStart([sp.uid, 't0'], E.S3_BOSS, 0); const noCalc = !sp.bossPlans;
+    G.bossFightStart([sp.uid, 't0'], 'lagoon', 0.05); const other = !(sp.bossPlans && sp.bossPlans[E.S3_BOSS]);
+    G.bossFightStart([sp.uid, 't0'], E.S3_BOSS, 0.05); return none && noCalc && other && sp.bossPlans[E.S3_BOSS] === true; })());
   check('Évolution : le bonus de lien et la production suivent le stade', (() => {
-    st = fresh(); const sp = hatch(st, 'veri_braise'); const b1 = G.companionBonus('dmg'); sp.wins = E.S2_WINS; G.evolveCompanion(true);
+    st = fresh(); const sp = hatch(st, 'veri_braise'); const b1 = G.companionBonus('dmg'); master(sp); G.evolveCompanion(true);
     return b1 === C.CHOICES.veri_braise.value && G.companionBonus('dmg') === C.CHOICES.veri_brasier.value && G.companionBonus('dmg') > b1; })());
   check('Évolution : un Plan de bataille compte seulement avec le compagnon dans l\'équipe', (() => {
     st = fresh(); st.teacherMode = true; st.shards = 999; const c = hatch(st, 'veri_braise');
@@ -903,7 +924,7 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
       if (q.kind === pk || q.choices[q.answerIndex] !== ans + ' %' || new Set(q.choices).size !== 4 || q.choices.some(c => parseInt(c) > 100 || parseInt(c) < 0)) return false; pk = q.kind; }
     return kinds.size === 3; })());
   check('Évolution : changer d\'œuf refusé pour la même lignée, même évolué', (() => {
-    st = fresh(); const sp = hatch(st, 'veri_braise'); sp.wins = E.S2_WINS; G.evolveCompanion(true); st.shards = 999;
+    st = fresh(); const sp = hatch(st, 'veri_braise'); master(sp); G.evolveCompanion(true); st.shards = 999;
     return !G.changeCompanion('veri_braise').ok && G.changeCompanion('haari_mutant').ok; })());
 }
 
@@ -912,7 +933,9 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   const G = T.GameEngine, C = T.CONFIG.COMPANION, E = C.EVO, X = C.EXTRA;
   const fresh = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; return st; };
   const hatch = (st, egg) => { G.chooseCompanion(egg); st.stats.exercisesWon += C.QUEST.WARM; G.companionQuestHatch({ rare: C.QUEST.RARE_MIN }); return G.finishCompanionQuest(C.QUEST.TRIAL_PASS).specimen; };
-  const toStage3 = (st, sp) => { sp.wins = E.S2_WINS; G.evolveCompanion(true); st.bosses[E.S3_BOSS] = true; sp.plans = E.S3_PLANS; G.evolveCompanion(false); };
+  const master = (sp, n) => { const line = G.companionLineOf(sp.speciesId), m = C.EXTRA.CAT[line], keys = Object.keys(T.METHODS[m].lessons).slice(0, n === undefined ? E.S2_LESSONS : n); keys.forEach(k => { T.state().methods[m].kinds[k] = { ok: E.LESSON_OK, total: E.LESSON_OK }; }); };
+  const bossPlan = sp => { sp.bossPlans = { [E.S3_BOSS]: true }; };
+  const toStage3 = (st, sp) => { master(sp); G.evolveCompanion(true); st.bosses[E.S3_BOSS] = true; bossPlan(sp); G.evolveCompanion(false); };
   let st = fresh();
   check('Fin de partie : œufs du cratère fermés sans fin A/B ou sans stade 3', (() => {
     const sp = hatch(st, 'veri_braise'); const a = G.extraEggs().length === 0; st.ending.planted = true; const b = G.extraEggs().length === 0;

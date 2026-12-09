@@ -229,6 +229,7 @@ Object.assign(UI, {
         if (done.v) return;
         done.v = true;
         const right = Number(btn.dataset.choice) === q.answerIndex;
+        GameEngine.recordLessonResult(q, right);   // compte pour la maîtrise de la leçon (compagnon)
         if (right) ok++; else btn.classList.add('wrong');
         document.querySelectorAll('#modal-box .quiz-choice-btn').forEach((b, k) => { b.disabled = true; if (k === q.answerIndex) b.classList.add('correct'); });
         const fb = document.getElementById('mw-fb');

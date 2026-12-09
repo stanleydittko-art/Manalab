@@ -44,11 +44,15 @@ Object.assign(UI, {
     const E = CONFIG.COMPANION.EVO, mark = ok => (ok ? '✅' : '⬜'), stageTxt = `Stade ${ev.stage} / 3`;
     if (!ev.next) return `<small>🌟 ${stageTxt} : forme finale atteinte !</small>`;
     const next = SPECIES[ev.next].name;
-    const lines = ev.stage === 1
-      ? `<small>${mark(ev.wins >= ev.winsNeed)} ${ev.winsNeed} victoires en Arène avec lui dans l’équipe (${Math.min(ev.wins, ev.winsNeed)} / ${ev.winsNeed})</small>
-         <small>${mark(false)} Une question de probabilités à réussir</small>`
-      : `<small>${mark(ev.boss)} Vaincre le boss de la Plaine</small>
-         <small>${mark(ev.plans >= ev.plansNeed)} ${ev.plansNeed} « Plans de bataille » réussis avec lui (${Math.min(ev.plans, ev.plansNeed)} / ${ev.plansNeed})</small>`;
+    let lines;
+    if (ev.stage === 1) {
+      const L = ev.lessons;
+      lines = `<small>${mark(ev.ready)} Maîtriser <strong>${L.need} leçons</strong> de « ${L.name} » (${Math.min(L.done, L.need)} / ${L.need}) : ${E.LESSON_OK} bonnes réponses et ${E.LESSON_PCT} % de réussite par leçon, en jeu ou à l’atelier.</small>
+        <div class="comp-lessons">${L.items.map(x => `<button type="button" class="btn btn-sm ${x.mastered ? '' : 'btn-primary'}" data-comp-do="train" data-m="${L.method}" data-k="${x.k}" aria-label="S’entraîner : ${x.label}">${x.mastered ? '✅' : '🏋️'} ${x.label} <small>${Math.min(x.ok, E.LESSON_OK)}/${E.LESSON_OK}</small></button>`).join('')}</div>`;
+    } else {
+      lines = `<small>${mark(ev.boss)} Vaincre le boss de la ${BIOMES[ev.bossId].short || BIOMES[ev.bossId].name}</small>
+         <small>${mark(ev.bossPlan)} Réussir le « Plan de bataille » contre lui avec ton compagnon dans l’équipe</small>`;
+    }
     return `<small><strong>🌱 ${stageTxt}</strong> · prochaine forme : <strong>${next}</strong></small>${lines}
       <button class="btn btn-sm btn-gold" data-comp-do="evolve" ${ev.ready ? '' : 'disabled'}>${ev.ready ? '✨ Faire évoluer' : '🔒 Conditions à remplir'}</button>`;
   },
@@ -110,6 +114,7 @@ Object.assign(UI, {
         GameEngine.setCompanionNick(v);
         Storage.save(); this.refreshCompanionSheet();
       } else if (act === 'trial') this.runCompanionTrial(0, 0, []);
+      else if (act === 'train') { this.closeModal(); this.openMethodWorkshop(btn.dataset.m, btn.dataset.k); }
       else if (act === 'extra') this.runExtraTrial(btn.dataset.egg);
       else if (act === 'activate') {
         const r = GameEngine.setActiveCompanion(btn.dataset.uid);
@@ -210,39 +215,11 @@ Object.assign(UI, {
     document.getElementById('comp-close').addEventListener('click', () => { this.closeModal(); this.renderDirty(); });
   },
 
-  // Évolution : stade 1 → 2 passe par une question de probabilités ; stade 2 → 3 est directe
+  // Évolution : les conditions (leçons maîtrisées, boss + Plan de bataille) sont vérifiées par le moteur ; le bouton lance la cérémonie
   startCompanionEvolution() {
     const ev = GameEngine.companionEvolution();
     if (!ev || !ev.ready) return;
-    if (ev.needsQuiz) return this.runCompanionEvoQuestion();
     this.finishCompanionEvolution(true);
-  },
-
-  runCompanionEvoQuestion() {
-    const q = GameEngine.companionEvoQuestion();
-    this.openModal(`
-      <div class="meteor-head"><span>🌱 Évolution</span><span class="biome-pill">Sans chrono</span></div>
-      <div class="quiz-question-box">${q.prompt}</div>
-      <div class="quiz-choices">${q.choices.map((c, k) => `<button class="quiz-choice-btn" data-choice="${k}">${c}</button>`).join('')}</div>
-      <div id="quiz-feedback" class="quiz-feedback"></div>
-      <button id="comp-evo-next" class="btn btn-primary" style="display:none;width:100%;margin-top:10px;"></button>`);
-    let answered = false;
-    document.querySelectorAll('#modal-box .quiz-choice-btn').forEach(btn => btn.addEventListener('click', () => {
-      if (answered) return;
-      answered = true;
-      const ok = Number(btn.dataset.choice) === q.answerIndex;
-      GameEngine.recordQuestionResult(q, ok);
-      document.querySelectorAll('#modal-box .quiz-choice-btn').forEach((b, idx) => { b.disabled = true; if (idx === q.answerIndex) b.classList.add('correct'); });
-      if (!ok) btn.classList.add('wrong');
-      const fb = document.getElementById('quiz-feedback');
-      fb.className = `quiz-feedback show ${ok ? 'ok' : 'ko'}`;
-      fb.innerHTML = `${ok ? '✅ <strong>Exact !</strong>' : '❌ <strong>Pas tout à fait.</strong>'} ${q.explain}`;
-      AudioFX.play(ok ? 'correct' : 'wrong');
-      const next = document.getElementById('comp-evo-next');
-      next.textContent = ok ? '✨ Faire évoluer' : 'Réessayer avec une autre question';
-      next.style.display = '';
-      next.addEventListener('click', () => (ok ? this.finishCompanionEvolution(true) : this.runCompanionEvoQuestion()));
-    }));
   },
 
   finishCompanionEvolution(quizOk) {

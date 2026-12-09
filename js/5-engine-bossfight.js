@@ -31,6 +31,7 @@ Object.assign(GameEngine, {
     if (team.length === 0) return null;
     const sy = this.arenaSynergy(team), pl = Math.min(plan || 0, this.bossPlanBonus());
     const cb = team.some(f => f.companion) ? this.companionBonus('dmg') : 0;
+    if (pl > 0 && team.some(f => f.companion)) { const csp = this.companionSpecimen(); if (csp) (csp.bossPlans || (csp.bossPlans = {}))[id] = true; } // Plan de bataille réussi contre ce boss avec le compagnon (évolution stade 3)
     this.emit('stateChanged', { areas: ['hud'] });
     return {
       biome: id, diff: 'hard', cost: 0, team, foes: [this.bossFighter(id)], bonus: sy.bonus + pl + cb, plan: pl, link: cb, syn: sy.syn,

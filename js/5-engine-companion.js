@@ -105,18 +105,25 @@ Object.assign(GameEngine, {
 
   // --- Évolution (3 stades, une espèce par stade) ---
   // État de l'évolution du compagnon, null s'il n'en a pas ou s'il est une espèce ordinaire (ancien compagnon)
+  // Leçons de la méthode de la lignée (stade 1 → 2) : { method, items: [{ k, label, ok, total, mastered }], need, done }
+  companionLessons(line) {
+    const E = CONFIG.COMPANION.EVO, method = CONFIG.COMPANION.EXTRA.CAT[line], me = METHODS[method], kinds = (state.methods[method] || {}).kinds || {};
+    const items = Object.keys(me.lessons).map(k => { const c = kinds[k] || { ok: 0, total: 0 }; return { k, label: me.lessons[k], ok: c.ok, total: c.total, mastered: this.lessonMastered(method, k) }; });
+    return { method, name: me.name, items, need: Math.min(E.S2_LESSONS, items.length), done: items.filter(x => x.mastered).length };
+  },
+
   companionEvolution() {
     const sp = this.companionSpecimen(), line = sp && this.companionLineOf(sp.speciesId);
     if (!line) return null;
     const E = CONFIG.COMPANION.EVO, ids = CONFIG.COMPANION.LINES[line], idx = ids.indexOf(sp.speciesId), stage = idx + 1;
-    const wins = sp.wins || 0, plans = sp.plans || 0, boss = !!state.bosses[E.S3_BOSS];
-    const out = { stage, next: ids[idx + 1] || null, wins, winsNeed: E.S2_WINS, plans, plansNeed: E.S3_PLANS, boss, bossId: E.S3_BOSS, needsQuiz: stage === 1, ready: false };
-    if (stage === 1) out.ready = wins >= E.S2_WINS;
-    else if (stage === 2) out.ready = boss && plans >= E.S3_PLANS;
+    const out = { stage, next: ids[idx + 1] || null, needsQuiz: false, ready: false };
+    if (stage === 1) { const L = this.companionLessons(line); Object.assign(out, { lessons: L, ready: L.done >= L.need }); }
+    else if (stage === 2) { Object.assign(out, { bossId: E.S3_BOSS, boss: !!state.bosses[E.S3_BOSS], bossPlan: !!(sp.bossPlans && sp.bossPlans[E.S3_BOSS]) }); out.ready = out.boss && out.bossPlan; }
     return out;
   },
 
-  // Question de probabilités du stade 2 (sans chrono, réessayable) : 3 variantes en « sac » × 6 probabilités
+  // Ancienne question de probabilités du stade 2 (plus utilisée par l'évolution : générateur conservé pour d'éventuelles autres épreuves)
+  // (sans chrono, réessayable) : 3 variantes en « sac » × 6 probabilités
   // (2 victoires d'affilée, 2 défaites d'affilée, au moins une victoire sur 2) pour ne pas reposer la même question.
   companionEvoQuestion() {
     const E = CONFIG.COMPANION.EVO, EG = ExerciseGenerators, p = Utils.randomOf(E.QUIZ_PROBAS), q = 100 - p, win2 = Math.round(p * p / 100), lose2 = Math.round(q * q / 100);

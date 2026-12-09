@@ -15,6 +15,24 @@ Object.assign(GameEngine, {
   methodTotalStars() { return Object.keys(METHODS).reduce((n, id) => n + this.methodStars(id), 0); },
   methodMaxStars() { return Object.keys(METHODS).length * 3; },
 
+  // Bilan par type de leçon (schéma) : sert au bilan enseignant et à la maîtrise des leçons (évolution du compagnon)
+  _countKind(m, question, ok) {
+    const kd = question.schema && question.schema.k, c = kd ? (m.kinds[kd] || (m.kinds[kd] = { ok: 0, total: 0 })) : null;
+    if (c) { c.total++; if (ok) c.ok++; }
+  },
+
+  // Une question de l'atelier compte pour la maîtrise de sa leçon (mais pas pour la fenêtre de l'étoile d'or)
+  recordLessonResult(question, ok) {
+    const m = this._mm(question.method);
+    if (m) this._countKind(m, question, ok);
+  },
+
+  // Une leçon est maîtrisée avec assez de bonnes réponses ET un taux de réussite suffisant
+  lessonMastered(id, k) {
+    const E = CONFIG.COMPANION.EVO, c = (this._mm(id) && this._mm(id).kinds[k]) || { ok: 0, total: 0 };
+    return c.ok >= E.LESSON_OK && c.ok * 100 >= c.total * E.LESSON_PCT;
+  },
+
   // Résultat d'une question liée à une méthode (appelé par recordQuestionResult) : fenêtre glissante pour l'étoile d'or
   recordMethodResult(question, ok) {
     const m = this._mm(question.method);
@@ -23,8 +41,7 @@ Object.assign(GameEngine, {
     m.recent.push(ok ? 1 : 0);
     while (m.recent.length > W) m.recent.shift();
     if (!ok) m.wrong++;
-    const kd = question.schema && question.schema.k, c = kd ? (m.kinds[kd] || (m.kinds[kd] = { ok: 0, total: 0 })) : null;   // bilan par type de schéma
-    if (c) { c.total++; if (ok) c.ok++; }
+    this._countKind(m, question, ok);
     if (!m.gold && m.recent.length >= W && m.recent.reduce((a, b) => a + b, 0) >= CONFIG.METHODS.GOLD_CORRECT) {
       m.gold = true;
       this.emit('toast', { text: `🥇 ${METHODS[question.method].name} : maîtrise en jeu ! ★`, tone: 'gold' });
