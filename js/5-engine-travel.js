@@ -57,10 +57,10 @@ Object.assign(GameEngine, {
   travelSpan(min) { const h = Math.floor(min / 60), m = min % 60; return h ? (m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`) : `${min} min`; },
 
   // Vitesse et moyen de transport dont la durée tombe juste (minutes entières, multiples de 5)
-  travelTransport(dist) {
-    const T = CONFIG.TRAVEL, opts = [];
-    for (const t of T.TRANSPORT) for (const v of t.speeds) { const min = dist * 60 / v; if (Number.isInteger(min) && min % 5 === 0 && min >= T.MIN_TRIP && min <= T.MAX_TRIP) opts.push({ ...t, v, min }); }
-    if (opts.length === 0) { const t = T.TRANSPORT[T.TRANSPORT.length - 1]; return { ...t, v: 60, min: dist }; }
+  travelTransport(dist, id) {
+    const T = CONFIG.TRAVEL, list = T.TRANSPORT[id] || T.TRANSPORT.forest, opts = [];
+    for (const t of list) for (const v of t.speeds) { const min = dist * 60 / v; if (Number.isInteger(min) && min % 5 === 0 && min >= T.MIN_TRIP && min <= T.MAX_TRIP) opts.push({ ...t, v, min }); }
+    if (opts.length === 0) { const t = list[list.length - 1]; return { ...t, v: 60, min: dist }; }
     return ExerciseGenerators._pick(opts);
   },
 
@@ -84,10 +84,10 @@ Object.assign(GameEngine, {
     }
     const dist = R.dist;
     if (step === 2) {
-      const tr = this.travelTransport(dist), min = tr.min;
+      const tr = this.travelTransport(dist, id), min = tr.min;
       const ch = num(min, [min + 60, Math.max(5, min - 60), min + 15, Math.max(5, min - 15), Math.round(dist / tr.v)], v => this.travelSpan(v));
       return { ...ch, aid: MethodKit.rate(tr.v, 60, dist, 'km', 'min') || null, ctx: { tr, dist, min }, answer: min,
-        prompt: `${tr.icon} Tu fais les <strong>${fmt(dist)} km</strong> en ${tr.name}, à <strong>${tr.v} km/h</strong>. Combien de temps dure le trajet ?`,
+        prompt: `${tr.icon} Tu fais les <strong>${fmt(dist)} km</strong> ${tr.how}, à <strong>${tr.v} km/h</strong>. Combien de temps dure le trajet ?`,
         explain: `En 1 h (60 min) on fait ${tr.v} km. Tableau km ↔ minutes : ${tr.v} km → 60 min, donc ${fmt(dist)} km → ${min} min${min >= 60 ? ` = ${this.travelSpan(min)}` : ''}.` };
   }
     const c = prev || this.travelQuestion(id, 2).ctx, night = CONFIG.TRAVEL.NIGHT_MIN, ans = night - c.min;
@@ -95,7 +95,7 @@ Object.assign(GameEngine, {
     const w = [...new Set(raw)].slice(0, 3), all = [ans, ...w];
     for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
     return { choices: all.map(v => this.travelClock(v)), answerIndex: all.indexOf(ans), aid: null, ctx: c, answer: ans,
-      prompt: `🌅 La nuit tombe à <strong>${this.travelClock(night)}</strong>. Le trajet dure <strong>${this.travelSpan(c.min)}</strong> (${c.tr.name} à ${c.tr.v} km/h). À quelle heure faut-il partir <strong>au plus tard</strong> pour arriver avant la nuit ?`,
+      prompt: `🌅 La nuit tombe à <strong>${this.travelClock(night)}</strong>. Le trajet dure <strong>${this.travelSpan(c.min)}</strong> (${c.tr.how}, ${c.tr.v} km/h). À quelle heure faut-il partir <strong>au plus tard</strong> pour arriver avant la nuit ?`,
       explain: `On recule depuis l’arrivée : ${this.travelClock(night)} − ${this.travelSpan(c.min)} = ${this.travelClock(ans)}.` };
   }
 });

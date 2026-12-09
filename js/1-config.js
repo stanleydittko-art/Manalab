@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 152, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 153, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -99,7 +99,12 @@ const CONFIG = {
   // Traversée (échelle de la carte) : 1 carreau de la grille = CELL unités du repère 360 x 520 ; KM = km par carreau pour atteindre chaque nouveau lieu.
   // Trajet : durée entre MIN_TRIP et MAX_TRIP minutes (multiples de 5) ; la nuit tombe à NIGHT_MIN (18 h) ; TRANSPORT : vitesses possibles (km/h)
   TRAVEL: { CELL: 20, KM: { forest: 3, plain: 5, volcano: 8 }, ORDER: ['forest', 'plain', 'volcano'], LABEL: { forest: { to: 'à la Forêt', the: 'la Forêt' }, plain: { to: 'à la Plaine', the: 'la Plaine' }, volcano: { to: 'au Volcan', the: 'le Volcan' } }, NIGHT_MIN: 18 * 60, MIN_TRIP: 20, MAX_TRIP: 360,
-    TRANSPORT: [{ name: 'pirogue', icon: '🛶', speeds: [15, 20, 30] }, { name: 'glisseur', icon: '🚤', speeds: [36, 40, 45, 48, 50, 60] }] },
+    // Moyens de transport selon le terrain à traverser (how = « Tu fais … <how> ») ; les vitesses font tomber juste la durée (km/h, minutes entières)
+    TRANSPORT: {
+      forest: [{ how: 'à pied', icon: '🥾', speeds: [6, 9] }, { how: 'en quad', icon: '🛵', speeds: [12, 18] }, { how: 'à moto', icon: '🏍️', speeds: [36] }],
+      plain: [{ how: 'à cheval', icon: '🐎', speeds: [20, 30] }, { how: 'en quad', icon: '🛵', speeds: [38, 57] }, { how: 'en 4x4', icon: '🚙', speeds: [76] }],
+      volcano: [{ how: 'en quad', icon: '🛵', speeds: [24, 34] }, { how: 'à moto', icon: '🏍️', speeds: [48] }, { how: 'en 4x4', icon: '🚙', speeds: [51, 68] }]
+    } },
   BIOME_FOCUS_CHANCE: 0.6,
   // Récompenses : 1re victoire de chaque boss (germe) puis combat rejoué
   // Rituel du Gardien (à la Pierre, après sa défaite) : 3 spécimens ÉPIQUES, un par type, + des Éclats, donnent la pieuvre jouable

@@ -979,6 +979,11 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
       if (q3.answer !== T.CONFIG.TRAVEL.NIGHT_MIN - q2.answer || q3.choices[q3.answerIndex] !== G.travelClock(q3.answer)) return false;
     }
     return new Set([0, 1, 2, 3].map(t => G.travelQuestion(id, 1, t).prompt)).size >= 3; }));
+  check('Traversée : le moyen de transport suit le terrain (pas de bateau en forêt) et chaque lieu a plusieurs trajets à durée ronde', ['forest', 'plain', 'volcano'].every(id => {
+    const R = G.travelRoute(id), list = T.CONFIG.TRAVEL.TRANSPORT[id];
+    const valid = list.flatMap(t => t.speeds.map(v => ({ t, v, min: R.dist * 60 / v }))).filter(o => Number.isInteger(o.min) && o.min % 5 === 0 && o.min >= T.CONFIG.TRAVEL.MIN_TRIP && o.min <= T.CONFIG.TRAVEL.MAX_TRIP);
+    const seen = new Set(); for (let i = 0; i < 30; i++) { const q = G.travelQuestion(id, 2); seen.add(q.ctx.tr.how + q.ctx.tr.v); if (/glisseur|pirogue/.test(q.prompt)) return false; }
+    return valid.length === list.reduce((n, t) => n + t.speeds.length, 0) && valid.length >= 3 && seen.size >= 2; }));
   check('Traversée : les réponses comptent pour la proportionnalité sans entrer dans l\'historique de révision', (() => {
     st = fresh(); const h = st.questionHistory.length; G.travelAnswer(true); G.travelAnswer(false);
     return st.catStats.propor.total === 2 && st.catStats.propor.ok === 1 && st.stats.exercisesTotal === 2 && st.questionHistory.length === h && st.streak === 0; })());
