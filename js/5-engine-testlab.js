@@ -1,0 +1,104 @@
+/* ==========================================================================
+   [5. ENGINE - ATELIER DE TEST]
+   Points de reprise pour tester une nouveauté « comme un nouveau compte », sans refaire tout le jeu, avec les RÈGLES ACTIVES
+   (≠ mode enseignant, qui ouvre tout). Les états sont construits dans l'emplacement de sauvegarde « test » (Storage.slot) :
+   la vraie partie n'est jamais touchée. ZÉRO accès au DOM.
+
+   AJOUTER UN POINT DE REPRISE : une entrée dans TestLab.PRESETS = { id, icon, label, desc, guide, steps: [noms d'étapes] }.
+   - `steps` : étapes appliquées dans l'ordre (méthodes TestLab._xxx ci-dessous, ou { companion: n, evolve } …) ;
+   - `guide` : id de l'étape du guide de Tiki qui doit rester « à vivre » (toutes les précédentes sont marquées faites) ; null = tout fait.
+   Pour une nouvelle mécanique : écrire une étape _monEtape(s) qui prépare l'état, la citer dans un preset, puis ajouter un test
+   dans tests/run.js (« Atelier : … ») qui vérifie que l'étape attendue est bien disponible.
+   ========================================================================== */
+const TestLab = {
+  PRESETS: [
+    { id: 'new', icon: '🌱', label: 'Nouveau compte', desc: 'Le vrai départ : un élève qui découvre le jeu.', guide: undefined, steps: [] },
+    { id: 'lagoon_ready', icon: '🌊', label: 'Boss du Lagon prêt', desc: 'Toutes les conditions du boss remplies, équipe de 6 créatures.', guide: 'c4_guardian', steps: ['player', 'lagoonTeam', 'meetLagoon'] },
+    { id: 'forest_route', icon: '🧭', label: 'Forêt : route à tracer', desc: 'Boss du Lagon vaincu : la Traversée vers la Forêt attend (guide et brume).', guide: 'c5_meteor', steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone'] },
+    { id: 'forest_ready', icon: '🌿', label: 'Forêt ouverte, compagnon prêt', desc: 'Forêt atteinte, boss de la Forêt prêt, compagnon Véri au stade 1 avec 2 leçons sur 3 maîtrisées.', guide: 'c6_plain',
+      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 2 }, 'forestOpen', 'meetForest'] },
+    { id: 'plain_route', icon: '🌾', label: 'Plaine : route à tracer', desc: 'Boss de la Forêt vaincu, compagnon au stade 2 : le stade 3 attend un Plan de bataille réussi contre le boss de la Forêt.', guide: 'c6_plain',
+      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true }, 'forestOpen', 'meetForest', 'forestDone'] },
+    { id: 'volcano_route', icon: '🌋', label: 'Volcan : route à tracer', desc: 'Les trois germes réunis, compagnon au stade 3 : la Traversée vers le Volcan attend.', guide: 'c7_volcano',
+      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone'] },
+    { id: 'guardian', icon: '👑', label: 'Avant le Gardien Alpha', desc: 'Volcan atteint : le boss final est accessible.', guide: null,
+      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone', 'volcanoOpen'] }
+  ],
+
+  preset(id) { return this.PRESETS.find(p => p.id === id) || null; },
+
+  // Construit l'état d'un point de reprise (l'état global n'est modifié que le temps de la construction)
+  build(id) {
+    const p = this.preset(id);
+    if (!p) return null;
+    const prev = state, s = createDefaultState();
+    state = s;
+    try {
+      for (const step of p.steps) typeof step === 'string' ? this['_' + step](s) : this._companion(s, step);
+      for (const a of ACHIEVEMENTS) if (!s.achievements[a.id] && a.test(s)) s.achievements[a.id] = true;   // succès déjà gagnés : pas de pluie de notifications au démarrage
+      if (p.guide !== undefined) this._guideUpTo(s, p.guide);
+      s.lastSavedAt = Date.now();
+    } finally { state = prev; }
+    return s;
+  },
+
+  // Marque faites toutes les étapes du guide de Tiki avant `id` (null = toutes) ; l'élève vit la suite
+  _guideUpTo(s, id) {
+    const i = id ? GUIDE_STEPS.findIndex(g => g.id === id) : GUIDE_STEPS.length;
+    GUIDE_STEPS.forEach((g, k) => { if (k < i) s.guide.done[g.id] = true; });
+  },
+
+  // --- Étapes ---
+  _player(s) {
+    s.story.introSeen = true; s.story.name = 'Testeur';
+    for (const k of Object.keys(s.unlocked)) s.unlocked[k] = true;
+    s.shards = 3000; s.totalShardsEarned = 3000; s.mana = { raw: 20, pure: 8, prismatic: 4 };
+    s.stats.eggsHatched = 30; s.stats.collects = 6;
+    for (const k of Object.keys(TIPS)) s.seenTips[k] = true;
+  },
+
+  // Une créature de chaque espèce du Lagon (ManaDex complet de la zone) + 2 copies des 3 plus productives (équipes)
+  _lagoonTeam(s) {
+    const list = GameEngine.biomeSpecies('lagoon').filter(d => !d.companionOnly && !d.ritualOnly && !d.fusionOnly);
+    list.forEach(d => GameEngine.createSpecimen(d.id, false));
+    list.slice().sort((a, b) => (b.prod || 0) - (a.prod || 0)).slice(0, 3).forEach(d => { GameEngine.createSpecimen(d.id, false); GameEngine.createSpecimen(d.id, false); });
+  },
+
+  // Remplit les conditions d'un boss (réussite récente, bonnes réponses, compétences, espèces)
+  _meet(s, id) {
+    const recent = (hard) => Array.from({ length: CONFIG.LAGOON_BOSS.window }, (_, i) => ({ ok: true, d: i < hard ? 'hard' : 'medium' }));
+    if (id === 'lagoon') {
+      const M = CONFIG.LAGOON_BOSS;
+      s.stats.exercisesWon = Math.max(s.stats.exercisesWon, M.minWins + 10); s.stats.exercisesTotal = s.stats.exercisesWon + 20;
+      s.recentAnswers = recent(M.minHard + 2);
+      return;
+    }
+    const R = CONFIG.BOSS_REQ[id];
+    GameEngine.biomeSpecies(id).filter(d => !d.companionOnly && !d.ritualOnly && !d.fusionOnly).slice(0, R.species + 1).forEach(d => GameEngine.createSpecimen(d.id, false));
+    s.stats.exercisesWon += R.wins + 5; s.stats.exercisesTotal = s.stats.exercisesWon + 20;
+    for (const [cat, need] of Object.entries(R.cat)) { const c = s.catStats[cat] || (s.catStats[cat] = { ok: 0, total: 0 }); c.ok += need + 5; c.total += need + 6; }
+    s.recentAnswers = recent(0);
+  },
+  _meetLagoon(s) { this._meet(s, 'lagoon'); },
+  _meetForest(s) { this._meet(s, 'forest'); },
+  _meetPlain(s) { this._meet(s, 'plain'); },
+
+  _lagoonDone(s) { s.bosses.lagoon = true; },
+  _forestDone(s) { s.bosses.forest = true; },
+  _plainDone(s) { s.bosses.plain = true; },
+  // Un biome « atteint » : Traversée faite, source d'œufs, compteurs repartis de zéro
+  _open(s, id) { s.travel.done[id] = true; s.biome = id; s.biomeStart[id] = Storage.snapshot(s); },
+  _forestOpen(s) { this._open(s, 'forest'); },
+  _plainOpen(s) { this._open(s, 'plain'); },
+  _volcanoOpen(s) { s.travel.done.volcano = true; },
+
+  // Compagnon Véri (lignée proportionnalité) : `companion` leçons maîtrisées, `evolve` = stade 2, `stage3` = stade 3 (plan de bataille réussi)
+  _companion(s, o) {
+    const E = CONFIG.COMPANION, G = GameEngine;
+    G.chooseCompanion('veri_braise'); s.stats.exercisesWon += E.QUEST.WARM; G.companionQuestHatch({ rare: E.QUEST.RARE_MIN });
+    const sp = G.finishCompanionQuest(E.QUEST.TRIAL_PASS).specimen, m = E.EXTRA.CAT[G.companionLineOf(sp.speciesId)];
+    Object.keys(METHODS[m].lessons).slice(0, o.companion).forEach(k => { s.methods[m].kinds[k] = { ok: E.EVO.LESSON_OK, total: E.EVO.LESSON_OK }; });
+    if (o.evolve) G.evolveCompanion(true);
+    if (o.stage3) { s.bosses[E.EVO.S3_BOSS] = true; sp.bossPlans = { [E.EVO.S3_BOSS]: true }; G.evolveCompanion(false); }
+  }
+};

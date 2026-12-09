@@ -86,10 +86,18 @@ let state = createDefaultState();
 const Storage = {
   offlineReport: null,
 
+  // Emplacements de sauvegarde : 'main' (la vraie partie) ou 'test' (Atelier de test, jamais mélangé à la vraie partie)
+  slot() { try { return localStorage.getItem(CONFIG.SAVE_KEY + '_slot') === 'test' ? 'test' : 'main'; } catch (e) { return 'main'; } },
+  setSlot(slot) { try { if (slot === 'test') localStorage.setItem(CONFIG.SAVE_KEY + '_slot', 'test'); else localStorage.removeItem(CONFIG.SAVE_KEY + '_slot'); } catch (e) { /* stockage indisponible */ } },
+  key() { return CONFIG.SAVE_KEY + (this.slot() === 'test' ? '_test' : ''); },
+
+  locked: false,   // vrai pendant le changement d'emplacement : l'état en mémoire ne doit JAMAIS être écrit dans l'autre emplacement
+
   save() {
+    if (this.locked) return;
     try {
       state.lastSavedAt = Date.now();
-      localStorage.setItem(CONFIG.SAVE_KEY, JSON.stringify(state));
+      localStorage.setItem(this.key(), JSON.stringify(state));
     } catch (err) {
       console.warn('Sauvegarde locale indisponible :', err);
     }
@@ -97,7 +105,7 @@ const Storage = {
 
   load() {
     try {
-      const raw = localStorage.getItem(CONFIG.SAVE_KEY);
+      const raw = localStorage.getItem(this.key());
       if (!raw) {
         state = createDefaultState();
         return;
@@ -245,7 +253,7 @@ const Storage = {
   },
 
   reset() {
-    try { localStorage.removeItem(CONFIG.SAVE_KEY); } catch (e) {}
+    try { localStorage.removeItem(this.key()); } catch (e) {}
     state = createDefaultState();
     this.save();
   }

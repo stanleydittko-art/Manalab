@@ -23,6 +23,7 @@ Object.assign(UI, {
           <button id="set-calm" class="btn btn-ghost">🕊️ Moins d’animations : ${st.calm ? 'OUI' : 'NON'}</button>
           <button id="set-save" class="btn btn-ghost">💾 Sauvegarde (export / import)</button>
           <button id="set-teacher" class="btn btn-ghost">🎓 Mode enseignant</button>
+          <button id="set-lab" class="btn btn-ghost">🧪 Atelier de test</button>
           <button id="set-reset" class="btn btn-danger">↺ Nouvelle partie</button>
           <button id="set-close" class="btn btn-primary">Fermer</button>
         </div>
@@ -36,6 +37,7 @@ Object.assign(UI, {
     on('set-contrast', () => { st.contrast = !st.contrast; this.applySettings(); Storage.save(); this.openSettingsModal(); });
     on('set-save', () => this.openSaveModal());
     on('set-teacher', () => this.openTeacherModal());
+    on('set-lab', () => this.openTestLab());
     on('set-reset', () => this.openResetConfirmModal());
     on('set-close', () => this.closeModal());
   },

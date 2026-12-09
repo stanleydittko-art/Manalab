@@ -40,7 +40,7 @@ const ctx = {
 ctx.window = ctx; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 const src = scripts.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__t = { StoryArt, VillageArt, MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, GameEngine, ProbaEngine, ExerciseGenerators, Storage, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART };', ctx);
+vm.runInContext(src + '\n;this.__t = { StoryArt, VillageArt, MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, __swap: s => { state = s; }, GameEngine, ProbaEngine, ExerciseGenerators, Storage, TestLab, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART };', ctx);
 const T = ctx.__t;
 check('Les 13+ scripts se chargent sans erreur', true);
 
@@ -941,6 +941,30 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     st.bosses.lagoon = true; const m = G.getMission(), isRoute = !!m && /route/.test(m.text) && m.tab === 'biome:forest';
     G.travelComplete('forest'); const m2 = G.getMission();
     return isRoute && !!m2 && !/route/.test(m2.text); })());
+  // --- Atelier de test : chaque point de reprise est un état valide, règles actives, qui rend l'étape attendue disponible ---
+  check('Atelier : tous les points de reprise se construisent, survivent à la migration et laissent l\'état global intact', T.TestLab.PRESETS.every(p => {
+    const before = T.state(), s = T.TestLab.build(p.id), m = T.Storage.migrate(JSON.parse(JSON.stringify(s)));
+    return T.state() === before && s && m.version === s.version && m.travel && !m.teacherMode && JSON.stringify(m.bosses) === JSON.stringify(s.bosses) && JSON.stringify(m.travel.done) === JSON.stringify(s.travel.done); }));
+  check('Atelier : les points de reprise gardent les règles actives (mode enseignant éteint, Traversée à faire quand il le faut)', (() => {
+    const get = id => { const s = T.TestLab.build(id); return T.Storage.migrate(JSON.parse(JSON.stringify(s))); };
+    return T.TestLab.PRESETS.every(p => !get(p.id).teacherMode) && get('forest_route').bosses.lagoon && !get('forest_route').travel.done.forest && get('plain_route').bosses.forest && !get('plain_route').travel.done.plain
+      && get('volcano_route').bosses.plain && !get('volcano_route').travel.done.volcano && get('guardian').travel.done.volcano; })());
+  check('Atelier : chaque étape proposée est vraiment disponible (boss prêt, route à tracer, compagnon au bon stade)', (() => {
+    const run = (id, fn) => { const prev = T.state(), s = T.TestLab.build(id); T.__swap(s); try { return fn(s); } finally { T.__swap(prev); } };
+    const Gx = T.GameEngine;
+    return run('new', s => !s.story.introSeen && Gx.getDiscoveredCount() === 1)
+      && run('lagoon_ready', s => Gx.canChallengeBoss('lagoon') && !s.bosses.lagoon && Gx.getDiscoveredCount() >= 7 && Object.keys(s.specimens).length >= 9)
+      && run('forest_route', s => Gx.travelPending() === 'forest' && !Gx.biomeOpen('forest') && !s.guide.done.c5_meteor && !!s.guide.done.c4_volcano)
+      && run('forest_ready', s => Gx.biomeOpen('forest') && Gx.canChallengeBoss('forest') && !s.bosses.forest && Gx.companionEvolution().stage === 1 && !Gx.companionEvolution().ready && !Gx.travelPending())
+      && run('plain_route', s => Gx.travelPending() === 'plain' && Gx.companionEvolution().stage === 2 && !Gx.companionEvolution().ready && Gx.canChallengeBoss('forest') && !s.guide.done.c6_plain)
+      && run('volcano_route', s => Gx.travelPending() === 'volcano' && Gx.companionEvolution().stage === 3 && s.bosses.plain)
+      && run('guardian', s => Gx.travelPending() === null && Gx.volcanoOpen() && Gx.canChallengeGuardian() && !s.guardianDefeated); })());
+  check('Atelier : pendant le changement d\'emplacement, plus aucune sauvegarde (la vraie partie ne peut pas être écrasée)', (() => {
+    const k = T.Storage.key(); T.Storage.save(); const before = store[k]; T.state().shards += 777; T.Storage.locked = true; T.Storage.save(); const after = store[k]; T.Storage.locked = false; T.state().shards -= 777;
+    return !!before && before === after; })());
+  check('Atelier : l\'emplacement de test a sa propre clé de sauvegarde', (() => {
+    const k0 = T.Storage.key(); T.Storage.setSlot('test'); const k1 = T.Storage.key(), s1 = T.Storage.slot(); T.Storage.setSlot('main');
+    return k0 !== k1 && k1.endsWith('_test') && s1 === 'test' && T.Storage.slot() === 'main' && T.Storage.key() === k0; })());
   check('Traversée : la route en L suit la grille, ses carreaux sont comptés sans le départ (distance = carreaux × échelle)', ['forest', 'plain', 'volcano'].every(id => {
     const R = G.travelRoute(id), last = R.cells[R.cells.length - 1];
     return R.n === R.cells.length && R.n === R.legs.reduce((s, l) => s + l.n, 0) && R.n > 0 && last.c === R.to.c && last.r === R.to.r && R.dist === R.n * R.km

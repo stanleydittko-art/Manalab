@@ -26,6 +26,7 @@ function init() {
 
   UI.bindEvents();
   UI.startSession();
+  UI.mountTestBanner();   // emplacement de test : bannière « Mode test » (Atelier de test)
   Guide.bind();
   GameEngine.checkUnlocks();
   if (state.teacherMode) GameEngine.unlockAll(); // mode enseignant déjà actif : tout reste débloqué
