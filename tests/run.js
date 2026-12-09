@@ -542,6 +542,13 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
       return q.choices.length === 4 && set.size === 4 && q.cat === 'stats' && q.difficulty === d && txt.length > 10 && right !== undefined;
     }));
   })());
+  check('Équipe de 3 monstres identiques : jamais de moyenne/étendue/médiane de l\u2019équipe (arène et boss)', (() => {
+    const F = ps => ps.map(power => ({ power, type: 'Faune', name: 'x' })), same = F([20, 20, 20]);
+    const arena = ['easy', 'medium', 'hard'].every(d => Array.from({ length: 60 }, () => G.arenaPlanQuestion(F([12, 18, 30]), same, d)).every(q => !/puissances de ton équipe/.test(q.prompt)));
+    const boss = Array.from({ length: 30 }, () => G.bossPlanQuestion(same)).every(q => q.kind === 'total' && q.choices[q.answerIndex] === '60' && new Set(q.choices).size === 4);
+    const mixed = new Set(Array.from({ length: 60 }, () => G.bossPlanQuestion(F([10, 20, 30])).kind));
+    return arena && boss && mixed.has('avg');
+  })());
   check('Arène : valeurs de la question (moyenne, étendue, valeur manquante, médiane)', (() => {
     const F = ps => ps.map(power => ({ power, type: 'Faune', name: 'x' })), seen = {};
     for (let i = 0; i < 200; i++) {

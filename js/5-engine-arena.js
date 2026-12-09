@@ -92,12 +92,12 @@ Object.assign(GameEngine, {
     } else {
       add('miss2', () => mk('miss2', `🧮 Deux ennemis ont une puissance <strong>moyenne de ${fmt(avg)}</strong>. L'un a ${fp[0]}. Quelle est la puissance de l'autre ?`, fp[1], [avg, fp[0], sum, fp[1] + 1],
         `La somme est ${fmt(avg)} × 2 = ${sum}. Donc l'autre vaut ${sum} − ${fp[0]} = ${fp[1]}.`));
-      if (tp.length >= 3) add('med3', () => mk('med3', `🧮 Les puissances de ton équipe sont ${tp.slice(0, 3).join(', ')}. Quelle est la <strong>médiane</strong> ?`, med(tp.slice(0, 3)), [tp.reduce((a, b) => a + b, 0) / tp.length, Math.min(...tp), Math.max(...tp)],
+      if (tp.length >= 3 && Math.max(...tp) !== Math.min(...tp)) add('med3', () => mk('med3', `🧮 Les puissances de ton équipe sont ${tp.slice(0, 3).join(', ')}. Quelle est la <strong>médiane</strong> ?`, med(tp.slice(0, 3)), [tp.reduce((a, b) => a + b, 0) / tp.length, Math.min(...tp), Math.max(...tp)],
         `On range par ordre : ${sorted(tp.slice(0, 3)).join(' ≤ ')}. La médiane est la valeur du milieu : ${med(tp.slice(0, 3))}.`));
     }
     // Variantes communes à tous les niveaux (équipe / écart), pour varier même avec les mêmes ennemis et la même équipe
     const tsum = tp.reduce((a, b) => a + b, 0), tmax = Math.max(...tp), tmin = Math.min(...tp), fmax = Math.max(...fp);
-    if (tp.length >= 2) {
+    if (tp.length >= 2 && tmax !== tmin) { // équipe aux puissances identiques : moyenne/étendue triviales, on les évite
       add('tavg', () => mk('tavg', `🧮 Les puissances de ton équipe sont ${tp.join(', ')}. Quelle est leur puissance <strong>moyenne</strong> ?`, tsum / tp.length, [tsum, tmax, tmin],
         `Moyenne = somme ÷ nombre de valeurs = ${tp.join(' + ')} = ${tsum}, puis ${tsum} ÷ ${tp.length} ≈ ${fmt(tsum / tp.length)}.`));
       add('trange', () => mk('trange', `🧮 Les puissances de ton équipe sont ${tp.join(', ')}. Quelle est leur <strong>étendue</strong> ?`, tmax - tmin, [tmax, tmin, tmax + tmin],

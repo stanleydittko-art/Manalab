@@ -45,9 +45,13 @@ Object.assign(GameEngine, {
   bossPlanQuestion(team) {
     const tp = team.map(f => f.power), n = tp.length, sum = tp.reduce((a, b) => a + b, 0), r1 = x => Math.round(x * 10) / 10, fmt = x => String(r1(x)).replace('.', ',');
     const avg = r1(sum / n), mx = Math.max(...tp), mn = Math.min(...tp), med = this.arenaStats(team).median, list = tp.join(', ');
-    const kinds = ['avg'].concat(n >= 2 ? ['range'] : [], n >= 3 ? ['median'] : [], n >= 2 && sum % n === 0 ? ['missing'] : []);
+    // Équipe aux puissances toutes identiques (ex. 3 monstres identiques) : moyenne/étendue/médiane/valeur manquante deviennent triviales -> calcul de la puissance totale
+    const same = n >= 2 && mx === mn;
+    const kinds = same ? ['total'] : ['avg'].concat(n >= 2 ? ['range'] : [], n >= 3 ? ['median'] : [], n >= 2 && sum % n === 0 ? ['missing'] : []);
     const kind = ExerciseGenerators.nextVariant('bossplan', kinds);
     const V = {
+      total: { ans: sum, wr: [mx, sum + mx, sum - mx, mx * (n - 1), mx + n], step: 1, q: `Ton équipe compte ${n} créatures de puissance ${mx} chacune. Quelle est la <strong>puissance totale</strong> de l\u2019équipe ?`,
+        ex: `${n} × ${mx} = ${sum} (c\u2019est la même chose que ${tp.join(' + ')}).` },
       avg: { ans: avg, wr: [r1(Math.round(sum / n)), sum, mx, mn, r1(avg + 1), r1(avg - 1)], step: 1, q: `Les puissances de ton équipe sont ${list}. Quelle est leur puissance <strong>moyenne</strong> (arrondie au dixième) ?`,
         ex: `Moyenne = somme ÷ nombre de valeurs : ${tp.join(' + ')} = ${sum}, puis ${sum} ÷ ${n} ≈ ${fmt(avg)}.` },
       range: { ans: mx - mn, wr: [mx, mn, mx + mn, r1(avg)], step: 1, q: `Les puissances de ton équipe sont ${list}. Quelle est leur <strong>étendue</strong> (plus grande − plus petite) ?`,
