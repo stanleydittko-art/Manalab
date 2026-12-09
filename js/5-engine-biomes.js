@@ -70,7 +70,8 @@ Object.assign(GameEngine, {
     return { items, ok: state.teacherMode || items.every(it => it.done) };
   },
 
-  canChallengeBoss(id) { return this.biomeOpen(id) && this.getBossRequirements(id).ok; },
+  // Un boss déjà vaincu reste rejouable sans reconditions (Plan de bataille du stade 3 du compagnon, récompenses de répétition)
+  canChallengeBoss(id) { return this.biomeOpen(id) && (!!state.bosses[id] || this.getBossRequirements(id).ok); },
 
   germCount() { return BIOME_ORDER.filter(id => state.bosses[id]).length; },
 

@@ -907,6 +907,11 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     G.bossFightStart([sp.uid, 't0'], E.S3_BOSS, 0); const noCalc = !sp.bossPlans;
     G.bossFightStart([sp.uid, 't0'], 'lagoon', 0.05); const other = !(sp.bossPlans && sp.bossPlans[E.S3_BOSS]);
     G.bossFightStart([sp.uid, 't0'], E.S3_BOSS, 0.05); return none && noCalc && other && sp.bossPlans[E.S3_BOSS] === true; })());
+  check('Boss déjà vaincu : rejouable même si la réussite récente est retombée (Plan de bataille du stade 3)', (() => {
+    st = fresh(); st.unlocked.arena = true; st.bosses.lagoon = true; st.recentAnswers = [];
+    const before = !G.canChallengeBoss(E.S3_BOSS) && !G.bossFightOpen(E.S3_BOSS);
+    st.bosses[E.S3_BOSS] = true;
+    return before && G.canChallengeBoss(E.S3_BOSS) && G.bossFightOpen(E.S3_BOSS); })());
   check('Évolution : le bonus de lien et la production suivent le stade', (() => {
     st = fresh(); const sp = hatch(st, 'veri_braise'); const b1 = G.companionBonus('dmg'); master(sp); G.evolveCompanion(true);
     return b1 === C.CHOICES.veri_braise.value && G.companionBonus('dmg') === C.CHOICES.veri_brasier.value && G.companionBonus('dmg') > b1; })());

@@ -284,6 +284,7 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 - **Build 142** : Fai Éclipse refait en design légendaire (sprite 512 + bannière 800×450 ; raie tournée vers la droite comme son sprite, car la bannière sert aussi de fond de vignette ManaDex).
 - **Build 143** : Fai Éclipse : yeux plus grands et plus « mignons » (cohérent avec les autres monstres ; les yeux réalistes sont réservés aux animaux sérieux).
 - **Build 144** : évolution du compagnon revue (voir « Conditions » plus bas) : stade 2 = 3 leçons maîtrisées de la méthode de la lignée (atelier compris), stade 3 = boss de la Forêt + Plan de bataille réussi contre lui avec le compagnon ; plus de 8 victoires ni de question p × p. L'étape « œuf à 40 % de Rare » de la quête de l'œuf est conservée (le Mana booste les chances en direct).
+- **Build 145** : un boss de biome déjà vaincu reste rejouable sans reconditions (`canChallengeBoss` : `state.bosses[id]` suffit) — évite de bloquer le stade 3 du compagnon si la réussite récente retombe. Test ajouté.
 - Doc : `docs/monstres/prompts_refonte_epiques_legendaires.md` (prompts de refonte Mo'o Céleste, Tupa Solaire, 'Ōmāma'o Ombre, Tiare 'Apetahi Aurore : mutation-clé et design par rareté).
 
 ## Combat de boss de biome (builds 57-58)
