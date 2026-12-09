@@ -112,7 +112,9 @@ const Guide = {
 
   // Appelé après chaque rendu, à l'ouverture/fermeture d'une modale et au redimensionnement
   update() {
-    if (!this.active() || UI._modalOpen) { this.hide(); return; }
+    // Pendant un combat d'Arène/de boss et son bilan (victoire, récompenses), Tiki attend : on ne couvre pas l'animation
+    const inFight = UI.activeTab === 'arena' && UI._ar && UI._ar.view !== 'prep';
+    if (!this.active() || UI._modalOpen || inFight) { this.hide(); return; }
     const st = this.current();
     if (!st) { this.hide(); return; }
     const l = this.layer();
