@@ -282,6 +282,7 @@ Réponds toujours en **français**, de façon concise (**5 puces maximum**) :
 - **Build 140** : nettoyage : suppression des 3 anciens fonds de village paysage (non référencés, ~360 Ko). Toutes les autres images de `img/` sont référencées par `sw.js`.
 - **Build 141** : rééquilibrage des raretés/biomes : **Fai Éclipse** épique → légendaire (Lagon, Marin, 42/s ; image à refaire en design légendaire), **Mo'o Céleste** Lagon → Forêt (60/s), **Honu Cristal** Lagon → Forêt (30/s ; la murène Puhi Plasma reste au Lagon car elle est le seul épique de la lignée de Maito Néon), production des hybrides baissée (Tavake Magma 38, Maito Zéphyr 40, 'Upe Frondaison 34, Tiare Lanterne 26). Œufs : Lagon 10 espèces (1 légendaire Marin + Solaire par fusion), Forêt 8 (légendaires Flore + Faune, épiques Faune + Marin), Plaine 6.
 - **Build 142** : Fai Éclipse refait en design légendaire (sprite 512 + bannière 800×450 ; raie tournée vers la droite comme son sprite, car la bannière sert aussi de fond de vignette ManaDex).
+- **Build 143** : Fai Éclipse : yeux plus grands et plus « mignons » (cohérent avec les autres monstres ; les yeux réalistes sont réservés aux animaux sérieux).
 - Doc : `docs/monstres/prompts_refonte_epiques_legendaires.md` (prompts de refonte Mo'o Céleste, Tupa Solaire, 'Ōmāma'o Ombre, Tiare 'Apetahi Aurore : mutation-clé et design par rareté).
 
 ## Combat de boss de biome (builds 57-58)
