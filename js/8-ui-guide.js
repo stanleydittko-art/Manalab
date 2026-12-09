@@ -10,6 +10,7 @@
 const Guide = {
   _stepKey: '',
   _targetKey: '',
+  _arrived: '',   // dernière étape « OK » dont l'écran visé a été atteint
 
   active() {
     return !!state.guide && !state.guide.off && !state.teacherMode && !!state.story.introSeen;
@@ -144,6 +145,12 @@ const Guide = {
   showSpot(st, l) {
     const aim = st.aim(state);
     const { el, route } = this.resolve(aim);
+    // Étape « OK » : une fois arrivé sur l'écran visé, si l'élève le quitte (il a touché le lieu au lieu de « OK »), l'étape est faite.
+    // Sans cela Tiki le renvoyait à la carte, en boucle.
+    if (st.ok) {
+      if (!route) this._arrived = st.id;
+      else if (this._arrived === st.id) { this._arrived = ''; this.finish(st); this._stepKey = ''; this.update(); return; }
+    }
     const text = route ? st.go : aim.text;
     const showOk = !route && st.ok;
     const key = `s:${st.id}|${text}|${showOk}`;

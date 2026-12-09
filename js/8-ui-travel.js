@@ -19,7 +19,7 @@ Object.assign(UI, {
       <polyline points="${pts.map(p => `${p.x},${p.y}`).join(' ')}"/>
       <text x="${s.x}" y="${s.y + 5}" text-anchor="middle" font-size="16">🛖</text><text x="${e.x}" y="${e.y + 5}" text-anchor="middle" font-size="16">${dest}</text></svg>`;
     return `<div class="tv-map" style="aspect-ratio:${w} / ${h};--r:${(w / h).toFixed(3)}"><div class="map-wrap grid" style="width:${(W / w * 100).toFixed(3)}%;margin-left:${(-x0 / w * 100).toFixed(3)}%;margin-top:${(-y0 / w * 100).toFixed(3)}%">
-      ${MapArt.svg(open)}${this.mapGridSvg()}${route}</div>${this.mapScaleBarHtml(C / w * 100)}</div>`;
+      ${MapArt.svg(open)}${this.mapGridSvg()}${route}</div>${this.mapScaleBarHtml(C / w * 100, R.id)}</div>`;
   },
 
   openTravel(id, onDone) {
@@ -30,6 +30,7 @@ Object.assign(UI, {
       <div class="tv">
         <div class="tv-head"><strong>🧭 Traversée vers ${name}</strong><span id="tv-pill" class="biome-pill"></span></div>
         <p class="tv-lead">Tiki trace la route sur la carte. <strong>Chaque carreau</strong> a la même longueur réelle : à toi de passer de la carte à la réalité.</p>
+        <p class="tv-terrain">${CONFIG.TRAVEL.LABEL[id].terrain}</p>
         ${this.travelMapHtml(R)}
         <div id="tv-body"></div>
       </div>`);

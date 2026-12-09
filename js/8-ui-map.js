@@ -120,8 +120,8 @@ Object.assign(UI, {
   },
 
   // Barre d'échelle graphique (3 carreaux) ; cellCqw = largeur d'un carreau en cqw du conteneur
-  mapScaleBarHtml(cellCqw) {
-    const x = GameEngine.travelScale(), fmt = n => String(n).replace('.', ',');
+  mapScaleBarHtml(cellCqw, id) {
+    const x = GameEngine.travelScale(id), fmt = n => String(n).replace('.', ',');
     return `<div class="map-scale" role="img" aria-label="Échelle : 1 carreau de la grille = ${fmt(x)} km" style="--cell:${cellCqw.toFixed(3)}cqw">
         <div class="ms-bar"><i></i><i></i><i></i></div>
         <div class="ms-ticks"><span>0</span><span>${fmt(x)}</span><span>${fmt(x * 2)}</span><span>${fmt(x * 3)} km</span></div>
