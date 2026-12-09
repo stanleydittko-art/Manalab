@@ -29,6 +29,7 @@ function createDefaultState() {
     biome: 'lagoon',
     bosses: { lagoon: false, forest: false, plain: false },
     biomeStart: {},  // { forest: { wins, cat: {proba: n…} } } : bonnes réponses au moment de l'ouverture
+    travel: { done: {} }, // Traversée de la carte : lieux atteints { forest, plain, volcano }
     ending: { planted: false, choice: null, secret: false },
     story: { introSeen: false, hero: null, name: '', known: {}, read: {} }, // histoire : intro vue, ancien héros (anciennes parties), pseudo du joueur, pages du Journal
     arena: { fights: 0, wins: 0, prep: { lagoon: 0, forest: 0, plain: 0 }, cleared: { lagoon: {}, forest: {}, plain: {} } }, // Arène : combats, victoires, points de préparation des boss
@@ -163,6 +164,9 @@ const Storage = {
     merged.bosses = { ...def.bosses, ...(saved.bosses || {}) };
     merged.ending = { ...def.ending, ...(saved.ending || {}) };
     merged.biomeStart = { ...(saved.biomeStart || {}) };
+    // Traversée : les parties déjà avancées n'ont pas à refaire les lieux déjà ouverts
+    merged.travel = { done: { ...(saved.travel && saved.travel.done) } };
+    if (!saved.travel) merged.travel.done = { forest: !!merged.bosses.lagoon, plain: !!merged.bosses.forest, volcano: !!(merged.bosses.lagoon && merged.bosses.forest && merged.bosses.plain) };
     if (!['lagoon', 'forest', 'plain'].includes(merged.biome)) merged.biome = 'lagoon';
     if (!saved.bosses) {
       merged.bosses.lagoon = !!saved.guardianDefeated;

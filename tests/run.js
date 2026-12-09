@@ -917,13 +917,37 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
       if (T.MethodKit.steps(s).length !== 3 || !T.MethodKit.scaffoldBar(s, 'full') || !T.MethodKit.scaffoldBar(s, 'half')) return false;
     }
     return true; })());
-  check('Traversée : la prochaine destination (Forêt → Plaine → Volcan) et son échelle suivent l\'ouverture des biomes, carreaux entiers sur la carte', (() => {
-    st = fresh(); const TR = T.CONFIG.TRAVEL, a = G.travelTarget(), ka = G.travelScale();
-    st.bosses.lagoon = true; const b = G.travelTarget();
-    st.bosses.forest = true; const c = G.travelTarget(), kc = G.travelScale();
-    st.bosses.plain = true; const d = G.travelTarget();
-    return a === 'forest' && b === 'plain' && c === 'volcano' && d === 'volcano' && ka === TR.KM.forest && kc === TR.KM.volcano && G.travelScale('plain') === TR.KM.plain && G.travelScale('volcano') === TR.KM.volcano
-      && TR.ORDER.every(id => TR.KM[id] > 0) && TR.CELL > 0 && 360 % TR.CELL === 0 && 520 % TR.CELL === 0; })());
+  check('Traversée : la destination (Forêt → Plaine → Volcan) et son échelle suivent l\'ouverture et la progression', (() => {
+    st = fresh(); const TR = T.CONFIG.TRAVEL, a = G.travelTarget(), pa = G.travelPending();
+    st.bosses.lagoon = true; const b = G.travelTarget(), pb = G.travelPending(), ok1 = G.travelComplete('forest'), again = G.travelComplete('forest');
+    const c = G.travelTarget(), pc = G.travelPending();
+    st.bosses.forest = true; const pd = G.travelPending(); G.travelComplete('plain'); const d = G.travelTarget();
+    st.bosses.plain = true; const pe = G.travelPending(); G.travelComplete('volcano'); const pf = G.travelPending();
+    st.travel.done = {}; st.teacherMode = true; const teach = G.travelPending();
+    return a === 'forest' && pa === null && b === 'forest' && pb === 'forest' && ok1 && !again && c === 'plain' && pc === null && pd === 'plain' && d === 'volcano' && pe === 'volcano' && pf === null && teach === null
+      && G.travelScale('forest') === TR.KM.forest && G.travelScale('plain') === TR.KM.plain && TR.ORDER.every(id => TR.KM[id] > 0 && Number.isInteger(TR.KM[id])) && 360 % TR.CELL === 0 && 520 % TR.CELL === 0; })());
+  check('Traversée : la route en L suit la grille, ses carreaux sont comptés sans le départ (distance = carreaux × échelle)', ['forest', 'plain', 'volcano'].every(id => {
+    const R = G.travelRoute(id), last = R.cells[R.cells.length - 1];
+    return R.n === R.cells.length && R.n === R.legs.reduce((s, l) => s + l.n, 0) && R.n > 0 && last.c === R.to.c && last.r === R.to.r && R.dist === R.n * R.km
+      && R.cells.every((p, i) => { const q = i ? R.cells[i - 1] : R.from; return Math.abs(p.c - q.c) + Math.abs(p.r - q.r) === 1; }); }));
+  check('Traversée : chaque question a une seule bonne réponse, des variantes qui changent, et un trajet à durée ronde', ['forest', 'plain', 'volcano'].every(id => {
+    const R = G.travelRoute(id);
+    for (let tries = 0; tries < 6; tries++) {
+      const q1 = G.travelQuestion(id, 1, tries), q2 = G.travelQuestion(id, 2, tries), q3 = G.travelQuestion(id, 3, tries, q2.ctx);
+      for (const q of [q1, q2, q3]) if (new Set(q.choices).size !== q.choices.length || q.choices.length < 3 || !(q.answerIndex >= 0 && q.answerIndex < q.choices.length)) return false;
+      if (q1.answer !== R.dist && q1.answer !== R.n && !R.legs.some(l => l.n * R.km === q1.answer)) return false;
+      const tr = q2.ctx.tr; if (q2.answer !== R.dist * 60 / tr.v || q2.answer % 5 !== 0 || q2.answer < 20 || q2.answer > 360) return false;
+      if (q3.answer !== T.CONFIG.TRAVEL.NIGHT_MIN - q2.answer || q3.choices[q3.answerIndex] !== G.travelClock(q3.answer)) return false;
+    }
+    return new Set([0, 1, 2, 3].map(t => G.travelQuestion(id, 1, t).prompt)).size >= 3; }));
+  check('Traversée : les réponses comptent pour la proportionnalité sans entrer dans l\'historique de révision', (() => {
+    st = fresh(); const h = st.questionHistory.length; G.travelAnswer(true); G.travelAnswer(false);
+    return st.catStats.propor.total === 2 && st.catStats.propor.ok === 1 && st.stats.exercisesTotal === 2 && st.questionHistory.length === h && st.streak === 0; })());
+  check('Traversée : une ancienne sauvegarde ne refait pas les lieux déjà ouverts', (() => {
+    const s0 = T.Storage.migrate({ bosses: { lagoon: true, forest: true, plain: false }, unlocked: {} });
+    const s1 = T.Storage.migrate({ bosses: { lagoon: false, forest: false, plain: false }, unlocked: {} });
+    const s2 = T.Storage.migrate({ bosses: { lagoon: true, forest: false, plain: false }, unlocked: {}, travel: { done: { forest: false } } });
+    return s0.travel.done.forest && s0.travel.done.plain && !s0.travel.done.volcano && !s1.travel.done.forest && !s2.travel.done.forest; })());
   check('Boss déjà vaincu : rejouable même si la réussite récente est retombée (Plan de bataille du stade 3)', (() => {
     st = fresh(); st.unlocked.arena = true; st.bosses.lagoon = true; st.recentAnswers = [];
     const before = !G.canChallengeBoss(E.S3_BOSS) && !G.bossFightOpen(E.S3_BOSS);

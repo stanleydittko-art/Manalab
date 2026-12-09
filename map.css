@@ -7,7 +7,7 @@
 .map-grid path { fill: none; stroke: #fff; stroke-width: .6; opacity: .55; }
 .map-wrap.grid .map-grid { opacity: 1; }
 
-.map-scale { position: absolute; right: 3cqw; bottom: 2.5cqw; padding: 1.4cqw 2.6cqw 1.4cqw 1.6cqw; border-radius: 8px; background: rgba(8, 20, 34, .5); pointer-events: none; color: #fff; text-align: left; text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 6px rgba(0, 0, 0, .7); }
+.map-scale { position: absolute; right: 3cqw; bottom: 2.5cqw; padding: 1.4cqw 5.5cqw 1.4cqw 1.6cqw; border-radius: 8px; background: rgba(8, 20, 34, .5); pointer-events: none; color: #fff; text-align: left; text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 6px rgba(0, 0, 0, .7); }
 .map-scale .ms-bar { display: flex; width: calc(var(--cell) * 3); height: 1.8cqw; border: 1px solid #fff; border-top: 0; box-sizing: border-box; }
 .map-scale .ms-bar i { flex: 1; background: rgba(255, 255, 255, .85); }
 .map-scale .ms-bar i:nth-child(even) { background: rgba(15, 23, 42, .8); }
@@ -20,3 +20,18 @@
   color: #fff; font-size: 1.15rem; cursor: pointer; backdrop-filter: blur(3px); }
 .map-grid-btn.on { border-color: var(--accent-cyan, #2ef2e0); background: rgba(14, 116, 144, .7); box-shadow: 0 0 10px rgba(46, 242, 224, .5); }
 @media (prefers-reduced-motion: reduce) { .map-grid { transition: none; } }
+
+/* --- Traversée : carte recadrée sur la route, carte d'invitation --- */
+.tv-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+.tv-lead { font-size: .82rem; color: var(--text-muted); margin: 4px 0 8px; }
+.tv-map { container-type: inline-size; position: relative; overflow: hidden; border-radius: var(--radius-md, 14px); border: 1px solid var(--glass-border, rgba(255, 255, 255, .2)); margin-bottom: 10px; }
+.tv-map .map-wrap { border-radius: 0; }
+.tv-route { pointer-events: none; }
+.tv-route rect { fill: rgba(251, 191, 36, .45); stroke: #fde68a; stroke-width: .8; }
+.tv-route polyline { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1 5; filter: drop-shadow(0 0 2px rgba(0, 0, 0, .8)); }
+.tv-next { margin-top: 10px; text-align: center; }
+.tv-next .btn { width: 100%; }
+.tv-done { text-align: center; padding: 6px 0; }
+.tv-done p { font-size: .86rem; color: var(--text-muted); margin: 6px 0 12px; }
+.tv-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; padding: 10px 12px; border-radius: var(--radius-md, 14px); border: 1px solid var(--accent-amber, #fbbf24); background: rgba(251, 191, 36, .12); }
+.tv-card small { display: block; font-size: .74rem; color: var(--text-muted); margin-top: 2px; }

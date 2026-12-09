@@ -89,7 +89,7 @@ Object.assign(UI, {
     const ids = this.PLACES.map(p => { const i = this.placeInfo(p.id); return `${i.status}${i.badge}`; });
     const m = GameEngine.getMission();
     const sp = GameEngine.companionSpecimen();
-    return ids.join('|') + `|c${sp ? sp.speciesId + (sp.nick || '') : ''}${GameEngine.companionQuest() ? 'q' : ''}${GameEngine.companionReadyCount()}` + (m ? this.placeOfTab(m.tab) : '');
+    return ids.join('|') + `|c${sp ? sp.speciesId + (sp.nick || '') : ''}${GameEngine.companionQuest() ? 'q' : ''}${GameEngine.companionReadyCount()}` + `|t${GameEngine.travelPending()}` + (m ? this.placeOfTab(m.tab) : '');
   },
 
   _fogPrev: {},   // zones qui étaient fermées au dernier affichage (la brume se dissipe quand elles s'ouvrent)
@@ -108,18 +108,27 @@ Object.assign(UI, {
 
   _mapGrid: false,   // grille de carreaux affichée (la Traversée la force)
 
-  // Échelle de la carte : barre graphique en bas à droite (dans l'image, elle suit sa taille) et grille de carreaux (1 carreau = km par carreau)
-  mapScaleHtml() {
-    const x = GameEngine.travelScale(), fmt = n => String(n).replace('.', ','), W = MapArt.W, H = MapArt.H, C = CONFIG.TRAVEL.CELL;
-    const lines = [];
+  // Grille de carreaux (1 carreau = CONFIG.TRAVEL.CELL unités du repère de la carte)
+  mapGridSvg() {
+    const W = MapArt.W, H = MapArt.H, C = CONFIG.TRAVEL.CELL, lines = [];
     for (let i = 1; i < W / C; i++) lines.push(`<path d="M${i * C} 0V${H}"/>`);
     for (let j = 1; j < H / C; j++) lines.push(`<path d="M0 ${j * C}H${W}"/>`);
-    return `<svg class="map-svg map-grid" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><g>${lines.join('')}</g></svg>
-      <div class="map-scale" role="img" aria-label="Échelle : 1 carreau de la grille = ${fmt(x)} km" style="--cell:${(C / W * 100).toFixed(3)}cqw">
+    return `<svg class="map-svg map-grid" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><g>${lines.join('')}</g></svg>`;
+  },
+
+  // Barre d'échelle graphique (3 carreaux) ; cellCqw = largeur d'un carreau en cqw du conteneur
+  mapScaleBarHtml(cellCqw) {
+    const x = GameEngine.travelScale(), fmt = n => String(n).replace('.', ',');
+    return `<div class="map-scale" role="img" aria-label="Échelle : 1 carreau de la grille = ${fmt(x)} km" style="--cell:${cellCqw.toFixed(3)}cqw">
         <div class="ms-bar"><i></i><i></i><i></i></div>
         <div class="ms-ticks"><span>0</span><span>${fmt(x)}</span><span>${fmt(x * 2)}</span><span>${fmt(x * 3)} km</span></div>
         <small>1 carreau = ${fmt(x)} km</small>
-      </div>
+      </div>`;
+  },
+
+  // Échelle de la carte : grille + barre en bas à droite (dans l'image, elle suit sa taille) + bouton ▦
+  mapScaleHtml() {
+    return `${this.mapGridSvg()}${this.mapScaleBarHtml(CONFIG.TRAVEL.CELL / MapArt.W * 100)}
       <button type="button" class="map-grid-btn${this._mapGrid ? ' on' : ''}" data-action="map-grid" aria-pressed="${this._mapGrid}" aria-label="Afficher la grille de carreaux">▦</button>`;
   },
 
@@ -147,7 +156,7 @@ Object.assign(UI, {
 
     container.innerHTML = `
       <div class="panel map-panel">
-        ${this.questChipHtml()}
+        ${this.questChipHtml()}${this.travelCardHtml()}
         <div class="map-wrap${this._mapGrid ? ' grid' : ''}">${MapArt.svg(open)}${this.mapFogHtml()}${this.mapScaleHtml()}${spots}</div>
       </div>`;
     this._mapSig = this.mapSignature();

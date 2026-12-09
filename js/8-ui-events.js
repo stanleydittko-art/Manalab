@@ -80,6 +80,11 @@ Object.assign(UI, {
           this.openCompanionSheet();
           break;
 
+        case 'travel-open':
+          AudioFX.play('click');
+          this.openTravel(el.dataset.id);
+          break;
+
         case 'map-grid':
           AudioFX.play('click');
           this.toggleMapGrid();
