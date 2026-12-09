@@ -161,22 +161,38 @@ const GUIDE_STEPS = [
 
   // ---------- Chapitres 5 à 7 : Forêt, Plaine, Volcan ----------
   { id: 'c5_meteor', kind: 'dialog', chapter: 'Chapitre 2 · La Forêt des Murmures', when: s => s.bosses && s.bosses.lagoon,
-    title: 'La Forêt s’ouvre !',
-    text: 'Le Léviathan t’a confié un germe de corail. Un nouveau chemin mène à la Forêt des Murmures : ses œufs coûtent plus cher, mais rapportent plus. Ici, on travaille les probabilités.',
-    button: 'En route !' },
+    title: 'Une nouvelle destination !',
+    text: 'Le Léviathan t’a confié un germe de corail. La Forêt des Murmures t’attend : ses œufs coûtent plus cher, mais rapportent plus. Pour l’atteindre, il faut tracer la route sur la carte !',
+    button: 'Voir la carte' },
 
-  { id: 'c5_volcano', kind: 'spot', ok: true, when: s => s.bosses && s.bosses.lagoon,
+  { id: 'c5_route', kind: 'spot', when: s => s.bosses && s.bosses.lagoon, skipIf: s => s.travel.done.forest,
+    go: 'Retourne sur la carte.',
+    aim: () => ({ tab: 'map', sel: '[data-action="travel-open"]',
+      text: 'Touche « Tracer la route » : avec l’échelle de la carte, calcule la distance réelle jusqu’à la Forêt.' }),
+    done: s => s.travel.done.forest },
+
+  { id: 'c5_volcano', kind: 'spot', ok: true, when: s => s.bosses && s.bosses.lagoon && s.travel.done.forest,
     go: 'Retourne sur la carte.',
     aim: () => ({ tab: 'map', sel: '.map-spot[data-place="forest"]',
-      text: 'Touche la Forêt pour explorer et choisir l’origine de tes œufs.' }) },
+      text: 'Route tracée ! Touche la Forêt pour explorer et choisir l’origine de tes œufs.' }) },
 
   { id: 'c6_plain', kind: 'dialog', chapter: 'Chapitre 3 · La Plaine des Vents', when: s => s.bosses && s.bosses.forest,
     title: 'La Plaine des Vents',
-    text: 'L’Ancien Banian t’a donné sa graine. La Plaine s’ouvre : moyennes, médianes, échelles et vitesses. Les scientifiques de Fenua y comptent les oiseaux !',
+    text: 'L’Ancien Banian t’a donné sa graine. Trace la route vers la Plaine : moyennes, médianes, échelles et vitesses. Les scientifiques de Fenua y comptent les oiseaux !',
     button: 'Allons-y' },
+
+  { id: 'c6_route', kind: 'spot', when: s => s.bosses && s.bosses.forest, skipIf: s => s.travel.done.plain,
+    go: 'Retourne sur la carte.',
+    aim: () => ({ tab: 'map', sel: '[data-action="travel-open"]', text: `Touche « Tracer la route » : cette fois, 1 carreau = ${CONFIG.TRAVEL.KM.plain} km.` }),
+    done: s => s.travel.done.plain },
 
   { id: 'c7_volcano', kind: 'dialog', chapter: 'Chapitre 4 · Le Volcan', when: s => s.bosses && s.bosses.plain,
     title: 'Les trois germes',
-    text: 'Le Grand Migrateur t’a confié la dernière graine. Les trois germes réunis ouvrent le Volcan : au sommet, la Pierre qui chante et le Gardien Alpha t’attendent. Apaise-le pour déchiffrer ses mystères.',
-    button: 'Gravir le Volcan' }
+    text: 'Le Grand Migrateur t’a confié la dernière graine. Avec les trois germes réunis, trace la route du Volcan : au sommet, la Pierre qui chante et le Gardien Alpha t’attendent.',
+    button: 'Tracer la route' },
+
+  { id: 'c7_route', kind: 'spot', when: s => s.bosses && s.bosses.plain, skipIf: s => s.travel.done.volcano,
+    go: 'Retourne sur la carte.',
+    aim: () => ({ tab: 'map', sel: '[data-action="travel-open"]', text: `Dernière traversée : la plus longue, 1 carreau = ${CONFIG.TRAVEL.KM.volcano} km.` }),
+    done: s => s.travel.done.volcano }
 ];

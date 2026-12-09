@@ -73,11 +73,11 @@ const TIPS = {
   },
   guardian: {
     title: '👑 Les boss de biome',
-    text: 'Chaque biome a son boss : 3 défis chronométrés d’affilée. Il faut découvrir des espèces du biome, beaucoup de bonnes réponses et un bon taux de réussite. Chaque victoire donne un germe. Avec les 3 germes, le Volcan s’ouvre !'
+    text: 'Chaque biome a son boss : 3 défis chronométrés d’affilée. Il faut découvrir des espèces du biome, beaucoup de bonnes réponses et un bon taux de réussite. Chaque victoire donne un germe, puis il faut tracer la route sur la carte (échelle, vitesse, temps) pour ouvrir le nouveau lieu. Avec les 3 germes, la route du Volcan se trace !'
   },
   biome: {
     title: '🧭 La Zone',
-    text: 'Chaque biome a son écran, ouvert depuis la carte : les œufs donnent les créatures de cette zone, et les exercices travaillent sa compétence. Les œufs des nouvelles zones coûtent plus cher, mais rapportent bien plus d’Éclats.'
+    text: 'Chaque biome a son écran, ouvert depuis la carte une fois la route tracée : les œufs donnent les créatures de cette zone, et les exercices travaillent sa compétence. Les œufs des nouvelles zones coûtent plus cher, mais rapportent bien plus d’Éclats.'
   }
 };
 

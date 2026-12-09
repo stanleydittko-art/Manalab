@@ -936,6 +936,11 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     st.stats.exercisesWon = 77; G.travelComplete('forest');
     const open = G.biomeOpen('forest') && G.arenaBiomeOpen('forest') && G.setBiome('forest') === true && st.biomeStart.forest.wins === 77 && st.biome === 'forest';
     st = fresh(); st.teacherMode = true; return closed && open && G.biomeOpen('plain') && G.volcanoOpen() && G.travelPending() === null; })());
+  check('Traversée : la mission du jour devient « Trace la route » (puis revient aux boss)', (() => {
+    st = fresh(); st.unlocked.arena = true; st.unlocked.enclosures = true; st.stats.eggsHatched = 99; for (const id of Object.keys(T.SPECIES)) st.manadex[id] = { discovered: true, chromatic: false, count: 1 };
+    st.bosses.lagoon = true; const m = G.getMission(), isRoute = !!m && /route/.test(m.text) && m.tab === 'biome:forest';
+    G.travelComplete('forest'); const m2 = G.getMission();
+    return isRoute && !!m2 && !/route/.test(m2.text); })());
   check('Traversée : la route en L suit la grille, ses carreaux sont comptés sans le départ (distance = carreaux × échelle)', ['forest', 'plain', 'volcano'].every(id => {
     const R = G.travelRoute(id), last = R.cells[R.cells.length - 1];
     return R.n === R.cells.length && R.n === R.legs.reduce((s, l) => s + l.n, 0) && R.n > 0 && last.c === R.to.c && last.r === R.to.r && R.dist === R.n * R.km

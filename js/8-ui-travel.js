@@ -10,7 +10,7 @@ Object.assign(UI, {
   // Carte du jeu recadrée sur la route : grille, carreaux parcourus (dorés), village et destination
   travelMapHtml(R) {
     const T = CONFIG.TRAVEL, C = T.CELL, W = MapArt.W, H = MapArt.H, rows = [R.from.r, R.to.r], cols = [R.from.c, R.to.c];
-    const x0 = Math.max(0, (Math.min(...cols) - 3) * C), x1 = Math.min(W, (Math.max(...cols) + 4) * C), y0 = Math.max(0, (Math.min(...rows) - 3) * C), y1 = Math.min(H, (Math.max(...rows) + 4) * C);
+    const x0 = Math.max(0, (Math.min(...cols) - 2) * C), x1 = Math.min(W, (Math.max(...cols) + 3) * C), y0 = Math.max(0, (Math.min(...rows) - 2) * C), y1 = Math.min(H, (Math.max(...rows) + 3) * C);
     const w = x1 - x0, h = y1 - y0, ctr = (c, r) => ({ x: c * C + C / 2, y: r * C + C / 2 });
     const open = { lagoon: true, forest: true, plain: true, volcano: true }, pts = [R.from, ...R.cells].map(p => ctr(p.c, p.r)), s = ctr(R.from.c, R.from.r), e = ctr(R.to.c, R.to.r);
     const dest = (this.PLACES.find(p => p.id === R.id) || {}).icon || '📍';
@@ -18,7 +18,7 @@ Object.assign(UI, {
       ${R.cells.map(p => `<rect x="${p.c * C}" y="${p.r * C}" width="${C}" height="${C}" rx="2"/>`).join('')}
       <polyline points="${pts.map(p => `${p.x},${p.y}`).join(' ')}"/>
       <text x="${s.x}" y="${s.y + 5}" text-anchor="middle" font-size="16">🛖</text><text x="${e.x}" y="${e.y + 5}" text-anchor="middle" font-size="16">${dest}</text></svg>`;
-    return `<div class="tv-map" style="aspect-ratio:${w} / ${h}"><div class="map-wrap grid" style="width:${(W / w * 100).toFixed(3)}%;margin-left:${(-x0 / w * 100).toFixed(3)}%;margin-top:${(-y0 / w * 100).toFixed(3)}%">
+    return `<div class="tv-map" style="aspect-ratio:${w} / ${h};--r:${(w / h).toFixed(3)}"><div class="map-wrap grid" style="width:${(W / w * 100).toFixed(3)}%;margin-left:${(-x0 / w * 100).toFixed(3)}%;margin-top:${(-y0 / w * 100).toFixed(3)}%">
       ${MapArt.svg(open)}${this.mapGridSvg()}${route}</div>${this.mapScaleBarHtml(C / w * 100)}</div>`;
   },
 
@@ -33,7 +33,18 @@ Object.assign(UI, {
         ${this.travelMapHtml(R)}
         <div id="tv-body"></div>
       </div>`);
-    this._travelAsk();
+    if (state.seenTips.travel) this._travelAsk(); else this._travelIntro();
+  },
+
+  // 1re Traversée : Tiki explique la méthode en 3 phrases avant la première question
+  _travelIntro() {
+    const X = this._tv.route.km;
+    document.getElementById('tv-pill').textContent = 'Méthode';
+    document.getElementById('tv-body').innerHTML = `<div class="tv-intro"><span class="tiki" data-mood="happy">${Art.tiki()}</span><div>
+      <p><strong>Une carte rétrécit la réalité.</strong> Ici, chaque <strong>carreau</strong> représente toujours la même distance : c’est l’<strong>échelle</strong> (1 carreau = ${String(X).replace('.', ',')} km).</p>
+      <p>1️⃣ Je compte les carreaux de la route · 2️⃣ je les multiplie par l’échelle · 3️⃣ avec la vitesse, je trouve le temps de trajet, puis l’heure de départ.</p></div></div>
+      <button type="button" class="btn btn-lg btn-primary" id="tv-start" style="width:100%;">C’est compris !</button>`;
+    document.getElementById('tv-start').addEventListener('click', () => { state.seenTips.travel = true; Storage.save(); this._travelAsk(); });
   },
 
   _travelAsk() {

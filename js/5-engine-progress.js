@@ -224,6 +224,9 @@ Object.assign(GameEngine, {
     if (discovered < P.manadex.species) {
       return { text: `Découvre ${P.manadex.species} espèces différentes (${discovered}/${P.manadex.species}).`, tab: 'incubator' };
     }
+    // Traversée : un lieu débloqué par son boss attend sa route
+    const route = this.travelPending();
+    if (route) return { text: `Trace la route vers ${CONFIG.TRAVEL.LABEL[route].the} !`, tab: route === 'volcano' ? 'guardian' : `biome:${route}` };
     // Biomes : un boss par biome, dans l'ordre
     for (const id of BIOME_ORDER) {
       if (state.bosses[id]) continue;

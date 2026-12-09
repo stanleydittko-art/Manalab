@@ -24,7 +24,7 @@
 /* --- Traversée : carte recadrée sur la route, carte d'invitation --- */
 .tv-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
 .tv-lead { font-size: .82rem; color: var(--text-muted); margin: 4px 0 8px; }
-.tv-map { container-type: inline-size; position: relative; overflow: hidden; border-radius: var(--radius-md, 14px); border: 1px solid var(--glass-border, rgba(255, 255, 255, .2)); margin-bottom: 10px; }
+.tv-map { width: min(100%, calc(40vh * var(--r, 1))); margin-inline: auto; container-type: inline-size; position: relative; overflow: hidden; border-radius: var(--radius-md, 14px); border: 1px solid var(--glass-border, rgba(255, 255, 255, .2)); margin-bottom: 10px; }
 .tv-map .map-wrap { border-radius: 0; }
 .tv-route { pointer-events: none; }
 .tv-route rect { fill: rgba(251, 191, 36, .45); stroke: #fde68a; stroke-width: .8; }
@@ -35,3 +35,9 @@
 .tv-done p { font-size: .86rem; color: var(--text-muted); margin: 6px 0 12px; }
 .tv-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; padding: 10px 12px; border-radius: var(--radius-md, 14px); border: 1px solid var(--accent-amber, #fbbf24); background: rgba(251, 191, 36, .12); }
 .tv-card small { display: block; font-size: .74rem; color: var(--text-muted); margin-top: 2px; }
+
+.tv-intro { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; padding: 10px; border-radius: var(--radius-md, 14px); background: rgba(46, 242, 224, .08); border: 1px solid rgba(46, 242, 224, .3); }
+.tv-intro .tiki { flex: 0 0 56px; width: 56px; height: 56px; }
+.tv-intro .tiki img, .tv-intro .tiki svg { width: 100%; height: 100%; object-fit: contain; }
+.tv-intro p { margin: 0 0 6px; font-size: .86rem; line-height: 1.35; }
+.tv-map .map-scale { right: 9cqw; }
