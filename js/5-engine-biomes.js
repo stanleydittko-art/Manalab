@@ -12,6 +12,10 @@ Object.assign(GameEngine, {
     return id === 'forest' ? !!state.bosses.lagoon : !!state.bosses.forest;
   },
 
+  // Traversée : prochain lieu à atteindre (Forêt, Plaine, puis Volcan) et son échelle (km par carreau de la carte). Aucun DOM.
+  travelTarget() { const T = CONFIG.TRAVEL; return T.ORDER.find(id => !(id === 'volcano' ? this.volcanoOpen() : this.biomeOpen(id))) || T.ORDER[T.ORDER.length - 1]; },
+  travelScale(id = this.travelTarget()) { return CONFIG.TRAVEL.KM[id]; },
+
   openBiomes() { return BIOME_ORDER.filter(id => this.biomeOpen(id)); },
 
   getBiome() { return this.biomeOpen(state.biome) ? state.biome : 'lagoon'; },

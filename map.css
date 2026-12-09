@@ -1,0 +1,22 @@
+/* ==========================================================================
+   [CARTE - ÉCHELLE ET GRILLE DE CARREAUX]
+   Barre d'échelle en bas à droite (elle suit la taille de la carte : unités cqw du .map-wrap) et grille de carreaux
+   (affichée par le bouton ▦ ou par la Traversée). 1 carreau = CONFIG.TRAVEL.CELL unités du repère 360 x 520.
+   ========================================================================== */
+.map-grid { pointer-events: none; opacity: 0; transition: opacity .25s ease; }
+.map-grid path { fill: none; stroke: #fff; stroke-width: .6; opacity: .55; }
+.map-wrap.grid .map-grid { opacity: 1; }
+
+.map-scale { position: absolute; right: 3cqw; bottom: 2.5cqw; padding: 1.4cqw 2.6cqw 1.4cqw 1.6cqw; border-radius: 8px; background: rgba(8, 20, 34, .5); pointer-events: none; color: #fff; text-align: left; text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 6px rgba(0, 0, 0, .7); }
+.map-scale .ms-bar { display: flex; width: calc(var(--cell) * 3); height: 1.8cqw; border: 1px solid #fff; border-top: 0; box-sizing: border-box; }
+.map-scale .ms-bar i { flex: 1; background: rgba(255, 255, 255, .85); }
+.map-scale .ms-bar i:nth-child(even) { background: rgba(15, 23, 42, .8); }
+.map-scale .ms-ticks { display: flex; justify-content: space-between; width: calc(var(--cell) * 3); font-size: clamp(.5rem, 2.5cqw, .68rem); font-weight: 800; line-height: 1.1; white-space: nowrap; }
+.map-scale .ms-ticks span { width: 0; display: flex; justify-content: center; }
+.map-scale .ms-ticks span:last-child { justify-content: flex-start; }
+.map-scale small { display: block; margin-top: 2px; font-size: clamp(.5rem, 2.5cqw, .68rem); font-weight: 700; white-space: nowrap; }
+
+.map-grid-btn { position: absolute; right: 1cqw; bottom: 19cqw; width: 44px; height: 44px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .55); background: rgba(8, 20, 34, .55);
+  color: #fff; font-size: 1.15rem; cursor: pointer; backdrop-filter: blur(3px); }
+.map-grid-btn.on { border-color: var(--accent-cyan, #2ef2e0); background: rgba(14, 116, 144, .7); box-shadow: 0 0 10px rgba(46, 242, 224, .5); }
+@media (prefers-reduced-motion: reduce) { .map-grid { transition: none; } }

@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 146, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 147, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -96,6 +96,8 @@ const CONFIG = {
     forest: { species: 4, wins: 50, cat: { proba: 22 }, accuracy: 70 },
     plain:  { species: 4, wins: 50, cat: { stats: 14, propor: 10 }, accuracy: 70 }
   },
+  // Traversée (échelle de la carte) : 1 carreau de la grille = CELL unités du repère 360 x 520 ; KM = km par carreau pour atteindre chaque nouveau lieu
+  TRAVEL: { CELL: 20, KM: { forest: 2, plain: 5, volcano: 7.5 }, ORDER: ['forest', 'plain', 'volcano'] },
   BIOME_FOCUS_CHANCE: 0.6,
   // Récompenses : 1re victoire de chaque boss (germe) puis combat rejoué
   // Rituel du Gardien (à la Pierre, après sa défaite) : 3 spécimens ÉPIQUES, un par type, + des Éclats, donnent la pieuvre jouable

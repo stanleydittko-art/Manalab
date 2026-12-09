@@ -917,6 +917,13 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
       if (T.MethodKit.steps(s).length !== 3 || !T.MethodKit.scaffoldBar(s, 'full') || !T.MethodKit.scaffoldBar(s, 'half')) return false;
     }
     return true; })());
+  check('Traversée : la prochaine destination (Forêt → Plaine → Volcan) et son échelle suivent l\'ouverture des biomes, carreaux entiers sur la carte', (() => {
+    st = fresh(); const TR = T.CONFIG.TRAVEL, a = G.travelTarget(), ka = G.travelScale();
+    st.bosses.lagoon = true; const b = G.travelTarget();
+    st.bosses.forest = true; const c = G.travelTarget(), kc = G.travelScale();
+    st.bosses.plain = true; const d = G.travelTarget();
+    return a === 'forest' && b === 'plain' && c === 'volcano' && d === 'volcano' && ka === TR.KM.forest && kc === TR.KM.volcano && G.travelScale('plain') === TR.KM.plain && G.travelScale('volcano') === TR.KM.volcano
+      && TR.ORDER.every(id => TR.KM[id] > 0) && TR.CELL > 0 && 360 % TR.CELL === 0 && 520 % TR.CELL === 0; })());
   check('Boss déjà vaincu : rejouable même si la réussite récente est retombée (Plan de bataille du stade 3)', (() => {
     st = fresh(); st.unlocked.arena = true; st.bosses.lagoon = true; st.recentAnswers = [];
     const before = !G.canChallengeBoss(E.S3_BOSS) && !G.bossFightOpen(E.S3_BOSS);
