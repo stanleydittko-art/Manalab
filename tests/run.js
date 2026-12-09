@@ -545,9 +545,18 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Équipe de 3 monstres identiques : jamais de moyenne/étendue/médiane de l\u2019équipe (arène et boss)', (() => {
     const F = ps => ps.map(power => ({ power, type: 'Faune', name: 'x' })), same = F([20, 20, 20]);
     const arena = ['easy', 'medium', 'hard'].every(d => Array.from({ length: 60 }, () => G.arenaPlanQuestion(F([12, 18, 30]), same, d)).every(q => !/puissances de ton équipe/.test(q.prompt)));
-    const boss = Array.from({ length: 30 }, () => G.bossPlanQuestion(same)).every(q => q.kind === 'total' && q.choices[q.answerIndex] === '60' && new Set(q.choices).size === 4);
+    const boss = Array.from({ length: 30 }, () => G.bossPlanQuestion(same)).every(q => ['bonus', 'rev', 'turns'].includes(q.kind) && new Set(q.choices).size === 4);
     const mixed = new Set(Array.from({ length: 60 }, () => G.bossPlanQuestion(F([10, 20, 30])).kind));
     return arena && boss && mixed.has('avg');
+  })());
+  check('Plan : bonus en % et nombre de tours (arrondi au supérieur, jamais exact) — boss et arène', (() => {
+    const F = ps => ps.map(power => ({ power, type: 'Faune', name: 'x' })), same = F([20, 20, 20]);
+    const X = G.planExtra(60, 10, 'Le boss');
+    const okBonus = X.bonus.ans === 66 && X.rev.ans === 10;
+    const okTurns = Array.from({ length: 50 }, () => G.planExtra(47, 5, 'Un ennemi').turns).every(t => { const m = t.q.match(/(\d+) PV/), H = +m[1]; return H % 47 !== 0 && t.ans === Math.ceil(H / 47); });
+    const bossKinds = new Set(Array.from({ length: 200 }, () => G.bossPlanQuestion(F([10, 20, 30])).kind));
+    const arenaTxt = Array.from({ length: 300 }, () => G.arenaPlanQuestion(F([12, 18, 30]), same, 'medium').prompt).join('|');
+    return okBonus && okTurns && bossKinds.has('bonus') && bossKinds.has('turns') && /Plan de bataille réussi/.test(arenaTxt) && /au minimum/.test(arenaTxt);
   })());
   check('Arène : valeurs de la question (moyenne, étendue, valeur manquante, médiane)', (() => {
     const F = ps => ps.map(power => ({ power, type: 'Faune', name: 'x' })), seen = {};

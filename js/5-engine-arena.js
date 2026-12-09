@@ -103,6 +103,8 @@ Object.assign(GameEngine, {
       add('trange', () => mk('trange', `🧮 Les puissances de ton équipe sont ${tp.join(', ')}. Quelle est leur <strong>étendue</strong> ?`, tmax - tmin, [tmax, tmin, tmax + tmin],
         `Étendue = plus grande − plus petite = ${tmax} − ${tmin} = ${tmax - tmin}.`));
     }
+    // Bonus du plan (lié à la récompense) et nombre de tours (arrondi au supérieur), proposés à tous les niveaux
+    Object.entries(this.planExtra(tsum, Math.round(this.arenaPlanBonus(diff) * 100), 'Un ennemi')).forEach(([k, v]) => add('p' + k, () => mk('p' + k, '🧮 ' + v.q, v.ans, v.wr, v.ex)));
     if (tp.length >= 1 && n >= 1) {
       const gap = Math.abs(fmax - tmax);
       add('gap', () => mk('gap', `🧮 Le plus fort de ton équipe a ${tmax} de puissance, le plus fort des ennemis ${fmax}. Quel est l'écart entre les deux ?`, gap, [tmax + fmax, gap + 1, gap + 2, Math.abs(gap - 1)],

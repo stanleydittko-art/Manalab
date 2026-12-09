@@ -40,18 +40,38 @@ Object.assign(GameEngine, {
     };
   },
 
+  // Questions « bonus du plan » et « nombre de tours » communes au boss et à l'arène (P = dégâts par tour de l'équipe, pct = bonus réel du plan en %).
+  // Le nombre de tours ne tombe jamais juste : on arrondit au supérieur. Le pourcentage inverse n'est proposé que s'il tombe rond.
+  planExtra(P, pct, foe) {
+    const r1 = x => Math.round(x * 10) / 10, fmt = x => String(r1(x)).replace('.', ','), out = {};
+    if (pct > 0 && P > 0) {
+      const b = P * pct / 100, tot = P + b, exact = Math.abs(b * 10 - Math.round(b * 10)) < 1e-9;
+      out.bonus = { ans: tot, wr: [P + pct, b, P - b, tot + 1, P * (1 + pct / 10)], step: 1,
+        q: `Le Plan de bataille réussi donne <strong>+${pct} %</strong> de dégâts. Sans plan, ton équipe inflige ${P} dégâts par tour. Combien avec le plan${exact ? '' : ' (arrondi au dixième)'} ?`,
+        ex: `+${pct} % de ${P} = ${P} × ${pct} ÷ 100 = ${fmt(b)}. Avec le plan : ${P} + ${fmt(b)} = ${fmt(tot)} dégâts par tour.` };
+      if ((P * pct) % 100 === 0) out.rev = { ans: pct, wr: [b, pct + 5, pct * 2, Math.max(1, pct - 5), P], step: 5,
+        q: `Sans plan, ton équipe inflige ${P} dégâts par tour. Avec le Plan de bataille, elle en inflige <strong>${fmt(tot)}</strong>. Quel est le bonus en <strong>pourcentage</strong> ?`,
+        ex: `Hausse = ${fmt(tot)} − ${P} = ${fmt(b)}. Pourcentage = ${fmt(b)} ÷ ${P} × 100 = ${pct} %.` };
+    }
+    if (P >= 2) {
+      const q = 3 + Math.floor(Math.random() * 4), r = 1 + Math.floor(Math.random() * (P - 1)), H = P * q + r;
+      out.turns = { ans: q + 1, wr: [q, q + 2, Math.round(H / P) === q + 1 ? q : Math.round(H / P), q + 3], step: 1,
+        q: `${foe} a <strong>${H} PV</strong>. Ton équipe lui inflige ${P} dégâts par tour. Combien de tours faut-il <strong>au minimum</strong> pour le vaincre ?`,
+        ex: `${H} ÷ ${P} ≈ ${fmt(H / P)}. Après ${q} tours, il reste ${r} PV : il faut un tour de plus, donc ${q + 1} tours (on arrondit toujours au supérieur).` };
+    }
+    return out;
+  },
+
   // --- Plan de bataille du boss : un calcul sur la puissance de ton équipe -> bonus de dégâts pendant tout le combat ---
   // 4 variantes en « sac » (moyenne, étendue, médiane, valeur manquante) : une même équipe ne donne plus toujours la même question.
   bossPlanQuestion(team) {
     const tp = team.map(f => f.power), n = tp.length, sum = tp.reduce((a, b) => a + b, 0), r1 = x => Math.round(x * 10) / 10, fmt = x => String(r1(x)).replace('.', ',');
     const avg = r1(sum / n), mx = Math.max(...tp), mn = Math.min(...tp), med = this.arenaStats(team).median, list = tp.join(', ');
-    // Équipe aux puissances toutes identiques (ex. 3 monstres identiques) : moyenne/étendue/médiane/valeur manquante deviennent triviales -> calcul de la puissance totale
-    const same = n >= 2 && mx === mn;
-    const kinds = same ? ['total'] : ['avg'].concat(n >= 2 ? ['range'] : [], n >= 3 ? ['median'] : [], n >= 2 && sum % n === 0 ? ['missing'] : []);
+    // Équipe aux puissances toutes identiques (ex. 3 monstres identiques) : moyenne/étendue/médiane/valeur manquante deviennent triviales -> bonus du plan et nombre de tours
+    const same = n >= 2 && mx === mn, X = this.planExtra(sum, Math.round(this.bossPlanBonus() * 100), 'Le boss');
+    const kinds = (same ? [] : ['avg'].concat(n >= 2 ? ['range'] : [], n >= 3 ? ['median'] : [], n >= 2 && sum % n === 0 ? ['missing'] : [])).concat(Object.keys(X));
     const kind = ExerciseGenerators.nextVariant('bossplan', kinds);
     const V = {
-      total: { ans: sum, wr: [mx, sum + mx, sum - mx, mx * (n - 1), mx + n], step: 1, q: `Ton équipe compte ${n} créatures de puissance ${mx} chacune. Quelle est la <strong>puissance totale</strong> de l\u2019équipe ?`,
-        ex: `${n} × ${mx} = ${sum} (c\u2019est la même chose que ${tp.join(' + ')}).` },
       avg: { ans: avg, wr: [r1(Math.round(sum / n)), sum, mx, mn, r1(avg + 1), r1(avg - 1)], step: 1, q: `Les puissances de ton équipe sont ${list}. Quelle est leur puissance <strong>moyenne</strong> (arrondie au dixième) ?`,
         ex: `Moyenne = somme ÷ nombre de valeurs : ${tp.join(' + ')} = ${sum}, puis ${sum} ÷ ${n} ≈ ${fmt(avg)}.` },
       range: { ans: mx - mn, wr: [mx, mn, mx + mn, r1(avg)], step: 1, q: `Les puissances de ton équipe sont ${list}. Quelle est leur <strong>étendue</strong> (plus grande − plus petite) ?`,
@@ -60,7 +80,7 @@ Object.assign(GameEngine, {
         ex: `On range : ${tp.slice().sort((a, b) => a - b).join(' ≤ ')}. La médiane est la valeur du milieu : ${fmt(med)}.` },
       missing: { ans: tp[n - 1], wr: [avg, sum, tp[n - 1] + 1, tp[n - 1] - 1, tp[0]], step: 1, q: `Ton équipe de ${n} créatures a une puissance <strong>moyenne de ${fmt(avg)}</strong>. ${n - 1 === 1 ? 'L\u2019une a' : `${n - 1} d\u2019entre elles ont`} ${tp.slice(0, n - 1).join(', ')}. Quelle est la puissance de la dernière ?`,
         ex: `La somme est ${fmt(avg)} × ${n} = ${sum}. La dernière vaut ${sum} − ${tp.slice(0, n - 1).join(' − ')} = ${tp[n - 1]}.` }
-    }[kind];
+    }[kind] || X[kind];
     const ch = ExerciseGenerators._numChoices(V.ans, V.wr.map(r1), fmt, V.step);
     return ExerciseGenerators._remember({ key: `boss_plan_${kind}_${tp.join('-')}`, cat: 'stats', difficulty: 'medium', prompt: `🧮 ${V.q}`, choices: ch.choices, answerIndex: ch.answerIndex, explain: V.ex, kind });
   },
