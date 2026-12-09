@@ -170,6 +170,7 @@ Object.assign(UI, {
       ${this.methodDeferCardHtml()}
       <div class="arena-actions">
         ${win ? '' : '<button class="btn btn-primary" data-action="arena" data-do="again">↻ Réessayer</button>'}
+        ${win && GameEngine.travelPending() ? `<button class="btn btn-gold" data-action="travel-open" data-id="${GameEngine.travelPending()}">🧭 Tracer la route vers ${CONFIG.TRAVEL.LABEL[GameEngine.travelPending()].the}</button>` : ''}
         <button class="btn btn-ghost" data-action="arena" data-do="back">Retour</button>
       </div>`;
   }

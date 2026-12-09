@@ -69,7 +69,7 @@ Object.assign(UI, {
 
   _travelFinish() {
     const t = this._tv, id = t.id, name = CONFIG.TRAVEL.LABEL[id].the;
-    GameEngine.travelComplete(id);
+    GameEngine.travelComplete(id); Storage.save();
     document.getElementById('tv-pill').textContent = '✔ Route tracée';
     document.getElementById('tv-body').innerHTML = `<div class="tv-done"><h3>🧭 ${name.charAt(0).toUpperCase() + name.slice(1)} est atteint !</h3>
       <p>Distance réelle, durée du trajet et heure de départ : tu as lu la carte comme un vrai navigateur.</p>

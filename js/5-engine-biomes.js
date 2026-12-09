@@ -6,11 +6,13 @@
    ========================================================================== */
 Object.assign(GameEngine, {
   // --- Biomes ---
+  // Un biome est ouvert quand son boss précédent est vaincu (biomeUnlocked) ET que la Traversée vers lui est faite (voir js/5-engine-travel.js)
   biomeOpen(id) {
     if (!BIOMES[id]) return false;
     if (id === 'lagoon' || state.teacherMode) return true;
-    return id === 'forest' ? !!state.bosses.lagoon : !!state.bosses.forest;
+    return this.biomeUnlocked(id) && !!state.travel.done[id];
   },
+  biomeUnlocked(id) { return id === 'lagoon' || (id === 'forest' ? !!state.bosses.lagoon : !!state.bosses.forest); },
 
   // Traversée : lieu dont la route est à tracer (ouvert, pas encore atteint), sinon prochaine destination fermée (Forêt, Plaine, puis Volcan). Aucun DOM.
   travelTarget() { const T = CONFIG.TRAVEL; return this.travelPending() || T.ORDER.find(id => !(id === 'volcano' ? this.volcanoOpen() : this.biomeOpen(id))) || T.ORDER[T.ORDER.length - 1]; },
@@ -80,7 +82,8 @@ Object.assign(GameEngine, {
   germCount() { return BIOME_ORDER.filter(id => state.bosses[id]).length; },
 
   // Le Volcan s'ouvre avec les trois germes (ou en mode enseignant)
-  volcanoOpen() { return state.teacherMode || this.germCount() === BIOME_ORDER.length; },
+  volcanoUnlocked() { return this.germCount() === BIOME_ORDER.length; },
+  volcanoOpen() { return state.teacherMode || (this.volcanoUnlocked() && !!state.travel.done.volcano); },
 
   // Victoire sur le boss d'un biome. 1re fois : germe + récompense + ouverture du biome suivant
   grantBossVictory(id) {
@@ -93,12 +96,10 @@ Object.assign(GameEngine, {
     let opened = null;
     const next = BIOME_ORDER[BIOME_ORDER.indexOf(id) + 1];
     if (firstTime && next) {
-      opened = next;
-      state.biomeStart[next] = Storage.snapshot(state);
-      state.biome = next;
-      this.emit('toast', { text: `🧭 Nouveau biome ouvert : ${BIOMES[next].name} !`, tone: 'gold' });
+      opened = next;   // destination débloquée : le biome ne s'ouvre qu'à la fin de la Traversée (travelComplete)
+      this.emit('toast', { text: `🧭 Nouvelle destination : ${BIOMES[next].name} ! Trace la route sur la carte.`, tone: 'gold' });
     } else if (firstTime && this.germCount() === BIOME_ORDER.length) {
-      this.emit('toast', { text: '🌋 Les trois germes sont réunis : le Volcan s’ouvre !', tone: 'gold' });
+      this.emit('toast', { text: '🌋 Les trois germes sont réunis : trace la route vers le Volcan !', tone: 'gold' });
     }
     AudioFX.play('hatch_legendary');
     AudioFX.play('chromatic');

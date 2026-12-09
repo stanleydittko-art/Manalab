@@ -50,12 +50,13 @@ Object.assign(UI, {
       }
       case 'forest':
       case 'plain': {
-        const open = GameEngine.biomeOpen(id);
+        const open = GameEngine.biomeOpen(id), route = GameEngine.travelPending() === id;   // route : boss précédent vaincu, Traversée à faire
         const boss = open && !state.bosses[id] && GameEngine.canChallengeBoss(id) ? 1 : 0;
-        return { status: !open ? 'locked' : (state.bosses[id] ? 'done' : 'open'), badge: boss, sub: state.bosses[id] ? BIOMES[id].germ.icon + ' Germe' : (boss ? '⚔️ Boss prêt' : '') };
+        return { status: !open ? 'locked' : (state.bosses[id] ? 'done' : 'open'), badge: route ? 1 : boss, sub: route ? '🧭 Route à tracer' : state.bosses[id] ? BIOMES[id].germ.icon + ' Germe' : (boss ? '⚔️ Boss prêt' : '') };
       }
       case 'volcano': {
         const e = state.ending, n = GameEngine.germCount();
+        if (GameEngine.travelPending() === 'volcano') return { status: 'locked', badge: 1, sub: '🧭 Route à tracer' };
         const open = GameEngine.volcanoOpen();
         const pending = open && (GameEngine.canChallengeGuardian() && !state.guardianDefeated ? 1 : 0);
         return { status: e.choice ? 'done' : (open ? 'open' : 'locked'), badge: pending, sub: open ? '' : `🔒 ${n}/${BIOME_ORDER.length} germes` };
@@ -71,6 +72,8 @@ Object.assign(UI, {
       this.goToTab('market');
     } else if (id === 'lagoon') {
       this.viewBiome = 'lagoon'; this.switchTab('biome');
+    } else if (GameEngine.travelPending() === id) {
+      this.openTravel(id);   // lieu débloqué par son boss : la Traversée l'ouvre
     } else if (id === 'volcano') {
       this.goToTab('guardian');
     } else if (id === 'arena') {

@@ -210,7 +210,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   check('Hybrides : jamais obtenus par œuf', leak === 0, String(leak));
   check('Fusion simple : toutes les espèces ont une famille connue', T.SPECIES_LIST.every(d => T.FAMILIES[d.family]));
   {
-    const st = st0(); st.bosses = { lagoon: true, forest: true, plain: true };
+    const st = st0(); st.bosses = { lagoon: true, forest: true, plain: true }; st.travel.done = { forest: true, plain: true, volcano: true };
     let bad = [];
     for (const d of T.SPECIES_LIST) {
       const ft = G.fusionTargets(d), order = T.CONFIG.RARITY_ORDER;
@@ -226,7 +226,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
     const finals = ['moo_sables', 'puaa_herbe', 'tiare_volt', 'mape_racine', 'auti_rubis', 'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'omamao_ombre', 'otaha_tempete', 'upe_frondaison', 'tiare_lanterne', 'maito_zephyr', 'moo_celeste', 'apetahi_aurore', 'moa_ariki', 'tupa_solaire'];
     check('Fusion simple : formes finales (sans rareté supérieure de leur famille)', finals.every(id => G.isFinalForm(T.SPECIES[id])) && !G.isFinalForm(T.SPECIES.tupa_corail) && !G.isFinalForm(T.SPECIES.tavake_comete));
     // exécution réelle : 3 Tupa de Lave → Tupa d'Or Solaire ; chaque fusion sûre garde type + famille
-    st0().bosses = { lagoon: true, forest: true, plain: true }; for (let i = 0; i < 3; i++) G.createSpecimen('tupa_lave', false);
+    st0().bosses = { lagoon: true, forest: true, plain: true }; st0().travel.done = { forest: true, plain: true, volcano: true }; for (let i = 0; i < 3; i++) G.createSpecimen('tupa_lave', false);
     const r = G.executeFusion('tupa_lave', 'safe');
     check('Fusion simple : 3 Tupa de Lave donnent un Tupa Cristal (3 consommés, 1 créé)', r.ok && r.newDef.id === 'tupa_diamant' && Object.keys(T.state().specimens).length === 1);
     st0().specimens = {}; for (let i = 0; i < 3; i++) G.createSpecimen('tupa_diamant', false);
@@ -235,7 +235,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
     st0().specimens = {};
     let aber = 0;
     for (const d of T.SPECIES_LIST.filter(x => !G.isFinalForm(x))) for (let k = 0; k < 20; k++) {
-      const stx = st0(); stx.bosses = { lagoon: true, forest: true, plain: true }; for (let i = 0; i < 3; i++) G.createSpecimen(d.id, false);
+      const stx = st0(); stx.bosses = { lagoon: true, forest: true, plain: true }; stx.travel.done = { forest: true, plain: true, volcano: true }; for (let i = 0; i < 3; i++) G.createSpecimen(d.id, false);
       const rr = G.executeFusion(d.id, 'safe'); if (!rr.success || rr.newDef.type !== d.type || rr.newDef.family !== d.family) aber++;
     }
     check('Fusion simple : aucune fusion sûre ne change de type ni de famille (simulation)', aber === 0, String(aber));
@@ -349,9 +349,13 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   st.unlocked.enclosures = true;
   check('Navigation : Exercices au centre de la barre', navTabs[2] === 'exercises');
   st.bosses.lagoon = true;
-  check('Carte : la forêt s’ouvre après le boss du Lagon', P('forest').status === 'open' && P('plain').status === 'locked');
-  st.bosses.forest = true; st.bosses.plain = true;
-  check('Carte : forêt terminée, volcan ouvert avec les 3 germes', P('forest').status === 'done' && P('volcano').status === 'open' && P('volcano').badge === 1);
+  check('Carte : après le boss du Lagon, la Forêt attend sa Traversée (brume, route à tracer)', P('forest').status === 'locked' && P('forest').badge === 1 && T.GameEngine.travelPending() === 'forest');
+  T.GameEngine.travelComplete('forest');
+  check('Carte : la forêt s’ouvre après la Traversée', P('forest').status === 'open' && P('plain').status === 'locked' && P('plain').badge === 0);
+  st.bosses.forest = true; T.GameEngine.travelComplete('plain'); st.bosses.plain = true;
+  check('Carte : avec les 3 germes, le Volcan attend sa Traversée', P('volcano').status === 'locked' && P('volcano').badge === 1 && T.GameEngine.travelPending() === 'volcano');
+  T.GameEngine.travelComplete('volcano');
+  check('Carte : forêt terminée, volcan ouvert après sa Traversée', P('forest').status === 'done' && P('volcano').status === 'open' && P('volcano').badge === 1);
   for (const t of T.METEOR.trials) st.meteor.trials[t.id] = true;
   check('Carte : pastille du volcan dès que le Gardien est prêt', P('volcano').badge === 1);
   st.guardianDefeated = true; st.ending.choice = 'keep';
@@ -415,7 +419,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   }
   check('Météorite : forCat génère des questions valides par catégorie', bad === 0, String(bad));
   check('Volcan : Gardien fermé avant les trois germes', G.canChallengeGuardian() === false);
-  st.bosses = { lagoon: true, forest: true, plain: true }; st.stats.eggsHatched = 30; st.unlocked.enclosures = true;
+  st.bosses = { lagoon: true, forest: true, plain: true }; st.travel.done = { forest: true, plain: true, volcano: true }; st.stats.eggsHatched = 30; st.unlocked.enclosures = true;
   for (const sp of T.SPECIES_LIST) st.manadex[sp.id] = { discovered: true, count: 1 };
   check('Volcan : avec les 3 germes, le Gardien est accessible sans épreuve', G.canChallengeGuardian() === true && /Gardien/.test(G.getMission().text));
   check('Météorite : décodage impossible avant le Gardien', G.decodeMeteor() === false);
@@ -454,8 +458,8 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
     return true;
   })());
   st.unlocked.enclosures = true; st.stats.exercisesWon = 100; st.catStats = { proba: { ok: 10, total: 12 } };
-  const v1 = G.grantBossVictory('lagoon');
-  check('Biomes : boss du Lagon = germe, Forêt ouverte et choisie, compteurs repartent', v1.firstTime && v1.opened === 'forest' && st.bosses.lagoon && G.biomeOpen('forest') && st.biome === 'forest' && st.biomeStart.forest.wins === 100 && st.biomeStart.forest.cat.proba === 10);
+  const v1 = G.grantBossVictory('lagoon'), preOpen = G.biomeOpen('forest'), preStart = st.biomeStart.forest; G.travelComplete('forest');
+  check('Biomes : boss du Lagon = germe, Forêt ouverte par la Traversée et choisie, compteurs repartent', v1.firstTime && v1.opened === 'forest' && !preOpen && !preStart && st.bosses.lagoon && G.biomeOpen('forest') && st.biome === 'forest' && st.biomeStart.forest.wins === 100 && st.biomeStart.forest.cat.proba === 10);
   const rq = G.getBossRequirements('forest');
   check('Biomes : objectifs du boss de la Forêt comptés depuis l’ouverture', rq.ok === false && rq.items.find(i => i.key === 'wins').have === 0 && rq.items.find(i => i.cat === 'proba').have === 0);
   check('Biomes : 2e victoire = récompense réduite, rien ne s’ouvre', (() => { const r = G.grantBossVictory('lagoon'); return !r.firstTime && !r.opened && r.reward.shards === T.CONFIG.BOSS_REWARD.repeat.shards; })());
@@ -926,6 +930,12 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     st.travel.done = {}; st.teacherMode = true; const teach = G.travelPending();
     return a === 'forest' && pa === null && b === 'forest' && pb === 'forest' && ok1 && !again && c === 'plain' && pc === null && pd === 'plain' && d === 'volcano' && pe === 'volcano' && pf === null && teach === null
       && G.travelScale('forest') === TR.KM.forest && G.travelScale('plain') === TR.KM.plain && TR.ORDER.every(id => TR.KM[id] > 0 && Number.isInteger(TR.KM[id])) && 360 % TR.CELL === 0 && 520 % TR.CELL === 0; })());
+  check('Traversée : tant que la route n\'est pas tracée, le biome reste fermé (œufs, Arène, boss) ; la Traversée l\'ouvre, mode enseignant exclu', (() => {
+    st = fresh(); st.unlocked.arena = true; st.bosses.lagoon = true;
+    const closed = !G.biomeOpen('forest') && !G.arenaBiomeOpen('forest') && !G.canChallengeBoss('forest') && G.setBiome('forest') === false && !G.openBiomes().includes('forest') && G.biomeUnlocked('forest');
+    st.stats.exercisesWon = 77; G.travelComplete('forest');
+    const open = G.biomeOpen('forest') && G.arenaBiomeOpen('forest') && G.setBiome('forest') === true && st.biomeStart.forest.wins === 77 && st.biome === 'forest';
+    st = fresh(); st.teacherMode = true; return closed && open && G.biomeOpen('plain') && G.volcanoOpen() && G.travelPending() === null; })());
   check('Traversée : la route en L suit la grille, ses carreaux sont comptés sans le départ (distance = carreaux × échelle)', ['forest', 'plain', 'volcano'].every(id => {
     const R = G.travelRoute(id), last = R.cells[R.cells.length - 1];
     return R.n === R.cells.length && R.n === R.legs.reduce((s, l) => s + l.n, 0) && R.n > 0 && last.c === R.to.c && last.r === R.to.r && R.dist === R.n * R.km
@@ -949,7 +959,7 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     const s2 = T.Storage.migrate({ bosses: { lagoon: true, forest: false, plain: false }, unlocked: {}, travel: { done: { forest: false } } });
     return s0.travel.done.forest && s0.travel.done.plain && !s0.travel.done.volcano && !s1.travel.done.forest && !s2.travel.done.forest; })());
   check('Boss déjà vaincu : rejouable même si la réussite récente est retombée (Plan de bataille du stade 3)', (() => {
-    st = fresh(); st.unlocked.arena = true; st.bosses.lagoon = true; st.recentAnswers = [];
+    st = fresh(); st.unlocked.arena = true; st.bosses.lagoon = true; st.travel.done.forest = true; st.recentAnswers = [];
     const before = !G.canChallengeBoss(E.S3_BOSS) && !G.bossFightOpen(E.S3_BOSS);
     st.bosses[E.S3_BOSS] = true;
     return before && G.canChallengeBoss(E.S3_BOSS) && G.bossFightOpen(E.S3_BOSS); })());

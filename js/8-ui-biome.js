@@ -156,7 +156,7 @@ Object.assign(UI, {
     const v = final ? GameEngine.grantGuardianVictory() : GameEngine.grantBossVictory(id);
     Storage.save();
     const germ = final ? null : BIOMES[id].germ;
-    const next = v.opened ? BIOMES[v.opened] : null;
+    const next = v.opened ? BIOMES[v.opened] : null, route = !final && GameEngine.travelPending();
     const r = v.reward;
     this.openModal(`
       <div style="text-align:center;">
@@ -168,14 +168,14 @@ Object.assign(UI, {
           Récompense : +${Utils.formatNum(r.shards)} Éclats ✦ et +${r.prismatic} Mana Prismatique ★</div>
         <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:14px;">${final
           ? 'Le Gardien s’écarte de la Pierre. Tu peux enfin décoder son message.'
-          : next ? `Un nouveau chemin s’ouvre : <strong>${next.name}</strong> !`
-          : GameEngine.volcanoOpen() ? 'Les trois germes sont réunis : le Volcan est ouvert !' : 'Il reste des germes à trouver.'}</p>
-        <button id="btn-victory-ok" class="btn btn-lg btn-gold" style="width:100%;">${final ? 'Retour à la Pierre' : next ? `Explorer ${next.short}` : 'Continuer'}</button>
+          : next ? `Une nouvelle destination t’attend : <strong>${next.name}</strong>. Trace la route sur la carte pour l’atteindre !`
+          : route ? 'Les trois germes sont réunis : trace la route vers le Volcan !' : 'Il reste des germes à trouver.'}</p>
+        <button id="btn-victory-ok" class="btn btn-lg btn-gold" style="width:100%;">${final ? 'Retour à la Pierre' : route ? '🧭 Tracer la route' : 'Continuer'}</button>
       </div>`);
     document.getElementById('btn-victory-ok').addEventListener('click', () => {
       this.closeModal();
       if (final) this.openMeteorModal();
-      else if (next) { this.viewBiome = v.opened; this.switchTab('biome'); }
+      else if (route) { this.markDirty(['hud', 'nav', 'map', 'biome']); this.renderDirty(); this.openTravel(route); return; }
       else this.renderDirty();
       this.markDirty(['hud', 'nav', 'map', 'biome']);
       this.renderDirty();

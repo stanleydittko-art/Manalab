@@ -24,13 +24,19 @@ Object.assign(GameEngine, {
   // Prochaine traversée à faire : lieu ouvert dont la traversée n'est pas faite (null en mode enseignant ou si tout est fait)
   travelPending() {
     if (state.teacherMode) return null;
-    return CONFIG.TRAVEL.ORDER.find(id => (id === 'volcano' ? this.volcanoOpen() : this.biomeOpen(id)) && !state.travel.done[id]) || null;
+    return CONFIG.TRAVEL.ORDER.find(id => (id === 'volcano' ? this.volcanoUnlocked() : this.biomeUnlocked(id)) && !state.travel.done[id]) || null;
   },
   travelDone(id) { return !!state.travel.done[id]; },
   travelComplete(id) {
     if (!CONFIG.TRAVEL.KM[id] || state.travel.done[id]) return false;
     state.travel.done[id] = true;
-    this.emit('stateChanged', { areas: ['map', 'hud', 'nav'] });
+    if (id === 'volcano') this.emit('toast', { text: '🌋 Le Volcan est ouvert !', tone: 'gold' });
+    else {   // le biome s'ouvre : source d'œufs et compteurs « depuis l'ouverture » repartent d'ici
+      state.biomeStart[id] = Storage.snapshot(state);
+      state.biome = id;
+      this.emit('toast', { text: `🧭 Nouveau biome ouvert : ${BIOMES[id].name} !`, tone: 'gold' });
+    }
+    this.emit('stateChanged', { areas: ['map', 'hud', 'nav', 'biome', 'incubator', 'manadex'] });
     return true;
   },
 
