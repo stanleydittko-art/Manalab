@@ -11,20 +11,21 @@ METHODS.propor = {
     'Je te montre le tableau magique, en 2 secondes ?',
     'Une astuce : la même opération sur les deux lignes. Tu la veux ?'
   ],
-  lessons: { coef: 'Une seule flèche : × ou ÷', pass: 'Passer par un nombre commun (÷ puis ×)' },
+  lessons: { coef: 'Une seule flèche : × ou ÷', pass: 'Passer par un nombre commun (÷ puis ×)', check: 'Reconnaître un tableau proportionnel (trouver l’intrus)' },
   recap: [
     'On range les deux grandeurs dans un <strong>tableau à 2 lignes</strong>.',
     'Ce qu’on fait sur la 1re ligne (× ou ÷), on le fait <strong>pareil sur la 2e</strong>.',
     'Si une seule flèche ne suffit pas : on passe par un <strong>nombre commun</strong>, souvent <strong>1</strong> (÷ puis ×).',
     'Vitesse : <strong>1 h → v km</strong>, donc distance = vitesse × temps.',
-    '<strong>Vérifie</strong> : plus la 1re grandeur augmente, plus la 2e augmente.'
+    '<strong>Vérifie</strong> : plus la 1re grandeur augmente, plus la 2e augmente.',
+    'Un tableau est <strong>proportionnel</strong> si <strong>chaque colonne</strong> donne le même coefficient (bas ÷ haut). Une colonne différente est l’<strong>intrus</strong>.'
   ]
 };
 
 Object.assign(MethodKit, {
   // Unité au singulier quand la quantité vaut 1 (« 1 heure », « 1 oiseau »)
   _q(n, w) { return Number(n) === 1 ? String(w).replace(/eaux$/, 'eau').replace(/s$/, '') : w; },
-  PROPOR_KINDS: ['coef', 'pass'],
+  PROPOR_KINDS: ['coef', 'pass', 'check'],
 
   // Schéma : a ↔ A (ligne connue), b ↔ ? (qa, qb = noms courts des deux grandeurs). undefined si ça ne tombe pas juste.
   rate(a, A, b, qa, qb) {
@@ -36,14 +37,25 @@ Object.assign(MethodKit, {
     const g = this.gcd(s.a, s.b), d = s.a / g, m = s.b / g, mid = s.A / d;
     return { g, d, m, mid, val: mid * m, op: m === 1 ? `÷ ${d}` : `× ${m}` };
   },
-  proporAnswer(s) { return this.proporCalc(s).val; },
+  proporAnswer(s) { return s.k === 'check' ? s.wrong : this.proporCalc(s).val; },
 
   // Tableau : labels = ligne du haut puis ligne du bas ; table.ops = opérations au-dessus des flèches
   _table(s, top, bottom, ops, lit = []) {
     return { n: top.length * 2, labels: [...top, ...bottom], lit, top: '', table: { labels: [s.qa, s.qb], c: top.length, ops, gaps: Array(top.length - 1).fill('→') } };
   },
 
+  // Leçon « intrus » : 3 colonnes, la 1re est juste et donne le coefficient ; une des deux autres est fausse
+  _checkSteps(s) {
+    const T = (lit) => this._table(s, s.tp, s.bt, [], lit), q1 = this._q(1, s.qa), rest = s.tp.slice(1).map(x => `${x} × ${s.u} = ${x * s.u}`).join(' ; ');
+    return [
+      { say: `La 1re colonne est juste : elle donne le <strong>coefficient</strong>. ${s.bt[0]} ÷ ${s.tp[0]} = <strong>${s.u}</strong> ${s.qb} pour 1 ${q1}.`, bars: [T([0, 3])], act: { type: 'btn', label: '🔎 Tester les autres colonnes', calc: { static: `${s.bt[0]} ÷ ${s.tp[0]} = ${s.u}` } } },
+      { say: `Chaque nombre du haut × ${s.u} doit donner celui du bas : ${rest}. Regarde la colonne qui ne colle pas.`, bars: [T([s.bad, 3 + s.bad])], act: { type: 'btn', label: '👉 Trouver l’intrus', calc: { static: rest } } },
+      { say: `${s.tp[s.bad]} × ${s.u} = ${s.good}, mais le tableau affiche <strong>${s.wrong}</strong> : c’est l’<strong>intrus</strong>. Dans un tableau proportionnel, toutes les colonnes ont le même coefficient.`, bars: [T([3 + s.bad])], act: { type: 'end' } }
+    ];
+  },
+
   proporSteps(s) {
+    if (s.k === 'check') return this._checkSteps(s);
     const c = this.proporCalc(s), T = (top, bottom, ops, lit) => this._table(s, top, bottom, ops, lit);
     if (s.k === 'coef') {
       const cmp = (x, y) => (x > y ? '>' : x < y ? '<' : '=');
@@ -63,12 +75,14 @@ Object.assign(MethodKit, {
 
   // Aide de l'atelier : 'full' = tableau avec les flèches (sans le résultat) ; 'half' = tableau sans les flèches
   proporScaffold(s, level) {
+    if (s.k === 'check') { const b = this.proporSteps(s)[0].bars[0]; return level === 'full' ? b : { ...b, lit: [] }; }
     const st = this.proporSteps(s), bar = s.k === 'pass' ? st[1].bars[0] : st[0].bars[0];
     return level === 'full' ? bar : { ...st[0].bars[0], table: { ...st[0].bars[0].table, ops: [] } };
   },
 
   // --- Questions : contextes à une flèche (coef) ou deux (pass) ---
   proporBuild(kind) {
+    if (kind === 'check') return this.checkBuild();
     const E = ExerciseGenerators, pick = a => E._pick(a), r = (x, y) => E._randInt(x, y);
     let a, A, b, qa, qb, prompt;
     for (let guard = 0; guard < 30; guard++) {
@@ -93,5 +107,20 @@ Object.assign(MethodKit, {
       }
     }
     return this.proporBuild(kind);
+  },
+
+  // Tableau proportionnel dont un nombre de la 2e ligne est faux (la 1re colonne reste juste) : on cherche l'intrus
+  checkBuild() {
+    const E = ExerciseGenerators, ctx = E._pick([{ qa: 'crabes', qb: 'Éclats', us: [3, 4, 5, 6, 7, 8] }, { qa: 'heures', qb: 'km', us: [20, 30, 40, 50, 60] }, { qa: 'kg', qb: '€', us: [2, 3, 4, 5, 6] }]);
+    for (let guard = 0; guard < 50; guard++) {
+      const u = E._pick(ctx.us), tp = [2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5).slice(0, 3).sort((a, b) => a - b), bad = E._pick([1, 2]);
+      const good = tp[bad] * u, wrong = good + E._pick([-2, -1, 1, 2, 3, 4]) * (u > 9 ? 5 : 1), bt = tp.map(x => x * u);
+      if (wrong <= 0 || bt.includes(wrong)) continue;
+      const shown = bt.slice(); shown[bad] = wrong;
+      const schema = { m: 'propor', k: 'check', tp, bt: shown, u, bad, good, wrong, qa: ctx.qa, qb: ctx.qb };
+      return { prompt: `Ce tableau (${ctx.qa} → ${ctx.qb}) devrait être proportionnel, mais un nombre de la 2e ligne est faux : ${tp.map((x, i) => `${x} → ${shown[i]}`).join(' ; ')}. Quel nombre est faux ?`, val: wrong, cat: 'propor',
+        explain: `1re colonne : ${shown[0]} ÷ ${tp[0]} = ${u}. Or ${tp[bad]} × ${u} = ${good}, pas ${wrong} : c’est l’intrus.`, schema, wrongs: shown.filter((_, i) => i !== bad).concat([good, good + u]), diff: 'medium' };
+    }
+    return this.checkBuild();
   }
 });

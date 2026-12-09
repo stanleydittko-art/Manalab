@@ -196,7 +196,7 @@ const MethodKit = {
     pct: [['part', 'of', 'full'], ['part', undefined, 'half'], ['whole', undefined, 'none'], ['chain', undefined, 'transfer']],
     proba: [['frac', undefined, 'full'], ['compl', undefined, 'half'], [['or', 'tree'], undefined, 'none'], [['and', 'esp'], undefined, 'transfer']],
     stats: [['mean', undefined, 'full'], [['range', 'median'], undefined, 'half'], [['missing', 'add'], undefined, 'none'], [['median', 'add', 'missing'], undefined, 'transfer']],
-    propor: [['coef', undefined, 'full'], ['pass', undefined, 'half'], [['coef', 'pass'], undefined, 'none'], ['pass', undefined, 'transfer']]
+    propor: [['coef', undefined, 'full'], ['pass', undefined, 'half'], [['coef', 'pass', 'check'], undefined, 'none'], [['pass', 'check'], undefined, 'transfer']]
   },
   // focus = un type précis (point faible, « Les repères ») : 4 questions du même type, aide qui s'estompe
   workshop(id = 'pct', focus) {

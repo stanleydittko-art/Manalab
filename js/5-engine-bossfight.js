@@ -31,10 +31,9 @@ Object.assign(GameEngine, {
     if (team.length === 0) return null;
     const sy = this.arenaSynergy(team), pl = Math.min(plan || 0, this.bossPlanBonus());
     const cb = team.some(f => f.companion) ? this.companionBonus('dmg') : 0;
-    if (pl > 0 && team.some(f => f.companion)) { const csp = this.companionSpecimen(); if (csp) (csp.bossPlans || (csp.bossPlans = {}))[id] = true; } // Plan de bataille réussi contre ce boss avec le compagnon (évolution stade 3)
     this.emit('stateChanged', { areas: ['hud'] });
     return {
-      biome: id, diff: 'hard', cost: 0, team, foes: [this.bossFighter(id)], bonus: sy.bonus + pl + cb, plan: pl, link: cb, syn: sy.syn,
+      biome: id, diff: 'hard', cost: 0, team, planCompanion: pl > 0 && team.some(f => f.companion), foes: [this.bossFighter(id)], bonus: sy.bonus + pl + cb, plan: pl, link: cb, syn: sy.syn,
       front: 0, foeFront: 0, fought: [team[0].uid], boostActive: false, boosts: A.BOOST_PER_FIGHT, crit: CONFIG.BOSSFIGHT.BOSSES[id].crit || A.CRIT[id] || 0,
       tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, result: null,
       boss: { id, weakCharge: 0, weakUsed: 0, nextCrit: false, pending: null, specials: 0, rage: null, analysed: false, freeSwap: false, phase: CONFIG.BOSSFIGHT.BOSSES[id].phases ? 0 : null, cut: false }
@@ -208,6 +207,7 @@ Object.assign(GameEngine, {
     }
     // Le compagnon compte la victoire dès qu'il est dans l'équipe, même s'il n'est pas entré en combat (évolution)
     if (fight.won) { const cu = state.companion && state.companion.uid, cs = cu && state.specimens[cu]; if (cs && !fight.fought.includes(cu) && fight.team.some(t => t.uid === cu)) cs.wins = (cs.wins || 0) + 1; }
+    if (fight.won && fight.planCompanion) { const csp = this.companionSpecimen(); if (csp) (csp.bossPlans || (csp.bossPlans = {}))[fight.boss.id] = true; } // Plan de bataille réussi ET boss vaincu avec le compagnon dans l'équipe (évolution stade 3)
     if (fight.won) {
       const g = fight.boss.id === 'final' ? this.grantGuardianVictory() : this.grantBossVictory(fight.boss.id);
       r.first = g.firstTime; r.shards = g.reward.shards; r.prismatic = g.reward.prismatic; r.opened = g.opened;

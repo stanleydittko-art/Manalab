@@ -887,8 +887,8 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Évolution stade 2 : les lignées suivent leur méthode (Ma\'o = statistiques, Ha\'ari = probabilités) et le plafond s\'adapte', (() => {
     st = fresh(); const s1 = hatch(st, 'mao_lagon'); const L1 = G.companionEvolution().lessons;
     st = fresh(); const s2 = hatch(st, 'haari_mutant'); const L2 = G.companionEvolution().lessons;
-    st = fresh(); const s3 = hatch(st, 'veri_braise'); const L3 = G.companionEvolution().lessons; master(s3, 1); const half = !G.companionEvolution().ready; master(s3, 2); const full = G.companionEvolution().ready;
-    return L1.method === 'stats' && L2.method === 'proba' && L1.need === 3 && L2.need === 3 && L3.method === 'propor' && L3.need === 2 && half && full; })());
+    st = fresh(); const s3 = hatch(st, 'veri_braise'); const L3 = G.companionEvolution().lessons; master(s3, 2); const half = !G.companionEvolution().ready; master(s3, 3); const full = G.companionEvolution().ready;
+    return L1.method === 'stats' && L2.method === 'proba' && L1.need === 3 && L2.need === 3 && L3.method === 'propor' && L3.need === 3 && half && full; })());
   check('Évolution : chaque leçon des méthodes peut être maîtrisée (la question générée porte bien le type de la leçon)', Object.keys(T.METHODS).every(m => Object.keys(T.METHODS[m].lessons).every(k => { for (let i = 0; i < 8; i++) { const q = T.MethodKit.question(k, undefined, m); if (!q.schema || q.schema.k !== k || q.method !== m) return false; } return true; })));
   check('Évolution : les questions de l\'atelier comptent pour la maîtrise de la leçon', (() => {
     st = fresh(); hatch(st, 'veri_braise'); const q = T.MethodKit.question('coef', undefined, 'propor');
@@ -900,13 +900,23 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     st.bosses[E.S3_BOSS] = true; sp.bossPlans = {}; const noPlan = !G.companionEvolution().ready;
     bossPlan(sp); const r = G.evolveCompanion(false);
     return noBoss && noPlan && r.ok && sp.speciesId === 'mao_ariki' && G.companionEvolution().next === null && !G.evolveCompanion(true).ok; })());
-  check('Évolution stade 3 : le Plan de bataille du boss de la Forêt est compté (compagnon dans l\'équipe, calcul juste)', (() => {
+  check('Évolution stade 3 : le Plan de bataille du boss de la Forêt est compté à la victoire (compagnon dans l\'équipe, calcul juste)', (() => {
     st = fresh(); const sp = hatch(st, 'veri_braise'); st.teacherMode = true; st.shards = 1000; master(sp); G.evolveCompanion(true);
     st.specimens.t0 = { uid: 't0', speciesId: 'tupa_lave', chromatic: false, enclosureId: null };
-    G.bossFightStart(['t0'], E.S3_BOSS, 0.05); const none = !sp.bossPlans;
-    G.bossFightStart([sp.uid, 't0'], E.S3_BOSS, 0); const noCalc = !sp.bossPlans;
-    G.bossFightStart([sp.uid, 't0'], 'lagoon', 0.05); const other = !(sp.bossPlans && sp.bossPlans[E.S3_BOSS]);
-    G.bossFightStart([sp.uid, 't0'], E.S3_BOSS, 0.05); return none && noCalc && other && sp.bossPlans[E.S3_BOSS] === true; })());
+    const win = (team, id, plan, won) => { const f = G.bossFightStart(team, id, plan); f.over = true; f.won = won; G._bossFinish(f); };
+    win(['t0'], E.S3_BOSS, 0.05, true); const none = !sp.bossPlans;
+    win([sp.uid, 't0'], E.S3_BOSS, 0, true); const noCalc = !sp.bossPlans;
+    win([sp.uid, 't0'], 'lagoon', 0.05, true); const other = !(sp.bossPlans && sp.bossPlans[E.S3_BOSS]);
+    win([sp.uid, 't0'], E.S3_BOSS, 0.05, false); const lost = !(sp.bossPlans && sp.bossPlans[E.S3_BOSS]);
+    win([sp.uid, 't0'], E.S3_BOSS, 0.05, true); return none && noCalc && other && lost && sp.bossPlans[E.S3_BOSS] === true; })());
+  check('Proportionnalité : la leçon « intrus » donne une bonne réponse unique, des étapes et un schéma cohérents', (() => {
+    for (let i = 0; i < 40; i++) {
+      const q = T.MethodKit.question('check', undefined, 'propor'), s = q.schema, ans = Number(q.choices[q.answerIndex]);
+      if (s.k !== 'check' || ans !== s.wrong || s.bt[s.bad] !== s.wrong || s.tp[0] * s.u !== s.bt[0] || s.tp[s.bad] * s.u === s.wrong) return false;
+      if (s.bt.filter((b, j) => b !== s.tp[j] * s.u).length !== 1 || new Set(q.choices).size !== q.choices.length) return false;
+      if (T.MethodKit.steps(s).length !== 3 || !T.MethodKit.scaffoldBar(s, 'full') || !T.MethodKit.scaffoldBar(s, 'half')) return false;
+    }
+    return true; })());
   check('Boss déjà vaincu : rejouable même si la réussite récente est retombée (Plan de bataille du stade 3)', (() => {
     st = fresh(); st.unlocked.arena = true; st.bosses.lagoon = true; st.recentAnswers = [];
     const before = !G.canChallengeBoss(E.S3_BOSS) && !G.bossFightOpen(E.S3_BOSS);
