@@ -27,11 +27,30 @@ const ExerciseGenerators = {
     this._bags[scope] = bag; this._lastKind[scope] = k;
     return k;
   },
-  // 4 choix numériques distincts (bonne réponse + 3 pièges, complétés par right ± step), mélangés
+  // 3 mauvaises réponses « de même forme » que la bonne : si la bonne a une virgule, au moins 2 pièges en ont aussi (sinon la seule valeur
+  // décimale se devine sans calculer) ; si la bonne est entière, aucun piège décimal. Complète avec right ± pas.
+  _balancedWrongs(right, wrongs, step = 10, max = Infinity) {
+    const r1 = x => Math.round(x * 10) / 10, isInt = x => Number.isInteger(x), ok = v => Number.isFinite(v) && v >= 0 && v <= max && v !== right;
+    const cand = [...new Set(wrongs.map(r1))].filter(ok), w = [];
+    const add = v => { v = r1(v); if (ok(v) && !w.includes(v) && w.length < 3) w.push(v); };
+    if (isInt(right)) {
+      cand.filter(isInt).forEach(add);
+      const st = Math.max(1, Math.round(step));
+      for (let k = 1; w.length < 3 && k < 50; k++) { add(right + st * k); add(right - st * k); }
+    } else {
+      const dec = cand.filter(v => !isInt(v)), ints = cand.filter(isInt);
+      dec.slice(0, 2).forEach(add);
+      for (let k = 1; w.length < 2 && k < 50; k++) { add(right + 0.1 * k); add(right - 0.1 * k); }
+      ints.slice(0, 1).forEach(add);
+      dec.slice(2).forEach(add);
+      for (let k = 1; w.length < 3 && k < 50; k++) { add(right + 0.1 * k); add(right - 0.1 * k); }
+    }
+    return w;
+  },
+  // 4 choix numériques distincts (bonne réponse + 3 pièges de même forme, voir _balancedWrongs), mélangés
   _numChoices(right, wrongs, fmt = v => String(v), step = 10, max = Infinity) {
-    const w = [...new Set(wrongs)].filter(v => Number.isFinite(v) && v >= 0 && v <= max && v !== right);
-    for (let k = 1; w.length < 3; k++) [right + step * k, right - step * k].forEach(v => { if (v >= 0 && v <= max && v !== right && !w.includes(v) && w.length < 3) w.push(v); });
-    const all = [right, ...w.slice(0, 3)];
+    const w = this._balancedWrongs(right, wrongs, step, max);
+    const all = [right, ...w];
     for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
     return { choices: all.map(fmt), answerIndex: all.indexOf(right) };
   },

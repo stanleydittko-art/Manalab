@@ -67,9 +67,7 @@ Object.assign(GameEngine, {
     const sorted = v => v.slice().sort((a, b) => a - b), med = v => this.arenaStats(v.map(power => ({ power }))).median;
     const mk = (type, prompt, right, wrongs, explain) => {
       right = r1(right);
-      const w = [];
-      wrongs.map(r1).forEach(x => { if (x !== right && x >= 0 && !w.includes(x)) w.push(x); });
-      for (let k = 1; w.length < 3; k++) [right + k, right - k].forEach(x => { if (x >= 0 && x !== right && !w.includes(x) && w.length < 3) w.push(x); });
+      const w = ExerciseGenerators._balancedWrongs(right, wrongs, 1);
       const all = [right, ...w.slice(0, 3)];
       for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
       return { key: `arena_plan_${type}_${fp.join('-')}_${tp.join('-')}`, cat: 'stats', difficulty: diff, prompt, choices: all.map(fmt), answerIndex: all.indexOf(right), explain };

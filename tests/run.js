@@ -558,6 +558,14 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
     const arenaTxt = Array.from({ length: 300 }, () => G.arenaPlanQuestion(F([12, 18, 30]), same, 'medium').prompt).join('|');
     return okBonus && okTurns && bossKinds.has('bonus') && bossKinds.has('turns') && /Plan de bataille réussi/.test(arenaTxt) && /au minimum/.test(arenaTxt);
   })());
+  check('Choix numériques : la seule valeur décimale n\u2019est jamais la bonne réponse (pièges de même forme)', (() => {
+    const E = T.ExerciseGenerators, F = ps => ps.map(power => ({ power, type: 'Faune', name: 'x' }));
+    const frac = v => /,/.test(v);
+    const ex = Array.from({ length: 100 }, () => { const c = E._numChoices(32.7, [33, 98, 36, 31], v => String(v).replace('.', ','), 1); return c.choices.filter(frac).length >= 3 && c.choices.length === 4 && new Set(c.choices).size === 4; }).every(Boolean);
+    const intOk = Array.from({ length: 100 }, () => { const c = E._numChoices(33, [32.7, 98, 36], v => String(v), 1); return !c.choices.some(frac) && new Set(c.choices).size === 4; }).every(Boolean);
+    const q = Array.from({ length: 200 }, () => G.bossPlanQuestion(F([36, 31, 31]))).filter(x => x.kind === 'avg').every(x => x.choices.filter(frac).length >= 3);
+    return ex && intOk && q;
+  })());
   check('Arène : valeurs de la question (moyenne, étendue, valeur manquante, médiane)', (() => {
     const F = ps => ps.map(power => ({ power, type: 'Faune', name: 'x' })), seen = {};
     for (let i = 0; i < 200; i++) {
