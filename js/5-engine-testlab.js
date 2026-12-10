@@ -15,6 +15,10 @@ const TestLab = {
     { id: 'hatchlab', icon: '📒', label: 'Carnet d\'éclosions', desc: 'Éclosions instantanées, Mana et Éclats illimités (rechargés à chaque œuf), 3 incubateurs, carnet ouvert : tester les probabilités à volonté.', guide: null, unlimited: true, steps: ['hatchLab'] },
     { id: 'new', icon: '🌱', label: 'Nouveau compte', desc: 'Le vrai départ : un élève qui découvre le jeu.', guide: undefined, steps: [] },
     { id: 'lagoon_ready', icon: '🌊', label: 'Boss du Lagon prêt', desc: 'Toutes les conditions du boss remplies, équipe de 6 créatures.', guide: 'c4_guardian', steps: ['player', 'lagoonTeam', 'meetLagoon'] },
+    { id: 'bank_1', icon: '🏦', label: 'Banque : intérêts simples', desc: 'Boss de la Forêt vaincu, 3 000 ✦ en poche : le Coffre de Tiki (village) est ouvert. Bouton « ⏭️ Avancer d\'un jour » pour voir les intérêts.', guide: null,
+      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', 'forestOpen', 'meetForest', 'forestDone', 'bankLab'] },
+    { id: 'bank_2', icon: '🏦', label: 'Banque : intérêts composés', desc: 'Boss de la Plaine vaincu : intérêts composés et tableau simples / composés. 3 000 ✦ en poche.', guide: null,
+      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone', 'bankLab'] },
     { id: 'treasure_1', icon: '🗺️', label: 'Chasse au trésor : trésor 1', desc: 'Forêt atteinte, grille de la carte ouverte : l\'indice du 1er éclat vient d\'apparaître dans le Journal (page « Nouveau », rien d\'autre à lire).', guide: 'c6_plain',
       steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', 'forestOpen', 'treasure'] },
     { id: 'treasure_3', icon: '🗺️', label: 'Chasse au trésor : trésor 3', desc: 'Éclats 1 et 2 trouvés, boss de la Plaine vaincu : l\'indice en kilomètres (échelle) du 3e éclat vient d\'apparaître.', guide: 'c6_plain',
@@ -85,6 +89,8 @@ const TestLab = {
     s.incubators.forEach(i => { i.unlocked = true; });
     s.shards = this.LAB_SHARDS; s.totalShardsEarned = this.LAB_SHARDS; s.mana = { raw: this.LAB_MANA, pure: this.LAB_MANA, prismatic: this.LAB_MANA };
   },
+
+  _bankLab(s) { this._player(s); s.shards = 3000; s.totalShardsEarned = Math.max(s.totalShardsEarned, 3000); s.unlocked.market = true; },
 
   // Chasse au trésor : trésors déjà trouvés (récompenses non rejouées : le preset fixe l'état)
   _treasureFound(s, ids) { s.treasure.found = ids.slice(); s.treasure.prev = null; },

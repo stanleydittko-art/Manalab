@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 172, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 173, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -169,6 +169,8 @@ const CONFIG = {
   },
 
   // Marché de Tiki : prix en Éclats (multiples de 20 : les soldes tombent juste), réservoir par niveaux
+  // Banque (Coffre de Tiki) : RATE = % par journée de jeu ; CAPS = plafond du solde par palier (simples, puis composés) ; CATCHUP_DAYS = jours rattrapés au plus après une absence
+  BANK: { RATE: 10, CAPS: [1000, 2500], CATCHUP_DAYS: 7, HISTORY: 7, DEPOSITS: [100, 200, 500, 1000] },
   MARKET: {
     PRICES: { reservoir: [500, 1500, 4000], egg: 160, potion: 60, potion3: 200 },
     LOT_SIZE: 4,                   // potions dans le lot

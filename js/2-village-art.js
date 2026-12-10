@@ -13,7 +13,8 @@ const VillageArt = {
   HOUSES: {
     market:  { left: 4,  top: 42, w: 34, icon: '🛖', label: 'Marché' },
     tiki:    { left: 31, top: 20, w: 38, icon: '📐', label: 'Case de Tiki' },
-    kitchen: { left: 63, top: 42, w: 34, icon: '🍳', label: 'Cuisine' }
+    kitchen: { left: 63, top: 42, w: 34, icon: '🍳', label: 'Cuisine' },
+    bank:    { left: 3,  top: 63, w: 32, icon: '🏦', label: 'Banque' }
   },
 
   // Moment de la journée d'après l'heure réelle (l'élève voit le jour tomber)
@@ -69,6 +70,11 @@ const VillageArt = {
         <rect x="42" y="58" width="16" height="20" rx="8" fill="${o.lit ? '#fbbf24' : '#3b2a14'}"/>
         <ellipse cx="28" cy="74" rx="9" ry="6" fill="#374151"/><path d="M19 70 h18" stroke="#9ca3af" stroke-width="2"/>
         ${o.lit ? '<circle cx="28" cy="66" r="2.4" fill="#fb923c"/>' : ''}`;
+    } else if (id === 'bank') { // le Coffre de Tiki : petite case en pierre, porte ronde, pièce dorée sur le toit
+      body = `<rect x="18" y="46" width="64" height="32" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><path d="M12 48 L50 22 L88 48 Z" fill="#94a3b8" stroke="#475569" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="50" cy="38" r="8" fill="#fbbf24" stroke="#b45309" stroke-width="2"/><text x="50" y="42" font-size="11" font-weight="800" text-anchor="middle" fill="#7c2d12">✦</text>
+        <rect x="40" y="58" width="20" height="20" rx="10" fill="${o.locked ? '#475569' : '#334155'}" stroke="#fbbf24" stroke-width="2"/><circle cx="50" cy="68" r="3" fill="#fbbf24"/>
+        <rect x="24" y="56" width="10" height="12" rx="2" fill="#7dd3fc"/><rect x="66" y="56" width="10" height="12" rx="2" fill="#7dd3fc"/>`;
     } else { // tiki : la case de Tiki, surmontée d'un masque sculpté
       body = `<rect x="20" y="48" width="60" height="30" rx="3" fill="#c98a4b" stroke="${wood}" stroke-width="2"/>${roof(50, 50, 72, 30)}
         <rect x="40" y="60" width="20" height="18" rx="9" fill="#3b2a14"/>

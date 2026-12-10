@@ -1602,5 +1602,31 @@ check('Atelier : « Chasse au trésor » 3 et 4 = indice actif (distances km / c
   const L = T.TestLab, st0 = T.state(), before = JSON.stringify(st0.treasure), s3 = L.build('treasure_3'), s4 = L.build('treasure_4');
   return !!(s3 && s3.treasure.cur && s3.treasure.cur.id === 't3' && s3.treasure.cur.km && s3.treasure.found.join() === 't1,t2' && s4 && s4.treasure.cur && s4.treasure.cur.id === 't4' && s4.treasure.found.join() === 't1,t2,t3' && JSON.stringify(st0.treasure) === before); })());
 
+check('Banque : dépôt, intérêts simples par journée de jeu, plafond, retrait (intérêts d\'abord), horloge qui recule = aucun gain, rattrapage limité', (() => {
+  const G = T.GameEngine, st = T.state(), B = T.CONFIG.BANK, sv = JSON.stringify({ b: st.bank, sh: st.shards, bs: st.bosses, tm: st.teacherMode, un: st.unlocked.market }), day0 = G.bankDayNum;
+  let today = 20000; G.bankDayNum = () => today;
+  st.teacherMode = false; st.unlocked.market = true; st.bosses = { lagoon: true, forest: false, plain: false }; st.bank = T.Storage._migrateBank(null); st.shards = 5000;
+  const closed = !G.bankOpen() && G.bankDeposit(100).ok === false;
+  st.bosses.forest = true;
+  const stage1 = G.bankStage() === 1 && G.bankCap() === B.CAPS[0] && G.bankDeposit(0).ok === false && G.bankDeposit(99999).ok === false;
+  const d1 = G.bankDeposit(500), same = G.bankAccrue() === 0 && st.bank.interest === 0;
+  today += 1; const g1 = G.bankAccrue(); today += 3; const g3 = G.bankAccrue();
+  const simple = d1.ok && g1 === 50 && g3 === 150 && st.bank.interest === 200 && st.bank.principal === 500 && st.shards === 4500 && st.bank.log.length === 4;
+  const back = (today -= 2, G.bankAccrue() === 0 && st.bank.day === 20004); today += 2;
+  today += 30; const far = G.bankAccrue();
+  const catchup = far === 300;   // 7 jours × 50 = 350, mais le solde est plafonné à 1 000 (700 + 300)
+  const over = G.bankDeposit(400).ok === false && G.bankBalance() <= B.CAPS[0];
+  const wd = G.bankWithdraw(300), afterWd = wd.ok && st.bank.interest <= 200 && G.bankWithdraw(99999).ok === false;
+  const shB = st.shards, nAll = G.bankBalance(), all = G.bankWithdraw(nAll), empty = all.ok && G.bankBalance() === 0 && st.bank.log.length === 0 && st.shards === shB + nAll;
+  const proj = (st.bank.principal = 500, st.bank.interest = 0, G.bankProject(3, 1).map(r => r.bal).join() === '550,600,650' && G.bankProject(3, 2).map(r => r.bal).join() === '550,605,665');
+  const q1 = G.bankQuestion(500), qs = []; st.bosses.plain = true; for (let i = 0; i < 12; i++) qs.push(G.bankQuestion(500));
+  const ok = [q1, ...qs].every(q => q.choices.length === 4 && q.choices[q.answerIndex] && !/undefined|NaN/.test(q.prompt + q.explain + q.choices.join()) && new Set(q.choices).size === 4);
+  const mig = T.Storage._migrateBank({ principal: -5, interest: 'x', day: 5.5, log: [{ d: 1, gain: 2, bal: 3 }, { bad: 1 }] }), migOk = mig.principal === 0 && mig.interest === 0 && mig.day === 0 && mig.log.length === 1 && T.Storage._migrateBank(undefined).log.length === 0;
+  G.bankDayNum = day0; const o = JSON.parse(sv); st.bank = o.b; st.shards = o.sh; st.bosses = o.bs; st.teacherMode = o.tm; st.unlocked.market = o.un;
+  return closed && stage1 && same && simple && back && far >= 0 && catchup && over && afterWd && empty && proj && ok && migOk; })());
+check('Atelier : « Banque » 1 et 2 = Coffre ouvert avec 3 000 ✦, palier 1 puis 2, vraie partie intacte', (() => {
+  const L = T.TestLab, G = T.GameEngine, st0 = T.state(), before = JSON.stringify(st0.bank), s1 = L.build('bank_1'), s2 = L.build('bank_2');
+  return !!(s1 && s1.bosses.forest && !s1.bosses.plain && s1.shards === 3000 && s1.unlocked.market && s2 && s2.bosses.plain && s2.shards === 3000 && JSON.stringify(st0.bank) === before); })());
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

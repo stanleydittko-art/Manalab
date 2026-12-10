@@ -1,19 +1,21 @@
 /* ==========================================================================
    [8. UI - VILLAGE]
    Le lieu « Village » est une place avec des maisons à toucher : le Marché, la Cuisine de Tiki
-   et la Case de Tiki (Carnet de méthodes). Le Marché et la Cuisine s'ouvrent dans leur propre
+   la Banque (Coffre de Tiki) et la Case de Tiki (Carnet de méthodes). Le Marché, la Cuisine et la Banque s'ouvrent dans leur propre
    écran (flèche ← pour revenir à la place). Aucune règle ici : tout passe par GameEngine.*.
-   Onglet `market` (#tab-market), vue courante : UI._vil = 'square' | 'market' | 'kitchen'.
+   Onglet `market` (#tab-market), vue courante : UI._vil = 'square' | 'market' | 'kitchen' | 'bank'.
    ========================================================================== */
 Object.assign(UI, {
   _vil: 'square',
 
   // État de chaque maison : pastille, état allumé / soldes, cadenas
   villageInfo() {
+    GameEngine.bankAccrue();
     const hungry = GameEngine.kitchenHungry().length, open = GameEngine.marketOpen(), sale = GameEngine.marketSaleIsNew();
     return {
       market: { badge: sale ? 1 : 0, sale: !!GameEngine.marketSale() && open, locked: !open, sub: sale ? '🏷️ Soldes' : '' },
       kitchen: { badge: hungry, lit: hungry > 0, locked: !open, sub: hungry ? '⚡ Faim' : '' },
+      bank: { badge: GameEngine.bankIsNew() ? 1 : 0, locked: !GameEngine.bankOpen(), sub: GameEngine.bankIsNew() ? '💰 Intérêts' : '' },
       tiki: { badge: GameEngine.methodClaimable ? GameEngine.methodClaimable() : 0, locked: false, sub: '' }
     };
   },
@@ -44,6 +46,9 @@ Object.assign(UI, {
       state.market.saleSeen = GameEngine.marketDayKey();   // les soldes sont « vus » quand on entre dans le Marché
       this.markDirty(['nav']);
       c.innerHTML = `${this._villageBack()}${this.marketShopHtml()}`;
+    } else if (this._vil === 'bank') {
+      c.innerHTML = `${this._villageBack()}${this.bankHtml()}`;
+      this.markDirty(['market', 'nav']);
     } else if (this._vil === 'kitchen') {
       c.innerHTML = `${this._villageBack()}${this.kitchenHtml()}`;
     } else {
@@ -54,7 +59,8 @@ Object.assign(UI, {
   villageAction(d) {
     if (d.id === 'tiki') { this.openCarnet('methods'); return; }   // la Case de Tiki = Carnet de méthodes
     if ((d.id === 'market' || d.id === 'kitchen') && !GameEngine.marketOpen()) { this.showToast('🔒 Le village ouvre après quelques éclosions.', 'cyan'); return; }
-    this._vil = ['market', 'kitchen'].includes(d.id) ? d.id : 'square';
+    if (d.id === 'bank' && !GameEngine.bankOpen()) { this.showToast('🔒 Le Coffre de Tiki ouvre après le boss de la Forêt.', 'cyan'); return; }
+    this._vil = ['market', 'kitchen', 'bank'].includes(d.id) ? d.id : 'square';
     this.markDirty(['market', 'map']);
     this.renderMarket();
     window.scrollTo(0, 0);

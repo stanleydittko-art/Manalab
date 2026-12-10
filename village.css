@@ -57,3 +57,17 @@
 .calm .vil-fx, .calm .vil-walker, .calm .vil-face, .calm .vil-face.rev { animation: none; }
 .calm .vil-fx { display: none; }
 @media (prefers-reduced-motion: reduce) { .vil-fx, .vil-walker, .vil-face, .vil-face.rev { animation: none; } .vil-fx { display: none; } }
+
+/* Banque : Coffre de Tiki */
+.bk-tiki { padding: 10px; border-radius: var(--radius-md); background: rgba(251, 191, 36, 0.1); border: 1px solid var(--accent-amber); margin-bottom: 10px; font-size: 0.9rem; line-height: 1.4; }
+.bk-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; margin-bottom: 8px; }
+.bk-sum > div { padding: 8px 4px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); background: var(--glass-bg); }
+.bk-sum small { display: block; font-size: 0.7rem; opacity: 0.8; }
+.bk-sum strong { font-size: 0.95rem; }
+.bk-cap { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.bk-cap i { display: block; height: 100%; background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+.bk-capt { display: block; margin: 4px 0 10px; font-size: 0.7rem; opacity: 0.8; }
+.bk-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.bk-h { margin: 14px 0 6px; font-size: 0.95rem; }
+.bk-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.bk-table th, .bk-table td { padding: 6px 4px; text-align: center; border-bottom: 1px solid var(--glass-border); }
