@@ -74,7 +74,8 @@ function createDefaultState() {
     methods: MethodKit.blankState(), // Carnet de méthodes : étoiles (leçon / atelier / maîtrise), offres de Tiki, récompenses réclamées
     recentQ: [],       // clés des dernières questions posées (anti-répétition, voir ExerciseGenerators._remember)
     recentAnswers: [], // 20 dernières réponses { ok, d } pour la maîtrise du Gardien
-    stats: { exercisesWon: 0, exercisesTotal: 0, eggsHatched: 0, fusionsWon: 0, collects: 0 },
+    stats: { exercisesWon: 0, exercisesTotal: 0, eggsHatched: 0, fusionsWon: 0, collects: 0,
+      hatchLog: { n: 0, seen: { common: 0, rare: 0, epic: 0, legendary: 0 }, exp: { common: 0, rare: 0, epic: 0, legendary: 0 } } }, // carnet d'éclosions : observé vs somme des chances réelles des œufs éclos
 
     instabilityTimer: CONFIG.INSTABILITY_INTERVAL_SEC,
     lastSavedAt: Date.now()
@@ -124,6 +125,13 @@ const Storage = {
   },
 
   // Carnet de méthodes : valeurs sûres pour chaque fiche (une ancienne sauvegarde n'en a pas)
+  _migrateHatchLog(raw) {
+    const R = CONFIG.RARITY_ORDER, num = v => (Number.isFinite(v) && v > 0 ? v : 0), r = raw && typeof raw === 'object' ? raw : {};
+    const out = { n: 0, seen: {}, exp: {} };
+    for (const k of R) { out.seen[k] = Math.floor(num(r.seen && r.seen[k])); out.exp[k] = num(r.exp && r.exp[k]); out.n += out.seen[k]; }
+    return out;
+  },
+
   _migrateMethods(raw) {
     const m = raw && typeof raw === 'object' ? raw : {};
     const out = MethodKit.blankState(), num = v => (Number.isFinite(v) && v > 0 ? v : 0);
@@ -149,7 +157,7 @@ const Storage = {
       ...saved,
       mana: { ...def.mana, ...(saved.mana || {}) },
       manaSelection: { ...def.manaSelection, ...(saved.manaSelection || {}) },
-      stats: { ...def.stats, ...(saved.stats || {}) },
+      stats: { ...def.stats, ...(saved.stats || {}), hatchLog: Storage._migrateHatchLog(saved.stats && saved.stats.hatchLog) },
       unlocked: { ...def.unlocked, ...(saved.unlocked || {}) },
       reservoir: Number.isFinite(saved.reservoir) ? Math.max(0, saved.reservoir) : 0,
       seenTips: { ...(saved.seenTips || {}) },

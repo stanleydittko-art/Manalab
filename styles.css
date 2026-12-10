@@ -1831,3 +1831,23 @@ html[data-tab="incubator"] #chip-mana, html[data-tab="exercises"] #chip-mana { d
 /* Évolution du compagnon : leçons à maîtriser */
 .comp-lessons { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .comp-lessons .btn { min-height: 44px; text-align: left; }
+
+/* Carnet d'éclosions (build 158) */
+.hl-panel { display: flex; flex-direction: column; gap: 10px; }
+.hl-toggle { min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; }
+.hl-n { font-size: 0.76rem; color: var(--text-muted); margin-left: auto; }
+.hl-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.74rem; color: var(--text-muted); }
+.hl-sw { display: inline-block; width: 14px; height: 8px; border-radius: 3px; vertical-align: middle; }
+.hl-sw.obs { background: var(--text-muted); }
+.hl-sw.theo { border: 2px solid var(--text-muted); }
+.hl-row { display: grid; grid-template-columns: 84px 1fr 78px; gap: 8px; align-items: center; }
+.hl-bars { display: flex; flex-direction: column; gap: 4px; }
+.hl-bar { height: 10px; border-radius: 5px; background: rgba(255,255,255,0.07); overflow: hidden; }
+.hl-bar i { display: block; height: 100%; border-radius: 5px; box-sizing: border-box; }
+.hl-bar.theo i { background: transparent; border: 2px solid; }
+.hl-vals { display: flex; flex-direction: column; font-size: 0.8rem; line-height: 1.2; }
+.hl-vals small { font-size: 0.66rem; color: var(--text-muted); }
+.hl-tiki { font-size: 0.84rem; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.06); }
+.hl-sim { display: flex; flex-direction: column; gap: 8px; }
+.hl-sim small, .hl-note { font-size: 0.72rem; color: var(--text-muted); }
+.hl-chart svg { width: 100%; height: auto; background: rgba(0,0,0,0.18); border-radius: 10px; }

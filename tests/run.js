@@ -1423,5 +1423,19 @@ check('Carte 3D : la brume se dissipe (classe lift) quand une zone s\'ouvre, pui
   st.teacherMode = true; const lift = U.mapFogHtml(), after = U.mapFogHtml(); st.teacherMode = sv.t; Object.assign(st.bosses, sv.b);
   return lift.includes('lift') && !after.includes('data-fog'); })());
 
+// --- Carnet d'éclosions ---
+check('Carnet d\'éclosions : comptage par rareté, théorie = chances réelles des œufs, seuil de 10 éclosions, simulation sans effet sur la partie', (() => {
+  const G = T.GameEngine, st = T.state(), sv = JSON.stringify(st.stats), tm = st.teacherMode, sp = st.seenTips.hatchlog;
+  st.teacherMode = false; st.stats.hatchLog = T.Storage._migrateHatchLog(null); st.stats.eggsHatched = 9;
+  G.recordHatch({ common: 70, rare: 20, epic: 8, legendary: 2 }, 'common');
+  st.stats.eggsHatched = 10; G.recordHatch({ common: 40, rare: 40, epic: 15, legendary: 5 }, 'rare');
+  const h = st.stats.hatchLog, rows = G.hatchLogStats(), open10 = G.hatchLogOpen(); st.stats.eggsHatched = 9; const open9 = G.hatchLogOpen();
+  const before = JSON.stringify(st), sim = G.simulateHatches({ common: 60, rare: 30, epic: 8, legendary: 2 }, 100, (() => { let i = 0; return () => ((i++ * 0.618) % 1); })());
+  const ok = h.n === 2 && h.seen.common === 1 && h.seen.rare === 1 && Math.abs(h.exp.common - 1.1) < 1e-9 && Math.abs(rows[0].theoPct - 55) < 1e-9 && Math.abs(rows[1].obsPct - 50) < 1e-9
+    && open10 && !open9 && JSON.stringify(st) === before && sim.n === 100 && Object.values(sim.seen).reduce((a, b) => a + b, 0) === 100 && sim.curve.length >= 10
+    && T.UI.hatchLogHtml({ common: 60, rare: 30, epic: 8, legendary: 2 }) === '' && (st.stats.eggsHatched = 10, T.UI._hl.open = true, T.UI._hl.sim = sim, T.UI.hatchLogHtml({ common: 60, rare: 30, epic: 8, legendary: 2 }).includes('hl-chart'));
+  st.stats = JSON.parse(sv); st.teacherMode = tm; st.seenTips.hatchlog = sp; T.UI._hl.open = false; T.UI._hl.sim = null;
+  return ok && T.Storage.migrate({ stats: { eggsHatched: 12 } }).stats.hatchLog.n === 0; })());
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

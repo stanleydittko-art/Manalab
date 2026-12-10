@@ -177,6 +177,10 @@ Object.assign(UI, {
           GameEngine.unlockIncubator(Number(el.dataset.inc));
           break;
 
+        case 'hatchlog':
+          this.hatchLogAction(el.dataset.do);
+          break;
+
         case 'accelerate-egg': {
           const incId = Number(el.dataset.inc);
           EffortBridge.requestAction(

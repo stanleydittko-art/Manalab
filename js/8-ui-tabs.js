@@ -225,6 +225,7 @@ Object.assign(UI, {
         </div>
         <div class="incubators-list">${podsHtml}</div>
       </div>
+      ${this.hatchLogHtml(odds)}
     `;
   },
 
