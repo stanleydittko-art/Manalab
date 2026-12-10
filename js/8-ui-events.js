@@ -178,7 +178,7 @@ Object.assign(UI, {
           break;
 
         case 'hatchlog':
-          this.hatchLogAction(el.dataset.do);
+          this.hatchLogAction(el.dataset.do, el.dataset.n);
           break;
 
         case 'accelerate-egg': {

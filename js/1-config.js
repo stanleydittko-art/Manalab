@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 160, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 161, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -46,6 +46,7 @@ const CONFIG = {
     SNOOZE_HOURS: 24,
     // Avantages durables de l'étoile d'or (maîtrise en jeu) de chaque méthode
     PERKS: { pct: { recycleBonus: 10 }, proba: { eggDiscount: 5 }, propor: { kitchenDiscount: 10 }, stats: { planBoost: 25 } },
+    EXTRA: { proba: { key: 'exp', label: 'Expérience' } }, // étoile en plus (4e) de la méthode : l'Expérience du Carnet d'éclosions (loi des grands nombres)
     WORKSHOP_PASS: 3,            // bonnes réponses sur 4 pour valider l'atelier (★ argent)
     GOLD_WINDOW: 8, GOLD_CORRECT: 6, // ★ or : 6 bonnes réponses sur les 8 dernières questions de la méthode, en jeu
     REVIEW_CHANCE: 0.15,         // flash-quiz : chance d'un rappel de méthode (si la méthode n'est pas encore à l'or)
@@ -57,7 +58,7 @@ const CONFIG = {
       { stars: 4, label: 'Esprit clair', shards: 800, mana: { pure: 3 } },
       { stars: 6, label: 'Maître des méthodes', shards: 3000, mana: { prismatic: 3 } },
       { stars: 9, label: 'Génie de Fenua', shards: 6000, mana: { prismatic: 5 } },
-      { stars: 12, label: 'Légende du Carnet', shards: 10000, mana: { prismatic: 8 } }
+      { stars: 13, label: 'Légende du Carnet', shards: 10000, mana: { prismatic: 8 } }
     ]
   },
   FLASH_REVIEW_CHANCE: 0.5,      // flash-quiz : part de questions déjà vues (répétition espacée) ; le reste = questions neuves
@@ -264,7 +265,7 @@ const CONFIG = {
   },
 
   // Carnet d'éclosions (incubateur) : accessible après quelques éclosions pour ne pas surcharger le débutant
-  HATCH_LOG: { UNLOCK_AT: 10, SIM_COUNT: 100, COMMENT_STEPS: [10, 30, 100] },
+  HATCH_LOG: { UNLOCK_AT: 10, SIM_COUNT: 100, SIZES: [10, 100, 1000, 10000], EXP_SMALL_MAX: 100, EXP_BIG_MIN: 1000, COMMENT_STEPS: [10, 30, 100] },
 
   // Paliers d'exercices : bonnes réponses nécessaires pour ouvrir Moyen / Difficile
   EXERCISE_TIER_REQ: { easy: 0, medium: 8, hard: 40 },

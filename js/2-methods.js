@@ -25,7 +25,7 @@ const METHODS = {
 
 const MethodKit = {
   gcd(a, b) { return b ? this.gcd(b, a % b) : a; },
-  blank() { return { lesson: false, workshop: false, gold: false, recent: [], wrong: 0, offers: 0, passes: 0, snooze: 0, best: 0, kinds: {}, accepted: 0, declined: 0, lessons: 0 }; },
+  blank() { return { lesson: false, workshop: false, gold: false, recent: [], wrong: 0, offers: 0, passes: 0, snooze: 0, best: 0, kinds: {}, accepted: 0, declined: 0, lessons: 0, exp: false }; },
   blankState() { const s = { claimed: [], gap: 0 }; Object.keys(METHODS).forEach(id => { s[id] = this.blank(); }); return s; },
   _s(n) { return n > 1 ? 's' : ''; },
 

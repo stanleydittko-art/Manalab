@@ -11,9 +11,9 @@ Object.assign(GameEngine, {
   methodPerk(id) { const m = this._mm(id), p = CONFIG.METHODS.PERKS[id]; return m && m.gold && p ? Object.values(p)[0] : 0; },
   methodPerkInfo(id) { const p = CONFIG.METHODS.PERKS[id]; return p ? { key: Object.keys(p)[0], value: Object.values(p)[0], active: this.methodPerk(id) > 0 } : null; },
 
-  methodStars(id) { const m = this._mm(id); return m ? (m.lesson ? 1 : 0) + (m.workshop ? 1 : 0) + (m.gold ? 1 : 0) : 0; },
+  methodStars(id) { const m = this._mm(id); return m ? (m.lesson ? 1 : 0) + (m.workshop ? 1 : 0) + (m.gold ? 1 : 0) + (CONFIG.METHODS.EXTRA[id] && m.exp ? 1 : 0) : 0; },
   methodTotalStars() { return Object.keys(METHODS).reduce((n, id) => n + this.methodStars(id), 0); },
-  methodMaxStars() { return Object.keys(METHODS).length * 3; },
+  methodMaxStars() { return Object.keys(METHODS).length * 3 + Object.keys(CONFIG.METHODS.EXTRA).length; },
 
   // Bilan par type de leçon (schéma) : sert au bilan enseignant et à la maîtrise des leçons (évolution du compagnon)
   _countKind(m, question, ok) {

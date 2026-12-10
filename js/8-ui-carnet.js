@@ -35,6 +35,7 @@ Object.assign(UI, {
     const m = state.methods[id], M = CONFIG.METHODS, first = Object.keys(METHODS[id].lessons)[0];
     if (!m.lesson) return { label: '▶ Faire la leçon (3 touches)', act: `lesson:${id}:${first}` };
     if (!m.workshop) return { label: '🏋️ Réussir l’atelier', act: `workshop:${id}` };
+    if (CONFIG.METHODS.EXTRA[id] && !m.exp && GameEngine.hatchLogOpen()) return { label: '🧪 Faire l’Expérience des éclosions', act: 'exp' };
     if (!m.gold) return { label: `🎮 Jouer pour viser l’or (${m.recent.reduce((a, b) => a + b, 0)} / ${M.GOLD_CORRECT})`, act: 'play' };
     return { label: '🥇 Maîtrisé !', act: '' };
   },
@@ -71,13 +72,14 @@ Object.assign(UI, {
     const cards = Object.keys(METHODS).map(id => {
       const me = METHODS[id], m = state.methods[id], right = m.recent.reduce((a, b) => a + b, 0), open = this._mcOpen === id, st = GameEngine.methodStars(id), nx = this.methodNextStep(id);
       const row = (done, txt) => `<div class="mc-cond ${done ? 'done' : ''}">${done ? '★' : '☆'} ${txt}</div>`;
+      const expOn = !!CONFIG.METHODS.EXTRA[id] && GameEngine.hatchLogOpen();
       const state3 = m.gold ? 'Maîtrisé' : m.lesson || m.workshop ? 'En cours' : 'À découvrir';
       return `
       <div class="panel method-card m-${id}${open ? ' open' : ''}">
         <button type="button" class="mc-head" data-open="${id}" aria-expanded="${open}">
           <span class="mc-ic">${me.icon}</span><span class="mc-name"><strong>${me.name}</strong><small>${state3} · ${me.tagline}</small></span>
         </button>
-        <div class="mc-stars3" aria-label="${st} étoile${st > 1 ? 's' : ''} sur 3"><span class="${m.lesson ? 'on bronze' : ''}">★<small>Bronze</small></span><span class="${m.workshop ? 'on silver' : ''}">★<small>Argent</small></span><span class="${m.gold ? 'on gold' : ''}">★<small>Or</small></span></div>
+        <div class="mc-stars3" aria-label="${st} étoile${st > 1 ? 's' : ''} sur ${expOn ? 4 : 3}"><span class="${m.lesson ? 'on bronze' : ''}">★<small>Bronze</small></span><span class="${m.workshop ? 'on silver' : ''}">★<small>Argent</small></span><span class="${m.gold ? 'on gold' : ''}">★<small>Or</small></span>${expOn ? `<span class="${m.exp ? 'on exp' : ''}">★<small>Expér.</small></span>` : ''}</div>
         <div class="mc-actions">${nx.act ? `<button type="button" class="btn btn-sm btn-primary mc-next-btn" data-next="${nx.act}">${nx.label}</button>` : `<div class="mc-done-line">${nx.label}</div>`}
           <button type="button" class="btn btn-sm mc-course" data-open="${id}" aria-expanded="${open}">📖 Cours ${open ? '▲' : '▼'}</button></div>
         ${open ? `
@@ -87,6 +89,7 @@ Object.assign(UI, {
         <div class="mc-conds">
           ${row(m.lesson, 'Bronze : suivre une leçon')}
           ${row(m.workshop, `Argent : ${M.WORKSHOP_PASS} bonnes réponses sur 4 à l’atelier`)}
+          ${expOn ? row(m.exp, 'Expérience : simuler des éclosions (Carnet d’éclosions, onglet Œufs) et comprendre l’effet du nombre d’essais') : ''}
           ${row(m.gold, `Or : ${M.GOLD_CORRECT} bonnes sur ${M.GOLD_WINDOW} en jeu (${right} / ${M.GOLD_WINDOW} récentes)`)}
         </div>
         <div class="mc-perk ${m.gold ? 'on' : ''}">🎁 Avantage à l’or : ${this.methodPerkText(id)} <small>${m.gold ? '(actif)' : '(à débloquer)'}</small></div>` : ''}
@@ -141,6 +144,7 @@ Object.assign(UI, {
       AudioFX.play('click');
       if (kind === 'lesson') this.openMethodLesson(MethodKit.sample(k), undefined, { id });
       else if (kind === 'workshop') this.openMethodWorkshop(id);
+      else if (kind === 'exp') this.openHatchExperience();
       else this.setExSub('play');
     }));
   }

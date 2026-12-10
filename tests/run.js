@@ -40,7 +40,7 @@ const ctx = {
 ctx.window = ctx; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 const src = scripts.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__t = { StoryArt, VillageArt, MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, __swap: s => { state = s; }, GameEngine, ProbaEngine, ExerciseGenerators, Storage, TestLab, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART };', ctx);
+vm.runInContext(src + '\n;this.__t = { StoryArt, VillageArt, MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, __swap: s => { state = s; }, GameEngine, ProbaEngine, ExerciseGenerators, Storage, TestLab, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART, HATCH_LESSON };', ctx);
 const T = ctx.__t;
 check('Les 13+ scripts se chargent sans erreur', true);
 
@@ -1223,7 +1223,7 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
       const f = K.scaffoldBar(q.schema, 'full'), h = K.scaffoldBar(q.schema, 'half'); if (!f.chart || !h.chart.hide || h.labels.some(l => l !== '')) return false; } return true; })());
   check('Méthodes : tableau de proportionnalité = mêmes nombres dans le schéma et dans la question (case d\'arrivée = bonne réponse)', (() => { for (let i = 0; i < 300; i++) for (const k of ['coef', 'pass']) { const q = K.question(k, undefined, 'propor'), st = K.steps(q.schema), last = st[2].bars[0], t = last.table; if (!t || last.labels[last.labels.length - 1] !== K.answer(q.schema) || st[2].act.type !== 'end') return false; } return true; })());
   check('Méthodes : chaque méthode a son état, ses étoiles et ses étoiles d\'or indépendantes', (() => { reset(); G.completeMethodLesson('proba'); for (let i = 0; i < M.GOLD_WINDOW; i++) G.recordMethodResult({ method: 'proba' }, true);
-    return G.methodStars('proba') === 2 && G.methodStars('pct') === 0 && G.methodTotalStars() === 2 && G.methodMaxStars() === 12 && Object.keys(st.methods).includes('proba'); })());
+    return G.methodStars('proba') === 2 && G.methodStars('pct') === 0 && G.methodTotalStars() === 2 && G.methodMaxStars() === 13 && Object.keys(st.methods).includes('proba'); })());
   check('Méthodes : la maîtrise en jeu compte les réponses réelles (recordQuestionResult)', (() => {
     reset(); const q = EG.forCat('pourcentage'); let tries = 0; let t = q; while (!t.schema && tries++ < 200) t = EG.forCat('pourcentage');
     for (let i = 0; i < M.GOLD_WINDOW; i++) G.recordQuestionResult(t, true);
@@ -1449,6 +1449,21 @@ check('Atelier : « Carnet d\'éclosions » = éclosions instantanées, Mana/Éc
   ok = ok && s.stats.hatchLog.n === 25;
   delete store[key + '_slot']; delete store[key + '_preset']; T.__swap(prev);
   return outside && ok && T.TestLab.unlimited() === false; })());
+
+// --- Expérience du Carnet d'éclosions (4e étoile de Probabilités) ---
+check('Expérience : écart, bilan petites/grandes simulations, étoile unique (+1 étoile, max 13), questions distinctes et sans undefined', (() => {
+  const G = T.GameEngine, st = T.state(), H = T.HATCH_LESSON, O = { common: 60, rare: 30, epic: 8, legendary: 2 };
+  const m = st.methods.proba, sv = m.exp, a0 = G.methodStars('proba');
+  const rng = (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
+  const avg = n => { let t = 0; for (let i = 0; i < 200; i++) t += G.hatchGap(G.simulateHatches(O, n, rng)); return t / 200; };
+  const shrinks = avg(10) > avg(100) && avg(100) > avg(1000) && avg(1000) > avg(10000);
+  const sum = G.hatchExperimentSummary([{ n: 10, gap: 12 }, { n: 1000, gap: 1.5 }]), none = G.hatchExperimentSummary([{ n: 10, gap: 5 }]), bad = G.hatchExperimentSummary([{ n: 100, gap: 2 }, { n: 1000, gap: 3 }]);
+  m.exp = false; const fresh = G.completeHatchExperience(), again = G.completeHatchExperience(), a1 = G.methodStars('proba'); m.exp = sv;
+  let ok = true, last = -1;
+  for (let i = 0; i < 60; i++) { const q = H.question(rng); ok = ok && q.choices.length === 3 && new Set(q.choices).size === 3 && q.answer >= 0 && q.answer < 3 && !/undefined|NaN|\[object/.test(JSON.stringify(q)) && H._last !== last; last = H._last; }
+  const U = T.UI; U.openHatchExperience(); const html = [0, 1, 2, 3].every(s => { U._hx.step = s; U._hx.pred = 'big'; U._hx.runs = [{ n: 10, gap: 9 }, { n: 1000, gap: 1 }]; U._hx.q = H.question(); U.hxRender(); return true; });
+  return shrinks && sum.ready && sum.confirmed && !none.ready && bad.ready && !bad.confirmed && fresh && !again && a1 === a0 + 1 && ok && html
+    && T.Storage.migrate({ methods: { proba: { exp: true } } }).methods.proba.exp === true && T.Storage.migrate({}).methods.proba.exp === false; })());
 
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

@@ -4,6 +4,8 @@ Object.assign(UI, {
   _hl: { open: false, sim: null },
   _hlColor: { common: 'var(--rar-common)', rare: 'var(--rar-rare)', epic: 'var(--rar-epic)', legendary: 'var(--rar-legendary)' },
   _hlName(k) { return CONFIG.RARITY_LABELS[k]; },
+  _hlN(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f'); },
+  _hlPts(v) { return (Math.round(v * 10) / 10).toString().replace('.', ',') + ' pts'; },
   _hlPct(v) { return (Math.round(v * 10) / 10).toString().replace('.', ',') + ' %'; },
 
   hatchLogHtml(odds) {
@@ -17,9 +19,11 @@ Object.assign(UI, {
       ${rows}
       <div class="hl-tiki">🦎 ${GameEngine.hatchLogComment(h.n)}</div>
       <div class="hl-sim">
-        <button class="btn btn-purple" data-action="hatchlog" data-do="sim">🎲 Simuler ${CONFIG.HATCH_LOG.SIM_COUNT} éclosions (gratuit)</button>
+        <strong>🎲 Simuler des éclosions (gratuit)</strong>
+        <div class="hl-sizes">${CONFIG.HATCH_LOG.SIZES.map(n => `<button type="button" class="btn btn-sm hl-size${hl.sim && hl.sim.n === n ? ' on' : ''}" data-action="hatchlog" data-do="sim" data-n="${n}">${this._hlN(n)}</button>`).join('')}</div>
         <small>Avec les chances de l’œuf préparé ci-dessus : C ${odds.common} % · R ${odds.rare} % · É ${odds.epic} % · L ${odds.legendary} %. Ta collection n’est pas modifiée.</small>
         ${hl.sim ? this.hatchSimHtml(hl.sim) : ''}
+        <button type="button" class="btn btn-purple" data-action="hatchlog" data-do="exp">🧪 Expérience de Tiki${state.methods.proba.exp ? ' ★' : ''}</button>
       </div></div>`;
   },
 
@@ -39,14 +43,15 @@ Object.assign(UI, {
   // Résultat de la simulation : mêmes barres que le carnet, sans courbe
   hatchSimHtml(sim) {
     const rows = this._hlRows(CONFIG.RARITY_ORDER.map(k => ({ rarity: k, seen: sim.seen[k], obsPct: (sim.seen[k] / sim.n) * 100, theoPct: sim.theo[k] })));
-    return `<div class="hl-simres"><strong>Résultat de ${sim.n} éclosions simulées</strong>${rows}
-      <div class="hl-note">Relance : le résultat change à chaque fois, mais il reste proche des pourcentages attendus.</div></div>`;
+    return `<div class="hl-simres"><strong>Résultat de ${this._hlN(sim.n)} éclosions simulées</strong>${rows}
+      <div class="hl-note">Plus grand écart : <strong>${this._hlPts(GameEngine.hatchGap(sim))}</strong> (points de pourcentage). Relance : le résultat change à chaque fois, mais il reste proche des pourcentages attendus.</div></div>`;
   },
 
-  hatchLogAction(what) {
+  hatchLogAction(what, n) {
     const hl = this._hl;
     if (what === 'toggle') hl.open = !hl.open;
-    else if (what === 'sim') hl.sim = GameEngine.simulateHatches(ProbaEngine.computeOdds(state.manaSelection), CONFIG.HATCH_LOG.SIM_COUNT);
+    else if (what === 'sim') hl.sim = GameEngine.simulateHatches(ProbaEngine.computeOdds(state.manaSelection), Number(n) || CONFIG.HATCH_LOG.SIM_COUNT);
+    else if (what === 'exp') return this.openHatchExperience();
     this.markDirty(['incubator']);
   }
 });

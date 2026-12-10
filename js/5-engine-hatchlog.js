@@ -44,5 +44,30 @@ Object.assign(GameEngine, {
       seen[pick]++;
     }
     return { n: count, seen, theo: Object.fromEntries(R.map(k => [k, odds[k] || 0])) };
+  },
+
+  // Plus grand écart (en points de pourcentage) entre la fréquence obtenue et la probabilité attendue
+  hatchGap(sim) {
+    return Math.max(...CONFIG.RARITY_ORDER.map(k => Math.abs((sim.seen[k] / sim.n) * 100 - sim.theo[k])));
+  },
+
+  // Bilan de l'Expérience : écart moyen des petites simulations vs des grandes (runs = [{ n, gap }])
+  hatchExperimentSummary(runs) {
+    const H = CONFIG.HATCH_LOG, avg = l => l.reduce((a, r) => a + r.gap, 0) / l.length;
+    const small = runs.filter(r => r.n <= H.EXP_SMALL_MAX), big = runs.filter(r => r.n >= H.EXP_BIG_MIN);
+    if (!small.length || !big.length) return { ready: false };
+    const a = avg(small), b = avg(big);
+    return { ready: true, small: a, big: b, confirmed: b < a };
+  },
+
+  // ★ Expérience (4e étoile de la méthode Probabilités) : réussie une seule fois
+  completeHatchExperience() {
+    const m = this._mm('proba');
+    if (!m) return false;
+    const fresh = !m.exp;
+    m.exp = true;
+    if (fresh) this.emit('toast', { text: '★ Expérience : plus on simule, plus on se rapproche de la probabilité !', tone: 'gold' });
+    this.emit('stateChanged', { areas: ['hud', 'nav', 'methods'] });
+    return fresh;
   }
 });
