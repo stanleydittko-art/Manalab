@@ -12,6 +12,7 @@
    ========================================================================== */
 const TestLab = {
   PRESETS: [
+    { id: 'hatchlab', icon: '📒', label: 'Carnet d\'éclosions', desc: 'Éclosions instantanées, Mana et Éclats illimités (rechargés à chaque œuf), 3 incubateurs, carnet ouvert : tester les probabilités à volonté.', guide: null, unlimited: true, steps: ['hatchLab'] },
     { id: 'new', icon: '🌱', label: 'Nouveau compte', desc: 'Le vrai départ : un élève qui découvre le jeu.', guide: undefined, steps: [] },
     { id: 'lagoon_ready', icon: '🌊', label: 'Boss du Lagon prêt', desc: 'Toutes les conditions du boss remplies, équipe de 6 créatures.', guide: 'c4_guardian', steps: ['player', 'lagoonTeam', 'meetLagoon'] },
     { id: 'forest_route', icon: '🧭', label: 'Forêt : route à tracer', desc: 'Boss du Lagon vaincu : la Traversée vers la Forêt attend (guide et brume).', guide: 'c5_meteor', steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone'] },
@@ -24,6 +25,18 @@ const TestLab = {
     { id: 'guardian', icon: '👑', label: 'Avant le Gardien Alpha', desc: 'Volcan atteint : le boss final est accessible.', guide: null,
       steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone', 'volcanoOpen'] }
   ],
+
+  // Vrai si le point de reprise actif (emplacement de test uniquement) donne ressources illimitées et éclosions instantanées
+  unlimited() {
+    try { const p = Storage.slot() === 'test' && this.preset(localStorage.getItem(CONFIG.SAVE_KEY + '_preset')); return !!(p && p.unlimited); } catch (e) { return false; }
+  },
+  // Remet Éclats et Mana au maximum (appelé avant chaque lancement et après chaque éclosion)
+  refill() {
+    state.shards = Math.max(state.shards, this.LAB_SHARDS);
+    for (const k of ['raw', 'pure', 'prismatic']) state.mana[k] = Math.max(state.mana[k], this.LAB_MANA);
+  },
+  LAB_SHARDS: 1000000,
+  LAB_MANA: 99,
 
   preset(id) { return this.PRESETS.find(p => p.id === id) || null; },
 
@@ -55,6 +68,14 @@ const TestLab = {
     s.shards = 3000; s.totalShardsEarned = 3000; s.mana = { raw: 20, pure: 8, prismatic: 4 };
     s.stats.eggsHatched = 30; s.stats.collects = 6;
     for (const k of Object.keys(TIPS)) s.seenTips[k] = true;
+  },
+
+  // Banc d'essai du carnet d'éclosions : tout ouvert, 3 incubateurs, ressources hautes (l'illimité est géré par `unlimited`/`refill`)
+  _hatchLab(s) {
+    this._player(s);
+    s.stats.eggsHatched = CONFIG.HATCH_LOG.UNLOCK_AT; s.seenTips.hatchlog = true;
+    s.incubators.forEach(i => { i.unlocked = true; });
+    s.shards = this.LAB_SHARDS; s.totalShardsEarned = this.LAB_SHARDS; s.mana = { raw: this.LAB_MANA, pure: this.LAB_MANA, prismatic: this.LAB_MANA };
   },
 
   // Une créature de chaque espèce du Lagon (ManaDex complet de la zone) + 2 copies des 3 plus productives (équipes)

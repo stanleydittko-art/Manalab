@@ -1437,5 +1437,18 @@ check('Carnet d\'éclosions : comptage par rareté, théorie = chances réelles 
   st.stats = JSON.parse(sv); st.teacherMode = tm; st.seenTips.hatchlog = sp; T.UI._hl.open = false; T.UI._hl.sim = null;
   return ok && T.Storage.migrate({ stats: { eggsHatched: 12 } }).stats.hatchLog.n === 0; })());
 
+// --- Atelier : banc d'essai du carnet d'éclosions ---
+check('Atelier : « Carnet d\'éclosions » = éclosions instantanées, Mana/Éclats rechargés, carnet ouvert ; hors atelier rien ne change', (() => {
+  const G = T.GameEngine, p = T.TestLab.preset('hatchlab'), prev = T.state(), s = T.TestLab.build('hatchlab');
+  if (!p || !p.unlimited || !s || !s.incubators.every(i => i.unlocked) || s.stats.eggsHatched < T.CONFIG.HATCH_LOG.UNLOCK_AT) return false;
+  const outside = T.TestLab.unlimited() === false;
+  const key = T.CONFIG.SAVE_KEY; store[key + '_slot'] = 'test'; store[key + '_preset'] = 'hatchlab';
+  T.__swap(s); s.manaSelection = { raw: 3, pure: 3, prismatic: 3 };
+  let ok = T.TestLab.unlimited() && G.hatchLogOpen();
+  for (let i = 0; i < 25 && ok; i++) { const r = G.startIncubation(); ok = r.ok && s.incubators[r.incubatorId].egg.remainingSec === 0 && !!G.hatchEgg(r.incubatorId) && s.mana.pure >= 3 && s.shards > 0; }
+  ok = ok && s.stats.hatchLog.n === 25;
+  delete store[key + '_slot']; delete store[key + '_preset']; T.__swap(prev);
+  return outside && ok && T.TestLab.unlimited() === false; })());
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

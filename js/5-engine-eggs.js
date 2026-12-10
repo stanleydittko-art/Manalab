@@ -29,6 +29,8 @@ Object.assign(GameEngine, {
   },
 
   startIncubation() {
+    const lab = TestLab.unlimited();   // Atelier de test « Carnet d'éclosions » : ressources illimitées, éclosion instantanée
+    if (lab) TestLab.refill();
     const freeInc = state.incubators.find(i => i.unlocked && !i.egg);
     if (!freeInc) return { ok: false, msg: 'Aucun incubateur libre.' };
 
@@ -54,7 +56,7 @@ Object.assign(GameEngine, {
     const duration = Math.round(CONFIG.INCUBATION_BASE_SEC + totalDoses * CONFIG.INCUBATION_PER_MANA_SEC);
     freeInc.egg = {
       durationSec: duration,
-      remainingSec: duration,
+      remainingSec: lab ? 0 : duration,
       biome: this.getBiome(), // la zone d'origine de l'œuf décide des espèces possibles
       odds,
       overchargeTried: false,
@@ -124,6 +126,7 @@ Object.assign(GameEngine, {
     this.companionQuestHatch(odds);
     if (state.stats.eggsHatched === 1) state.reservoir += CONFIG.FIRST_HATCH_RESERVOIR;
     inc.egg = null;
+    if (TestLab.unlimited()) TestLab.refill();
 
     // Placer automatiquement s'il y a une place libre dans un enclos débloqué
     let autoPlacedEnc = null;
