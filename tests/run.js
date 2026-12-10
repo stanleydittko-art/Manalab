@@ -1559,5 +1559,16 @@ check('Trésor (carte) : le bouton ▦ est au-dessus de la zone de toucher de la
   const btn = z(/\.map-wrap > \.map-grid-btn \{[^}]*z-index: (\d+)/), hit = z(/\.tr-hit \{[^}]*z-index: (\d+)/), sel = z(/\.tr-sel \{[^}]*z-index: (\d+)/);
   return btn > hit && btn > sel && /\.tr-on\.tr-hunt \.map-spot \{ pointer-events: none/.test(css) && !/\.tr-on \.map-spot \{ pointer-events: none/.test(css); })());
 
+// --- Atelier : points de reprise de la chasse au trésor ---
+check('Atelier : « Chasse au trésor » 1 et 2 = indice actif au bon trésor, zone ouverte, seule la page d\'indice est « Nouveau », rien ne touche la vraie partie', (() => {
+  const L = T.TestLab, TR = T.TREASURE, st0 = T.state(), before = JSON.stringify(st0.treasure);
+  const s1 = L.build('treasure_1'), s2 = L.build('treasure_2');
+  const ok1 = s1 && s1.treasure.cur && s1.treasure.cur.id === 't1' && s1.treasure.found.length === 0 && ['start', 'forest', 'sea'].includes(TR.zoneOf(s1.treasure.cur.x, s1.treasure.cur.y)) && !s1.teacherMode;
+  const ok2 = s2 && s2.treasure.cur && s2.treasure.cur.id === 't2' && s2.treasure.found.join() === 't1' && s2.bosses.forest && ['start', 'forest', 'sea'].includes(TR.zoneOf(s2.treasure.cur.x, s2.treasure.cur.y)) && s2.treasure.cur.lm;
+  const clue = T.STORY.fragments.find(f => f.id === 'treasure_clue');
+  const fresh = s => !s.story.known.treasure_clue && clue.test(s) && Object.keys(s.story.known).every(id => s.story.read[id]);   // au chargement, Story.checkNew rendra la page d'indice « Nouveau » (jamais silencieux : le Journal est déjà peuplé)
+  const mig = T.Storage.migrate(JSON.parse(JSON.stringify(s2)));
+  return !!ok1 && !!ok2 && fresh(s1) && fresh(s2) && mig.treasure.cur.id === 't2' && JSON.stringify(st0.treasure) === before; })());
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

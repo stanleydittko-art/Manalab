@@ -15,6 +15,10 @@ const TestLab = {
     { id: 'hatchlab', icon: '📒', label: 'Carnet d\'éclosions', desc: 'Éclosions instantanées, Mana et Éclats illimités (rechargés à chaque œuf), 3 incubateurs, carnet ouvert : tester les probabilités à volonté.', guide: null, unlimited: true, steps: ['hatchLab'] },
     { id: 'new', icon: '🌱', label: 'Nouveau compte', desc: 'Le vrai départ : un élève qui découvre le jeu.', guide: undefined, steps: [] },
     { id: 'lagoon_ready', icon: '🌊', label: 'Boss du Lagon prêt', desc: 'Toutes les conditions du boss remplies, équipe de 6 créatures.', guide: 'c4_guardian', steps: ['player', 'lagoonTeam', 'meetLagoon'] },
+    { id: 'treasure_1', icon: '🗺️', label: 'Chasse au trésor : trésor 1', desc: 'Forêt atteinte, grille de la carte ouverte : l\'indice du 1er éclat vient d\'apparaître dans le Journal (page « Nouveau », rien d\'autre à lire).', guide: 'c6_plain',
+      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', 'forestOpen', 'treasure'] },
+    { id: 'treasure_2', icon: '🗺️', label: 'Chasse au trésor : trésor 2', desc: '1er éclat déjà trouvé (page du labo lue), boss de la Forêt vaincu : l\'indice relatif du 2e éclat vient d\'apparaître.', guide: 'c6_plain',
+      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', 'forestOpen', 'meetForest', 'forestDone', { treasureFound: ['t1'] }, 'treasure'] },
     { id: 'forest_route', icon: '🧭', label: 'Forêt : route à tracer', desc: 'Boss du Lagon vaincu : la Traversée vers la Forêt attend (guide et brume).', guide: 'c5_meteor', steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone'] },
     { id: 'forest_ready', icon: '🌿', label: 'Forêt ouverte, compagnon prêt', desc: 'Forêt atteinte, boss de la Forêt prêt, compagnon Véri au stade 1 avec 2 leçons sur 3 maîtrisées.', guide: 'c6_plain',
       steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 2 }, 'forestOpen', 'meetForest'] },
@@ -47,7 +51,7 @@ const TestLab = {
     const prev = state, s = createDefaultState();
     state = s;
     try {
-      for (const step of p.steps) typeof step === 'string' ? this['_' + step](s) : this._companion(s, step);
+      for (const step of p.steps) typeof step === 'string' ? this['_' + step](s) : step.treasureFound ? this._treasureFound(s, step.treasureFound) : this._companion(s, step);
       for (const a of ACHIEVEMENTS) if (!s.achievements[a.id] && a.test(s)) s.achievements[a.id] = true;   // succès déjà gagnés : pas de pluie de notifications au démarrage
       if (p.guide !== undefined) this._guideUpTo(s, p.guide);
       s.lastSavedAt = Date.now();
@@ -76,6 +80,16 @@ const TestLab = {
     s.stats.eggsHatched = CONFIG.HATCH_LOG.UNLOCK_AT; s.seenTips.hatchlog = true;
     s.incubators.forEach(i => { i.unlocked = true; });
     s.shards = this.LAB_SHARDS; s.totalShardsEarned = this.LAB_SHARDS; s.mana = { raw: this.LAB_MANA, pure: this.LAB_MANA, prismatic: this.LAB_MANA };
+  },
+
+  // Chasse au trésor : trésors déjà trouvés (récompenses non rejouées : le preset fixe l'état)
+  _treasureFound(s, ids) { s.treasure.found = ids.slice(); s.treasure.prev = null; },
+  // Cache le trésor dont l'indice est débloqué ; les pages du Journal déjà débloquées sont marquées lues, seule la page d'indice reste « Nouveau »
+  _treasure(s) {
+    for (const f of STORY.fragments) if (f.test(s) && !/^treasure_clue$/.test(f.id)) { s.story.known[f.id] = true; s.story.read[f.id] = true; }
+    s.story.known.prologue = true; s.story.read.prologue = true;
+    GameEngine.treasureSync();
+    delete s.story.read.treasure_clue;
   },
 
   // Une créature de chaque espèce du Lagon (ManaDex complet de la zone) + 2 copies des 3 plus productives (équipes)
