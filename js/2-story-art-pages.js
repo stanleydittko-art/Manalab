@@ -196,6 +196,13 @@ Object.assign(StoryArt, {
     return this._svg(n === 1 ? 'Un éclat de cristal sous la loupe' : 'Deux éclats qui brillent ensemble', `${this._night('sh' + n, '#071326', '#10345c')}${body}`);
   },
 
+  // Page secrète : un cercle, son diamètre et son tour déroulé (≈ 3,14 diamètres)
+  pagePi() {
+    return this._svg('Un cercle et son tour déroulé : un peu plus de trois diamètres', `${this._night('pi', '#071326', '#10345c')}
+      <circle cx="52" cy="46" r="26" fill="none" stroke="#fde68a" stroke-width="3"/><path d="M26 46h52" stroke="#38bdf8" stroke-width="3"/>
+      <path d="M20 90h160" stroke="#fde68a" stroke-width="3"/><path d="M20 84v12M72 84v12M124 84v12M176 84v12M180 84v12" stroke="#38bdf8" stroke-width="2"/>
+      <text x="128" y="42" fill="#fde68a" font-size="30" font-family="serif" text-anchor="middle">π</text><text x="128" y="62" fill="#e0f2fe" font-size="11" text-anchor="middle">3,14159…</text>`);
+  },
   // Image de la page (ou '' : bandeau de chapitre)
   page(id) {
     const map = {
@@ -204,7 +211,7 @@ Object.assign(StoryArt, {
       chroma: () => this.pageChroma(), fusion: () => this.pageFusion(),
       arena: () => this.pageArena(), species7: () => this.pageSpecies7(), boss_lagoon: () => this.pageBossLagoon(), boss_forest: () => this.pageBossForest(), boss_plain: () => this.pageBossPlain(),
       meteor_calcul: () => this.pageRythme(), meteor_pourcentage: () => this.pageComposition(), meteor_proba: () => this.pageProba(), guardian: () => this.pageGuardian(), meteor_final: () => this.pageMeteorFinal(),
-      treasure_clue: () => this.pageTreasureClue(), treasure_t1: () => this.pageShard(1), treasure_t2: () => this.pageShard(2),
+      treasure_clue: () => this.pageTreasureClue(), treasure_t1: () => this.pageShard(1), treasure_t2: () => this.pageShard(2), egg_pi: () => this.pagePi(),
       end_planted: () => this.pagePlanted(), end_keep: () => this.pageKeep(), end_return: () => this.pageReturn(), end_secret: () => this.pageSecret()
     };
     return map[id] ? map[id]() : '';

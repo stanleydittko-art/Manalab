@@ -74,10 +74,11 @@ Object.assign(UI, {
       moved: { text: `${boat}💨 Trois erreurs d’affilée : le trésor a changé de place ! Un nouvel indice t’attend dans ton journal.`, tone: 'bad' },
       closed: { text: '🌫️ Une brume épaisse t’empêche d’aller là-bas pour le moment.', tone: 'info' },
       none: { text: '🦎 Tu n’as pas encore trouvé d’indice pour le prochain trésor.', tone: 'info' },
+      egg: { text: res.first ? `${boat}🥧 <strong>Tiki :</strong> « 3,14… π ! Le tour d’un cercle fait toujours un peu plus de 3 fois sa largeur. Je n’ai rien déterré, mais j’ai noté une page à ton journal. »` : `${boat}🥧 Tiki : « Encore du π ? Rien de plus ici, mais c’est toujours un joli nombre. »`, tone: 'good' },
       done: { text: '🏆 Tu as trouvé tous les trésors de l’île !', tone: 'good' }
     };
     this._trs.msg = M[res.kind] || null;
-    if (['found', 'moved', 'none', 'done'].includes(res.kind)) this._trs.sel = null;
+    if (['found', 'moved', 'none', 'done', 'egg'].includes(res.kind)) this._trs.sel = null;
     AudioFX.play(res.kind === 'found' ? 'correct' : 'click');
     if (res.kind === 'found') this.markDirty(['hud', 'incubator', 'market']);
     this.treasureRefresh();

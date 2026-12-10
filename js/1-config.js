@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 167, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 168, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -268,7 +268,7 @@ const CONFIG = {
   HATCH_LOG: { UNLOCK_AT: 10, SIM_COUNT: 100, SIZES: [10, 100, 1000, 10000], EXP_SMALL_MAX: 100, EXP_BIG_MIN: 1000, COMMENT_STEPS: [10, 30, 100] },
 
   // Chasse au trésor (grille de la carte) : erreurs d'affilée avant que le trésor ne change de place, chance de mer (pirogue), écart maximal d'un indice relatif
-  TREASURE: { MAX_WRONG: 3, SEA_CHANCE: 0.2, MAX_OFFSET: 5 },
+  TREASURE: { MAX_WRONG: 3, SEA_CHANCE: 0.2, MAX_OFFSET: 5, EGG: { x: 3, y: 14 } },   // EGG : case secrète « 3,14 » (clin d'œil à π, jamais une erreur)
 
   // Paliers d'exercices : bonnes réponses nécessaires pour ouvrir Moyen / Difficile
   EXERCISE_TIER_REQ: { easy: 0, medium: 8, hard: 40 },

@@ -323,9 +323,9 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
     st.story.known = {}; const empty = T.Story.bookPages(); st.story.known = save.known; st.story.read = save.read;
     check('Livre : sans page débloquée, seule la page cachée reste (pas d\'erreur)', empty.length === 1 && empty[0].locked);
   }
-  check('Journal : les 28 pages du livre ont une illustration (sans « undefined »), une page inconnue tombe sur le bandeau de chapitre', (() => {
+  check('Journal : les 29 pages du livre ont une illustration (sans « undefined »), une page inconnue tombe sur le bandeau de chapitre', (() => {
     const ids = T.STORY.fragments.map(f => f.id);
-    return ids.length === 28 && ids.every(id => { const h = T.StoryArt.page(id); return h.length > 50 && /<svg|story-creatures|jb-solo/.test(h) && !/undefined|NaN|\[object/.test(h); }) && T.StoryArt.page('inconnue') === ''; })());
+    return ids.length === 29 && ids.every(id => { const h = T.StoryArt.page(id); return h.length > 50 && /<svg|story-creatures|jb-solo/.test(h) && !/undefined|NaN|\[object/.test(h); }) && T.StoryArt.page('inconnue') === ''; })());
   // Ancienne sauvegarde sans `story`
   const oldPlayer = T.Storage.migrate({ stats: { eggsHatched: 4 }, unlocked: { enclosures: true } });
   const oldNew = T.Storage.migrate({ stats: { eggsHatched: 0 } });
@@ -1569,6 +1569,18 @@ check('Atelier : « Chasse au trésor » 1 et 2 = indice actif au bon trésor, z
   const fresh = s => !s.story.known.treasure_clue && clue.test(s) && Object.keys(s.story.known).every(id => s.story.read[id]);   // au chargement, Story.checkNew rendra la page d'indice « Nouveau » (jamais silencieux : le Journal est déjà peuplé)
   const mig = T.Storage.migrate(JSON.parse(JSON.stringify(s2)));
   return !!ok1 && !!ok2 && fresh(s1) && fresh(s2) && mig.treasure.cur.id === 't2' && JSON.stringify(st0.treasure) === before; })());
+
+check('Easter egg π : case (3 ; 14) inerte avant le trésor 2, jamais une erreur ensuite, page secrète une seule fois, migration', (() => {
+  const G = T.GameEngine, st = T.state(), save = JSON.stringify(st.treasure), E = T.CONFIG.TREASURE.EGG, frag = T.STORY.fragments.find(f => f.id === 'egg_pi');
+  const away = (st.treasure.cur && st.treasure.cur.x === E.x && st.treasure.cur.y === E.y);
+  st.treasure.found = []; st.treasure.cur = null; st.treasure.egg = false;
+  const before = G.treasureDig(E.x, E.y).kind;
+  st.treasure.found = ['t1', 't2']; st.treasure.cur = null; st.treasure.wrong = 0;
+  const r1 = G.treasureDig(E.x, E.y), r2 = G.treasureDig(E.x, E.y), page = frag.test(st), wrong = st.treasure.wrong;
+  const mig = T.Storage.migrate(JSON.parse(JSON.stringify(Object.assign({}, st)))).treasure.egg;
+  const old = T.Storage._migrateTreasure({ found: [] }).egg;
+  st.treasure = JSON.parse(save);
+  return !away && before !== 'egg' && r1.kind === 'egg' && r1.first === true && r2.kind === 'egg' && r2.first === false && page === true && wrong === 0 && mig === true && old === false; })());
 
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

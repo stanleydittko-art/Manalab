@@ -69,6 +69,12 @@ Object.assign(GameEngine, {
   treasureDig(x, y) {
     const t = this._tr();
     if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= TREASURE.W || y >= TREASURE.H) return { kind: 'invalid' };
+    const E = CONFIG.TREASURE.EGG;
+    if (x === E.x && y === E.y && t.found.includes('t2') && !(t.cur && t.cur.x === x && t.cur.y === y) && this.treasureOpenZones().includes(TREASURE.zoneOf(x, y))) {
+      const first = !t.egg;   // case secrète : jamais une erreur, récompense = page du Journal (une seule fois)
+      if (first) { t.egg = true; this.emit('toast', { text: '📖 Une page secrète s’ajoute à ton journal !', tone: 'gold' }); this.emit('stateChanged', { areas: ['journal'] }); }
+      return { kind: 'egg', sea: TREASURE.zoneOf(x, y) === 'sea', first };
+    }
     if (!t.cur) return { kind: this.treasureAllFound() ? 'done' : 'none' };
     const zone = TREASURE.zoneOf(x, y), sea = zone === 'sea';
     if (!this.treasureOpenZones().includes(zone)) return { kind: 'closed', zone };   // zone fermée : ni essai ni pénalité
