@@ -90,6 +90,7 @@ Object.assign(GameEngine, {
     const firstTime = !state.bosses[id];
     const r = CONFIG.BOSS_REWARD[firstTime ? id : 'repeat'];
     state.bosses[id] = true;
+    this.treasureSync();
     state.shards += r.shards;
     if (firstTime) state.totalShardsEarned += r.shards;
     state.mana.prismatic += r.prismatic;

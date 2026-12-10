@@ -36,6 +36,7 @@ Object.assign(GameEngine, {
       state.biome = id;
       this.emit('toast', { text: `🧭 Nouveau biome ouvert : ${BIOMES[id].name} !`, tone: 'gold' });
     }
+    this.treasureSync();
     this.emit('stateChanged', { areas: ['map', 'hud', 'nav', 'biome', 'incubator', 'manadex'] });
     return true;
   },

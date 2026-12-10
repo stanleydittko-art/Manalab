@@ -28,6 +28,7 @@ Object.assign(GameEngine, {
         this.emit('toast', { text: `🔓 Débloqué : ${P[key].label} !`, tone: 'gold' });
       }
     }
+    this.treasureSync();   // un indice de la chasse au trésor se débloque peut-être
     if (newly.length > 0) {
       AudioFX.play('correct');
       this.emit('stateChanged', { areas: ['hud', 'nav', 'enclosures', 'fusion', 'manadex', 'incubator', 'arena', 'market'] });

@@ -29,6 +29,7 @@ function createDefaultState() {
     biome: 'lagoon',
     bosses: { lagoon: false, forest: false, plain: false },
     biomeStart: {},  // { forest: { wins, cat: {proba: n…} } } : bonnes réponses au moment de l'ouverture
+    treasure: { found: [], cur: null, wrong: 0, last: null, prev: null }, // chasse au trésor : trésors trouvés, trésor actif { id, x, y, v, lm, dx, dy }, erreurs d'affilée
     travel: { done: {} }, // Traversée de la carte : lieux atteints { forest, plain, volcano }
     ending: { planted: false, choice: null, secret: false },
     story: { introSeen: false, hero: null, name: '', known: {}, read: {} }, // histoire : intro vue, ancien héros (anciennes parties), pseudo du joueur, pages du Journal
@@ -132,6 +133,18 @@ const Storage = {
     return out;
   },
 
+  _migrateTreasure(raw) {
+    const r = raw && typeof raw === 'object' ? raw : {}, int = (v, a, b) => Number.isInteger(v) && v >= a && v < b, cell = c => c && int(c.x, 0, TREASURE.W) && int(c.y, 0, TREASURE.H) ? { x: c.x, y: c.y } : null;
+    const ids = TREASURE.LIST.map(t => t.id), out = { found: ids.filter((id, i) => (Array.isArray(r.found) ? r.found : []).includes(id) && ids.slice(0, i).every(p => (r.found || []).includes(p))), cur: null, wrong: 0, last: cell(r.last), prev: cell(r.prev) };
+    const c = r.cur, def = c && TREASURE.LIST[out.found.length];
+    if (def && c.id === def.id && cell(c)) {
+      out.cur = { id: def.id, x: c.x, y: c.y, v: int(c.v, 0, 3) ? c.v : 0 };
+      if (def.kind === 'rel') { if (TREASURE.LANDMARKS[c.lm] && Number.isInteger(c.dx) && Number.isInteger(c.dy)) Object.assign(out.cur, { lm: c.lm, dx: c.dx, dy: c.dy }); else out.cur = null; }
+      out.wrong = int(r.wrong, 0, CONFIG.TREASURE.MAX_WRONG) ? r.wrong : 0;
+    }
+    return out;
+  },
+
   _migrateMethods(raw) {
     const m = raw && typeof raw === 'object' ? raw : {};
     const out = MethodKit.blankState(), num = v => (Number.isFinite(v) && v > 0 ? v : 0);
@@ -170,6 +183,7 @@ const Storage = {
       meteor: { trials: { ...((saved.meteor && saved.meteor.trials) || {}) }, done: !!(saved.meteor && saved.meteor.done) },
       arena: { ...def.arena, ...(saved.arena || {}), prep: { ...def.arena.prep, ...((saved.arena && saved.arena.prep) || {}) }, cleared: { lagoon: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.lagoon) || {}) }, forest: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.forest) || {}) }, plain: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.plain) || {}) } } },
       market: { ...def.market, ...(saved.market || {}) },
+      treasure: Storage._migrateTreasure(saved.treasure),
       companion: { ...def.companion, ...(saved.companion || {}) },
       achievements: { ...(saved.achievements || {}) },
       catStats: { ...(saved.catStats || {}) },

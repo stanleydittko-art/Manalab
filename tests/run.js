@@ -40,7 +40,7 @@ const ctx = {
 ctx.window = ctx; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 const src = scripts.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__t = { StoryArt, VillageArt, MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, __swap: s => { state = s; }, GameEngine, ProbaEngine, ExerciseGenerators, Storage, TestLab, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART, HATCH_LESSON };', ctx);
+vm.runInContext(src + '\n;this.__t = { StoryArt, VillageArt, MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, __swap: s => { state = s; }, GameEngine, ProbaEngine, ExerciseGenerators, Storage, TestLab, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART, HATCH_LESSON, TREASURE };', ctx);
 const T = ctx.__t;
 check('Les 13+ scripts se chargent sans erreur', true);
 
@@ -1466,6 +1466,47 @@ check('Expérience : écart, bilan petites/grandes simulations, étoile unique (
   const c = { innerHTML: '' }; U._mcOpen = 'proba'; U.renderCarnetMethods(c); const inLesson = c.innerHTML.includes('data-exp'); U._mcOpen = null; U.renderCarnetWorkshop(c); const inWorkshop = c.innerHTML.includes('Expérience de Tiki');
   return locked && unlocked && inLesson && inWorkshop && card.includes('data-exp') && shrinks && sum.ready && sum.confirmed && !none.ready && bad.ready && !bad.confirmed && fresh && !again && a1 === a0 + 1 && ok && html
     && T.Storage.migrate({ methods: { proba: { exp: true } } }).methods.proba.exp === true && T.Storage.migrate({}).methods.proba.exp === false; })());
+
+// --- Chasse au trésor (moteur) ---
+check('Trésor : l\'indice se débloque avec la Traversée, le trésor est dans une zone ouverte (jamais au Volcan), indice et position cohérents', (() => {
+  const G = T.GameEngine, TR = T.TREASURE, st = T.state(), sv = JSON.stringify({ t: st.treasure, tr: st.travel, b: st.bosses, tm: st.teacherMode }), rng0 = G._treasureRng;
+  const rng = (() => { let q = 11; return () => ((q = (q * 16807) % 2147483647) / 2147483647); })(); G._treasureRng = rng;
+  st.teacherMode = false; st.treasure = T.Storage._migrateTreasure(null); st.travel = { done: {} }; st.bosses = { lagoon: false, forest: false, plain: false };
+  const before = G.treasureSync() === false && st.treasure.cur === null && !G.treasureGridOpen() && G.treasureClue() === null;
+  let ok = before;
+  for (let i = 0; i < 80 && ok; i++) {   // plusieurs tirages : zones ouvertes seulement
+    st.treasure = T.Storage._migrateTreasure(null); st.travel = { done: { forest: true } }; st.bosses = { lagoon: true, forest: false, plain: false };
+    G.treasureSync(); const c = st.treasure.cur, z = TR.zoneOf(c.x, c.y), t = TR.clueTarget(c);
+    ok = ok && G.treasureGridOpen() && c.id === 't1' && ['start', 'forest', 'sea'].includes(z) && t.x === c.x && t.y === c.y && /\(\d+ ; \d+\)/.test(G.treasureClue()) && (z !== 'sea' || TR.nearCoast(c.x, c.y));
+  }
+  G._treasureRng = rng0; st.treasure = JSON.parse(sv).t; st.travel = JSON.parse(sv).tr; st.bosses = JSON.parse(sv).b; st.teacherMode = JSON.parse(sv).tm;
+  return ok; })());
+check('Trésor : 3 erreurs d\'affilée déplacent le trésor ET changent l\'indice ; même carreau = 1 erreur ; zone fermée neutre ; trouvé = récompense unique, puis 2e trésor seulement si son indice est débloqué', (() => {
+  const G = T.GameEngine, TR = T.TREASURE, C = T.CONFIG.TREASURE, st = T.state(), sv = JSON.stringify({ t: st.treasure, tr: st.travel, b: st.bosses, tm: st.teacherMode, sh: st.shards, mp: st.mana.pure, po: st.market.potions }), rng0 = G._treasureRng;
+  const rng = (() => { let q = 5; return () => ((q = (q * 16807) % 2147483647) / 2147483647); })(); G._treasureRng = rng;
+  st.teacherMode = false; st.treasure = T.Storage._migrateTreasure(null); st.travel = { done: { forest: true } }; st.bosses = { lagoon: true, forest: false, plain: false };
+  const none = G.treasureDig(0, 0).kind === 'none'; G.treasureSync();
+  const c1 = { ...st.treasure.cur }, clue1 = G.treasureClue(), wrongCell = (n) => { for (let y = 0; y < TR.H; y++) for (let x = 0; x < TR.W; x++) if (!(x === c1.x && y === c1.y) && G.treasureOpenZones().includes(TR.zoneOf(x, y)) && (x + y * 7) % 11 === n) return { x, y }; };
+  const a = wrongCell(1), b = wrongCell(2), d = wrongCell(3);
+  const closed = (() => { for (let y = 0; y < TR.H; y++) for (let x = 0; x < TR.W; x++) if (TR.zoneOf(x, y) === 'volcano') return G.treasureDig(x, y).kind === 'closed' && st.treasure.wrong === 0; })();
+  const m1 = G.treasureDig(a.x, a.y), rep = G.treasureDig(a.x, a.y), m2 = G.treasureDig(b.x, b.y), mv = G.treasureDig(d.x, d.y);
+  const c2 = st.treasure.cur, moved = mv.kind === 'moved' && (c2.x !== c1.x || c2.y !== c1.y) && G.treasureClue() !== clue1 && st.treasure.wrong === 0 && C.MAX_WRONG === 3;
+  const sh = st.shards, found = G.treasureDig(c2.x, c2.y), again = G.treasureDig(c2.x, c2.y).kind;
+  const rewarded = found.kind === 'found' && st.shards === sh + 300 && st.treasure.found.length === 1 && st.treasure.cur === null && again === 'none';
+  st.bosses.forest = true; G.treasureSync(); const t2 = st.treasure.cur;
+  const second = t2 && t2.id === 't2' && ['start', 'forest', 'sea'].includes(TR.zoneOf(t2.x, t2.y)) && (() => { const t = TR.clueTarget(t2); return t.x === t2.x && t.y === t2.y && !/undefined|NaN/.test(G.treasureClue()) && Math.abs(t2.dx) <= 5 && Math.abs(t2.dy) <= 5; })();
+  const f2 = G.treasureDig(t2.x, t2.y), po = st.market.potions, end = G.treasureAllFound() && G.treasureDig(1, 1).kind === 'done';
+  G._treasureRng = rng0; const o = JSON.parse(sv); st.treasure = o.t; st.travel = o.tr; st.bosses = o.b; st.teacherMode = o.tm; st.shards = o.sh; st.mana.pure = o.mp; st.market.potions = o.po;
+  return none && closed && m1.kind === 'miss' && rep.kind === 'repeat' && m2.kind === 'miss' && m2.left === 1 && moved && rewarded && second && f2.kind === 'found' && end && po >= 1; })());
+check('Trésor : indices relatifs et absolus toujours exacts sur 400 tirages (sans undefined) ; sauvegarde ancienne ou corrompue chargée sans crash', (() => {
+  const G = T.GameEngine, TR = T.TREASURE, st = T.state(), sv = JSON.stringify({ t: st.treasure, tm: st.teacherMode }), rng0 = G._treasureRng;
+  const rng = (() => { let q = 3; return () => ((q = (q * 16807) % 2147483647) / 2147483647); })(); G._treasureRng = rng; st.teacherMode = true;
+  let ok = true;
+  for (const def of TR.LIST) for (let i = 0; i < 200 && ok; i++) { const c = G._treasureSpawn(def), t = TR.clueTarget(c), txt = TR.clueText(c); ok = t.x === c.x && t.y === c.y && TR.zoneOf(c.x, c.y) !== undefined && !/undefined|NaN|\[object/.test(txt) && txt.length > 20; }
+  G._treasureRng = rng0; st.teacherMode = JSON.parse(sv).tm; st.treasure = JSON.parse(sv).t;
+  const M = T.Storage._migrateTreasure, bad = M({ found: ['t2', 'zz'], cur: { id: 't9', x: 99, y: -1 }, wrong: 'x', last: 5 }), good = M({ found: ['t1'], cur: { id: 't2', x: 4, y: 7, v: 1, lm: 'village', dx: -1, dy: 1 }, wrong: 2 });
+  return ok && bad.found.length === 0 && bad.cur === null && bad.wrong === 0 && bad.last === null && good.found.length === 1 && good.cur && good.cur.lm === 'village' && good.wrong === 2
+    && T.Storage.migrate({}).treasure.cur === null && Array.isArray(T.Storage.migrate({ treasure: 5 }).treasure.found); })());
 
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);
