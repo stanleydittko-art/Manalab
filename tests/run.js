@@ -1614,9 +1614,9 @@ check('Banque : dépôt, intérêts simples par journée de jeu, plafond, retrai
   const simple = d1.ok && g1 === 50 && g3 === 150 && st.bank.interest === 200 && st.bank.principal === 500 && st.shards === 4500 && st.bank.log.length === 4;
   const back = (today -= 2, G.bankAccrue() === 0 && st.bank.day === 20004); today += 2;
   today += 30; const far = G.bankAccrue();
-  const catchup = far === 300;   // 7 jours × 50 = 350, mais le solde est plafonné à 1 000 (700 + 300)
-  const over = G.bankDeposit(400).ok === false && G.bankBalance() <= B.CAPS[0];
-  const wd = G.bankWithdraw(300), afterWd = wd.ok && st.bank.interest <= 200 && G.bankWithdraw(99999).ok === false;
+  const catchup = far === 350;   // 7 jours × 50 (rattrapage limité), même après 30 jours d'absence
+  const over = G.bankDeposit(600).ok === false && G.bankDeposit(500).ok === true && G.bankDeposit(1).ok === false && G.bankRoom() === 0 && G.bankBalance() > B.CAPS[0] - 1;
+  const wd = G.bankWithdraw(300), afterWd = wd.ok && st.bank.interest === 550 - 300 && G.bankWithdraw(99999).ok === false;
   const shB = st.shards, nAll = G.bankBalance(), all = G.bankWithdraw(nAll), empty = all.ok && G.bankBalance() === 0 && st.bank.log.length === 0 && st.shards === shB + nAll;
   const proj = (st.bank.principal = 500, st.bank.interest = 0, G.bankProject(3, 1).map(r => r.bal).join() === '550,600,650' && G.bankProject(3, 2).map(r => r.bal).join() === '550,605,665');
   const q1 = G.bankQuestion(500), qs = []; st.bosses.plain = true; for (let i = 0; i < 12; i++) qs.push(G.bankQuestion(500));

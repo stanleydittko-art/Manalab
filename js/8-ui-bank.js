@@ -8,19 +8,19 @@ Object.assign(UI, {
   _bkDay(d) { const k = GameEngine.bankDayNum() - d; return k <= 0 ? 'Aujourd’hui' : k === 1 ? 'Hier' : `Il y a ${k} j`; },
 
   bankHtml() {
-    const G = GameEngine, b = state.bank, B = CONFIG.BANK, st = G.bankStage(), cap = G.bankCap(), bal = G.bankBalance(), pct = Math.min(100, Math.round(bal / cap * 100));
+    const G = GameEngine, b = state.bank, B = CONFIG.BANK, st = G.bankStage(), cap = G.bankCap(), bal = G.bankBalance(), pct = Math.min(100, Math.round(b.principal / cap * 100)), maxDay = Math.floor(cap * B.RATE / 100);
     G.bankSeen();
     const tiki = st === 2
       ? `Les intérêts sont maintenant <strong>composés</strong> : chaque jour, les ${B.RATE} % se calculent sur <strong>tout</strong> ton solde, intérêts déjà gagnés compris. Compare avec les intérêts simples dans le tableau !`
       : `Dépose des Éclats : chaque jour de jeu, ils rapportent <strong>${B.RATE} %</strong> de ton dépôt (<strong>intérêts simples</strong>). Le premier intérêt arrive demain. Pas de prêt : le Coffre ne fait qu’épargner.`;
     const rows = b.log.length ? b.log.slice().reverse().map(e => `<tr><td>${this._bkDay(e.d)}</td><td>+${this._bkN(e.gain)} ✦</td><td>${this._bkN(e.bal)} ✦</td></tr>`).join('') : '<tr><td colspan="3">Aucun intérêt pour l’instant : reviens demain.</td></tr>';
     const proj = bal > 0 ? this._bkProjHtml(st) : '';
-    const test = state.teacherMode || Storage.slot() === 'test' ? '<button class="btn btn-sm btn-ghost" data-action="market" data-do="bk-skip">⏭️ Avancer d’un jour (test)</button>' : '';
+    const test = state.teacherMode || Storage.slot() === 'test' ? '<button class="btn btn-sm btn-ghost" data-action="market" data-do="bk-skip">⏭️ Faire passer 1 jour (test)</button><small class="bk-capt">Réservé aux tests : fait comme si un jour s’était écoulé, sans attendre demain. Dépose d’abord de l’argent.</small>' : '';
     return `<div class="panel bk-panel">
       <div class="panel-header"><div><div class="panel-title">🏦 Coffre de Tiki</div><div class="panel-desc">Palier ${st} · ${st === 2 ? 'intérêts composés' : 'intérêts simples'} · ${B.RATE} % par jour</div></div></div>
       <div class="bk-tiki">🦎 ${tiki}</div>
       <div class="bk-sum"><div><small>Dépôt</small><strong>${this._bkN(b.principal)} ✦</strong></div><div><small>Intérêts</small><strong>+${this._bkN(b.interest)} ✦</strong></div><div><small>Solde</small><strong>${this._bkN(bal)} ✦</strong></div></div>
-      <div class="bk-cap" role="img" aria-label="Solde ${bal} sur ${cap}"><i style="width:${pct}%"></i></div><small class="bk-capt">Plafond du Coffre : ${this._bkN(bal)} / ${this._bkN(cap)} ✦ (les intérêts au-delà sont perdus)</small>
+      <div class="bk-cap" role="img" aria-label="Solde ${bal} sur ${cap}"><i style="width:${pct}%"></i></div><small class="bk-capt">Plafond de dépôt : ${this._bkN(b.principal)} / ${this._bkN(cap)} ✦ · intérêts : au plus ${this._bkN(maxDay)} ✦ par jour</small>
       <div class="bk-btns"><button class="btn btn-gold" data-action="market" data-do="bk-dep">⬇️ Déposer</button><button class="btn btn-primary" data-action="market" data-do="bk-wd" ${bal > 0 ? '' : 'disabled'}>⬆️ Retirer</button></div>
       ${test}
       <h3 class="bk-h">🧾 Relevé de compte</h3>
@@ -46,11 +46,11 @@ Object.assign(UI, {
 
   // Choix d'une somme (boutons : 1 geste, pas de clavier)
   _bkAmounts(mode) {
-    const G = GameEngine, B = CONFIG.BANK, room = G.bankCap() - G.bankBalance(), max = mode === 'dep' ? Math.min(state.shards, room) : G.bankBalance();
+    const G = GameEngine, B = CONFIG.BANK, max = mode === 'dep' ? Math.min(state.shards, G.bankRoom()) : G.bankBalance();
     G.bankAccrue();
     const opts = [...new Set(B.DEPOSITS.filter(v => v <= max).concat(max >= 1 ? [Math.floor(max / 100) * 100 || max] : []))].filter(v => v > 0).sort((a, b) => a - b);
     const btns = opts.map(v => `<button class="btn btn-primary" data-action="market" data-do="bk-pick" data-mode="${mode}" data-n="${v}">${this._bkN(v)} ✦</button>`).join('');
-    const why = mode === 'dep' ? (state.shards <= 0 ? 'Tu n’as pas d’Éclats à déposer.' : room <= 0 ? 'Le Coffre est plein.' : '') : (max <= 0 ? 'Le Coffre est vide.' : '');
+    const why = mode === 'dep' ? (state.shards <= 0 ? 'Tu n’as pas d’Éclats à déposer.' : G.bankRoom() <= 0 ? 'Dépôt au maximum : laisse les intérêts grandir.' : '') : (max <= 0 ? 'Le Coffre est vide.' : '');
     this.openModal(`<h2 style="text-align:center;margin-bottom:6px;">${mode === 'dep' ? '⬇️ Déposer' : '⬆️ Retirer'}</h2>
       <p style="text-align:center;margin-bottom:10px;">${why || (mode === 'dep' ? `Tu as ${this._bkN(state.shards)} ✦. Combien déposes-tu ?` : `Solde : ${this._bkN(G.bankBalance())} ✦ (les intérêts partent en premier).`)}</p>
       <div class="arena-actions">${btns}${mode === 'wd' && max > 0 ? `<button class="btn btn-gold" data-action="market" data-do="bk-pick" data-mode="wd" data-n="${max}">Tout retirer (${this._bkN(max)} ✦)</button>` : ''}</div>

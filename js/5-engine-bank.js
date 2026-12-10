@@ -2,20 +2,22 @@
    [5. ENGINE - BANQUE : COFFRE DE TIKI]
    Dépôt d'Éclats qui rapporte des intérêts à la JOURNÉE de jeu (jour du calendrier de l'appareil).
    Palier 1 (boss de la Forêt) : intérêts SIMPLES (sur le dépôt seul). Palier 2 (boss de la Plaine) : intérêts COMPOSÉS (sur tout le solde).
-   Garde-fous : aucun gain si l'horloge recule, rattrapage limité (CATCHUP_DAYS), solde plafonné (CAPS), pas de prêt.
+   Garde-fous : aucun gain si l'horloge recule, rattrapage limité (CATCHUP_DAYS), DÉPÔT plafonné (CAPS) et intérêt quotidien plafonné
+   (CAPS × RATE %), pas de prêt. Le solde, lui, peut dépasser le plafond de dépôt grâce aux intérêts.
    state.bank = { principal, interest, day (dernier jour compté), seen (dernier jour vu à l'écran), log [{ d, gain, bal }] }. ZÉRO DOM.
    ========================================================================== */
 Object.assign(GameEngine, {
   bankOpen() { return this.marketOpen() && (state.teacherMode || !!(state.bosses && state.bosses.forest)); },
   bankStage() { return state.teacherMode || (state.bosses && state.bosses.plain) ? 2 : 1; },
   bankCap() { return CONFIG.BANK.CAPS[this.bankStage() - 1]; },
+  bankRoom() { return Math.max(0, this.bankCap() - state.bank.principal); },   // place restante pour DÉPOSER
   bankBalance() { return state.bank.principal + state.bank.interest; },
   bankDayNum() { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); },
 
-  // Intérêt d'une journée pour un solde donné (arrondi à l'Éclat inférieur), borné par la place restante sous le plafond
+  // Intérêt d'une journée (arrondi à l'Éclat inférieur), au plus CAPS × RATE % par jour
   _bankGain(principal, interest, stage, cap) {
-    const base = stage === 2 ? principal + interest : principal;
-    return Math.max(0, Math.min(Math.floor(base * CONFIG.BANK.RATE / 100), cap - principal - interest));
+    const base = stage === 2 ? principal + interest : principal, R = CONFIG.BANK.RATE;
+    return Math.max(0, Math.min(Math.floor(base * R / 100), Math.floor(cap * R / 100)));
   },
 
   // Compte les journées écoulées depuis le dernier passage. Idempotent ; l'horloge qui recule ne donne rien et ne fait jamais reculer `day`.
@@ -42,8 +44,8 @@ Object.assign(GameEngine, {
     if (!Number.isInteger(n) || n <= 0) return { ok: false, msg: 'Choisis une somme.' };
     if (n > state.shards) return { ok: false, msg: `Il te faut ${Utils.formatNum(n)} ✦.` };
     this.bankAccrue();
-    const room = this.bankCap() - this.bankBalance();
-    if (n > room) return { ok: false, msg: room > 0 ? `Le Coffre ne peut plus recevoir que ${Utils.formatNum(room)} ✦ (plafond ${Utils.formatNum(this.bankCap())} ✦).` : `Le Coffre est plein (plafond ${Utils.formatNum(this.bankCap())} ✦).` };
+    const room = this.bankRoom();
+    if (n > room) return { ok: false, msg: room > 0 ? `Tu ne peux plus déposer que ${Utils.formatNum(room)} ✦ (plafond de dépôt ${Utils.formatNum(this.bankCap())} ✦).` : `Dépôt au maximum (plafond ${Utils.formatNum(this.bankCap())} ✦). Tes intérêts continuent de grandir !` };
     const b = state.bank;
     if (this.bankBalance() <= 0) { b.day = this.bankDayNum(); b.log = []; }   // 1er dépôt : les intérêts commencent demain
     b.principal += n; state.shards -= n;
@@ -79,7 +81,7 @@ Object.assign(GameEngine, {
   // Atelier de test / mode enseignant : fait « passer un jour » en reculant le dernier jour compté
   bankSkipDay() {
     if (!(state.teacherMode || Storage.slot() === 'test') || this.bankBalance() <= 0) return false;
-    state.bank.day -= 1; return true;
+    state.bank.day -= 1; state.bank.log.forEach(e => { e.d -= 1; }); return true;   // les lignes du relevé vieillissent aussi (« Hier », « Il y a 2 j »)
   },
 
   // Question de prévision de Tiki (dépôt d'environ `amount` ✦) : simples d'abord, composés au palier 2 ; sans pénalité
