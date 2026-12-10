@@ -52,14 +52,14 @@
 .tr-ax-y { top: 0; bottom: 0; left: .5cqw; width: 4cqw; }
 .tr-ax-y i { position: absolute; transform: translateY(-50%); font-style: normal; }
 .map-wrap > .map-scale { bottom: auto; top: 2.5cqw; }   /* barre d'échelle en haut à droite : le bas est réservé à l'axe des x (comme à l'école) */
-.map-wrap > .map-grid-btn { bottom: 5cqw; }
+.map-wrap > .map-grid-btn { bottom: 5cqw; z-index: 30; }   /* toujours au-dessus de la zone de toucher de la grille (sinon on ne peut plus l'éteindre) */
 .tr-origin { position: absolute; left: 0; bottom: 0; z-index: 2; width: calc(100% / 18); height: calc(100% / 26); box-sizing: border-box; border: 1.5px dashed #fbbf24; background: rgba(251, 191, 36, .18); pointer-events: none; display: none; }   /* carreau (0 ; 0) */
 .map-wrap.grid .tr-origin { display: block; }
 .tr-sel { position: absolute; z-index: 20; box-sizing: border-box; border: 2px solid #fff; background: rgba(250, 204, 21, .6); box-shadow: 0 0 0 2px #b45309, 0 0 12px 2px rgba(250, 204, 21, .95); pointer-events: none; }
 .tr-sel[hidden] { display: none; }
 .tr-hit { position: absolute; inset: 0; z-index: 2; display: none; cursor: crosshair; -webkit-tap-highlight-color: transparent; }
 .map-wrap.grid.tr-on .tr-hit { display: block; }
-.map-wrap.grid.tr-on .map-spot { pointer-events: none; }   /* en mode grille, toucher une icône choisit le carreau dessous (on quitte la grille pour naviguer) */
+.map-wrap.grid.tr-on.tr-hunt .map-spot { pointer-events: none; }   /* en mode grille, toucher une icône choisit le carreau dessous (on quitte la grille pour naviguer) */
 .tr-panel { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .tr-panel[hidden] { display: none; }
 .tr-msg { padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .07); font-size: .88rem; line-height: 1.35; }

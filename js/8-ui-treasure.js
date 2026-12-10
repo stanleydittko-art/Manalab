@@ -39,7 +39,7 @@ Object.assign(UI, {
   // Met à jour la couche et le panneau sans redessiner la carte (les touchers restent valides)
   treasureRefresh() {
     const wrap = document.querySelector('.map-wrap'), panel = document.getElementById('tr-panel');
-    if (wrap) wrap.classList.toggle('tr-on', this.treasureOn());
+    if (wrap) { wrap.classList.toggle('tr-on', this.treasureOn()); wrap.classList.toggle('tr-hunt', !!state.treasure.cur); }
     if (panel) { const tmp = this.treasurePanelHtml(); panel.outerHTML = tmp || '<div id="tr-panel" hidden></div>'; }
     const sel = document.querySelector('.tr-sel'), s = this._trs.sel;
     if (sel) { sel.hidden = !s; if (s) sel.style.cssText = this._trSelStyle(s); }

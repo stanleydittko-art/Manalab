@@ -1553,5 +1553,11 @@ check('Trésor (Journal) : la page d\'indice apparaît avec le trésor, affiche 
   T.Mascot.say = say0; G._treasureRng = rng0; const o = JSON.parse(sv); st.treasure = o.t; st.travel = o.tr; st.bosses = o.b; st.teacherMode = o.tm; st.story.known = o.k; st.story.read = o.r; st.story.introSeen = o.i;
   return hidden && shown && has && inBook && reread && reward && none; })());
 
+// --- Chasse au trésor : le bouton ▦ doit toujours pouvoir éteindre la grille ---
+check('Trésor (carte) : le bouton ▦ est au-dessus de la zone de toucher de la grille ; les icônes ne sont bloquées que pendant une chasse active', (() => {
+  const css = fs.readFileSync(path.join(root, 'map.css'), 'utf8'), z = re => Number((css.match(re) || [])[1]);
+  const btn = z(/\.map-wrap > \.map-grid-btn \{[^}]*z-index: (\d+)/), hit = z(/\.tr-hit \{[^}]*z-index: (\d+)/), sel = z(/\.tr-sel \{[^}]*z-index: (\d+)/);
+  return btn > hit && btn > sel && /\.tr-on\.tr-hunt \.map-spot \{ pointer-events: none/.test(css) && !/\.tr-on \.map-spot \{ pointer-events: none/.test(css); })());
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

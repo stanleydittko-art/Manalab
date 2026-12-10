@@ -161,7 +161,7 @@ Object.assign(UI, {
     container.innerHTML = `
       <div class="panel map-panel">
         ${this.questChipHtml()}${this.travelCardHtml()}
-        <div class="map-wrap${this._mapGrid ? ' grid' : ''}${this.treasureOn() ? ' tr-on' : ''}">${MapArt.svg(open)}${this.mapFogHtml()}${this.mapScaleHtml()}${this.treasureWrapHtml()}${spots}</div>
+        <div class="map-wrap${this._mapGrid ? ' grid' : ''}${this.treasureOn() ? ' tr-on' : ''}${state.treasure.cur ? ' tr-hunt' : ''}">${MapArt.svg(open)}${this.mapFogHtml()}${this.mapScaleHtml()}${this.treasureWrapHtml()}${spots}</div>
         ${this.treasurePanelHtml()}
       </div>`;
     this._mapSig = this.mapSignature();
