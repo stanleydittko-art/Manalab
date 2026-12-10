@@ -323,9 +323,9 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
     st.story.known = {}; const empty = T.Story.bookPages(); st.story.known = save.known; st.story.read = save.read;
     check('Livre : sans page débloquée, seule la page cachée reste (pas d\'erreur)', empty.length === 1 && empty[0].locked);
   }
-  check('Journal : les 29 pages du livre ont une illustration (sans « undefined »), une page inconnue tombe sur le bandeau de chapitre', (() => {
+  check('Journal : les 31 pages du livre ont une illustration (sans « undefined »), une page inconnue tombe sur le bandeau de chapitre', (() => {
     const ids = T.STORY.fragments.map(f => f.id);
-    return ids.length === 29 && ids.every(id => { const h = T.StoryArt.page(id); return h.length > 50 && /<svg|story-creatures|jb-solo/.test(h) && !/undefined|NaN|\[object/.test(h); }) && T.StoryArt.page('inconnue') === ''; })());
+    return ids.length === 31 && ids.every(id => { const h = T.StoryArt.page(id); return h.length > 50 && /<svg|story-creatures|jb-solo/.test(h) && !/undefined|NaN|\[object/.test(h); }) && T.StoryArt.page('inconnue') === ''; })());
   // Ancienne sauvegarde sans `story`
   const oldPlayer = T.Storage.migrate({ stats: { eggsHatched: 4 }, unlocked: { enclosures: true } });
   const oldNew = T.Storage.migrate({ stats: { eggsHatched: 0 } });
@@ -1495,9 +1495,25 @@ check('Trésor : 3 erreurs d\'affilée déplacent le trésor ET changent l\'indi
   const rewarded = found.kind === 'found' && st.shards === sh + 300 && st.treasure.found.length === 1 && st.treasure.cur === null && again === 'none';
   st.bosses.forest = true; G.treasureSync(); const t2 = st.treasure.cur;
   const second = t2 && t2.id === 't2' && ['start', 'forest', 'sea'].includes(TR.zoneOf(t2.x, t2.y)) && (() => { const t = TR.clueTarget(t2); return t.x === t2.x && t.y === t2.y && !/undefined|NaN/.test(G.treasureClue()) && Math.abs(t2.dx) <= 5 && Math.abs(t2.dy) <= 5; })();
-  const f2 = G.treasureDig(t2.x, t2.y), po = st.market.potions, end = G.treasureAllFound() && G.treasureDig(1, 1).kind === 'done';
+  const f2 = G.treasureDig(t2.x, t2.y), po = st.market.potions, end = !G.treasureAllFound() && G.treasureDig(1, 1).kind === 'none';
   G._treasureRng = rng0; const o = JSON.parse(sv); st.treasure = o.t; st.travel = o.tr; st.bosses = o.b; st.teacherMode = o.tm; st.shards = o.sh; st.mana.pure = o.mp; st.market.potions = o.po;
   return none && closed && m1.kind === 'miss' && rep.kind === 'repeat' && m2.kind === 'miss' && m2.left === 1 && moved && rewarded && second && f2.kind === 'found' && end && po >= 1; })());
+check('Trésors 3 (distances en km + échelle) et 4 (repère centré sur le cratère, nombres relatifs) : indice exact, récompense, migration, titre final', (() => {
+  const G = T.GameEngine, TR = T.TREASURE, st = T.state(), sv = JSON.stringify({ t: st.treasure, tr: st.travel, b: st.bosses, tm: st.teacherMode, sh: st.shards }), rng0 = G._treasureRng;
+  const rng = (() => { let q = 11; return () => ((q = (q * 16807) % 2147483647) / 2147483647); })(); G._treasureRng = rng;
+  st.teacherMode = false; st.treasure = T.Storage._migrateTreasure({ found: ['t1', 't2'] }); st.travel = { done: { forest: true, plain: true } }; st.bosses = { lagoon: true, forest: true, plain: true };
+  G.treasureSync(); const c3 = st.treasure.cur, k = c3 && c3.km, txt3 = G.treasureClue();
+  const ok3 = c3 && c3.id === 't3' && k === T.CONFIG.TRAVEL.KM.volcano && /km/.test(txt3) && txt3.includes('1 carreau = ' + k + ' km') && !/undefined|NaN/.test(txt3) && TR.clueTarget(c3).x === c3.x && TR.clueTarget(c3).y === c3.y && Math.abs(c3.dx) * k <= 40;
+  const mig = T.Storage._migrateTreasure(JSON.parse(JSON.stringify(st.treasure))).cur, bad = T.Storage._migrateTreasure({ found: ['t1', 't2'], cur: { id: 't3', x: 3, y: 3, v: 0, lm: 'village', dx: 1, dy: 1 } }).cur;
+  const sh = st.shards, f3 = G.treasureDig(c3.x, c3.y); const r3 = f3.kind === 'found' && st.shards === sh + 1000 && st.treasure.cur === null;
+  st.travel.done.volcano = true; G.treasureSync(); const c4 = st.treasure.cur, txt4 = c4 ? G.treasureClue() : '';
+  let neg = true, n4 = 0; const O = TR.LANDMARKS.volcano; st.teacherMode = true;
+  for (let i = 0; i < 120 && neg; i++) { const c = G._treasureSpawn(TR.LIST[3]), x = c.x - O.x, y = c.y - O.y, t = TR.clueText(c); n4 += x < 0 || y < 0 ? 1 : 0; neg = TR.clueTarget(c).x === c.x && t.includes(x < 0 ? '−' + -x : x > 0 ? '+' + x : '0') && !/undefined|NaN/.test(t); }
+  st.teacherMode = false;
+  const sh2 = st.shards, f4 = G.treasureDig(c4.x, c4.y), end = f4.kind === 'found' && st.shards === sh2 + 1500 && G.treasureAllFound() && G.treasureDig(1, 1).kind === 'done';
+  const ok = !!ok3 && mig && mig.km === k && bad === null && r3 && c4 && c4.id === 't4' && /−|\+/.test(txt4) && neg && n4 > 20 && end && TR.clueNote(c4).includes('(9 ; 19)');
+  G._treasureRng = rng0; const o = JSON.parse(sv); st.treasure = o.t; st.travel = o.tr; st.bosses = o.b; st.teacherMode = o.tm; st.shards = o.sh;
+  return ok; })());
 check('Trésor : indices relatifs et absolus toujours exacts sur 400 tirages (sans undefined) ; sauvegarde ancienne ou corrompue chargée sans crash', (() => {
   const G = T.GameEngine, TR = T.TREASURE, st = T.state(), sv = JSON.stringify({ t: st.treasure, tm: st.teacherMode }), rng0 = G._treasureRng;
   const rng = (() => { let q = 3; return () => ((q = (q * 16807) % 2147483647) / 2147483647); })(); G._treasureRng = rng; st.teacherMode = true;
@@ -1581,6 +1597,10 @@ check('Easter egg π : case (3 ; 14) inerte avant le trésor 2, jamais une erreu
   const old = T.Storage._migrateTreasure({ found: [] }).egg;
   st.treasure = JSON.parse(save);
   return !away && before !== 'egg' && r1.kind === 'egg' && r1.first === true && r2.kind === 'egg' && r2.first === false && page === true && wrong === 0 && mig === true && old === false; })());
+
+check('Atelier : « Chasse au trésor » 3 et 4 = indice actif (distances km / coordonnées négatives), vraie partie intacte', (() => {
+  const L = T.TestLab, st0 = T.state(), before = JSON.stringify(st0.treasure), s3 = L.build('treasure_3'), s4 = L.build('treasure_4');
+  return !!(s3 && s3.treasure.cur && s3.treasure.cur.id === 't3' && s3.treasure.cur.km && s3.treasure.found.join() === 't1,t2' && s4 && s4.treasure.cur && s4.treasure.cur.id === 't4' && s4.treasure.found.join() === 't1,t2,t3' && JSON.stringify(st0.treasure) === before); })());
 
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

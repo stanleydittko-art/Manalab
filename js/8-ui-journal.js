@@ -93,7 +93,7 @@ Object.assign(UI, {
     }).join('');
     const body = jb.toc ? this._jbTocHtml(pages) : (cur ? `<div class="jb-swipe">${this._jbPageHtml(cur, idx, n, this._jbMotion() ? jb.dir : null)}</div>` : '');
     c.innerHTML = `<div class="panel jb-panel">
-      <div class="panel-header"><div><div class="panel-title">📖 Carnet de ${name || 'chercheur'}</div></div><span class="biome-pill">${n} / ${total} pages</span></div>
+      <div class="panel-header"><div><div class="panel-title">📖 Carnet de ${name || 'chercheur'}</div>${state.treasure.found.length >= TREASURE.LIST.length ? '<small>🏆 Chasseur de trésors</small>' : ''}</div><span class="biome-pill">${n} / ${total} pages</span></div>
       <div class="jb-tools"><button id="journal-name" class="btn btn-sm btn-ghost">✏️ ${name ? 'Changer de pseudo' : 'Choisir mon pseudo'}</button>
         <button id="jb-close" class="btn btn-sm btn-ghost" aria-label="Fermer le livre">📕 Fermer</button></div>
       <div class="jb-tabs">${tabs}</div>

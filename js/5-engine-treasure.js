@@ -46,14 +46,16 @@ Object.assign(GameEngine, {
     for (let tries = 0; tries < 200; tries++) {
       const pool = sea.length && this._treasureRng() < CONFIG.TREASURE.SEA_CHANCE ? sea : land, p = this._pick(pool);
       let v; do { v = Math.floor(this._treasureRng() * 3); } while (v === lastV && tries < 150);
-      if (def.kind === 'abs') return { id: def.id, x: p.x, y: p.y, v };
+      if (def.kind === 'abs' || def.kind === 'neg') return { id: def.id, x: p.x, y: p.y, v };
       const near = Object.keys(TREASURE.LANDMARKS).filter(k => { const m = TREASURE.LANDMARKS[k], dx = p.x - m.x, dy = p.y - m.y; return Math.abs(dx) <= CONFIG.TREASURE.MAX_OFFSET && Math.abs(dy) <= CONFIG.TREASURE.MAX_OFFSET && (dx || dy); });
       if (!near.length) continue;
       const lm = this._pick(near), m = TREASURE.LANDMARKS[lm];
-      return { id: def.id, x: p.x, y: p.y, v, lm, dx: p.x - m.x, dy: p.y - m.y };
+      const r = { id: def.id, x: p.x, y: p.y, v, lm, dx: p.x - m.x, dy: p.y - m.y };
+      if (def.kind === 'dist') r.km = this.travelScale();   // échelle de la carte à ce moment (écrite dans l'indice)
+      return r;
     }
     const p = this._pick(land);
-    return def.kind === 'abs' ? { id: def.id, x: p.x, y: p.y, v: 0 } : { id: def.id, x: p.x, y: p.y, v: 0, lm: 'village', dx: p.x - TREASURE.LANDMARKS.village.x, dy: p.y - TREASURE.LANDMARKS.village.y };
+    return def.kind === 'abs' || def.kind === 'neg' ? { id: def.id, x: p.x, y: p.y, v: 0 } : { id: def.id, x: p.x, y: p.y, v: 0, lm: 'village', dx: p.x - TREASURE.LANDMARKS.village.x, dy: p.y - TREASURE.LANDMARKS.village.y, ...(def.kind === 'dist' ? { km: this.travelScale() } : {}) };
   },
 
   // Cache le prochain trésor dès que son indice est débloqué (idempotent ; appelé après chaque événement de progression)

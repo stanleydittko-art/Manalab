@@ -197,6 +197,14 @@ Object.assign(StoryArt, {
     return this._svg(n === 1 ? 'Un éclat de cristal sous la loupe' : 'Deux éclats qui brillent ensemble', `${this._night('sh' + n, '#071326', '#10345c')}${body}`);
   },
 
+  // Trois éclats alignés (n = 3) ; l'étoile reformée (n = 4)
+  pageStar(n) {
+    const c = (x, y, k, f) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 -26 L14 -6 L8 22 L-8 22 L-14 -6Z" fill="${f}" stroke="#e0f2fe" stroke-width="1.5"/></g>`;
+    const body = n === 3
+      ? `${this._glow(100, 60, '#38bdf8')}${c(52, 66, .9, '#0ea5e9')}${c(100, 54, 1.1, '#2563eb')}${c(148, 66, .9, '#38bdf8')}<path d="M52 36 Q100 6 148 36" fill="none" stroke="#fde68a" stroke-width="2" stroke-dasharray="3 4"/>`
+      : `${this._glow(100, 58, '#fde68a')}<path d="M100 20 L112 46 L140 50 L119 69 L125 97 L100 83 L75 97 L81 69 L60 50 L88 46Z" fill="#fde68a" stroke="#fff" stroke-width="2"/>${this._stars([[40, 30], [160, 28], [30, 84], [170, 88]])}`;
+    return this._svg(n === 3 ? 'Trois éclats alignés sous un arc de lumière' : 'L’étoile reformée', `${this._night('st' + n, '#071326', '#10345c')}${body}`);
+  },
   // Page secrète : un cercle, son diamètre et son tour déroulé (≈ 3,14 diamètres)
   pagePi() {
     return this._svg('Un cercle et son tour déroulé : un peu plus de trois diamètres', `${this._night('pi', '#071326', '#10345c')}
@@ -212,7 +220,7 @@ Object.assign(StoryArt, {
       chroma: () => this.pageChroma(), fusion: () => this.pageFusion(),
       arena: () => this.pageArena(), species7: () => this.pageSpecies7(), boss_lagoon: () => this.pageBossLagoon(), boss_forest: () => this.pageBossForest(), boss_plain: () => this.pageBossPlain(),
       meteor_calcul: () => this.pageRythme(), meteor_pourcentage: () => this.pageComposition(), meteor_proba: () => this.pageProba(), guardian: () => this.pageGuardian(), meteor_final: () => this.pageMeteorFinal(),
-      treasure_clue: () => this.pageTreasureClue(), treasure_t1: () => this.pageShard(1), treasure_t2: () => this.pageShard(2), egg_pi: () => this.pagePi(),
+      treasure_clue: () => this.pageTreasureClue(), treasure_t1: () => this.pageShard(1), treasure_t2: () => this.pageShard(2), egg_pi: () => this.pagePi(), treasure_t3: () => this.pageStar(3), treasure_t4: () => this.pageStar(4),
       end_planted: () => this.pagePlanted(), end_keep: () => this.pageKeep(), end_return: () => this.pageReturn(), end_secret: () => this.pageSecret()
     };
     return map[id] ? map[id]() : '';

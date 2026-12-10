@@ -101,7 +101,7 @@ const STORY = {
       test: s => !!(s.meteor && s.meteor.done) },
     { id: 'treasure_clue', chapter: 'treasure', title: 'Un éclat de l’étoile', hint: 'Continue d’explorer l’île : un message de la Pierre se prépare…',
       text: s => s.treasure && s.treasure.cur
-        ? `Tiki a recopié le message que la Pierre vient de te souffler :<br><em>« ${TREASURE.clueText(s.treasure.cur)} »</em><br><small>Repère de la carte : (0 ; 0) est tout en bas à gauche, le premier nombre se lit vers la droite, le second vers le haut.</small>`
+        ? `Tiki a recopié le message que la Pierre vient de te souffler :<br><em>« ${TREASURE.clueText(s.treasure.cur)} »</em><br><small>${TREASURE.clueNote(s.treasure.cur)}</small>`
         : 'Aucun nouvel indice pour l’instant. Les éclats de l’étoile se montrent quand tu avances dans l’aventure : continue d’explorer Fenua, et reviens relire cette page.',
       test: s => !!(s.treasure && (s.treasure.cur || s.treasure.found.length)) },
     { id: 'treasure_t1', chapter: 'treasure', title: 'Le premier éclat', hint: 'Trouve l’éclat caché sur la carte',
@@ -110,6 +110,12 @@ const STORY = {
     { id: 'treasure_t2', chapter: 'treasure', title: 'Deux éclats qui s’attirent', hint: 'Trouve le deuxième éclat',
       text: 'Le deuxième éclat est plus lourd que le premier. Le labo les pose côte à côte : ils s’attirent et brillent ensemble ! Conclusion : les deux éclats faisaient partie du même morceau, brisé en tombant du ciel. Comme la première fois, l’éclat a imprimé sa page dans ton carnet : ses cristaux se souviennent de leur voyage. Ce qui s’est brisé ici cherche à se rassembler.<br><small>En marge, d’une autre écriture : « π commence par 3,14… »</small>',
       test: s => !!(s.treasure && s.treasure.found.includes('t2')) },
+    { id: 'treasure_t3', chapter: 'treasure', title: 'Trois éclats, un même cœur', hint: 'Trouve le troisième éclat',
+      text: 'Le troisième éclat pulse comme un cœur. Au labo, les trois cristaux s’alignent d’eux-mêmes, pointe contre pointe, et dessinent un arc de lumière. Conclusion : l’étoile filante était un seul grand cristal, et chaque éclat en garde la mémoire. Les distances de ses indices étaient données en kilomètres : pour retrouver un éclat, il fallait passer des kilomètres aux carreaux avec l’échelle. Il en reste un, le plus loin, près du volcan.',
+      test: s => !!(s.treasure && s.treasure.found.includes('t3')) },
+    { id: 'treasure_t4', chapter: 'treasure', title: 'L’étoile est reformée', hint: 'Trouve le dernier éclat',
+      text: 'Le dernier éclat rejoint les trois autres : l’étoile est entière, et elle brille d’une lumière douce. Le labo conclut que ses cristaux ne portaient aucune menace, seulement un souvenir de voyage, et que tu l’as reconstitué en comptant, en mesurant et en te repérant, même autour d’une origine qu’on déplace : de l’autre côté du zéro, les nombres deviennent négatifs. Le labo t’inscrit ce titre : Chasseur de trésors.',
+      test: s => !!(s.treasure && s.treasure.found.includes('t4')) },
     { id: 'egg_pi', chapter: 'treasure', title: 'Le secret du cercle', hint: 'Une case de la grille cache un secret…',
       text: 'Tu as trouvé la case secrète ! Tiki l’explique : mesure le tour d’un cercle, puis sa largeur. Le tour fait toujours un peu plus de 3 fois la largeur, quelle que soit la taille du cercle : 3,14159… C’est le nombre π, et il ne finit jamais. Les cristaux ont dû le graver ici pour les curieux qui lisent les marges.',
       test: s => !!(s.treasure && s.treasure.egg) },

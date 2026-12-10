@@ -139,7 +139,7 @@ const Storage = {
     const c = r.cur, def = c && TREASURE.LIST[out.found.length];
     if (def && c.id === def.id && cell(c)) {
       out.cur = { id: def.id, x: c.x, y: c.y, v: int(c.v, 0, 3) ? c.v : 0 };
-      if (def.kind === 'rel') { if (TREASURE.LANDMARKS[c.lm] && Number.isInteger(c.dx) && Number.isInteger(c.dy)) Object.assign(out.cur, { lm: c.lm, dx: c.dx, dy: c.dy }); else out.cur = null; }
+      if (def.kind === 'rel' || def.kind === 'dist') { if (TREASURE.LANDMARKS[c.lm] && Number.isInteger(c.dx) && Number.isInteger(c.dy) && (def.kind === 'rel' || int(c.km, 1, 1000))) Object.assign(out.cur, { lm: c.lm, dx: c.dx, dy: c.dy }, def.kind === 'dist' ? { km: c.km } : {}); else out.cur = null; }
       out.wrong = int(r.wrong, 0, CONFIG.TREASURE.MAX_WRONG) ? r.wrong : 0;
     }
     return out;

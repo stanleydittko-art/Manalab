@@ -25,7 +25,9 @@ const TREASURE = {
   // Trésors dans l'ordre : l'indice se débloque avec `unlock(state)` ; un seul trésor actif à la fois
   LIST: [
     { id: 't1', kind: 'abs', unlock: s => !!(s.travel && s.travel.done && s.travel.done.forest), reward: { shards: 300, mana: { pure: 1 } } },
-    { id: 't2', kind: 'rel', unlock: s => !!(s.bosses && s.bosses.forest), reward: { shards: 600, mana: { pure: 2 }, potions: 1 } }
+    { id: 't2', kind: 'rel', unlock: s => !!(s.bosses && s.bosses.forest), reward: { shards: 600, mana: { pure: 2 }, potions: 1 } },
+    { id: 't3', kind: 'dist', unlock: s => !!(s.bosses && s.bosses.plain), reward: { shards: 1000, mana: { pure: 2, prismatic: 1 }, potions: 1 } },   // distances en km + échelle (proportionnalité)
+    { id: 't4', kind: 'neg', unlock: s => !!(s.travel && s.travel.done && s.travel.done.volcano), reward: { shards: 1500, mana: { pure: 3, prismatic: 2 }, potions: 2 } }   // repère centré sur le cratère : coordonnées négatives
   ],
 
   isLand(x, y) { return x >= 0 && y >= 0 && x < this.W && y < this.H && this.LAND[this.H - 1 - y][x] === '#'; },
@@ -55,7 +57,24 @@ const TREASURE = {
       `Un éclat de l’étoile filante brille au point ${this.coord(cur.x, cur.y)}. Le premier nombre compte les colonnes, le second les lignes.`,
       `Une note griffonnée au labo : « éclat en ${this.coord(cur.x, cur.y)} ». Compte vers la droite, puis vers le haut, depuis le coin en bas à gauche.`
     ][cur.v % 3];
+    if (def.kind === 'neg') {
+      const o = this.LANDMARKS.volcano, f = n => (n < 0 ? '−' + -n : n > 0 ? '+' + n : '0'), p = `(${f(cur.x - o.x)} ; ${f(cur.y - o.y)})`;
+      return [
+        `Prends le cratère du volcan comme nouvelle origine (0 ; 0). L’éclat est au point ${p}.`,
+        `Une note griffonnée au labo : « repère centré sur le cratère, éclat en ${p} ». Un nombre négatif se lit vers la gauche ou vers le bas.`,
+        `Dans le repère dont l’origine est le cratère du volcan, l’éclat a pour abscisse ${f(cur.x - o.x)} et pour ordonnée ${f(cur.y - o.y)}.`
+      ][cur.v % 3];
+    }
     const lm = this.LANDMARKS[cur.lm];
+    if (def.kind === 'dist') {
+      const k = cur.km, km = n => `${Math.abs(n) * k} km`, at = this.coord(lm.x, lm.y);
+      const way = [cur.dx ? `${km(cur.dx)} ${cur.dx > 0 ? 'à l’est' : 'à l’ouest'}` : '', cur.dy ? `${km(cur.dy)} ${cur.dy > 0 ? 'au nord' : 'au sud'}` : ''].filter(Boolean).join(' et ');
+      return [
+        `Pars ${lm.from} (carreau ${at}) et avance de ${way}. Sur la carte, 1 carreau = ${k} km.`,
+        `L’éclat est tombé à ${way} ${lm.from} (carreau ${at}). Échelle : 1 carreau = ${k} km.`,
+        `Une note griffonnée au labo : « depuis ${lm.name} (carreau ${at}), ${way} ; 1 carreau = ${k} km ». Convertis les km en carreaux.`
+      ][cur.v % 3];
+    }
     const a = cur.dx ? `${this._n(Math.abs(cur.dx))} ${cur.dx > 0 ? 'à l’est' : 'à l’ouest'}` : '', b = cur.dy ? `${this._n(Math.abs(cur.dy))} ${cur.dy > 0 ? 'au nord' : 'au sud'}` : '';
     const at = this.coord(lm.x, lm.y), way = [a, b].filter(Boolean).join(' et ');
     return [
@@ -64,11 +83,18 @@ const TREASURE = {
       `Une note griffonnée au labo : « depuis ${lm.name} (carreau ${at}), ${way} ».`
     ][cur.v % 3];
   },
+  // Rappel de repère sous l'indice (page du Journal)
+  clueNote(cur) {
+    const def = this.LIST.find(t => t.id === cur.id), o = this.LANDMARKS.volcano;
+    return def && def.kind === 'neg'
+      ? `Sur la carte, le cratère du volcan est le carreau ${this.coord(o.x, o.y)}. Ajoute ou retire les nombres de l’indice à ses coordonnées.`
+      : 'Repère de la carte : (0 ; 0) est tout en bas à gauche, le premier nombre se lit vers la droite, le second vers le haut.';
+  },
   // Carreau désigné par l'indice (sert aux tests : doit toujours égaler la position du trésor)
   clueTarget(cur) {
     const def = this.LIST.find(t => t.id === cur.id);
     if (!def) return null;
-    if (def.kind === 'abs') return { x: cur.x, y: cur.y };
+    if (def.kind === 'abs' || def.kind === 'neg') return { x: cur.x, y: cur.y };
     const lm = this.LANDMARKS[cur.lm];
     return { x: lm.x + cur.dx, y: lm.y + cur.dy };
   }
