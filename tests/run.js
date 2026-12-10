@@ -1462,7 +1462,9 @@ check('Expérience : écart, bilan petites/grandes simulations, étoile unique (
   let ok = true, last = -1;
   for (let i = 0; i < 60; i++) { const q = H.question(rng); ok = ok && q.choices.length === 3 && new Set(q.choices).size === 3 && q.answer >= 0 && q.answer < 3 && !/undefined|NaN|\[object/.test(JSON.stringify(q)) && H._last !== last; last = H._last; }
   const U = T.UI; U.openHatchExperience(); const html = [0, 1, 2, 3].every(s => { U._hx.step = s; U._hx.pred = 'big'; U._hx.runs = [{ n: 10, gap: 9 }, { n: 1000, gap: 1 }]; U._hx.q = H.question(); U.hxRender(); return true; });
-  return shrinks && sum.ready && sum.confirmed && !none.ready && bad.ready && !bad.confirmed && fresh && !again && a1 === a0 + 1 && ok && html
+  const card = U.hatchExpCardHtml(), tm = st.teacherMode, eh = st.stats.eggsHatched; st.teacherMode = false; st.stats.eggsHatched = 3; const locked = U.hatchExpCardHtml().includes('🔒') && U.hatchExpLockText().includes('3 / 10'); st.stats.eggsHatched = 10; const unlocked = !U.hatchExpCardHtml().includes('🔒'); st.teacherMode = tm; st.stats.eggsHatched = eh;
+  const c = { innerHTML: '' }; U._mcOpen = 'proba'; U.renderCarnetMethods(c); const inLesson = c.innerHTML.includes('data-exp'); U._mcOpen = null; U.renderCarnetWorkshop(c); const inWorkshop = c.innerHTML.includes('Expérience de Tiki');
+  return locked && unlocked && inLesson && inWorkshop && card.includes('data-exp') && shrinks && sum.ready && sum.confirmed && !none.ready && bad.ready && !bad.confirmed && fresh && !again && a1 === a0 + 1 && ok && html
     && T.Storage.migrate({ methods: { proba: { exp: true } } }).methods.proba.exp === true && T.Storage.migrate({}).methods.proba.exp === false; })());
 
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);

@@ -183,3 +183,4 @@ button.mcol { cursor: pointer; }
 
 /* Expérience du Carnet d'éclosions (build 161) */
 .mc-stars3 .on.exp { color: #c084fc; background: rgba(192, 132, 252, 0.16); }
+.ws-card.locked, .mc-lessons .btn.locked { opacity: 0.6; }

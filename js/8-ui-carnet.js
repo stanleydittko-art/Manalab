@@ -40,6 +40,18 @@ Object.assign(UI, {
     return { label: '🥇 Maîtrisé !', act: '' };
   },
 
+  // Expérience de Tiki (Probabilités) : bouton de leçon ou carte d'atelier ; verrouillée tant que le Carnet d'éclosions n'est pas ouvert
+  hatchExpLockText() { return `🔒 Disponible après ${CONFIG.HATCH_LOG.UNLOCK_AT} éclosions (${Math.min(state.stats.eggsHatched, CONFIG.HATCH_LOG.UNLOCK_AT)} / ${CONFIG.HATCH_LOG.UNLOCK_AT})`; },
+  hatchExpCardHtml() {
+    const open = GameEngine.hatchLogOpen(), done = state.methods.proba.exp;
+    return `<button type="button" class="btn ws-card m-proba${open ? '' : ' locked'}" data-exp="1">
+          <span class="ws-ic">🧪</span><span class="ws-txt"><strong>Expérience de Tiki : plus on simule…</strong><small>${open ? (done ? '★ Expérience validée · à refaire quand tu veux' : 'Simule 10, puis 1 000 éclosions et compare') : this.hatchExpLockText()}</small></span><span class="ws-go">${open ? '▶ Lancer' : '🔒'}</span></button>`;
+  },
+  openHatchExpFrom() {
+    if (!GameEngine.hatchLogOpen()) return this.showToast(this.hatchExpLockText(), 'cyan');
+    this.openHatchExperience();
+  },
+
   carnetHeroHtml() {
     const stars = GameEngine.methodTotalStars(), max = GameEngine.methodMaxStars();
     const ms = GameEngine.methodMilestones(), nextMs = ms.find(m => m.status === 'locked'), ready = ms.filter(m => m.status === 'ready');
@@ -85,7 +97,7 @@ Object.assign(UI, {
         ${open ? `
         <div class="mc-recap"><div class="mc-title">À retenir</div><ol>${me.recap.map(t => `<li>${t}</li>`).join('')}</ol></div>
         <div class="mc-title">Leçons (3 touches)</div>
-        <div class="mc-lessons">${Object.keys(me.lessons).map(k => `<button type="button" class="btn btn-sm" data-lesson="${id}:${k}">▶ ${me.lessons[k]}</button>`).join('')}</div>
+        <div class="mc-lessons">${Object.keys(me.lessons).map(k => `<button type="button" class="btn btn-sm" data-lesson="${id}:${k}">▶ ${me.lessons[k]}</button>`).join('')}${CONFIG.METHODS.EXTRA[id] ? `<button type="button" class="btn btn-sm${GameEngine.hatchLogOpen() ? '' : ' locked'}" data-exp="1">🧪 Expérience de Tiki${GameEngine.hatchLogOpen() ? '' : ' 🔒'}</button>` : ''}</div>
         <div class="mc-conds">
           ${row(m.lesson, 'Bronze : suivre une leçon')}
           ${row(m.workshop, `Argent : ${M.WORKSHOP_PASS} bonnes réponses sur 4 à l’atelier`)}
@@ -118,6 +130,7 @@ Object.assign(UI, {
           <span class="ws-ic">📏</span><span class="ws-txt"><strong>Les repères : 20 % = 1/5…</strong><small>Équivalences pourcentage ↔ fraction</small></span><span class="ws-go">▶ Lancer</span></button>
         <button type="button" class="btn ws-card m-proba" data-workshop="proba" data-kind="conv">
           <span class="ws-ic">🎲</span><span class="ws-txt"><strong>Chances et fractions : 1 sur 5 = 20 %</strong><small>En combien de parts couper, et combien vaut chaque part</small></span><span class="ws-go">▶ Lancer</span></button>
+        ${this.hatchExpCardHtml()}
         ${cards}
       </div>`;
   },
@@ -138,13 +151,14 @@ Object.assign(UI, {
       AudioFX.play('click');
       this.openMethodLesson(MethodKit.sample(kind), undefined, { id });
     }));
+    c.querySelectorAll('[data-exp]').forEach(b => b.addEventListener('click', () => { AudioFX.play('click'); this.openHatchExpFrom(); }));
     c.querySelectorAll('[data-workshop]').forEach(b => b.addEventListener('click', () => { AudioFX.play('click'); this.openMethodWorkshop(b.dataset.workshop, b.dataset.kind || undefined); }));
     c.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => {
       const [kind, id, k] = b.dataset.next.split(':');
       AudioFX.play('click');
       if (kind === 'lesson') this.openMethodLesson(MethodKit.sample(k), undefined, { id });
       else if (kind === 'workshop') this.openMethodWorkshop(id);
-      else if (kind === 'exp') this.openHatchExperience();
+      else if (kind === 'exp') this.openHatchExpFrom();
       else this.setExSub('play');
     }));
   }
