@@ -92,7 +92,7 @@ Object.assign(UI, {
     const ids = this.PLACES.map(p => { const i = this.placeInfo(p.id); return `${i.status}${i.badge}`; });
     const m = GameEngine.getMission();
     const sp = GameEngine.companionSpecimen();
-    return ids.join('|') + `|c${sp ? sp.speciesId + (sp.nick || '') : ''}${GameEngine.companionQuest() ? 'q' : ''}${GameEngine.companionReadyCount()}` + `|t${GameEngine.travelPending()}` + (m ? this.placeOfTab(m.tab) : '');
+    return ids.join('|') + `|c${sp ? sp.speciesId + (sp.nick || '') : ''}${GameEngine.companionQuest() ? 'q' : ''}${GameEngine.companionReadyCount()}` + `|t${GameEngine.travelPending()}|z${GameEngine.treasureGridOpen() ? 1 : 0}${state.treasure.cur ? 1 : 0}` + (m ? this.placeOfTab(m.tab) : '');
   },
 
   _fogPrev: {},   // zones qui étaient fermées au dernier affichage (la brume se dissipe quand elles s'ouvrent)
@@ -139,6 +139,7 @@ Object.assign(UI, {
     this._mapGrid = !this._mapGrid;
     const w = document.querySelector('.map-wrap'), b = document.querySelector('.map-grid-btn');
     if (w) w.classList.toggle('grid', this._mapGrid);
+    this.treasureRefresh();
     if (b) { b.classList.toggle('on', this._mapGrid); b.setAttribute('aria-pressed', String(this._mapGrid)); }
   },
 
@@ -160,7 +161,8 @@ Object.assign(UI, {
     container.innerHTML = `
       <div class="panel map-panel">
         ${this.questChipHtml()}${this.travelCardHtml()}
-        <div class="map-wrap${this._mapGrid ? ' grid' : ''}">${MapArt.svg(open)}${this.mapFogHtml()}${this.mapScaleHtml()}${spots}</div>
+        <div class="map-wrap${this._mapGrid ? ' grid' : ''}${this.treasureOn() ? ' tr-on' : ''}">${MapArt.svg(open)}${this.mapFogHtml()}${this.mapScaleHtml()}${this.treasureWrapHtml()}${spots}</div>
+        ${this.treasurePanelHtml()}
       </div>`;
     this._mapSig = this.mapSignature();
     const mission = GameEngine.getMission();

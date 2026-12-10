@@ -6,6 +6,7 @@ Object.assign(UI, {
   // --- LIAISON DES ÉVÉNEMENTS (Délégation propre) ---
   switchTab(tabName) {
     this.activeTab = tabName;
+    if (tabName === 'map') this.treasureReset();
     document.documentElement.dataset.tab = tabName; // l'en-tête s'adapte à l'écran (Mana seulement sur Œufs/Exercices)
     this.applyPlace(tabName);
     this._arenaChrome(); // plein écran d'Arène seulement pendant un combat
@@ -83,6 +84,19 @@ Object.assign(UI, {
         case 'travel-open':
           AudioFX.play('click');
           this.openTravel(el.dataset.id);
+          break;
+
+        case 'tr-cell':
+          this.treasureTap(e, el);
+          break;
+
+        case 'tr-dig':
+          this.treasureDigAction();
+          break;
+
+        case 'tr-clue':
+          AudioFX.play('click');
+          this.treasureClueModal();
           break;
 
         case 'map-grid':

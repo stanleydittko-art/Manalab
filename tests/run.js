@@ -1508,5 +1508,29 @@ check('Trésor : indices relatifs et absolus toujours exacts sur 400 tirages (sa
   return ok && bad.found.length === 0 && bad.cur === null && bad.wrong === 0 && bad.last === null && good.found.length === 1 && good.cur && good.cur.lm === 'village' && good.wrong === 2
     && T.Storage.migrate({}).treasure.cur === null && Array.isArray(T.Storage.migrate({ treasure: 5 }).treasure.found); })());
 
+// --- Chasse au trésor (interface) ---
+check('Trésor (UI) : grille numérotée, toucher = choisir (rien de compté), « Creuser » = 1 essai, messages (pas d\'indice, pirogue, zone fermée, déplacement), indice lisible', (() => {
+  const G = T.GameEngine, U = T.UI, TR = T.TREASURE, st = T.state(), sv = JSON.stringify({ t: st.treasure, tr: st.travel, b: st.bosses, tm: st.teacherMode }), rng0 = G._treasureRng, g0 = U._mapGrid, s0 = JSON.stringify(U._trs);
+  const rng = (() => { let q = 9; return () => ((q = (q * 16807) % 2147483647) / 2147483647); })(); G._treasureRng = rng;
+  st.teacherMode = false; st.treasure = T.Storage._migrateTreasure(null); st.travel = { done: {} }; st.bosses = { lagoon: false, forest: false, plain: false }; U._mapGrid = true; U._trs = { sel: null, msg: null };
+  const closedChase = U.treasureWrapHtml() === '' && U.treasurePanelHtml() === '';
+  st.travel = { done: { forest: true } }; st.bosses.lagoon = true; G.treasureSync();
+  const wrap = U.treasureWrapHtml(), panel0 = U.treasurePanelHtml(), axes = (wrap.match(/<i /g) || []).length === TR.W + TR.H && wrap.includes('data-action="tr-cell"');
+  const tap = (x, y) => { const el = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 180, height: 260 }) }; U.treasureTap({ clientX: x * 10 + 5, clientY: (TR.H - 1 - y) * 10 + 5 }, el); };
+  const c = st.treasure.cur; let wx = 0, wy = 0; for (let k = 0; k < 400; k++) { wx = k % TR.W; wy = (k * 7) % TR.H; if ((wx !== c.x || wy !== c.y) && TR.zoneOf(wx, wy) === 'start') break; }
+  tap(wx, wy); const chosen = U._trs.sel.x === wx && U._trs.sel.y === wy && st.treasure.wrong === 0 && U.treasurePanelHtml().includes('tr-dig');
+  U.treasureDigAction(); const missed = st.treasure.wrong === 1 && U._trs.msg.text.includes('rien ici');
+  let vx = 0, vy = 0; for (let y = 0; y < TR.H; y++) for (let x = 0; x < TR.W; x++) if (TR.zoneOf(x, y) === 'volcano') { vx = x; vy = y; }
+  tap(vx, vy); U.treasureDigAction(); const brume = U._trs.msg.text.includes('brume') && st.treasure.wrong === 1;
+  let sx = 0, sy = 0; for (let y = 0; y < TR.H; y++) for (let x = 0; x < TR.W; x++) if (TR.zoneOf(x, y) === 'sea' && TR.nearCoast(x, y) && !(x === c.x && y === c.y)) { sx = x; sy = y; }
+  tap(sx, sy); U.treasureDigAction(); const boat = U._trs.msg.text.includes('pirogue');
+  const cur0 = st.treasure.cur; tap(c.x === 0 ? 1 : 0, 0); U.treasureDigAction(); tap(c.x === 2 ? 3 : 2, 0); U.treasureDigAction();
+  const moved = U._trs.msg.text.includes('changé de place') || st.treasure.wrong === 0 || (st.treasure.cur.x !== cur0.x || st.treasure.cur.y !== cur0.y);
+  const cur = st.treasure.cur; tap(cur.x, cur.y); U.treasureDigAction(); const won = U._trs.msg.text.includes('Trésor trouvé') && (U.treasureReset(), U.treasurePanelHtml().includes('pas encore trouvé d’indice'));
+  const none = (tap(1, 1), U._trs.msg.text.includes('pas encore trouvé d’indice'));
+  st.treasure.cur = null; st.treasure.found = []; G.treasureSync(); const clueOk = (U.treasureClueModal(), true) && !/undefined|NaN/.test(G.treasureClue());
+  G._treasureRng = rng0; const o = JSON.parse(sv); st.treasure = o.t; st.travel = o.tr; st.bosses = o.b; st.teacherMode = o.tm; U._mapGrid = g0; U._trs = JSON.parse(s0);
+  return closedChase && axes && panel0.includes('récompense cachée') && chosen && missed && brume && boat && moved && won && none && clueOk ; })());
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

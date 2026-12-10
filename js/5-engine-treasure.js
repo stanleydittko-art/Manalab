@@ -55,7 +55,7 @@ Object.assign(GameEngine, {
     const t = this._tr(), def = this.treasureDef();
     if (!def || t.cur || !(state.teacherMode || def.unlock(state))) return false;
     t.cur = this._treasureSpawn(def); t.wrong = 0; t.last = null;
-    this.emit('toast', { text: '📜 Nouvel indice dans ton Journal : un trésor se cache sur la carte !', tone: 'gold' });
+    this.emit('toast', { text: '📜 Nouvel indice : un trésor se cache sur la carte (touche ▦ puis 📖 Lire l’indice) !', tone: 'gold' });
     this.emit('stateChanged', { areas: ['journal', 'map'] });
     return true;
   },
