@@ -35,17 +35,14 @@ Object.assign(GameEngine, {
   },
 
   // Simulation gratuite avec une distribution donnée (en %) : ne touche JAMAIS à `state`.
-  // Renvoie les totaux et la courbe de la fréquence de chaque rareté (points réguliers).
   simulateHatches(odds, n, rng) {
-    const rand = rng || Math.random, R = CONFIG.RARITY_ORDER;
-    const count = n || CONFIG.HATCH_LOG.SIM_COUNT, every = Math.max(1, Math.floor(count / CONFIG.HATCH_LOG.SIM_POINTS));
-    const seen = Object.fromEntries(R.map(k => [k, 0])), curve = [];
-    for (let i = 1; i <= count; i++) {
-      let r = rand() * R.reduce((a, k) => a + (odds[k] || 0), 0), pick = R[R.length - 1];
+    const rand = rng || Math.random, R = CONFIG.RARITY_ORDER, count = n || CONFIG.HATCH_LOG.SIM_COUNT;
+    const seen = Object.fromEntries(R.map(k => [k, 0])), total = R.reduce((a, k) => a + (odds[k] || 0), 0);
+    for (let i = 0; i < count; i++) {
+      let r = rand() * total, pick = R[R.length - 1];
       for (const k of R) { r -= odds[k] || 0; if (r < 0) { pick = k; break; } }
       seen[pick]++;
-      if (i % every === 0 || i === count) curve.push({ n: i, pct: Object.fromEntries(R.map(k => [k, (seen[k] / i) * 100])) });
     }
-    return { n: count, seen, curve, theo: Object.fromEntries(R.map(k => [k, odds[k] || 0])) };
+    return { n: count, seen, theo: Object.fromEntries(R.map(k => [k, odds[k] || 0])) };
   }
 });

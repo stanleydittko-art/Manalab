@@ -1850,4 +1850,4 @@ html[data-tab="incubator"] #chip-mana, html[data-tab="exercises"] #chip-mana { d
 .hl-tiki { font-size: 0.84rem; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.06); }
 .hl-sim { display: flex; flex-direction: column; gap: 8px; }
 .hl-sim small, .hl-note { font-size: 0.72rem; color: var(--text-muted); }
-.hl-chart svg { width: 100%; height: auto; background: rgba(0,0,0,0.18); border-radius: 10px; }
+.hl-simres { display: flex; flex-direction: column; gap: 10px; padding: 10px; border-radius: 12px; background: rgba(0,0,0,0.18); }

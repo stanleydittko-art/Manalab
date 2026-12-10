@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 159, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 160, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -264,7 +264,7 @@ const CONFIG = {
   },
 
   // Carnet d'éclosions (incubateur) : accessible après quelques éclosions pour ne pas surcharger le débutant
-  HATCH_LOG: { UNLOCK_AT: 10, SIM_COUNT: 100, SIM_POINTS: 20, COMMENT_STEPS: [10, 30, 100] },
+  HATCH_LOG: { UNLOCK_AT: 10, SIM_COUNT: 100, COMMENT_STEPS: [10, 30, 100] },
 
   // Paliers d'exercices : bonnes réponses nécessaires pour ouvrir Moyen / Difficile
   EXERCISE_TIER_REQ: { easy: 0, medium: 8, hard: 40 },

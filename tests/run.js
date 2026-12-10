@@ -1432,8 +1432,8 @@ check('Carnet d\'éclosions : comptage par rareté, théorie = chances réelles 
   const h = st.stats.hatchLog, rows = G.hatchLogStats(), open10 = G.hatchLogOpen(); st.stats.eggsHatched = 9; const open9 = G.hatchLogOpen();
   const before = JSON.stringify(st), sim = G.simulateHatches({ common: 60, rare: 30, epic: 8, legendary: 2 }, 100, (() => { let i = 0; return () => ((i++ * 0.618) % 1); })());
   const ok = h.n === 2 && h.seen.common === 1 && h.seen.rare === 1 && Math.abs(h.exp.common - 1.1) < 1e-9 && Math.abs(rows[0].theoPct - 55) < 1e-9 && Math.abs(rows[1].obsPct - 50) < 1e-9
-    && open10 && !open9 && JSON.stringify(st) === before && sim.n === 100 && Object.values(sim.seen).reduce((a, b) => a + b, 0) === 100 && sim.curve.length >= 10
-    && T.UI.hatchLogHtml({ common: 60, rare: 30, epic: 8, legendary: 2 }) === '' && (st.stats.eggsHatched = 10, T.UI._hl.open = true, T.UI._hl.sim = sim, T.UI.hatchLogHtml({ common: 60, rare: 30, epic: 8, legendary: 2 }).includes('hl-chart'));
+    && open10 && !open9 && JSON.stringify(st) === before && sim.n === 100 && Object.values(sim.seen).reduce((a, b) => a + b, 0) === 100
+    && T.UI.hatchLogHtml({ common: 60, rare: 30, epic: 8, legendary: 2 }) === '' && (st.stats.eggsHatched = 10, T.UI._hl.open = true, T.UI._hl.sim = sim, T.UI.hatchLogHtml({ common: 60, rare: 30, epic: 8, legendary: 2 }).includes('hl-simres'));
   st.stats = JSON.parse(sv); st.teacherMode = tm; st.seenTips.hatchlog = sp; T.UI._hl.open = false; T.UI._hl.sim = null;
   return ok && T.Storage.migrate({ stats: { eggsHatched: 12 } }).stats.hatchLog.n === 0; })());
 
