@@ -27,7 +27,7 @@ const TREASURE = {
     { id: 't1', kind: 'abs', unlock: s => !!(s.travel && s.travel.done && s.travel.done.forest), reward: { shards: 300, mana: { pure: 1 } } },
     { id: 't2', kind: 'rel', unlock: s => !!(s.bosses && s.bosses.forest), reward: { shards: 600, mana: { pure: 2 }, potions: 1 } },
     { id: 't3', kind: 'dist', unlock: s => !!(s.bosses && s.bosses.plain), reward: { shards: 1000, mana: { pure: 2, prismatic: 1 }, potions: 1 } },   // distances en km + échelle (proportionnalité)
-    { id: 't4', kind: 'neg', unlock: s => !!(s.travel && s.travel.done && s.travel.done.volcano), reward: { shards: 1500, mana: { pure: 3, prismatic: 2 }, potions: 2 } }   // repère centré sur le cratère : coordonnées négatives
+    { id: 't4', kind: 'neg', unlock: s => !!s.guardianDefeated, reward: { shards: 1500, mana: { pure: 3, prismatic: 2 }, potions: 2 } }   // BONUS après le Gardien Alpha : repère centré sur le cratère, coordonnées négatives
   ],
 
   isLand(x, y) { return x >= 0 && y >= 0 && x < this.W && y < this.H && this.LAND[this.H - 1 - y][x] === '#'; },
@@ -85,10 +85,17 @@ const TREASURE = {
   },
   // Rappel de repère sous l'indice (page du Journal)
   clueNote(cur) {
-    const def = this.LIST.find(t => t.id === cur.id), o = this.LANDMARKS.volcano;
-    return def && def.kind === 'neg'
-      ? `Sur la carte, le cratère du volcan est le carreau ${this.coord(o.x, o.y)}. Ajoute ou retire les nombres de l’indice à ses coordonnées.`
-      : 'Repère de la carte : (0 ; 0) est tout en bas à gauche, le premier nombre se lit vers la droite, le second vers le haut.';
+    const def = this.LIST.find(t => t.id === cur.id), o = this.clueOrigin(cur);
+    if (def && def.kind === 'neg') return `Sur la grille de la carte, le cratère du volcan est le carreau ⊙ ${this.coord(o.x, o.y)} : c’est la nouvelle origine. Ajoute ou retire les nombres de l’indice à ses coordonnées.`;
+    const base = 'Repère de la carte : (0 ; 0) est tout en bas à gauche, le premier nombre se lit vers la droite, le second vers le haut.';
+    return o ? `${base} Ton point de départ est le carreau ⊙ ${this.coord(o.x, o.y)}, marqué sur la grille.` : base;
+  },
+  // Carreau de départ / d'origine cité par l'indice (marqué ⊙ sur la grille) ; null pour un indice en coordonnées absolues
+  clueOrigin(cur) {
+    const def = this.LIST.find(t => t.id === cur.id);
+    if (!def || def.kind === 'abs') return null;
+    const m = def.kind === 'neg' ? this.LANDMARKS.volcano : this.LANDMARKS[cur.lm];
+    return m ? { x: m.x, y: m.y, label: def.kind === 'neg' ? 'origine' : 'départ' } : null;
   },
   // Carreau désigné par l'indice (sert aux tests : doit toujours égaler la position du trésor)
   clueTarget(cur) {

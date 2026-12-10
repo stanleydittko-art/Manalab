@@ -119,6 +119,7 @@ Object.assign(GameEngine, {
     const r = CONFIG.BOSS_REWARD[firstTime ? 'final' : 'repeat'];
     state.guardianDefeated = true;
     this.revealMeteorPages();
+    this.treasureSync();   // le dernier éclat (bonus) se révèle après le Gardien Alpha
     state.shards += r.shards;
     if (firstTime) state.totalShardsEarned += r.shards;
     state.mana.prismatic += r.prismatic;

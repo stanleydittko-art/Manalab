@@ -20,8 +20,13 @@ Object.assign(UI, {
     const ys = Array.from({ length: H }, (_, y) => `<i style="top:${((H - 1 - y + 0.5) / H * 100).toFixed(2)}%">${y}</i>`).join('');
     return `<div class="tr-axis tr-ax-x" aria-hidden="true">${xs}</div><div class="tr-axis tr-ax-y" aria-hidden="true">${ys}</div>
       <svg class="tr-rose" viewBox="0 0 100 104" aria-label="Rose des vents : nord en haut, est à droite"><circle cx="50" cy="52" r="46" fill="rgba(8,20,34,.55)" stroke="#fff" stroke-opacity=".6"/><g transform="translate(0 2)" font-family="sans-serif" font-weight="800" text-anchor="middle"><path d="M50 14L58 50L50 86L42 50Z" fill="#fff"/><path d="M14 50L50 42L86 50L50 58Z" fill="#fff" opacity=".75"/><circle cx="50" cy="50" r="4" fill="#fde68a"/><text x="50" y="12" fill="#fde68a" font-size="14">N</text><text x="50" y="99" fill="#fde68a" font-size="14">S</text><text x="92" y="55" fill="#fde68a" font-size="14">E</text><text x="8" y="55" fill="#fde68a" font-size="14">O</text></g></svg>
-      <span class="tr-origin" aria-hidden="true"></span><div class="tr-sel" ${s ? '' : 'hidden'} style="${s ? this._trSelStyle(s) : ''}"></div>
+      ${this._trFromHtml()}<span class="tr-origin" aria-hidden="true"></span><div class="tr-sel" ${s ? '' : 'hidden'} style="${s ? this._trSelStyle(s) : ''}"></div>
       <div class="tr-hit" data-action="tr-cell" role="group" aria-label="Grille de la carte : touche un carreau"></div>`;
+  },
+  // Carreau de départ / d'origine de l'indice actif : ⊙ + « départ » ou « origine » (caché sans indice relatif)
+  _trFromHtml() {
+    const c = state.treasure.cur, o = c && TREASURE.clueOrigin(c), st = o ? this._trSelStyle(o) : '';
+    return `<span class="tr-from" ${o ? '' : 'hidden'} style="${st}" aria-hidden="true"><b>⊙</b><small>${o ? o.label : ''}</small></span>`;
   },
   _trSelStyle(s) { return `left:${(s.x / TREASURE.W * 100).toFixed(3)}%;top:${((TREASURE.H - 1 - s.y) / TREASURE.H * 100).toFixed(3)}%;width:${(100 / TREASURE.W).toFixed(3)}%;height:${(100 / TREASURE.H).toFixed(3)}%`; },
 
@@ -42,6 +47,8 @@ Object.assign(UI, {
     const wrap = document.querySelector('.map-wrap'), panel = document.getElementById('tr-panel');
     if (wrap) { wrap.classList.toggle('tr-on', this.treasureOn()); wrap.classList.toggle('tr-hunt', !!state.treasure.cur); }
     if (panel) { const tmp = this.treasurePanelHtml(); panel.outerHTML = tmp || '<div id="tr-panel" hidden></div>'; }
+    const from = document.querySelector('.tr-from');
+    if (from) from.outerHTML = this._trFromHtml();
     const sel = document.querySelector('.tr-sel'), s = this._trs.sel;
     if (sel) { sel.hidden = !s; if (s) sel.style.cssText = this._trSelStyle(s); }
   },

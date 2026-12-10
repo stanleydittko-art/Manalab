@@ -19,8 +19,8 @@ const TestLab = {
       steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', 'forestOpen', 'treasure'] },
     { id: 'treasure_3', icon: '🗺️', label: 'Chasse au trésor : trésor 3', desc: 'Éclats 1 et 2 trouvés, boss de la Plaine vaincu : l\'indice en kilomètres (échelle) du 3e éclat vient d\'apparaître.', guide: 'c6_plain',
       steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone', { treasureFound: ['t1', 't2'] }, 'treasure'] },
-    { id: 'treasure_4', icon: '🗺️', label: 'Chasse au trésor : trésor 4', desc: 'Éclats 1 à 3 trouvés, Volcan ouvert : l\'indice à coordonnées négatives (origine au cratère) du dernier éclat vient d\'apparaître.', guide: 'c6_plain',
-      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone', 'volcanoOpen', { treasureFound: ['t1', 't2', 't3'] }, 'treasure'] },
+    { id: 'treasure_4', icon: '🗺️', label: 'Chasse au trésor : trésor 4', desc: 'Éclats 1 à 3 trouvés, Gardien Alpha vaincu (trésor bonus) : l\'indice à coordonnées négatives (origine au cratère) du dernier éclat vient d\'apparaître.', guide: 'c6_plain',
+      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone', 'volcanoOpen', 'guardianDone', { treasureFound: ['t1', 't2', 't3'] }, 'treasure'] },
     { id: 'treasure_2', icon: '🗺️', label: 'Chasse au trésor : trésor 2', desc: '1er éclat déjà trouvé (page du labo lue), boss de la Forêt vaincu : l\'indice relatif du 2e éclat vient d\'apparaître.', guide: 'c6_plain',
       steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', 'forestOpen', 'meetForest', 'forestDone', { treasureFound: ['t1'] }, 'treasure'] },
     { id: 'forest_route', icon: '🧭', label: 'Forêt : route à tracer', desc: 'Boss du Lagon vaincu : la Traversée vers la Forêt attend (guide et brume).', guide: 'c5_meteor', steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone'] },
@@ -129,6 +129,7 @@ const TestLab = {
   _open(s, id) { s.travel.done[id] = true; s.biome = id; s.biomeStart[id] = Storage.snapshot(s); },
   _forestOpen(s) { this._open(s, 'forest'); },
   _plainOpen(s) { this._open(s, 'plain'); },
+  _guardianDone(s) { s.guardianDefeated = true; },
   _volcanoOpen(s) { s.travel.done.volcano = true; },
 
   // Compagnon Véri (lignée proportionnalité) : `companion` leçons maîtrisées, `evolve` = stade 2, `stage3` = stade 3 (plan de bataille réussi)
