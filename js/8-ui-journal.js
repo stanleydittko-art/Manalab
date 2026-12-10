@@ -44,7 +44,7 @@ Object.assign(UI, {
       <div class="jb-art">${art}</div>
       <div class="jb-body"><small class="jb-chap">${ch.icon} ${ch.title}${pg.locked ? '' : ` · page ${idx + 1} / ${count}`}</small>
         <h3>${pg.locked ? 'Page à débloquer' : f.title} ${fresh ? '<span class="pill-new">Nouveau</span>' : ''}</h3>
-        <p class="jb-text">${pg.locked ? `🔒 ${f.hint}` : f.text}</p></div></article>`;
+        <p class="jb-text">${pg.locked ? `🔒 ${f.hint}` : Story.pageText(f)}</p></div></article>`;
   },
 
   // Sommaire : toutes les pages, par chapitre (les pages cachées montrent seulement leur indice)

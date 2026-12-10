@@ -323,9 +323,9 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
     st.story.known = {}; const empty = T.Story.bookPages(); st.story.known = save.known; st.story.read = save.read;
     check('Livre : sans page débloquée, seule la page cachée reste (pas d\'erreur)', empty.length === 1 && empty[0].locked);
   }
-  check('Journal : les 25 pages du livre ont une illustration (sans « undefined »), une page inconnue tombe sur le bandeau de chapitre', (() => {
+  check('Journal : les 28 pages du livre ont une illustration (sans « undefined »), une page inconnue tombe sur le bandeau de chapitre', (() => {
     const ids = T.STORY.fragments.map(f => f.id);
-    return ids.length === 25 && ids.every(id => { const h = T.StoryArt.page(id); return h.length > 50 && /<svg|story-creatures|jb-solo/.test(h) && !/undefined|NaN|\[object/.test(h); }) && T.StoryArt.page('inconnue') === ''; })());
+    return ids.length === 28 && ids.every(id => { const h = T.StoryArt.page(id); return h.length > 50 && /<svg|story-creatures|jb-solo/.test(h) && !/undefined|NaN|\[object/.test(h); }) && T.StoryArt.page('inconnue') === ''; })());
   // Ancienne sauvegarde sans `story`
   const oldPlayer = T.Storage.migrate({ stats: { eggsHatched: 4 }, unlocked: { enclosures: true } });
   const oldNew = T.Storage.migrate({ stats: { eggsHatched: 0 } });
@@ -1528,9 +1528,30 @@ check('Trésor (UI) : grille numérotée, toucher = choisir (rien de compté), �
   const moved = U._trs.msg.text.includes('changé de place') || st.treasure.wrong === 0 || (st.treasure.cur.x !== cur0.x || st.treasure.cur.y !== cur0.y);
   const cur = st.treasure.cur; tap(cur.x, cur.y); U.treasureDigAction(); const won = U._trs.msg.text.includes('Trésor trouvé') && (U.treasureReset(), U.treasurePanelHtml().includes('pas encore trouvé d’indice'));
   const none = (tap(1, 1), U._trs.msg.text.includes('pas encore trouvé d’indice'));
-  st.treasure.cur = null; st.treasure.found = []; G.treasureSync(); const clueOk = (U.treasureClueModal(), true) && !/undefined|NaN/.test(G.treasureClue());
+  st.treasure.cur = null; st.treasure.found = []; G.treasureSync(); const clueOk = !/undefined|NaN/.test(G.treasureClue());
   G._treasureRng = rng0; const o = JSON.parse(sv); st.treasure = o.t; st.travel = o.tr; st.bosses = o.b; st.teacherMode = o.tm; U._mapGrid = g0; U._trs = JSON.parse(s0);
   return closedChase && axes && panel0.includes('récompense cachée') && chosen && missed && brume && boat && moved && won && none && clueOk ; })());
+
+// --- Chasse au trésor : l'indice est une page du Journal à aller lire ---
+check('Trésor (Journal) : la page d\'indice apparaît avec le trésor, affiche l\'indice courant, redevient « non lue » quand le trésor bouge ; les pages de récompense s\'ouvrent à la découverte (avec l\'explication du labo)', (() => {
+  const G = T.GameEngine, TR = T.TREASURE, S = T.Story, F = id => T.STORY.fragments.find(f => f.id === id), st = T.state();
+  const sv = JSON.stringify({ t: st.treasure, tr: st.travel, b: st.bosses, tm: st.teacherMode, k: st.story.known, r: st.story.read, i: st.story.introSeen }), rng0 = G._treasureRng;
+  const rng = (() => { let q = 21; return () => ((q = (q * 16807) % 2147483647) / 2147483647); })(); G._treasureRng = rng; const say0 = T.Mascot.say; T.Mascot.say = () => {};
+  st.teacherMode = false; st.story.introSeen = true; st.story.known = { prologue: true }; st.story.read = { prologue: true }; st.treasure = T.Storage._migrateTreasure(null); st.travel = { done: {} }; st.bosses = { lagoon: false, forest: false, plain: false };
+  const hidden = !F('treasure_clue').test(st) && !F('treasure_t1').test(st);
+  st.travel = { done: { forest: true } }; st.bosses.lagoon = true; G.treasureSync(); S.checkNew();
+  const shown = F('treasure_clue').test(st) && st.story.known.treasure_clue === true && S.unreadCount() >= 1;
+  const txt = S.pageText(F('treasure_clue')), has = txt.includes(G.treasureClue()) && !/undefined|NaN|expéditeur|capsule/.test(txt);
+  const pg = T.UI._jbPageHtml({ f: F('treasure_clue'), locked: false }, 0, 3, null), inBook = S.bookPages().some(p => p.f.id === 'treasure_clue') && pg.includes('<em>');
+  st.story.read.treasure_clue = true; const before = G.treasureClue();
+  const wrongs = []; for (let y = 0; y < TR.H && wrongs.length < 3; y++) for (let x = 0; x < TR.W && wrongs.length < 3; x++) if (TR.zoneOf(x, y) === 'start' && !(x === st.treasure.cur.x && y === st.treasure.cur.y)) wrongs.push({ x, y });
+  wrongs.forEach(w => G.treasureDig(w.x, w.y));
+  const reread = st.story.read.treasure_clue !== true && G.treasureClue() !== before && S.unreadCount() >= 1;
+  const c = st.treasure.cur; G.treasureDig(c.x, c.y); S.checkNew();
+  const reward = F('treasure_t1').test(st) && st.story.known.treasure_t1 === true && /labo/.test(F('treasure_t1').text) && /apparue toute seule/.test(F('treasure_t1').text) && !F('treasure_t2').test(st);
+  const none = S.pageText(F('treasure_clue')).includes('Aucun nouvel indice');
+  T.Mascot.say = say0; G._treasureRng = rng0; const o = JSON.parse(sv); st.treasure = o.t; st.travel = o.tr; st.bosses = o.b; st.teacherMode = o.tm; st.story.known = o.k; st.story.read = o.r; st.story.introSeen = o.i;
+  return hidden && shown && has && inBook && reread && reward && none; })());
 
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

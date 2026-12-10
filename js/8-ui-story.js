@@ -9,6 +9,9 @@ const Story = {
   // Pseudo choisi ; à défaut, le nom de l'ancien héros (anciennes parties) ; sinon vide
   heroName() { if (state.story.name) return state.story.name; const h = this.hero(); return h ? h.name : ''; },
 
+  // Texte d'une page : fixe, ou calculé d'après l'état (indice de la chasse au trésor)
+  pageText(f) { return typeof f.text === 'function' ? f.text(state) : f.text; },
+
   unreadCount() {
     return STORY.fragments.filter(f => state.story.known[f.id] && !state.story.read[f.id]).length;
   },

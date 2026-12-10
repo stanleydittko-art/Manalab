@@ -25,6 +25,12 @@ Object.assign(GameEngine, {
   // Indice du Journal : texte du trésor actif, ou null (aucun indice débloqué)
   treasureClue() { const t = this._tr(); return t.cur ? TREASURE.clueText(t.cur) : null; },
 
+  // L'indice du Journal vient de changer : la page redevient « non lue » (pastille sur 📖) ; le joueur doit aller la relire lui-même
+  _treasureClueChanged() {
+    delete state.story.read.treasure_clue;
+    this.emit('stateChanged', { areas: ['journal', 'map', 'nav', 'hud'] });
+  },
+
   _pick(list) { return list[Math.floor(this._treasureRng() * list.length)]; },
 
   // Tire une position (et un indice cohérent) pour le trésor `def`, différente de la précédente
@@ -55,8 +61,7 @@ Object.assign(GameEngine, {
     const t = this._tr(), def = this.treasureDef();
     if (!def || t.cur || !(state.teacherMode || def.unlock(state))) return false;
     t.cur = this._treasureSpawn(def); t.wrong = 0; t.last = null;
-    this.emit('toast', { text: '📜 Nouvel indice : un trésor se cache sur la carte (touche ▦ puis 📖 Lire l’indice) !', tone: 'gold' });
-    this.emit('stateChanged', { areas: ['journal', 'map'] });
+    this._treasureClueChanged();
     return true;
   },
 
@@ -84,7 +89,7 @@ Object.assign(GameEngine, {
       const def = TREASURE.LIST.find(d => d.id === t.cur.id);
       t.prev = { x: t.cur.x, y: t.cur.y };
       t.cur = this._treasureSpawn(def); t.wrong = 0; t.last = null;
-      this.emit('stateChanged', { areas: ['journal', 'map'] });
+      this._treasureClueChanged();
       return { kind: 'moved', sea };
     }
     return { kind: 'miss', sea, wrong: t.wrong, left: CONFIG.TREASURE.MAX_WRONG - t.wrong };

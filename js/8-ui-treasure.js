@@ -19,7 +19,7 @@ Object.assign(UI, {
     const xs = Array.from({ length: W }, (_, x) => `<i style="left:${((x + 0.5) / W * 100).toFixed(2)}%">${x}</i>`).join('');
     const ys = Array.from({ length: H }, (_, y) => `<i style="top:${((H - 1 - y + 0.5) / H * 100).toFixed(2)}%">${y}</i>`).join('');
     return `<div class="tr-axis tr-ax-x" aria-hidden="true">${xs}</div><div class="tr-axis tr-ax-y" aria-hidden="true">${ys}</div>
-      <div class="tr-sel" ${s ? '' : 'hidden'} style="${s ? this._trSelStyle(s) : ''}"></div>
+      <span class="tr-origin" aria-hidden="true"></span><div class="tr-sel" ${s ? '' : 'hidden'} style="${s ? this._trSelStyle(s) : ''}"></div>
       <div class="tr-hit" data-action="tr-cell" role="group" aria-label="Grille de la carte : touche un carreau"></div>`;
   },
   _trSelStyle(s) { return `left:${(s.x / TREASURE.W * 100).toFixed(3)}%;top:${((TREASURE.H - 1 - s.y) / TREASURE.H * 100).toFixed(3)}%;width:${(100 / TREASURE.W).toFixed(3)}%;height:${(100 / TREASURE.H).toFixed(3)}%`; },
@@ -29,12 +29,11 @@ Object.assign(UI, {
     if (!GameEngine.treasureGridOpen()) return '';
     const t = this._trs, G = GameEngine, cur = state.treasure.cur;
     let text = t.msg ? t.msg.text : null;
-    if (!text) text = cur ? '🗺️ Il y a une récompense cachée quelque part, un indice se trouve dans ton journal. Touche un carreau pour le choisir.'
+    if (!text) text = cur ? '🗺️ Il y a une récompense cachée quelque part, un indice se trouve dans ton journal. Le point (0 ; 0) est tout en bas à gauche : x se lit vers la droite, y vers le haut.'
       : G.treasureAllFound() ? '🏆 Tu as trouvé tous les trésors de l’île !' : '🦎 Tu n’as pas encore trouvé d’indice pour le prochain trésor.';
     const wrong = cur && state.treasure.wrong ? `<small class="tr-wrong">Erreurs d’affilée : ${state.treasure.wrong} / ${CONFIG.TREASURE.MAX_WRONG} (au bout de ${CONFIG.TREASURE.MAX_WRONG}, le trésor change de place)</small>` : '';
     const dig = cur && t.sel ? `<button type="button" class="btn btn-gold tr-dig" data-action="tr-dig">⛏️ Creuser ici ${TREASURE.coord(t.sel.x, t.sel.y)}</button>` : '';
-    const clue = cur ? '<button type="button" class="btn btn-sm tr-clue" data-action="tr-clue">📖 Lire l’indice</button>' : '';
-    return `<div class="tr-panel" id="tr-panel" ${this._mapGrid ? '' : 'hidden'}><div class="tr-msg ${t.msg ? t.msg.tone : ''}">${text}</div>${wrong}<div class="tr-btns">${dig}${clue}</div></div>`;
+    return `<div class="tr-panel" id="tr-panel" ${this._mapGrid ? '' : 'hidden'}><div class="tr-msg ${t.msg ? t.msg.tone : ''}">${text}</div>${wrong}<div class="tr-btns">${dig}</div></div>`;
   },
 
   // Met à jour la couche et le panneau sans redessiner la carte (les touchers restent valides)
@@ -82,15 +81,5 @@ Object.assign(UI, {
     AudioFX.play(res.kind === 'found' ? 'correct' : 'click');
     if (res.kind === 'found') this.markDirty(['hud', 'incubator', 'market']);
     this.treasureRefresh();
-  },
-
-  // Indice courant (ouvert depuis la carte ; une page du Journal le reprend aussi)
-  treasureClueModal() {
-    const clue = GameEngine.treasureClue();
-    if (!clue) return;
-    this.openModal(`<div style="text-align:center;"><h2 style="margin-bottom:8px;">📖 Indice du trésor</h2><p class="tr-clue-text">${clue}</p>
-      <p style="font-size:.8rem;color:var(--text-muted);">Repère : le point (0 ; 0) est tout en bas à gauche de la carte.</p>
-      <button type="button" class="btn btn-primary" id="tr-clue-ok" style="width:100%;">J’ai compris</button></div>`);
-    document.getElementById('tr-clue-ok').addEventListener('click', () => this.closeModal());
   }
 });

@@ -52,16 +52,16 @@ const TREASURE = {
     if (!def) return '';
     if (def.kind === 'abs') return [
       `La Pierre murmure un lieu : le carreau ${this.coord(cur.x, cur.y)}. Lis d’abord l’abscisse (→), puis l’ordonnée (↑).`,
-      `Une balise de la capsule clignote au point ${this.coord(cur.x, cur.y)}. Le premier nombre compte les colonnes, le second les lignes.`,
-      `Les expéditeurs ont noté : « coffre en ${this.coord(cur.x, cur.y)} ». Compte vers la droite, puis vers le haut, depuis le coin en bas à gauche.`
+      `Un éclat de l’étoile filante brille au point ${this.coord(cur.x, cur.y)}. Le premier nombre compte les colonnes, le second les lignes.`,
+      `Une note griffonnée au labo : « éclat en ${this.coord(cur.x, cur.y)} ». Compte vers la droite, puis vers le haut, depuis le coin en bas à gauche.`
     ][cur.v % 3];
     const lm = this.LANDMARKS[cur.lm];
     const a = cur.dx ? `${this._n(Math.abs(cur.dx))} ${cur.dx > 0 ? 'à l’est' : 'à l’ouest'}` : '', b = cur.dy ? `${this._n(Math.abs(cur.dy))} ${cur.dy > 0 ? 'au nord' : 'au sud'}` : '';
     const way = [a, b].filter(Boolean).join(' et ');
     return [
       `Pars de ${lm.name} et avance de ${way}.`,
-      `Le coffre est caché à ${way} ${lm.from}.`,
-      `Un message des expéditeurs : « depuis ${lm.name}, ${way} ».`
+      `L’éclat est tombé à ${way} ${lm.from}.`,
+      `Une note griffonnée au labo : « depuis ${lm.name}, ${way} ».`
     ][cur.v % 3];
   },
   // Carreau désigné par l'indice (sert aux tests : doit toujours égaler la position du trésor)

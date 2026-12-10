@@ -30,6 +30,7 @@ const STORY = {
     { id: 'forest',  title: 'La Forêt des Murmures', icon: '🌿', color: '#4ade80' },
     { id: 'plain',   title: 'La Plaine des Vents',   icon: '🌬️', color: '#fbbf24' },
     { id: 'volcano', title: 'Le Volcan',             icon: '🌋', color: '#fb7185' },
+    { id: 'treasure', title: 'Les éclats de l’étoile', icon: '🗺️', color: '#f59e0b' },
     { id: 'end',     title: 'Fins',                  icon: '🌺', color: '#c084fc' }
   ],
 
@@ -98,6 +99,17 @@ const STORY = {
     { id: 'meteor_final', chapter: 'volcano', title: 'Le message de la Pierre', hint: 'Décode le message de la Pierre',
       text: 'Tu décodes le signal : trois battements courts, un long… trois germes et une capsule. « Nous avons envoyé un germe de vie, en trois parties : la mer, la forêt et la plaine. Seule, aucune ne peut grandir. Réunies avec la capsule, elles feront naître un écosystème stable. Ceux qui les ont observées et respectées décideront de leur avenir. » La Pierre est cette capsule, vide mais encore pleine de Mana : son carburant. Tes trois germes brillent : il est temps de les planter.',
       test: s => !!(s.meteor && s.meteor.done) },
+    { id: 'treasure_clue', chapter: 'treasure', title: 'Un éclat de l’étoile', hint: 'Continue d’explorer l’île : un message de la Pierre se prépare…',
+      text: s => s.treasure && s.treasure.cur
+        ? `Tiki a recopié le message que la Pierre vient de te souffler :<br><em>« ${TREASURE.clueText(s.treasure.cur)} »</em><br><small>Repère de la carte : (0 ; 0) est tout en bas à gauche, le premier nombre se lit vers la droite, le second vers le haut.</small>`
+        : 'Aucun nouvel indice pour l’instant. Les éclats de l’étoile se montrent quand tu avances dans l’aventure : continue d’explorer Fenua, et reviens relire cette page.',
+      test: s => !!(s.treasure && (s.treasure.cur || s.treasure.found.length)) },
+    { id: 'treasure_t1', chapter: 'treasure', title: 'Le premier éclat', hint: 'Trouve l’éclat caché sur la carte',
+      text: 'Tu as déterré un éclat : un cristal bleu, tiède, gros comme un galet. Au labo, on l’étudie à la loupe, sur la balance, sous la lampe à Mana. Conclusion du labo : c’est un morceau de l’étoile filante. Quand elle s’est séparée en points lumineux, certains ont fini sur Fenua. Ses cristaux gardent une mémoire : posé contre ton carnet, l’éclat y imprime ce qu’il sait. Voilà pourquoi cette page est apparue toute seule. Il en reste sûrement d’autres, cachés ailleurs.',
+      test: s => !!(s.treasure && s.treasure.found.includes('t1')) },
+    { id: 'treasure_t2', chapter: 'treasure', title: 'Deux éclats qui s’attirent', hint: 'Trouve le deuxième éclat',
+      text: 'Le deuxième éclat est plus lourd que le premier. Le labo les pose côte à côte : ils s’attirent et brillent ensemble ! Conclusion : les deux éclats faisaient partie du même morceau, brisé en tombant du ciel. Comme la première fois, l’éclat a imprimé sa page dans ton carnet : ses cristaux se souviennent de leur voyage. Ce qui s’est brisé ici cherche à se rassembler.',
+      test: s => !!(s.treasure && s.treasure.found.includes('t2')) },
     { id: 'end_planted', chapter: 'end', title: 'Les trois germes', hint: 'Plante les trois germes',
       text: 'Le germe de corail, la graine d’Ora et la graine des vents s’enfoncent dans le cratère, auprès de la capsule. Une onde bleue parcourt l’île : les récifs, la forêt et la plaine s’équilibrent, chacun nourrissant les autres. Le Mana cesse d’être un danger : l’écosystème de Fenua est stable.',
       test: s => !!(s.ending && s.ending.planted) },

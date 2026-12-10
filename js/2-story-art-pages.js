@@ -179,6 +179,23 @@ Object.assign(StoryArt, {
       <text x="100" y="17" font-size="15" font-weight="800" text-anchor="middle" fill="#fde68a">?</text>`);
   },
 
+  // Indice de la chasse : parchemin quadrillé, sentier en pointillés, croix rouge
+  pageTreasureClue() {
+    const g = [...Array(9)].map((_, i) => `<path d="M${22 + i * 20} 12V98" stroke="#a16207" stroke-width=".5" opacity=".45"/>`).join('') + [...Array(5)].map((_, j) => `<path d="M14 ${18 + j * 18}H186" stroke="#a16207" stroke-width=".5" opacity=".45"/>`).join('');
+    return this._svg('Un parchemin quadrillé avec une croix rouge', `<defs><linearGradient id="tcp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde9b8"/><stop offset="1" stop-color="#e8c47a"/></linearGradient></defs>
+      <rect width="200" height="110" fill="#78350f"/><rect x="8" y="6" width="184" height="98" rx="6" fill="url(#tcp)"/>${g}
+      <path d="M30 86 C60 70 70 44 104 52 S150 38 150 38" fill="none" stroke="#7c2d12" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round"/>
+      <path d="M142 30l16 16M158 30l-16 16" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="86" r="4" fill="#7c2d12"/>`);
+  },
+  // Éclat de l'étoile : cristal bleu qui rayonne (n = 1), ou deux éclats qui s'attirent (n = 2)
+  pageShard(n) {
+    const crystal = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 -26 L14 -6 L8 22 L-8 22 L-14 -6Z" fill="${c}" stroke="#e0f2fe" stroke-width="1.5"/><path d="M0 -26 L0 22 M-14 -6 L14 -6" stroke="#e0f2fe" stroke-width=".8" opacity=".7"/></g>`;
+    const body = n === 1
+      ? `${this._glow(100, 60, '#38bdf8')}${crystal(100, 60, 1.3, '#0ea5e9')}<circle cx="150" cy="38" r="16" fill="none" stroke="#fde68a" stroke-width="3"/><path d="M161 49l14 14" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>`
+      : `${this._glow(100, 60, '#38bdf8')}${crystal(68, 62, 1.1, '#0ea5e9')}${crystal(132, 58, 1.25, '#2563eb')}<path d="M86 60 L114 58" stroke="#fde68a" stroke-width="2" stroke-dasharray="2 4"/>${this._stars([[100, 36], [96, 82], [104, 82]])}`;
+    return this._svg(n === 1 ? 'Un éclat de cristal sous la loupe' : 'Deux éclats qui brillent ensemble', `${this._night('sh' + n, '#071326', '#10345c')}${body}`);
+  },
+
   // Image de la page (ou '' : bandeau de chapitre)
   page(id) {
     const map = {
@@ -187,6 +204,7 @@ Object.assign(StoryArt, {
       chroma: () => this.pageChroma(), fusion: () => this.pageFusion(),
       arena: () => this.pageArena(), species7: () => this.pageSpecies7(), boss_lagoon: () => this.pageBossLagoon(), boss_forest: () => this.pageBossForest(), boss_plain: () => this.pageBossPlain(),
       meteor_calcul: () => this.pageRythme(), meteor_pourcentage: () => this.pageComposition(), meteor_proba: () => this.pageProba(), guardian: () => this.pageGuardian(), meteor_final: () => this.pageMeteorFinal(),
+      treasure_clue: () => this.pageTreasureClue(), treasure_t1: () => this.pageShard(1), treasure_t2: () => this.pageShard(2),
       end_planted: () => this.pagePlanted(), end_keep: () => this.pageKeep(), end_return: () => this.pageReturn(), end_secret: () => this.pageSecret()
     };
     return map[id] ? map[id]() : '';

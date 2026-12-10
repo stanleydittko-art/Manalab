@@ -94,11 +94,6 @@ Object.assign(UI, {
           this.treasureDigAction();
           break;
 
-        case 'tr-clue':
-          AudioFX.play('click');
-          this.treasureClueModal();
-          break;
-
         case 'map-grid':
           AudioFX.play('click');
           this.toggleMapGrid();
