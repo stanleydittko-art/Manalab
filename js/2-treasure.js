@@ -57,11 +57,11 @@ const TREASURE = {
     ][cur.v % 3];
     const lm = this.LANDMARKS[cur.lm];
     const a = cur.dx ? `${this._n(Math.abs(cur.dx))} ${cur.dx > 0 ? 'à l’est' : 'à l’ouest'}` : '', b = cur.dy ? `${this._n(Math.abs(cur.dy))} ${cur.dy > 0 ? 'au nord' : 'au sud'}` : '';
-    const way = [a, b].filter(Boolean).join(' et ');
+    const at = this.coord(lm.x, lm.y), way = [a, b].filter(Boolean).join(' et ');
     return [
-      `Pars de ${lm.name} et avance de ${way}.`,
-      `L’éclat est tombé à ${way} ${lm.from}.`,
-      `Une note griffonnée au labo : « depuis ${lm.name}, ${way} ».`
+      `Pars ${lm.from} (carreau ${at}) et avance de ${way}.`,
+      `L’éclat est tombé à ${way} ${lm.from} (carreau ${at}).`,
+      `Une note griffonnée au labo : « depuis ${lm.name} (carreau ${at}), ${way} ».`
     ][cur.v % 3];
   },
   // Carreau désigné par l'indice (sert aux tests : doit toujours égaler la position du trésor)
