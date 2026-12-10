@@ -185,7 +185,8 @@ Object.assign(StoryArt, {
     return this._svg('Un parchemin quadrillé avec une croix rouge', `<defs><linearGradient id="tcp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde9b8"/><stop offset="1" stop-color="#e8c47a"/></linearGradient></defs>
       <rect width="200" height="110" fill="#78350f"/><rect x="8" y="6" width="184" height="98" rx="6" fill="url(#tcp)"/>${g}
       <path d="M30 86 C60 70 70 44 104 52 S150 38 150 38" fill="none" stroke="#7c2d12" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round"/>
-      <path d="M142 30l16 16M158 30l-16 16" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="86" r="4" fill="#7c2d12"/>`);
+      <path d="M142 30l16 16M158 30l-16 16" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="86" r="4" fill="#7c2d12"/>
+      <g transform="translate(160 62) scale(.3)"><circle cx="50" cy="50" r="46" fill="#fde9b8" fill-opacity=".85" stroke="#7c2d12" stroke-width="3"/><g font-family="sans-serif" font-weight="800" text-anchor="middle"><path d="M50 14L58 50L50 86L42 50Z" fill="#7c2d12"/><path d="M14 50L50 42L86 50L50 58Z" fill="#7c2d12" opacity=".75"/><circle cx="50" cy="50" r="4" fill="#fde68a"/><text x="50" y="12" fill="#7c2d12" font-size="14">N</text><text x="50" y="99" fill="#7c2d12" font-size="14">S</text><text x="92" y="55" fill="#7c2d12" font-size="14">E</text><text x="8" y="55" fill="#7c2d12" font-size="14">O</text></g></g>`);
   },
   // Éclat de l'étoile : cristal bleu qui rayonne (n = 1), ou deux éclats qui s'attirent (n = 2)
   pageShard(n) {

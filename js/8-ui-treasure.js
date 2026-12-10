@@ -19,6 +19,7 @@ Object.assign(UI, {
     const xs = Array.from({ length: W }, (_, x) => `<i style="left:${((x + 0.5) / W * 100).toFixed(2)}%">${x}</i>`).join('');
     const ys = Array.from({ length: H }, (_, y) => `<i style="top:${((H - 1 - y + 0.5) / H * 100).toFixed(2)}%">${y}</i>`).join('');
     return `<div class="tr-axis tr-ax-x" aria-hidden="true">${xs}</div><div class="tr-axis tr-ax-y" aria-hidden="true">${ys}</div>
+      <svg class="tr-rose" viewBox="0 0 100 104" aria-label="Rose des vents : nord en haut, est à droite"><circle cx="50" cy="52" r="46" fill="rgba(8,20,34,.55)" stroke="#fff" stroke-opacity=".6"/><g transform="translate(0 2)" font-family="sans-serif" font-weight="800" text-anchor="middle"><path d="M50 14L58 50L50 86L42 50Z" fill="#fff"/><path d="M14 50L50 42L86 50L50 58Z" fill="#fff" opacity=".75"/><circle cx="50" cy="50" r="4" fill="#fde68a"/><text x="50" y="12" fill="#fde68a" font-size="14">N</text><text x="50" y="99" fill="#fde68a" font-size="14">S</text><text x="92" y="55" fill="#fde68a" font-size="14">E</text><text x="8" y="55" fill="#fde68a" font-size="14">O</text></g></svg>
       <span class="tr-origin" aria-hidden="true"></span><div class="tr-sel" ${s ? '' : 'hidden'} style="${s ? this._trSelStyle(s) : ''}"></div>
       <div class="tr-hit" data-action="tr-cell" role="group" aria-label="Grille de la carte : touche un carreau"></div>`;
   },
