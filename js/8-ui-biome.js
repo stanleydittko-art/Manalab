@@ -28,6 +28,7 @@ Object.assign(UI, {
   renderBiome() {
     const container = document.getElementById('tab-biome');
     if (!GameEngine.biomeOpen(this.viewBiome)) this.viewBiome = 'lagoon';
+    if (this.viewBiome === 'forest' && this._fv !== 'nests' && this._fv !== 'boss') return this.renderForest(container);   // scène de la Forêt (js/8-ui-biome-places.js)
     const id = this.viewBiome, b = BIOMES[id], cur = GameEngine.getBiome() === id;
     const open = GameEngine.openBiomes();
     const banner = `<div class="zone-banner" style="background-image:url('img/arena/arene_${id}.webp')"><div class="zone-boss">${Art.boss(b.boss.id)}</div><div class="zone-title">${b.icon} ${b.name}</div></div>`;
@@ -39,25 +40,32 @@ Object.assign(UI, {
     }).join('');
     const cost = GameEngine.eggCostOf(id);
     const defeated = !!state.bosses[id], can = GameEngine.canChallengeBoss(id), req = GameEngine.getBossRequirements(id);
-    container.innerHTML = `
-      <div class="panel">
-        ${banner}
-        <div class="panel-header"><div>
-          <div class="panel-title">${b.icon} Zone · ${b.short}</div></div>
-          <span class="biome-pill">Compétence : ${b.skill}</span></div>
+    const nestsHtml = `
         <div class="biome-source">
           <div>🥚 Œufs de cette zone : <strong>${Utils.formatNum(cost)} ✦</strong> · ${GameEngine.biomeDiscovered(id)} / ${list.length} espèces</div>
           ${cur ? '<div class="biome-on">✅ Ta source d’œufs actuelle</div>'
             : `<button class="btn btn-sm btn-primary" data-action="set-biome" data-biome="${id}">Utiliser les œufs de cette zone</button>`}
         </div>
-        <div class="biome-grid">${grid}</div>
+        <div class="biome-grid">${grid}</div>`;
+    const bossHtml = `
         <div class="boss-card solo ${defeated ? 'done' : ''}">
           <div class="boss-info">
             <strong>${defeated ? '★' : '⚔️'} ${b.boss.name}</strong>
             ${defeated ? `<div class="boss-germ">${b.germ.icon} ${b.germ.name} obtenu(e)</div>` : can ? '<div class="boss-ready">⚔️ Prêt à être défié !</div>' : `<div class="req-list">${this._reqListHtml(req)}</div>`}
             <button class="btn ${can ? 'btn-gold' : 'btn-ghost'}" data-action="boss-fight" data-boss="${id}" ${can ? '' : 'disabled'}>${defeated ? '↻ Rejouer le défi' : '⚔️ Défier le boss'} (combat d’équipe)</button>
           </div>
-        </div>
+        </div>`;
+    // Forêt : la Zone est coupée en deux lieux de la scène (nids / banian) ; les autres biomes gardent l'écran complet
+    const view = id === 'forest' ? this._fv : 'all', showNests = view === 'all' || view === 'nests', showBoss = view === 'all' || view === 'boss';
+    const back = id === 'forest' ? this.forestBackHtml() : '';
+    container.innerHTML = `${back}
+      <div class="panel">
+        ${banner}
+        <div class="panel-header"><div>
+          <div class="panel-title">${b.icon} Zone · ${b.short}</div></div>
+          <span class="biome-pill">Compétence : ${b.skill}</span></div>
+        ${showNests ? nestsHtml : ''}
+        ${showBoss ? bossHtml : ''}
       </div>`;
   },
 

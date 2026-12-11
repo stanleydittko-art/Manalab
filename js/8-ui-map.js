@@ -84,6 +84,7 @@ Object.assign(UI, {
     } else {
       GameEngine.setBiome(id);
       this.viewBiome = id;
+      if (id === 'forest') this._fv = 'scene';   // on arrive dans la clairière
       this.switchTab('biome');
     }
   },

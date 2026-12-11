@@ -15,6 +15,8 @@ const TestLab = {
     { id: 'hatchlab', icon: '📒', label: 'Carnet d\'éclosions', desc: 'Éclosions instantanées, Mana et Éclats illimités (rechargés à chaque œuf), 3 incubateurs, carnet ouvert : tester les probabilités à volonté.', guide: null, unlimited: true, steps: ['hatchLab'] },
     { id: 'new', icon: '🌱', label: 'Nouveau compte', desc: 'Le vrai départ : un élève qui découvre le jeu.', guide: undefined, steps: [] },
     { id: 'lagoon_ready', icon: '🌊', label: 'Boss du Lagon prêt', desc: 'Toutes les conditions du boss remplies, équipe de 6 créatures.', guide: 'c4_guardian', steps: ['player', 'lagoonTeam', 'meetLagoon'] },
+    { id: 'forest_camp', icon: '⛺', label: 'Forêt : clairière et campement', desc: 'Forêt ouverte : scène à 4 lieux (Banian, nids, campement, échelle de corde). Le plan du camp se joue une fois par journée.', guide: null,
+      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', 'forestOpen', 'meetForest'] },
     { id: 'bank_1', icon: '🏦', label: 'Banque : intérêts simples', desc: 'Boss de la Forêt vaincu, 3 000 ✦ en poche : le Coffre de Tiki (village) est ouvert. Bouton « ⏭️ Avancer d\'un jour » pour voir les intérêts.', guide: null,
       steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', 'forestOpen', 'meetForest', 'forestDone', 'bankLab'] },
     { id: 'bank_2', icon: '🏦', label: 'Banque : intérêts composés', desc: 'Boss de la Plaine vaincu : intérêts composés et tableau simples / composés. 3 000 ✦ en poche.', guide: null,

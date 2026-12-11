@@ -35,6 +35,7 @@ function createDefaultState() {
     story: { introSeen: false, hero: null, name: '', known: {}, read: {} }, // histoire : intro vue, ancien héros (anciennes parties), pseudo du joueur, pages du Journal
     arena: { fights: 0, wins: 0, prep: { lagoon: 0, forest: 0, plain: 0 }, cleared: { lagoon: {}, forest: {}, plain: {} } }, // Arène : combats, victoires, points de préparation des boss
     companion: { uid: null, nick: '', changed: false, quest: null, owned: [] }, // compagnon actif, (nick : ancien champ, le surnom est sur le spécimen), déjà changé ?, quête de l'œuf { egg, base, fed }, autres compagnons (uids)
+    camp: { day: -1, done: false, score: 0 },   // Plan du camp de la Forêt : dernière journée jouée
     bank: { principal: 0, interest: 0, day: 0, seen: 0, log: [] }, // Banque : dépôt, intérêts cumulés, dernier jour compté / vu, relevé
     market: { reservoir: 0, potions: 0, targetEgg: null, saleSeen: '' }, // Marché : niveau du réservoir, potions, œuf ciblé, dernier jour de soldes vu
     achievements: {},
@@ -141,6 +142,11 @@ const Storage = {
     return { principal, interest: Math.min(n(r.interest), cap - principal), day: n(r.day), seen: n(r.seen), log };
   },
 
+  _migrateCamp(raw) {
+    const r = raw && typeof raw === 'object' ? raw : {};
+    return { day: Number.isInteger(r.day) ? r.day : -1, done: r.done === true, score: Number.isInteger(r.score) && r.score >= 0 && r.score <= CONFIG.CAMP.Q ? r.score : 0 };
+  },
+
   _migrateTreasure(raw) {
     const r = raw && typeof raw === 'object' ? raw : {}, int = (v, a, b) => Number.isInteger(v) && v >= a && v < b, cell = c => c && int(c.x, 0, TREASURE.W) && int(c.y, 0, TREASURE.H) ? { x: c.x, y: c.y } : null;
     const ids = TREASURE.LIST.map(t => t.id), out = { found: ids.filter((id, i) => (Array.isArray(r.found) ? r.found : []).includes(id) && ids.slice(0, i).every(p => (r.found || []).includes(p))), cur: null, wrong: 0, last: cell(r.last), prev: cell(r.prev), egg: r.egg === true };
@@ -192,6 +198,7 @@ const Storage = {
       arena: { ...def.arena, ...(saved.arena || {}), prep: { ...def.arena.prep, ...((saved.arena && saved.arena.prep) || {}) }, cleared: { lagoon: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.lagoon) || {}) }, forest: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.forest) || {}) }, plain: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.plain) || {}) } } },
       market: { ...def.market, ...(saved.market || {}) },
       bank: Storage._migrateBank(saved.bank),
+      camp: Storage._migrateCamp(saved.camp),
       treasure: Storage._migrateTreasure(saved.treasure),
       companion: { ...def.companion, ...(saved.companion || {}) },
       achievements: { ...(saved.achievements || {}) },

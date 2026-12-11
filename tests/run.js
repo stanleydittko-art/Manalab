@@ -1668,5 +1668,21 @@ check('Volcan : scène à 2 lieux, panorama (est à gauche, lointain plus haut e
     && pano.includes('???') && pano.includes('Lagon')
     && T.UI.PLACE_OF.volcano === 'volcano' && T.UI.isSubTab('volcano'); })());
 
+check('Forêt : plan du camp (même plan dans la journée, réponses justes, 1 essai/jour, récompense), vigie vers l\'est, scène à 4 lieux', (() => {
+  const G = T.GameEngine, st = T.state(), B = T.BiomeArt, g = { camp: JSON.stringify(st.camp), sh: st.shards, tm: st.teacherMode, bd: G.bankDayNum };
+  st.teacherMode = true; G.bankDayNum = () => 20000; st.camp = { day: -1, done: false, score: 0 };
+  const p1 = G.campPlan(), p2 = G.campPlan(), same = JSON.stringify(p1) === JSON.stringify(p2), other = JSON.stringify(G.campPlan(20001)) !== JSON.stringify(p1);
+  const valid = p1.qs.length === 3 && p1.qs.every(q => new Set(q.choices).size === 4 && q.answerIndex >= 0 && q.answerIndex < 4);
+  const exact = p1.qs[0].choices[p1.qs[0].answerIndex] === `${p1.k * p1.N} m` && p1.qs[1].choices[p1.qs[1].answerIndex] === `${p1.m} carreaux` && p1.qs[2].choices[p1.qs[2].answerIndex] === `${(p1.k + p1.j) * p1.N} m`;
+  const s0 = st.shards, r = G.campFinish(3), second = G.campFinish(3), done = G.campDone();
+  const lost = (() => { G.bankDayNum = () => 20001; const rr = G.campFinish(1); return rr && rr.reward === T.CONFIG.CAMP.REWARD; })();
+  const E = B.panoPlaces('forest', 'E'), at = id => E.find(p => p.id === id);
+  const south = at('village').x > at('volcano').x && at('lagoon').x > at('arena').x && !at('forest');
+  const html = T.UI.forestHtml ? T.UI.forestHtml() : '';
+  const res = r && r.reward === 3 * T.CONFIG.CAMP.REWARD + T.CONFIG.CAMP.BONUS && st.shards >= s0 && second === null && done;
+  st.camp = JSON.parse(g.camp); st.shards = g.sh; st.teacherMode = g.tm; G.bankDayNum = g.bd;
+  const mig = T.Storage.migrate({ camp: { day: 5, done: true, score: 9 } }).camp, mg = mig.day === 5 && mig.done === true && mig.score === 0 && T.Storage.migrate({}).camp.day === -1;
+  return same && other && valid && exact && res && lost && south && Object.keys(B.FOREST).join() === 'banian,nests,camp,ladder' && html.includes('data-house="camp"') && mg; })());
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

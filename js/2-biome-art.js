@@ -18,6 +18,58 @@ const BiomeArt = {
     scope: { left: 62, top: 5, w: 22, icon: '🔭', label: 'Observatoire' }
   },
 
+  // Lieux de la Forêt (clairière sous la canopée) : Banian = boss, nids = espèces et œufs, campement = plan à l'échelle, échelle = vigie
+  FOREST: {
+    banian: { left: 30, top: 17, w: 40, icon: '🌳', label: 'Le Banian' },
+    nests:  { left: 37, top: 60, w: 26, icon: '🪺', label: 'Les nids' },
+    camp:   { left: 2,  top: 50, w: 32, icon: '⛺', label: 'Campement' },
+    ladder: { left: 66, top: 33, w: 30, icon: '🪜', label: 'Échelle' }
+  },
+
+  forestScene() {
+    const leaf = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+    const canopy = [[20, 20, 46], [80, 30, 52], [150, 14, 48], [220, 28, 54], [290, 16, 50], [345, 32, 46], [50, 70, 40], [330, 80, 42], [190, 62, 36]]
+      .map(([x, y, r], i) => leaf(x, y, r, i % 2 ? '#166534' : '#15803d')).join('');
+    return `<svg class="vil-bg" viewBox="0 0 ${this.W} ${this.H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs><linearGradient id="fosky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bbf7d0"/><stop offset="1" stop-color="#14532d"/></linearGradient>
+        <linearGradient id="fogrd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d7c0f"/><stop offset="1" stop-color="#365314"/></linearGradient></defs>
+      <rect width="${this.W}" height="${this.H}" fill="url(#fosky)"/>
+      <path d="M150 0 L120 300 M215 0 L246 300" stroke="#fef9c3" stroke-width="14" opacity=".18"/>
+      <rect x="22" y="40" width="26" height="380" fill="#3f2d1a"/><rect x="62" y="70" width="16" height="360" fill="#4a3520" opacity=".8"/>
+      <rect x="286" y="50" width="30" height="400" fill="#3f2d1a"/><rect x="248" y="90" width="14" height="340" fill="#4a3520" opacity=".8"/>
+      ${canopy}
+      <path d="M0 400 Q90 370 180 392 T360 380 V560 H0 Z" fill="url(#fogrd)"/>
+      <path d="M0 470 Q120 440 200 470 T360 458 V560 H0 Z" fill="#3f6212"/>
+      <path d="M150 560 C160 520 190 500 180 450 C176 430 150 420 140 400" fill="none" stroke="#d6b97a" stroke-width="18" stroke-linecap="round" opacity=".5"/>
+      ${[[40, 430], [110, 500], [300, 440], [330, 520], [250, 530]].map(([x, y]) => `<path d="M${x - 14} ${y} q14 -26 28 0 q-14 8 -28 0 Z" fill="#22c55e" opacity=".75"/>`).join('')}
+    </svg>`;
+  },
+
+  // Lieu de la Forêt (SVG de repli, repère 100 x 90)
+  forestHouse(id, o = {}) {
+    let body;
+    if (id === 'banian') {   // l'Ancien Banian : grand houppier, racines aériennes, pierres sacrées du marae à ses pieds
+      body = `<circle cx="50" cy="22" r="20" fill="#15803d" stroke="#14532d" stroke-width="2"/><circle cx="28" cy="30" r="15" fill="#166534"/><circle cx="72" cy="30" r="15" fill="#166534"/><circle cx="50" cy="14" r="13" fill="#22c55e"/>
+        <path d="M40 40 L38 66 Q36 78 28 80 L40 80 L46 60 L50 80 L54 60 L60 80 L72 80 Q64 78 62 66 L60 40 Z" fill="#7c5a2e" stroke="#4a3520" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M32 44 q-8 18 -4 34 M68 44 q8 18 4 34" fill="none" stroke="#7c5a2e" stroke-width="3" stroke-linecap="round"/>
+        <rect x="14" y="74" width="9" height="9" rx="2" fill="#94a3b8"/><rect x="77" y="74" width="9" height="9" rx="2" fill="#94a3b8"/><circle cx="50" cy="62" r="${o.pulse ? 5 : 3}" fill="#fde047" opacity=".85"/>`;
+    } else if (id === 'nests') {   // un nid de brindilles, quelques œufs mutants
+      body = `<path d="M14 54 Q50 96 86 54 Q50 70 14 54 Z" fill="#a16207" stroke="#78350f" stroke-width="2"/><path d="M18 56 q16 8 32 6 t32 -6" fill="none" stroke="#78350f" stroke-width="2"/>
+        <ellipse cx="36" cy="52" rx="9" ry="12" fill="#a7f3d0" stroke="#047857" stroke-width="2"/><ellipse cx="52" cy="48" rx="9" ry="13" fill="#fde68a" stroke="#b45309" stroke-width="2"/><ellipse cx="67" cy="53" rx="9" ry="12" fill="#c4b5fd" stroke="#6d28d9" stroke-width="2"/>
+        <circle cx="34" cy="48" r="1.8" fill="#047857"/><circle cx="55" cy="44" r="1.8" fill="#b45309"/><circle cx="66" cy="50" r="1.8" fill="#6d28d9"/>`;
+    } else if (id === 'camp') {   // tente et feu de camp ; la braise brille quand le plan du jour n'est pas fait
+      body = `<path d="M8 76 L40 24 L72 76 Z" fill="#fbbf24" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/><path d="M40 24 L28 76 L52 76 Z" fill="#b45309" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M40 24 L40 76" stroke="#92400e" stroke-width="2"/><path d="M40 24 l0 -8 l10 3 l-10 3" fill="#ef4444"/>
+        <path d="M72 78 l18 -4 M72 72 l18 6" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+        <path d="M81 72 C74 64 82 60 80 52 C88 58 92 66 87 72 Z" fill="${o.pulse ? '#fb923c' : '#f97316'}" stroke="#c2410c" stroke-width="1.5"/><circle cx="82" cy="70" r="2.5" fill="#fde047"/>`;
+    } else {   // l'échelle de corde : plateforme dans la canopée et échelons qui pendent
+      body = `<rect x="14" y="8" width="72" height="9" rx="2" fill="#a16207" stroke="#78350f" stroke-width="2"/><path d="M26 8 L50 -2 L74 8" fill="#c08a3e" stroke="#8a5f24" stroke-width="2" transform="translate(0 2)"/>
+        <path d="M38 17 L34 80 M62 17 L66 80" stroke="#d6b97a" stroke-width="3" stroke-linecap="round"/>
+        ${[28, 38, 48, 58, 68].map(y => `<path d="M${37 - (y - 17) * 0.06} ${y} L${63 + (y - 17) * 0.06} ${y}" stroke="#a16207" stroke-width="3.5" stroke-linecap="round"/>`).join('')}`;
+    }
+    return `<span class="vil-art no-img"><svg viewBox="0 0 100 90" aria-hidden="true" focusable="false"><ellipse cx="50" cy="83" rx="36" ry="4.5" fill="#000" opacity=".2"/>${body}</svg></span>`;
+  },
+
   volcanoScene() {
     return `<svg class="vil-bg" viewBox="0 0 ${this.W} ${this.H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       <defs>
@@ -61,15 +113,18 @@ const BiomeArt = {
   },
 
   // --- Panorama depuis la crête (regard vers le sud : l'est est à gauche) ---
-  PANO: { W: 360, H: 250, HORIZON: 96, FRONT: ['arena', 'forest', 'village', 'lagoon', 'plain'] },
+  PANO: { W: 360, H: 250, HORIZON: 96, FRONT: ['arena', 'forest', 'village', 'lagoon', 'plain', 'volcano'] },
 
   // Lieux vus du cratère : x (repère SVG), y (pied), échelle, direction en degrés (0 = plein sud, + = vers l'est)
-  panoPlaces() {
-    const L = TREASURE.LANDMARKS, o = L.volcano, P = this.PANO;
-    return P.FRONT.map(id => {
-      const dx = L[id].x - o.x, dy = L[id].y - o.y, dist = Math.hypot(dx, dy), ang = Math.atan2(dx, -dy) * 180 / Math.PI;
-      return { id, dist, ang, x: Math.round((50 - ang / 90 * 45) * P.W / 100), y: Math.round(190 - dist * 5.2), s: +(1.35 - dist * 0.06).toFixed(2) };
-    }).sort((a, b) => a.y - b.y);   // les plus lointains d'abord
+  // origin : lieu d'observation ; facing : 'S' (vers le sud, l'est est à gauche) ou 'E' (vers l'est, le nord est à gauche)
+  panoPlaces(origin = 'volcano', facing = 'S') {
+    const L = TREASURE.LANDMARKS, o = L[origin], P = this.PANO;
+    return P.FRONT.filter(id => id !== origin).map(id => {
+      const dx = L[id].x - o.x, dy = L[id].y - o.y, dist = Math.hypot(dx, dy);
+      const ang = (facing === 'E' ? Math.atan2(-dy, dx) : Math.atan2(dx, -dy)) * 180 / Math.PI;   // 0 = droit devant ; vers la droite si positif (E) / vers la gauche (S)
+      const px = facing === 'E' ? 50 + ang / 90 * 45 : 50 - ang / 90 * 45;
+      return { id, dist, ang, x: Math.round(px * P.W / 100), y: Math.round(190 - dist * 5.2), s: +(1.35 - dist * 0.06).toFixed(2) };
+    }).filter(p => Math.abs(p.ang) <= 90).sort((a, b) => a.y - b.y);   // les plus lointains d'abord
   },
 
   _shape(id) {
@@ -78,14 +133,16 @@ const BiomeArt = {
       case 'lagoon': return `<ellipse cx="0" cy="-5" rx="30" ry="9" fill="#22d3ee" stroke="#0e7490" stroke-width="2"/><path d="M-16 -6 q6 -3 12 0 t12 0" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/>`;
       case 'forest': return [-18, -6, 6, 18, 0].map((x, i) => `<path d="M${x - 9} ${i === 4 ? -6 : 0} L${x} ${i === 4 ? -30 : -24} L${x + 9} ${i === 4 ? -6 : 0} Z" fill="${i % 2 ? '#15803d' : '#166534'}" stroke="#14532d" stroke-width="1"/>`).join('');
       case 'plain': return `<path d="M-30 0 Q0 -10 30 0 Z" fill="#d9c25b" stroke="#a16207" stroke-width="1.5"/><path d="M-20 -3 l8 -6 M-6 -4 l8 -6 M8 -4 l8 -6" stroke="#a16207" stroke-width="1.5"/>`;
+      case 'volcano': return `<path d="M-26 0 L-9 -34 L9 -34 L26 0 Z" fill="#78716c" stroke="#44403c" stroke-width="2"/><path d="M-9 -34 Q0 -28 9 -34" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>`;
       default: return `<ellipse cx="0" cy="-8" rx="22" ry="10" fill="#d6d3d1" stroke="#57534e" stroke-width="2"/><ellipse cx="0" cy="-9" rx="13" ry="5.5" fill="#e7c98a"/>`;   // arène
     }
   },
 
   // open : { id: booléen } ; les lieux encore fermés restent dans la brume
-  panoramaSvg(open, names) {
+  panoramaSvg(open, names, cfg = {}) {
+    const east = cfg.facing === 'E', ticks = east ? ['N', 'E', 'S'] : ['E', 'S', 'O'], fg = east ? { fill: '#14532d', edge: '#4ade80' } : { fill: '#44403c', edge: '#a8a29e' };
     const P = this.PANO, flat = (a, b) => `<path d="M0 ${a} Q90 ${b} 180 ${a} T360 ${a} V250 H0 Z"/>`;
-    const places = this.panoPlaces().map(p => {
+    const places = this.panoPlaces(cfg.origin, cfg.facing).map(p => {
       const ok = open[p.id], label = ok ? names[p.id] : '???';
       return `<g transform="translate(${p.x} ${p.y}) scale(${p.s})"><g opacity="${ok ? 1 : 0.4}">${this._shape(p.id)}</g>
         ${ok ? '' : '<ellipse cx="0" cy="-8" rx="34" ry="13" fill="#fff" opacity=".7"/>'}
@@ -100,9 +157,9 @@ const BiomeArt = {
       <path d="M0 ${P.HORIZON} L70 ${P.HORIZON - 4} L150 ${P.HORIZON - 1} L250 ${P.HORIZON - 5} L360 ${P.HORIZON - 1} V250 H0 Z" fill="url(#pland)"/>
       <ellipse cx="180" cy="${P.HORIZON + 4}" rx="190" ry="9" fill="#fff" opacity=".35"/>
       ${places}
-      <path d="M0 250 V212 Q40 200 90 214 Q150 226 200 210 Q270 196 330 214 L360 208 V250 Z" fill="#44403c"/>
-      <path d="M0 212 Q40 200 90 214 Q150 226 200 210 Q270 196 330 214 L360 208" fill="none" stroke="#a8a29e" stroke-width="3"/>
-      ${tick(22, 'E')}${tick(180, 'S')}${tick(338, 'O')}
+      <path d="M0 250 V212 Q40 200 90 214 Q150 226 200 210 Q270 196 330 214 L360 208 V250 Z" fill="${fg.fill}"/>
+      <path d="M0 212 Q40 200 90 214 Q150 226 200 210 Q270 196 330 214 L360 208" fill="none" stroke="${fg.edge}" stroke-width="3"/>
+      ${tick(22, ticks[0])}${tick(180, ticks[1])}${tick(338, ticks[2])}
     </svg>`;
   }
 };
