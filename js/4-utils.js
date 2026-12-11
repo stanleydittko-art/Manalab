@@ -50,7 +50,7 @@ const Utils = {
 
   // Production d'Éclats/s d'une créature (échelle globale incluse) — source unique pour moteur et UI
   specimenRate(def, chromatic) {
-    return def.prod * (chromatic ? CONFIG.CHROMATIC_PROD_MULT : 1) * CONFIG.PRODUCTION_MULT;
+    return Math.pow(def.prod, CONFIG.PRODUCTION_EXP) * (chromatic ? CONFIG.CHROMATIC_PROD_MULT : 1) * CONFIG.PRODUCTION_MULT;
   },
 
   formatRate(v) {

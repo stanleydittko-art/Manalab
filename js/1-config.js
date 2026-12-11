@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 183, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 184, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -26,7 +26,8 @@ const CONFIG = {
   CHROMATIC_CHANCE: 0.01,        // 1% de base
   STREAK_CHROMATIC_BONUS: 0.05,  // +5% par niveau de Série/Combo
   MAX_CHROMATIC_CHANCE: 0.75,    // Plafond à 75% pour garder le frisson
-  PRODUCTION_MULT: 0.15,         // échelle globale de la production des créatures (équilibrage)
+  PRODUCTION_MULT: 0.25,         // échelle globale de la production des créatures (équilibrage)
+  PRODUCTION_EXP: 0.5,           // production = √prod × PRODUCTION_MULT : courbe compressée (un légendaire ne produit plus 16× un commun mais ≈ 4×)
   CHROMATIC_PROD_MULT: 3,        // Une créature Chromatique produit x3
   CHROMATIC_AURA_BONUS: 0.10,    // +10% à l'enclos par Chromatique présent
   PITY_STEP: 10,                 // +10% à chaque éclosion Commune
@@ -138,7 +139,7 @@ const CONFIG = {
     ENEMY_AI: { easy: { sure: 50, std: 35, risky: 15 }, medium: { sure: 30, std: 40, risky: 30 }, hard: { sure: 20, std: 40, risky: 40 } },
     BIOME_MULT: { lagoon: 1, forest: 5, plain: 15 }, // coûts et gains (même échelle que BIOME_EGG_COST)
     ENTRY_COST: { easy: 20, medium: 40, hard: 80 },
-    REWARD_SHARDS: { easy: 45, medium: 100, hard: 200 },
+    REWARD_SHARDS: { easy: 20, medium: 40, hard: 80 },   // = ENTRY_COST : une victoire rembourse la mise (gain net nul), le vrai gain est le Mana
     REWARD_MANA: { easy: 'raw', medium: 'pure', hard: 'prismatic' },
     // Préparation du boss : une victoire vaut quelques bonnes réponses, plafonnées par biome
     PREP_WINS: { easy: 1, medium: 2, hard: 3 },
@@ -172,10 +173,10 @@ const CONFIG = {
   // Marché de Tiki : prix en Éclats (multiples de 20 : les soldes tombent juste), réservoir par niveaux
   // Banque (Coffre de Tiki) : RATE = % par journée de jeu ; CAPS = plafond du DÉPÔT par palier (simples, puis composés), l'intérêt quotidien est limité à CAPS × RATE % ; CATCHUP_DAYS = jours rattrapés au plus après une absence
   BANK: { RATE: 10, CAPS: [1000, 2500], CATCHUP_DAYS: 7, HISTORY: 7, DEPOSITS: [100, 200, 500, 1000],
-    UPGRADES: [{ cost: 10000, add: 1500, stage: 1 }, { cost: 40000, add: 4000, stage: 2 }] },   // agrandir le Coffre : coût, plafond de dépôt en plus, palier de Banque requis
+    UPGRADES: [{ cost: 15000, add: 1500, stage: 1 }, { cost: 60000, add: 4000, stage: 2 }] },   // agrandir le Coffre : coût, plafond de dépôt en plus, palier de Banque requis
   // Puits d'Éclats (Marché) : la production passive gonfle vite, ces achats donnent un but à la réserve
   ECONOMY: {
-    ORDER: { rare: 5000, epic: 20000, legendary: 80000 },   // Commande de spécimen : prix d'une espèce choisie, selon sa rareté
+    ORDER: { rare: 10000, epic: 40000, legendary: 150000 },   // Commande de spécimen : prix d'une espèce choisie, selon sa rareté
     CONVERT: { raw: 1500, pure: 6000, STEP: 50, MAX_PER_DAY: 4 }   // Éclats → Mana : prix de base, hausse (% du prix de base) à chaque achat du jour, achats max par jour et par sorte
   },
   MARKET: {
@@ -254,7 +255,7 @@ const CONFIG = {
   // Réservoir d'Éclats : la production remplit un réservoir plafonné, à vider avec un flash-quiz
   VIVARIUM_MAX: 12,              // créatures animées affichées dans l'enclos
   MASCOT_STREAKS: [3, 5, 10, 20], // séries de bonnes réponses saluées par Tiki
-  RESERVOIR_CAP_SEC: 600,        // capacité = 10 minutes de production
+  RESERVOIR_CAP_SEC: 480,        // capacité = 8 minutes de production
   RESERVOIR_ALERT_RATIO: 0.8,    // alerte « réservoir presque plein » à 80 %
   COLLECT_STREAK_BONUS: 0.05,    // +5 % de gain par bonne réponse d'affilée...
   COLLECT_STREAK_MAX: 10,        // ... jusqu'à +50 %

@@ -1771,6 +1771,10 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
   check('Économie : l\'agrandissement augmente l\'intérêt quotidien maximal (plafond × taux)', (() => { st.bank = T.Storage._migrateBank(null); const a = G._bankGain(1e9, 0, 1, G.bankCap()); st.bank.up = 1; const b = G._bankGain(1e9, 0, 1, G.bankCap()); return b - a === Math.floor((B.CAPS[0] + B.UPGRADES[0].add) * B.RATE / 100) - Math.floor(B.CAPS[0] * B.RATE / 100); })());
   check('Économie : prix cohérents (commande croissante, base de Mana pur > brut, multiples de 50 pour tomber juste)', E.ORDER.rare < E.ORDER.epic && E.ORDER.epic < E.ORDER.legendary && E.CONVERT.pure > E.CONVERT.raw
     && [E.CONVERT.raw, E.CONVERT.pure].every(b => Array.from({ length: E.CONVERT.MAX_PER_DAY }, (_, i) => b * (100 + E.CONVERT.STEP * i) / 100).every(Number.isInteger)));
+  check('Économie phase 2 : production compressée (légendaire ≤ 5× un commun, ordre conservé) et Arène à gain net nul (victoire = mise rendue)', (() => {
+    const r = T.Utils.specimenRate, C = T.CONFIG, ids = T.SPECIES_LIST.filter(x => !x.fusionOnly), min = Math.min(...ids.map(x => x.prod)), max = Math.max(...ids.map(x => x.prod));
+    const arena = ['lagoon', 'forest', 'plain'].every(b => ['easy', 'medium', 'hard'].every(d => G.arenaReward(b, d) <= G.arenaCost(b, d)));
+    return r({ prod: max }, false) / r({ prod: min }, false) <= 5 && r({ prod: 10 }, false) > r({ prod: 5 }, false) && arena && C.RESERVOIR_CAP_SEC === 480; })());
   restore();
 }
 
