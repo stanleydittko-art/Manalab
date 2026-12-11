@@ -1187,11 +1187,12 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
         if (Number(q.choices[q.answerIndex].replace('%', '')) !== K.answer(q.schema)) return false; }
     }
     return true; })());
-  check('Méthodes : atelier et rappel pour chaque méthode (pourcentages, probabilités) ; réponses à 100 % maximum en pourcentages de probabilité', T.METHODS && Object.keys(T.METHODS).join() === 'pct,proba,propor,stats' && Object.keys(T.METHODS).every(id => { for (let i = 0; i < 40; i++) { const w = K.workshop(id), r = K.review(id);
+  check('Méthodes : atelier et rappel pour chaque méthode (pourcentages, probabilités) ; réponses à 100 % maximum en pourcentages de probabilité', T.METHODS && Object.keys(T.METHODS).join() === 'pct,proba,propor,stats,interet' && Object.keys(T.METHODS).every(id => { for (let i = 0; i < 40; i++) { const w = K.workshop(id), r = K.review(id);
     if (w.length !== 4 || w.some(q => q.method !== id) || r.method !== id || !r.isMethodReview) return false;
     if (id === 'proba' && [...w, r].some(q => q.cat !== 'proba' || (!['tree', 'esp'].includes(q.schema.k) && q.choices.some(c => !c.endsWith('%') || parseInt(c) > 100)))) return false;
     if (id === 'propor' && [...w, r].some(q => q.cat !== 'propor')) return false;
-    if (id === 'stats' && [...w, r].some(q => q.cat !== 'stats')) return false; } return true; }));
+    if (id === 'stats' && [...w, r].some(q => q.cat !== 'stats')) return false;
+    if (id === 'interet' && [...w, r].some(q => q.cat !== 'pourcentage' || q.schema.m !== 'interet' || q.choices.some(c => /undefined|NaN/.test(c)) || Number(q.choices[q.answerIndex]) !== K.answer(q.schema) || new Set(q.choices).size !== 4)) return false; } return true; }));
   check('Méthodes : les questions de pourcentage du jeu portent leur schéma (seulement si les nombres tombent juste)', (() => {
     const tagged = {}; for (const cat of ['pourcentage', 'proba']) for (let i = 0; i < 500; i++) { const q = EG.forCat(cat); if (q.schema) { tagged[cat] = (tagged[cat] || 0) + 1; if (q.method !== (cat === 'proba' ? 'proba' : 'pct') || q.schema.m !== q.method) return false;
       if (Number(q.choices[q.answerIndex].replace('%', '')) !== K.answer(q.schema)) return false; } }
@@ -1223,7 +1224,7 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
       const f = K.scaffoldBar(q.schema, 'full'), h = K.scaffoldBar(q.schema, 'half'); if (!f.chart || !h.chart.hide || h.labels.some(l => l !== '')) return false; } return true; })());
   check('Méthodes : tableau de proportionnalité = mêmes nombres dans le schéma et dans la question (case d\'arrivée = bonne réponse)', (() => { for (let i = 0; i < 300; i++) for (const k of ['coef', 'pass']) { const q = K.question(k, undefined, 'propor'), st = K.steps(q.schema), last = st[2].bars[0], t = last.table; if (!t || last.labels[last.labels.length - 1] !== K.answer(q.schema) || st[2].act.type !== 'end') return false; } return true; })());
   check('Méthodes : chaque méthode a son état, ses étoiles et ses étoiles d\'or indépendantes', (() => { reset(); G.completeMethodLesson('proba'); for (let i = 0; i < M.GOLD_WINDOW; i++) G.recordMethodResult({ method: 'proba' }, true);
-    return G.methodStars('proba') === 2 && G.methodStars('pct') === 0 && G.methodTotalStars() === 2 && G.methodMaxStars() === 13 && Object.keys(st.methods).includes('proba'); })());
+    return G.methodStars('proba') === 2 && G.methodStars('pct') === 0 && G.methodTotalStars() === 2 && G.methodMaxStars() === 16 && Object.keys(st.methods).includes('proba'); })());
   check('Méthodes : la maîtrise en jeu compte les réponses réelles (recordQuestionResult)', (() => {
     reset(); const q = EG.forCat('pourcentage'); let tries = 0; let t = q; while (!t.schema && tries++ < 200) t = EG.forCat('pourcentage');
     for (let i = 0; i < M.GOLD_WINDOW; i++) G.recordQuestionResult(t, true);
@@ -1451,7 +1452,7 @@ check('Atelier : « Carnet d\'éclosions » = éclosions instantanées, Mana/Éc
   return outside && ok && T.TestLab.unlimited() === false; })());
 
 // --- Expérience du Carnet d'éclosions (4e étoile de Probabilités) ---
-check('Expérience : écart, bilan petites/grandes simulations, étoile unique (+1 étoile, max 13), questions distinctes et sans undefined', (() => {
+check('Expérience : écart, bilan petites/grandes simulations, étoile unique (+1 étoile, max 16), questions distinctes et sans undefined', (() => {
   const G = T.GameEngine, st = T.state(), H = T.HATCH_LESSON, O = { common: 60, rare: 30, epic: 8, legendary: 2 };
   const m = st.methods.proba, sv = m.exp, a0 = G.methodStars('proba');
   const rng = (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
@@ -1620,10 +1621,11 @@ check('Banque : dépôt, intérêts simples par journée de jeu, plafond, retrai
   const shB = st.shards, nAll = G.bankBalance(), all = G.bankWithdraw(nAll), empty = all.ok && G.bankBalance() === 0 && st.bank.log.length === 0 && st.shards === shB + nAll;
   const proj = (st.bank.principal = 500, st.bank.interest = 0, G.bankProject(3, 1).map(r => r.bal).join() === '550,600,650' && G.bankProject(3, 2).map(r => r.bal).join() === '550,605,665');
   const q1 = G.bankQuestion(500), qs = []; st.bosses.plain = true; for (let i = 0; i < 12; i++) qs.push(G.bankQuestion(500));
+  const sch = [q1, ...qs].every(q => !q.schema || (q.method === 'interet' && Number(q.choices[q.answerIndex].replace(/\D/g, '')) === T.MethodKit.answer(q.schema)));
   const ok = [q1, ...qs].every(q => q.choices.length === 4 && q.choices[q.answerIndex] && !/undefined|NaN/.test(q.prompt + q.explain + q.choices.join()) && new Set(q.choices).size === 4);
   const mig = T.Storage._migrateBank({ principal: -5, interest: 'x', day: 5.5, log: [{ d: 1, gain: 2, bal: 3 }, { bad: 1 }] }), migOk = mig.principal === 0 && mig.interest === 0 && mig.day === 0 && mig.log.length === 1 && T.Storage._migrateBank(undefined).log.length === 0;
   G.bankDayNum = day0; const o = JSON.parse(sv); st.bank = o.b; st.shards = o.sh; st.bosses = o.bs; st.teacherMode = o.tm; st.unlocked.market = o.un;
-  return closed && stage1 && same && simple && back && far >= 0 && catchup && over && afterWd && empty && proj && ok && migOk; })());
+  return closed && stage1 && same && simple && back && far >= 0 && catchup && over && afterWd && empty && proj && ok && sch && migOk; })());
 check('Atelier : « Banque » 1 et 2 = Coffre ouvert avec 3 000 ✦, palier 1 puis 2, vraie partie intacte', (() => {
   const L = T.TestLab, G = T.GameEngine, st0 = T.state(), before = JSON.stringify(st0.bank), s1 = L.build('bank_1'), s2 = L.build('bank_2');
   return !!(s1 && s1.bosses.forest && !s1.bosses.plain && s1.shards === 3000 && s1.unlocked.market && s2 && s2.bosses.plain && s2.shards === 3000 && JSON.stringify(st0.bank) === before); })());

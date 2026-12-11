@@ -9,7 +9,7 @@
 Object.assign(GameEngine, {
   bankOpen() { return this.marketOpen() && (state.teacherMode || !!(state.bosses && state.bosses.forest)); },
   bankStage() { return state.teacherMode || (state.bosses && state.bosses.plain) ? 2 : 1; },
-  bankCap() { return CONFIG.BANK.CAPS[this.bankStage() - 1]; },
+  bankCap() { return Math.round(CONFIG.BANK.CAPS[this.bankStage() - 1] * (100 + this.methodPerk('interet')) / 100); },   // + avantage de l'étoile d'or « Intérêts »
   bankRoom() { return Math.max(0, this.bankCap() - state.bank.principal); },   // place restante pour DÉPOSER
   bankBalance() { return state.bank.principal + state.bank.interest; },
   bankDayNum() { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); },
@@ -99,6 +99,9 @@ Object.assign(GameEngine, {
       cmp: { ans: g1 - g, wr: [g, g1, g * 2, g1 + g], q: `Après 2 jours, combien d’Éclats gagnes-tu EN PLUS avec les intérêts composés qu’avec les intérêts simples (${x} ✦ à ${R} % par jour) ?`, ex: `Simples : 2 × ${g} = ${2 * g} ✦. Composés : ${g} + ${g1} = ${g + g1} ✦. Différence : ${g1 - g} ✦.` }
     }[kind];
     const ch = EG._numChoices(V.ans, V.wr, f, kind === 'cmp' ? 1 : 10);
-    return EG._remember({ key: `bank_${kind}_${x}_${N}`, cat: 'pourcentage', difficulty: 'medium', prompt: `🏦 ${V.q}`, choices: ch.choices, answerIndex: ch.answerIndex, explain: V.ex, kind });
+    // Même schéma que la méthode « Intérêts en tableaux » : une erreur propose la leçon (sauf « rev », sans schéma)
+    const sc = { gain1: { k: 'day', n: 1, ask: 'gain' }, gainN: { k: 'simple', n: N, ask: 'gain' }, bal: { k: 'simple', n: N, ask: 'bal' }, comp2: { k: 'comp', n: 2, ask: 'bal' }, cmp: { k: 'comp', n: 2, ask: 'diff' } }[kind];
+    const schema = sc ? { m: 'interet', x, r: R, ...sc } : undefined;
+    return EG._remember({ key: `bank_${kind}_${x}_${N}`, cat: 'pourcentage', difficulty: 'medium', prompt: `🏦 ${V.q}`, choices: ch.choices, answerIndex: ch.answerIndex, explain: V.ex, kind, ...(schema ? { method: 'interet', schema } : {}) });
   }
 });

@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 174, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 175, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -45,7 +45,7 @@ const CONFIG = {
     SNOOZE_AFTER_PASSES: 2,      // après N « Passer » d'affilée, Tiki n'insiste plus pendant SNOOZE_HOURS
     SNOOZE_HOURS: 24,
     // Avantages durables de l'étoile d'or (maîtrise en jeu) de chaque méthode
-    PERKS: { pct: { recycleBonus: 10 }, proba: { eggDiscount: 5 }, propor: { kitchenDiscount: 10 }, stats: { planBoost: 25 } },
+    PERKS: { pct: { recycleBonus: 10 }, proba: { eggDiscount: 5 }, propor: { kitchenDiscount: 10 }, stats: { planBoost: 25 }, interet: { depositBonus: 10 } },
     EXTRA: { proba: { key: 'exp', label: 'Expérience' } }, // étoile en plus (4e) de la méthode : l'Expérience du Carnet d'éclosions (loi des grands nombres)
     WORKSHOP_PASS: 3,            // bonnes réponses sur 4 pour valider l'atelier (★ argent)
     GOLD_WINDOW: 8, GOLD_CORRECT: 6, // ★ or : 6 bonnes réponses sur les 8 dernières questions de la méthode, en jeu
@@ -58,7 +58,8 @@ const CONFIG = {
       { stars: 4, label: 'Esprit clair', shards: 800, mana: { pure: 3 } },
       { stars: 6, label: 'Maître des méthodes', shards: 3000, mana: { prismatic: 3 } },
       { stars: 9, label: 'Génie de Fenua', shards: 6000, mana: { prismatic: 5 } },
-      { stars: 13, label: 'Légende du Carnet', shards: 10000, mana: { prismatic: 8 } }
+      { stars: 13, label: 'Banquier de Fenua', shards: 7000, mana: { prismatic: 6 } },
+      { stars: 16, label: 'Légende du Carnet', shards: 10000, mana: { prismatic: 8 } }
     ]
   },
   FLASH_REVIEW_CHANCE: 0.5,      // flash-quiz : part de questions déjà vues (répétition espacée) ; le reste = questions neuves

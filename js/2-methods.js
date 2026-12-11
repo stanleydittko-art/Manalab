@@ -48,6 +48,7 @@ const MethodKit = {
     if (s.m === 'proba') return this.probaAnswer(s);
     if (s.m === 'propor') return this.proporAnswer(s);
     if (s.m === 'stats') return this.statsAnswer(s);
+    if (s.m === 'interet') return this.interetAnswer(s);
     const c = this.calc(s);
     return s.k === 'part' ? c.final : s.k === 'whole' ? c.total : c.val;   // 'rep' et 'chain' : c.val
   },
@@ -73,6 +74,7 @@ const MethodKit = {
     if (s.m === 'proba') return this.probaScaffold(s, level);
     if (s.m === 'propor') return this.proporScaffold(s, level);
     if (s.m === 'stats') return this.statsScaffold(s, level);
+    if (s.m === 'interet') return this.interetScaffold(s, level);
     const c = this.calc(s);
     if (s.k === 'rep') return level === 'full' ? this._bar(c.n, `${c.u} %`, c.k, `${s.p} % = ${c.k}/${c.n}`) : this._bar(c.n, '', 0, `1 part = ${c.u} %`);
     if (s.k === 'part') return level === 'full' ? this._bar(c.n, `${c.pv}`, c.k, `1 part = ${c.u} %`) : this._bar(c.n, '', 0, `1 part = ${c.u} %`);
@@ -110,6 +112,7 @@ const MethodKit = {
     if (s.m === 'proba') return this.probaSteps(s);
     if (s.m === 'propor') return this.proporSteps(s);
     if (s.m === 'stats') return this.statsSteps(s);
+    if (s.m === 'interet') return this.interetSteps(s);
     const c = this.calc(s), S = this._s.bind(this);
     if (s.k === 'part') {
       const verb = s.op === 'plus' ? `On l’ajoute : ${s.b} + ${c.val} = ${c.final}.` : s.op === 'minus' ? `On le retire : ${s.b} − ${c.val} = ${c.final}.` : '';
@@ -147,6 +150,7 @@ const MethodKit = {
     if (this.PROBA_KINDS.includes(kind)) return this.probaBuild(kind);
     if (this.PROPOR_KINDS.includes(kind)) return this.proporBuild(kind);
     if (this.STATS_KINDS.includes(kind)) return this.statsBuild(kind);
+    if (this.INTEREST_KINDS.includes(kind)) return this.interetBuild(kind, op);
     if (kind === 'rep') return this.repBuild();
     const E = ExerciseGenerators, pick = a => E._pick(a);
     if (kind === 'part') {
@@ -196,6 +200,7 @@ const MethodKit = {
     pct: [['part', 'of', 'full'], ['part', undefined, 'half'], ['whole', undefined, 'none'], ['chain', undefined, 'transfer']],
     proba: [['frac', undefined, 'full'], ['compl', undefined, 'half'], [['or', 'tree'], undefined, 'none'], [['and', 'esp'], undefined, 'transfer']],
     stats: [['mean', undefined, 'full'], [['range', 'median'], undefined, 'half'], [['missing', 'add'], undefined, 'none'], [['median', 'add', 'missing'], undefined, 'transfer']],
+    interet: [['simple', 'bal:2', 'full'], ['comp', 'bal:2', 'half'], ['comp', undefined, 'none'], ['comp', 'diff:3', 'transfer']],
     propor: [['coef', undefined, 'full'], ['pass', undefined, 'half'], [['coef', 'pass', 'check'], undefined, 'none'], [['pass', 'check'], undefined, 'transfer']]
   },
   // focus = un type précis (point faible, « Les repères ») : 4 questions du même type, aide qui s'estompe
@@ -205,7 +210,7 @@ const MethodKit = {
   },
 
   // Rappel espacé (flash-quiz) : une question facile de la méthode (jamais les enchaînements, trop longs pour un flash)
-  REVIEW: { pct: ['part', 'part', 'whole'], proba: ['frac', 'frac', 'compl'], propor: ['coef', 'coef', 'pass'], stats: ['mean', 'range', 'median'] },
+  REVIEW: { pct: ['part', 'part', 'whole'], proba: ['frac', 'frac', 'compl'], propor: ['coef', 'coef', 'pass'], stats: ['mean', 'range', 'median'], interet: ['day', 'simple', 'simple'] },
   review(id = 'pct') { return { ...this.question(ExerciseGenerators._pick(this.REVIEW[id]), undefined, id), isMethodReview: true }; },
 
   // Exemple tiré au hasard pour revoir une leçon depuis le Carnet

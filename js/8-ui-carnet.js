@@ -27,7 +27,7 @@ Object.assign(UI, {
   methodPerkText(id) {
     const p = GameEngine.methodPerkInfo(id), v = p && p.value;
     return { recycleBonus: `recyclage : bonus de calcul +${CONFIG.RECYCLE.BONUS_PCT + v} % au lieu de +${CONFIG.RECYCLE.BONUS_PCT} %`, eggDiscount: `œufs ${v} % moins chers`,
-      kitchenDiscount: `ingrédients de la Cuisine ${v} % moins chers`, planBoost: `Plan de bataille +${v} % plus efficace` }[p && p.key] || '';
+      kitchenDiscount: `ingrédients de la Cuisine ${v} % moins chers`, planBoost: `Plan de bataille +${v} % plus efficace`, depositBonus: `plafond de dépôt du Coffre de Tiki +${v} %` }[p && p.key] || '';
   },
 
   // Prochaine étape conseillée pour une méthode : { label, act }
