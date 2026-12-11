@@ -1726,6 +1726,10 @@ html.guide-on .mission-bubble { display: none !important; }
 .mk-ic { font-size: 2rem; }
 .mk-body { display: grid; gap: 2px; font-size: 0.86rem; }
 .mk-body small, .mk-note { font-size: 0.76rem; color: var(--text-muted); }
+.ord-row { display: grid; justify-items: start; gap: 3px; width: 100%; margin-bottom: 6px; text-align: left; }
+.ord-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ord-row small { color: inherit; opacity: 0.9; }
+.bk-up { display: grid; gap: 6px; margin: 10px 0; padding: 10px; border: 1px dashed rgba(251, 191, 36, 0.5); border-radius: var(--radius-sm); }
 .mk-price { font-weight: 800; color: #fde68a; }
 .mk-price s { color: var(--text-muted); font-weight: 600; }
 .mk-sale { color: var(--rar-legendary); }

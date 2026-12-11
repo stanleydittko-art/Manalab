@@ -38,8 +38,8 @@ function createDefaultState() {
     fish: { day: -1, done: false, score: 0 },   // Pêche du jour du Lagon
     farm: { day: -1, done: false, score: 0 },   // Champ du jour de la Plaine
     camp: { day: -1, done: false, score: 0 },   // Plan du camp de la Forêt : dernière journée jouée
-    bank: { principal: 0, interest: 0, day: 0, seen: 0, log: [] }, // Banque : dépôt, intérêts cumulés, dernier jour compté / vu, relevé
-    market: { reservoir: 0, potions: 0, targetEgg: null, saleSeen: '' }, // Marché : niveau du réservoir, potions, œuf ciblé, dernier jour de soldes vu
+    bank: { principal: 0, interest: 0, day: 0, seen: 0, up: 0, log: [] }, // Banque : dépôt, intérêts cumulés, dernier jour compté / vu, relevé
+    market: { reservoir: 0, potions: 0, targetEgg: null, saleSeen: '', conv: { day: -1, raw: 0, pure: 0 } }, // Marché : niveau du réservoir, potions, œuf ciblé, dernier jour de soldes vu, achats de Mana du jour
     achievements: {},
     catStats: {},   // bilan par catégorie : { calcul: { ok, total }, pourcentage: {...}, proba: {...} }
     settings: { bigFont: false, contrast: false, calm: false },
@@ -137,11 +137,18 @@ const Storage = {
     return out;
   },
 
+  // Marché : valeurs par défaut + achats de Mana du jour (jour de jeu, quantités bornées)
+  _migrateMarket(raw) {
+    const r = raw && typeof raw === 'object' ? raw : {}, def = createDefaultState().market, c = r.conv && typeof r.conv === 'object' ? r.conv : {};
+    const q = v => (Number.isInteger(v) && v >= 0 && v <= CONFIG.ECONOMY.CONVERT.MAX_PER_DAY ? v : 0);
+    return { ...def, ...r, conv: { day: Number.isInteger(c.day) ? c.day : -1, raw: q(c.raw), pure: q(c.pure) } };
+  },
+
   _migrateBank(raw) {
     const r = raw && typeof raw === 'object' ? raw : {}, n = v => (Number.isInteger(v) && v >= 0 ? v : 0);
     const log = (Array.isArray(r.log) ? r.log : []).filter(e => e && Number.isInteger(e.d) && Number.isInteger(e.gain) && Number.isInteger(e.bal)).slice(-CONFIG.BANK.HISTORY).map(e => ({ d: e.d, gain: e.gain, bal: e.bal }));
-    const cap = CONFIG.BANK.CAPS[CONFIG.BANK.CAPS.length - 1], principal = Math.min(n(r.principal), cap);
-    return { principal, interest: Math.min(n(r.interest), cap - principal), day: n(r.day), seen: n(r.seen), log };
+    const U = CONFIG.BANK.UPGRADES, up = Math.min(n(r.up), U.length), cap = CONFIG.BANK.CAPS[CONFIG.BANK.CAPS.length - 1] + U.reduce((a, u) => a + u.add, 0), principal = Math.min(n(r.principal), cap);
+    return { principal, interest: Math.min(n(r.interest), cap - principal), day: n(r.day), seen: n(r.seen), up, log };
   },
 
   // Jeu du jour (camp, ferme) : dernière journée jouée, terminée ?, score
@@ -200,7 +207,7 @@ const Storage = {
         : { ...def.story, introSeen: ((saved.stats && saved.stats.eggsHatched) || 0) > 0 },
       meteor: { trials: { ...((saved.meteor && saved.meteor.trials) || {}) }, done: !!(saved.meteor && saved.meteor.done) },
       arena: { ...def.arena, ...(saved.arena || {}), prep: { ...def.arena.prep, ...((saved.arena && saved.arena.prep) || {}) }, cleared: { lagoon: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.lagoon) || {}) }, forest: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.forest) || {}) }, plain: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.plain) || {}) } } },
-      market: { ...def.market, ...(saved.market || {}) },
+      market: Storage._migrateMarket(saved.market),
       bank: Storage._migrateBank(saved.bank),
       camp: Storage._migrateCamp(saved.camp),
       farm: Storage._migrateDayGame(saved.farm, CONFIG.FARM.Q),

@@ -28,7 +28,7 @@ Object.assign(UI, {
     return `<div class="panel">
       <div class="panel-header"><div><div class="panel-title">🛖 Marché ${this.tipBtn('market')}</div>
         ${sale ? `<div class="panel-desc">🏷️ <strong>−${sale.pct} % sur ${MARKET_DATA.ITEMS[sale.id].name}</strong> : calcule le prix à la caisse.</div>` : ''}</div></div>
-      <div class="mk-list">${cards}</div></div>`;
+      <div class="mk-list">${cards}</div></div>${this.economyHtml()}`;
   },
 
   _mkToast(r, pct) {
@@ -42,6 +42,7 @@ Object.assign(UI, {
     if (d.do === 'chat') return this.villageChat(d);
     if (d.do.startsWith('bk-')) return this.bankAction(d);
     if (d.do.startsWith('kt-')) return this.kitchenAction(d);
+    if (d.do.startsWith('ord-') || d.do.startsWith('cv-')) return this.economyAction(d);
     if (d.do === 'type') { this.closeModal(); this._mkCheckout('egg', d.type); return; }
     if (d.do !== 'buy') return;
     if (d.id === 'egg') {

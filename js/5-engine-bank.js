@@ -9,7 +9,8 @@
 Object.assign(GameEngine, {
   bankOpen() { return this.marketOpen() && (state.teacherMode || !!(state.bosses && state.bosses.forest)); },
   bankStage() { return state.teacherMode || (state.bosses && state.bosses.plain) ? 2 : 1; },
-  bankCap() { return Math.round(CONFIG.BANK.CAPS[this.bankStage() - 1] * (100 + this.methodPerk('interet')) / 100); },   // + avantage de l'étoile d'or « Intérêts »
+  bankExtra() { return CONFIG.BANK.UPGRADES.slice(0, state.bank.up || 0).reduce((a, u) => a + u.add, 0); },   // agrandissements achetés (Marché de l'économie)
+  bankCap() { return Math.round((CONFIG.BANK.CAPS[this.bankStage() - 1] + this.bankExtra()) * (100 + this.methodPerk('interet')) / 100); },   // + avantage de l'étoile d'or « Intérêts »
   bankRoom() { return Math.max(0, this.bankCap() - state.bank.principal); },   // place restante pour DÉPOSER
   bankBalance() { return state.bank.principal + state.bank.interest; },
   bankDayNum() { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); },

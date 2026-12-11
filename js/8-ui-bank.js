@@ -22,10 +22,21 @@ Object.assign(UI, {
       <div class="bk-sum"><div><small>Dépôt</small><strong>${this._bkN(b.principal)} ✦</strong></div><div><small>Intérêts</small><strong>+${this._bkN(b.interest)} ✦</strong></div><div><small>Solde</small><strong>${this._bkN(bal)} ✦</strong></div></div>
       <div class="bk-cap" role="img" aria-label="Solde ${bal} sur ${cap}"><i style="width:${pct}%"></i></div><small class="bk-capt">Plafond de dépôt : ${this._bkN(b.principal)} / ${this._bkN(cap)} ✦ · intérêts : au plus ${this._bkN(maxDay)} ✦ par jour</small>
       <div class="bk-btns"><button class="btn btn-gold" data-action="market" data-do="bk-dep">⬇️ Déposer</button><button class="btn btn-primary" data-action="market" data-do="bk-wd" ${bal > 0 ? '' : 'disabled'}>⬆️ Retirer</button></div>
+      ${this._bkUpgradeHtml()}
       ${test}
       <h3 class="bk-h">🧾 Relevé de compte</h3>
       <table class="bk-table"><thead><tr><th>Jour</th><th>Intérêts</th><th>Solde</th></tr></thead><tbody>${rows}</tbody></table>
       ${proj}</div>`;
+  },
+
+  // Agrandir le Coffre : coût, plafond gagné, intérêts en plus par jour et temps pour « rentrer dans ses frais »
+  _bkUpgradeHtml() {
+    const u = GameEngine.bankUpgradeInfo();
+    if (!u) return '<div class="bk-up"><small class="bk-capt">🧰 Coffre agrandi au maximum.</small></div>';
+    const days = Math.ceil(u.cost / u.perDay), can = u.ok && state.shards >= u.cost;
+    return `<div class="bk-up"><strong>🧰 Agrandir le Coffre : +${this._bkN(u.add)} ✦ de plafond</strong>
+      <small class="bk-capt">Nouveau plafond de dépôt : ${this._bkN(u.newCap)} ✦ · jusqu’à +${this._bkN(u.perDay)} ✦ d’intérêts par jour en plus. Coût : ${this._bkN(u.cost)} ✦ : il faut environ ${this._bkN(days)} jours (${this._bkN(u.cost)} ÷ ${this._bkN(u.perDay)}) pour rentrer dans ses frais.${u.ok ? '' : ' Palier 2 requis.'}</small>
+      <button class="btn ${can ? 'btn-gold' : 'btn-ghost'}" data-action="market" data-do="bk-up" ${u.ok ? '' : 'disabled'}>Agrandir (${this._bkN(u.cost)} ✦)</button></div>`;
   },
 
   // Prévision sur 7 jours : intérêts simples ; au palier 2, simples et composés côte à côte
@@ -39,6 +50,7 @@ Object.assign(UI, {
   bankAction(d) {
     const G = GameEngine;
     if (d.do === 'bk-skip') { if (G.bankSkipDay()) { G.bankAccrue(); this.showToast('⏭️ Un jour passe…', 'cyan'); } return this.renderMarket(); }
+    if (d.do === 'bk-up') { const r = G.bankUpgrade(); this.showToast(r.ok ? `🧰 Coffre agrandi : +${this._bkN(r.add)} ✦ de plafond !` : r.msg, r.ok ? 'gold' : 'danger'); if (r.ok) AudioFX.play('correct'); return this.renderMarket(); }
     if (d.do === 'bk-dep') return this._bkAmounts('dep');
     if (d.do === 'bk-wd') return this._bkAmounts('wd');
     if (d.do === 'bk-pick') { this.closeModal(); return d.mode === 'dep' ? this._bkDeposit(+d.n) : this._bkWithdraw(+d.n); }

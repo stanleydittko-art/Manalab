@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 182, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 183, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -171,7 +171,13 @@ const CONFIG = {
 
   // Marché de Tiki : prix en Éclats (multiples de 20 : les soldes tombent juste), réservoir par niveaux
   // Banque (Coffre de Tiki) : RATE = % par journée de jeu ; CAPS = plafond du DÉPÔT par palier (simples, puis composés), l'intérêt quotidien est limité à CAPS × RATE % ; CATCHUP_DAYS = jours rattrapés au plus après une absence
-  BANK: { RATE: 10, CAPS: [1000, 2500], CATCHUP_DAYS: 7, HISTORY: 7, DEPOSITS: [100, 200, 500, 1000] },
+  BANK: { RATE: 10, CAPS: [1000, 2500], CATCHUP_DAYS: 7, HISTORY: 7, DEPOSITS: [100, 200, 500, 1000],
+    UPGRADES: [{ cost: 10000, add: 1500, stage: 1 }, { cost: 40000, add: 4000, stage: 2 }] },   // agrandir le Coffre : coût, plafond de dépôt en plus, palier de Banque requis
+  // Puits d'Éclats (Marché) : la production passive gonfle vite, ces achats donnent un but à la réserve
+  ECONOMY: {
+    ORDER: { rare: 5000, epic: 20000, legendary: 80000 },   // Commande de spécimen : prix d'une espèce choisie, selon sa rareté
+    CONVERT: { raw: 1500, pure: 6000, STEP: 50, MAX_PER_DAY: 4 }   // Éclats → Mana : prix de base, hausse (% du prix de base) à chaque achat du jour, achats max par jour et par sorte
+  },
   MARKET: {
     PRICES: { reservoir: [500, 1500, 4000], egg: 160, potion: 60, potion3: 200 },
     LOT_SIZE: 4,                   // potions dans le lot

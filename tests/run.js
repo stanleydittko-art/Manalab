@@ -1720,5 +1720,59 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
   st.fish = JSON.parse(g.f); st.shards = g.sh; G.bankDayNum = g.bd; st.catStats = JSON.parse(g.cs);
   return ok && same && cat && res && north && Object.keys(B.LAGOON).join() === 'tohora,reef,port,light' && html.includes('data-house="port"') && /tohora|boss-card/.test(guide.sel) && T.Storage.migrate({}).fish.day === -1; })());
 
+// --- Économie : puits d'Éclats (commande de spécimen, Éclats → Mana, Coffre agrandi) ---
+{
+  const G = T.GameEngine, E = T.CONFIG.ECONOMY, st = T.state();
+  const keep = () => JSON.stringify({ sh: st.shards, mana: st.mana, mk: st.market, bank: st.bank, dex: st.manadex, sp: st.specimens, bos: st.bosses, tm: st.teacherMode, un: st.unlocked, tr: st.travel, enc: st.enclosures });
+  const sv = keep(), day0 = G.bankDayNum, restore = () => { const o = JSON.parse(sv); st.shards = o.sh; st.mana = o.mana; st.market = o.mk; st.bank = o.bank; st.manadex = o.dex; st.specimens = o.sp; st.bosses = o.bos; st.teacherMode = o.tm; st.unlocked = o.un; st.travel = o.tr; st.enclosures = o.enc; G.bankDayNum = day0; };
+  st.teacherMode = false; st.unlocked.market = true; st.bosses = { lagoon: true, forest: false, plain: false }; st.bank = T.Storage._migrateBank(null); st.market = T.Storage._migrateMarket(null);
+  const old = (() => { const o = T.createDefaultState(); delete o.market.conv; delete o.bank.up; const m = T.Storage.migrate(o); return m.market.conv.day === -1 && m.market.conv.raw === 0 && m.bank.up === 0; })();
+  const bad = T.Storage._migrateMarket({ conv: { day: 'x', raw: 99, pure: -3 } }), badUp = T.Storage._migrateBank({ up: 99 });
+  check('Économie : ancienne sauvegarde / valeurs absurdes → valeurs sûres (achats de Mana du jour, agrandissements)', old && bad.conv.day === -1 && bad.conv.raw === 0 && bad.conv.pure === 0 && badUp.up === T.CONFIG.BANK.UPGRADES.length);
+
+  // Commande de spécimen
+  const l0 = G.orderList();
+  const okList = l0.length > 0 && l0.every(o => ['rare', 'epic', 'legendary'].includes(o.rarity) && o.biome === 'lagoon' && o.price === E.ORDER[o.rarity] && !T.SPECIES[o.id].fusionOnly && !T.SPECIES[o.id].companionOnly);
+  const target = l0[0], count = () => Object.keys(st.specimens).length, before = count();
+  st.shards = target.price - 1;
+  const poor = G.orderBuy(target.id).ok === false && st.shards === target.price - 1 && count() === before;
+  st.shards = target.price + 7;
+  const buy = G.orderBuy(target.id), made = count() === before + 1 && buy.specimen && st.specimens[buy.specimen.uid].speciesId === target.id;
+  const dexOk = !!(st.manadex[target.id] && st.manadex[target.id].discovered && st.manadex[target.id].count >= 1);
+  check('Économie : commande de spécimen — espèces rares+ du biome ouvert, prix fixe par rareté, refus si trop pauvre, espèce exacte livrée et ManaDex à jour',
+    okList && poor && buy.ok && buy.paid === target.price && st.shards === 7 && made && dexOk && G.orderBuy('inconnue').ok === false, JSON.stringify({ okList, poor, buy: buy.ok, made, dexOk }));
+  st.bosses.forest = true; st.travel.done.forest = true;
+  check('Économie : un biome ouvert élargit la liste, un biome fermé n\'y est pas', G.orderList().some(o => o.biome === 'forest') && !G.orderList().some(o => o.biome === 'plain') && l0.every(o => o.biome !== 'forest'));
+
+  // Éclats → Mana
+  let today = 30000; G.bankDayNum = () => today;
+  st.shards = 1e6; st.mana = { raw: 0, pure: 0, prismatic: 0 }; st.market.conv = { day: -1, raw: 0, pure: 0 };
+  const C = E.CONVERT, prices = [], paid = [];
+  for (let i = 0; i < C.MAX_PER_DAY; i++) { prices.push(G.convPrice('raw')); const b = st.shards; const r = G.convBuy('raw'); paid.push(r.ok ? b - st.shards : -1); }
+  const stop = G.convPrice('raw') === null && G.convBuy('raw').ok === false && st.mana.raw === C.MAX_PER_DAY;
+  const climb = prices.every((p, i) => p === Math.round(C.raw * (100 + C.STEP * i) / 100) && p === paid[i]) && prices.every((p, i) => !i || p > prices[i - 1]);
+  const pureFirst = G.convPrice('pure') === C.pure && G.convBuy('pure').ok && st.mana.pure === 1 && G.convPrice('pure') > C.pure;
+  today++;
+  const nextDay = G.convPrice('raw') === C.raw && G.convBuy('raw').ok && st.mana.raw === C.MAX_PER_DAY + 1;
+  st.shards = 10; const poorMana = G.convBuy('raw').ok === false && G.convBuy('xx').ok === false;
+  check('Économie : Éclats → Mana — prix qui monte à chaque achat du jour, limite par jour et par sorte, remise à zéro le lendemain, refus si trop pauvre', stop && climb && pureFirst && nextDay && poorMana, JSON.stringify({ stop, climb, pureFirst, nextDay, poorMana, prices }));
+
+  // Coffre agrandi
+  const B = T.CONFIG.BANK; st.bank = T.Storage._migrateBank(null); st.shards = 1e6;
+  const cap0 = G.bankCap(), i1 = G.bankUpgradeInfo();
+  const u1 = G.bankUpgrade(), cap1 = G.bankCap();
+  const need2 = G.bankUpgradeInfo().ok === false && G.bankUpgrade().ok === false && st.bank.up === 1;
+  st.bosses.plain = true;
+  const u2 = G.bankUpgrade(), cap2 = G.bankCap(), none = G.bankUpgradeInfo() === null && G.bankUpgrade().ok === false;
+  const sh = st.shards; st.bank.up = 0; st.shards = B.UPGRADES[0].cost - 1; const poorBank = G.bankUpgrade().ok === false && st.bank.up === 0; st.bank.up = 2; st.shards = sh;
+  const roomOk = (() => { st.bank.principal = cap2 - 1; const r = G.bankRoom() === 1 && G.bankDeposit(2).ok === false; st.bank.principal = 0; return r; })();
+  check('Économie : Coffre agrandi — plafond +add à chaque achat, palier 2 exigé pour le 2e, rien en trop, refus si trop pauvre, plafond respecté', i1 && i1.cost === B.UPGRADES[0].cost && u1.ok && cap1 === cap0 + B.UPGRADES[0].add && need2
+    && u2.ok && cap2 === B.CAPS[1] + B.UPGRADES[0].add + B.UPGRADES[1].add && none && poorBank && roomOk, JSON.stringify({ cap0, cap1, cap2 }));
+  check('Économie : l\'agrandissement augmente l\'intérêt quotidien maximal (plafond × taux)', (() => { st.bank = T.Storage._migrateBank(null); const a = G._bankGain(1e9, 0, 1, G.bankCap()); st.bank.up = 1; const b = G._bankGain(1e9, 0, 1, G.bankCap()); return b - a === Math.floor((B.CAPS[0] + B.UPGRADES[0].add) * B.RATE / 100) - Math.floor(B.CAPS[0] * B.RATE / 100); })());
+  check('Économie : prix cohérents (commande croissante, base de Mana pur > brut, multiples de 50 pour tomber juste)', E.ORDER.rare < E.ORDER.epic && E.ORDER.epic < E.ORDER.legendary && E.CONVERT.pure > E.CONVERT.raw
+    && [E.CONVERT.raw, E.CONVERT.pure].every(b => Array.from({ length: E.CONVERT.MAX_PER_DAY }, (_, i) => b * (100 + E.CONVERT.STEP * i) / 100).every(Number.isInteger)));
+  restore();
+}
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);
