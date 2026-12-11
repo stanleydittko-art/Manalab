@@ -70,6 +70,59 @@ const BiomeArt = {
     return `<span class="vil-art no-img"><svg viewBox="0 0 100 90" aria-hidden="true" focusable="false"><ellipse cx="50" cy="83" rx="36" ry="4.5" fill="#000" opacity=".2"/>${body}</svg></span>`;
   },
 
+  // Lieux de la Plaine : rocher de Tōrea = boss, hautes herbes = espèces et œufs, ferme = champ du jour, moulin = vigie
+  PLAIN: {
+    torea: { left: 33, top: 19, w: 34, icon: '🪶', label: 'Rocher de Tōrea' },
+    grass: { left: 36, top: 60, w: 28, icon: '🌾', label: 'Hautes herbes' },
+    farm:  { left: 1,  top: 46, w: 36, icon: '🚜', label: 'La ferme' },
+    mill:  { left: 62, top: 33, w: 34, icon: '🌬️', label: 'Moulin' }
+  },
+
+  plainScene() {
+    const bird = (x, y, k = 1) => `<path d="M${x - 9 * k} ${y} q${4.5 * k} ${-6 * k} ${9 * k} 0 q${4.5 * k} ${-6 * k} ${9 * k} 0" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"/>`;
+    const cloud = (x, y, k = 1) => `<g fill="#fff" opacity=".85"><ellipse cx="${x}" cy="${y}" rx="${34 * k}" ry="${10 * k}"/><ellipse cx="${x + 16 * k}" cy="${y - 7 * k}" rx="${20 * k}" ry="${9 * k}"/></g>`;
+    const stripes = Array.from({ length: 14 }, (_, i) => `<path d="M${-20 + i * 30} ${280 + (i % 4) * 40} q40 ${-10 + (i % 3) * 4} 90 ${-4}" fill="none" stroke="#fde68a" stroke-width="2" opacity=".5"/>`).join('');
+    return `<svg class="vil-bg" viewBox="0 0 ${this.W} ${this.H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs><linearGradient id="plsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#fef3c7"/></linearGradient>
+        <linearGradient id="plgrd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ca8a04"/><stop offset="1" stop-color="#a16207"/></linearGradient></defs>
+      <rect width="${this.W}" height="300" fill="url(#plsky)"/>
+      ${cloud(70, 60, 1.1)}${cloud(250, 110, 0.9)}${cloud(310, 40, 0.7)}${bird(140, 70)}${bird(190, 56, 0.8)}${bird(116, 96, 0.7)}${bird(230, 80, 0.9)}
+      <path d="M0 250 Q90 228 180 246 T360 238 V330 H0 Z" fill="#84cc16"/>
+      <path d="M0 270 Q120 244 220 266 T360 258 V560 H0 Z" fill="url(#plgrd)"/>
+      ${stripes}
+      <path d="M0 440 Q100 420 200 438 T360 428 V560 H0 Z" fill="#b45309" opacity=".5"/>
+      <path d="M170 560 C176 520 150 490 190 450 C210 430 200 400 180 380" fill="none" stroke="#fde68a" stroke-width="16" stroke-linecap="round" opacity=".45"/>
+      ${[[30, 500], [320, 520], [90, 540], [270, 470]].map(([x, y]) => `<path d="M${x - 10} ${y} q10 -26 20 0 M${x - 4} ${y} q4 -30 8 0 M${x + 4} ${y} q12 -22 18 0" fill="none" stroke="#854d0e" stroke-width="2.5" stroke-linecap="round"/>`).join('')}
+    </svg>`;
+  },
+
+  // Lieu de la Plaine (SVG de repli, repère 100 x 90)
+  plainHouse(id, o = {}) {
+    let body;
+    if (id === 'torea') {   // Tōrea, le pluvier fauve, perché sur un rocher plat
+      body = `<path d="M10 80 Q14 62 40 60 L66 60 Q90 62 92 80 Z" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+        <ellipse cx="50" cy="42" rx="22" ry="17" fill="#c08a3e" stroke="#78350f" stroke-width="2"/><ellipse cx="46" cy="49" rx="13" ry="9" fill="#fef3c7"/>
+        <circle cx="68" cy="28" r="10" fill="#c08a3e" stroke="#78350f" stroke-width="2"/><circle cx="71" cy="26" r="2.4" fill="#1c1917"/><path d="M77 28 l9 2 l-9 3 Z" fill="#1c1917"/>
+        <path d="M36 36 q14 -8 26 0 M34 42 q16 -8 30 0" fill="none" stroke="#fde68a" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+        <path d="M46 58 v8 M56 58 v8" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+        ${o.pulse ? '<circle cx="50" cy="42" r="34" fill="#fde047" opacity=".25"/>' : ''}`;
+    } else if (id === 'grass') {   // un coin de hautes herbes, des oreilles qui dépassent
+      const blades = [18, 28, 38, 50, 62, 72, 82].map((x, i) => `<path d="M${x} 82 Q${x + (i % 2 ? 8 : -8)} ${50 - (i % 3) * 8} ${x + (i % 2 ? 14 : -14)} ${26 + (i % 3) * 6}" fill="none" stroke="${i % 2 ? '#a16207' : '#ca8a04'}" stroke-width="4" stroke-linecap="round"/>`).join('');
+      body = `<ellipse cx="50" cy="80" rx="42" ry="7" fill="#854d0e" opacity=".5"/>${blades}<ellipse cx="44" cy="62" rx="8" ry="6" fill="#a7f3d0" stroke="#047857" stroke-width="1.5"/><circle cx="41" cy="61" r="1.4" fill="#064e3b"/><circle cx="47" cy="61" r="1.4" fill="#064e3b"/>`;
+    } else if (id === 'farm') {   // grange rouge, clôture et gerbe de blé
+      body = `<path d="M14 78 V40 L44 22 L74 40 V78 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round"/><path d="M10 42 L44 20 L78 42" fill="none" stroke="#7f1d1d" stroke-width="4" stroke-linecap="round"/>
+        <rect x="30" y="52" width="28" height="26" fill="#fef2f2" stroke="#7f1d1d" stroke-width="2"/><path d="M30 52 L58 78 M58 52 L30 78" stroke="#7f1d1d" stroke-width="2"/><circle cx="44" cy="38" r="4" fill="#fef2f2" stroke="#7f1d1d" stroke-width="1.5"/>
+        <path d="M80 80 V64 M90 80 V64 M76 68 h18 M76 74 h18" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M4 80 l4 -16 l4 16 M10 80 l5 -14" stroke="#ca8a04" stroke-width="2.5" stroke-linecap="round" fill="none"/>${o.pulse ? '<circle cx="44" cy="50" r="40" fill="#fde047" opacity=".18"/>' : ''}`;
+    } else {   // le moulin à vent sur sa butte
+      body = `<path d="M4 82 Q50 58 96 82 Z" fill="#65a30d" stroke="#3f6212" stroke-width="2"/><path d="M38 72 L42 36 L58 36 L62 72 Z" fill="#fef3c7" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M38 36 L50 24 L62 36 Z" fill="#b45309" stroke="#78350f" stroke-width="2" stroke-linejoin="round"/><rect x="46" y="56" width="8" height="16" rx="4" fill="#78350f"/>
+        <g class="mill-blades"><path d="M50 30 L50 -2 M50 30 L50 62 M50 30 L18 30 M50 30 L82 30" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+        <path d="M50 -2 h9 v14 h-9 Z M50 62 h-9 v-14 h9 Z M18 30 v-9 h14 v9 Z M82 30 v9 h-14 v-9 Z" fill="#fef3c7" stroke="#92400e" stroke-width="1.5"/></g><circle cx="50" cy="30" r="3.5" fill="#78350f"/>`;
+    }
+    return `<span class="vil-art no-img"><svg viewBox="0 0 100 90" aria-hidden="true" focusable="false"><ellipse cx="50" cy="84" rx="40" ry="4.5" fill="#000" opacity=".2"/>${body}</svg></span>`;
+  },
+
   volcanoScene() {
     return `<svg class="vil-bg" viewBox="0 0 ${this.W} ${this.H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       <defs>
@@ -121,8 +174,9 @@ const BiomeArt = {
     const L = TREASURE.LANDMARKS, o = L[origin], P = this.PANO;
     return P.FRONT.filter(id => id !== origin).map(id => {
       const dx = L[id].x - o.x, dy = L[id].y - o.y, dist = Math.hypot(dx, dy);
-      const ang = (facing === 'E' ? Math.atan2(-dy, dx) : Math.atan2(dx, -dy)) * 180 / Math.PI;   // 0 = droit devant ; vers la droite si positif (E) / vers la gauche (S)
-      const px = facing === 'E' ? 50 + ang / 90 * 45 : 50 - ang / 90 * 45;
+      // ang : 0 = droit devant. Vers le sud : l'est à gauche ; vers l'est : le sud à droite ; vers l'ouest : le nord à droite
+      const ang = (facing === 'E' ? Math.atan2(-dy, dx) : facing === 'W' ? Math.atan2(dy, -dx) : Math.atan2(dx, -dy)) * 180 / Math.PI;
+      const px = facing === 'S' ? 50 - ang / 90 * 45 : 50 + ang / 90 * 45;
       return { id, dist, ang, x: Math.round(px * P.W / 100), y: Math.round(190 - dist * 5.2), s: +(1.35 - dist * 0.06).toFixed(2) };
     }).filter(p => Math.abs(p.ang) <= 90).sort((a, b) => a.y - b.y);   // les plus lointains d'abord
   },
@@ -140,7 +194,8 @@ const BiomeArt = {
 
   // open : { id: booléen } ; les lieux encore fermés restent dans la brume
   panoramaSvg(open, names, cfg = {}) {
-    const east = cfg.facing === 'E', ticks = east ? ['N', 'E', 'S'] : ['E', 'S', 'O'], fg = east ? { fill: '#14532d', edge: '#4ade80' } : { fill: '#44403c', edge: '#a8a29e' };
+    const f = cfg.facing || 'S', ticks = { S: ['E', 'S', 'O'], E: ['N', 'E', 'S'], W: ['S', 'O', 'N'] }[f];
+    const fg = { S: { fill: '#44403c', edge: '#a8a29e' }, E: { fill: '#14532d', edge: '#4ade80' }, W: { fill: '#854d0e', edge: '#facc15' } }[f];
     const P = this.PANO, flat = (a, b) => `<path d="M0 ${a} Q90 ${b} 180 ${a} T360 ${a} V250 H0 Z"/>`;
     const places = this.panoPlaces(cfg.origin, cfg.facing).map(p => {
       const ok = open[p.id], label = ok ? names[p.id] : '???';

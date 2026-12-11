@@ -17,6 +17,8 @@ const TestLab = {
     { id: 'lagoon_ready', icon: '🌊', label: 'Boss du Lagon prêt', desc: 'Toutes les conditions du boss remplies, équipe de 6 créatures.', guide: 'c4_guardian', steps: ['player', 'lagoonTeam', 'meetLagoon'] },
     { id: 'forest_camp', icon: '⛺', label: 'Forêt : clairière et campement', desc: 'Forêt ouverte : scène à 4 lieux (Banian, nids, campement, échelle de corde). Le plan du camp se joue une fois par journée.', guide: null,
       steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', 'forestOpen', 'meetForest'] },
+    { id: 'plain_farm', icon: '🚜', label: 'Plaine : ferme et moulin', desc: 'Plaine ouverte : scène à 4 lieux (rocher de Tōrea, hautes herbes, ferme, moulin). Le champ du jour se joue une fois par journée.', guide: null,
+      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain'] },
     { id: 'bank_1', icon: '🏦', label: 'Banque : intérêts simples', desc: 'Boss de la Forêt vaincu, 3 000 ✦ en poche : le Coffre de Tiki (village) est ouvert. Bouton « ⏭️ Avancer d\'un jour » pour voir les intérêts.', guide: null,
       steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', 'forestOpen', 'meetForest', 'forestDone', 'bankLab'] },
     { id: 'bank_2', icon: '🏦', label: 'Banque : intérêts composés', desc: 'Boss de la Plaine vaincu : intérêts composés et tableau simples / composés. 3 000 ✦ en poche.', guide: null,

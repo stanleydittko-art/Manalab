@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 179, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 180, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -261,6 +261,8 @@ const CONFIG = {
   GUIDE: { AHEAD_FOR_SOFT: 2 },
   // Plan du camp de la Forêt : échelles (m par carreau), 3 questions par journée de jeu, Éclats par bonne réponse + bonus si 3/3
   CAMP: { SCALES: [2, 3, 4, 5], Q: 3, REWARD: 100, BONUS: 100 },
+  // Champ du jour de la ferme (Plaine) : aires et rendement, 3 questions par journée de jeu
+  FARM: { Q: 3, REWARD: 100, BONUS: 100 },
   MODAL_LOCK_MS: 2000,   // boutons [data-lock] des fenêtres explicatives : inactifs ce temps-là (anti-clic réflexe)
 
   PROGRESSION: {

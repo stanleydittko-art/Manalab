@@ -35,6 +35,7 @@ function createDefaultState() {
     story: { introSeen: false, hero: null, name: '', known: {}, read: {} }, // histoire : intro vue, ancien héros (anciennes parties), pseudo du joueur, pages du Journal
     arena: { fights: 0, wins: 0, prep: { lagoon: 0, forest: 0, plain: 0 }, cleared: { lagoon: {}, forest: {}, plain: {} } }, // Arène : combats, victoires, points de préparation des boss
     companion: { uid: null, nick: '', changed: false, quest: null, owned: [] }, // compagnon actif, (nick : ancien champ, le surnom est sur le spécimen), déjà changé ?, quête de l'œuf { egg, base, fed }, autres compagnons (uids)
+    farm: { day: -1, done: false, score: 0 },   // Champ du jour de la Plaine
     camp: { day: -1, done: false, score: 0 },   // Plan du camp de la Forêt : dernière journée jouée
     bank: { principal: 0, interest: 0, day: 0, seen: 0, log: [] }, // Banque : dépôt, intérêts cumulés, dernier jour compté / vu, relevé
     market: { reservoir: 0, potions: 0, targetEgg: null, saleSeen: '' }, // Marché : niveau du réservoir, potions, œuf ciblé, dernier jour de soldes vu
@@ -142,10 +143,12 @@ const Storage = {
     return { principal, interest: Math.min(n(r.interest), cap - principal), day: n(r.day), seen: n(r.seen), log };
   },
 
-  _migrateCamp(raw) {
+  // Jeu du jour (camp, ferme) : dernière journée jouée, terminée ?, score
+  _migrateDayGame(raw, max) {
     const r = raw && typeof raw === 'object' ? raw : {};
-    return { day: Number.isInteger(r.day) ? r.day : -1, done: r.done === true, score: Number.isInteger(r.score) && r.score >= 0 && r.score <= CONFIG.CAMP.Q ? r.score : 0 };
+    return { day: Number.isInteger(r.day) ? r.day : -1, done: r.done === true, score: Number.isInteger(r.score) && r.score >= 0 && r.score <= max ? r.score : 0 };
   },
+  _migrateCamp(raw) { return Storage._migrateDayGame(raw, CONFIG.CAMP.Q); },
 
   _migrateTreasure(raw) {
     const r = raw && typeof raw === 'object' ? raw : {}, int = (v, a, b) => Number.isInteger(v) && v >= a && v < b, cell = c => c && int(c.x, 0, TREASURE.W) && int(c.y, 0, TREASURE.H) ? { x: c.x, y: c.y } : null;
@@ -199,6 +202,7 @@ const Storage = {
       market: { ...def.market, ...(saved.market || {}) },
       bank: Storage._migrateBank(saved.bank),
       camp: Storage._migrateCamp(saved.camp),
+      farm: Storage._migrateDayGame(saved.farm, CONFIG.FARM.Q),
       treasure: Storage._migrateTreasure(saved.treasure),
       companion: { ...def.companion, ...(saved.companion || {}) },
       achievements: { ...(saved.achievements || {}) },

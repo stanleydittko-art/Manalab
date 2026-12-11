@@ -28,7 +28,8 @@ Object.assign(UI, {
   renderBiome() {
     const container = document.getElementById('tab-biome');
     if (!GameEngine.biomeOpen(this.viewBiome)) this.viewBiome = 'lagoon';
-    if (this.viewBiome === 'forest' && this._fv !== 'nests' && this._fv !== 'boss') return this.renderForest(container);   // scène de la Forêt (js/8-ui-biome-places.js)
+    const zv = this._zv[this.viewBiome];   // Forêt et Plaine : scène à lieux (js/8-ui-biome-places.js) ; nids / banian-rocher = les deux moitiés de cet écran
+    if (zv && zv !== 'nests' && zv !== 'boss') return this.viewBiome === 'forest' ? this.renderForest(container) : this.renderPlain(container);
     const id = this.viewBiome, b = BIOMES[id], cur = GameEngine.getBiome() === id;
     const open = GameEngine.openBiomes();
     const banner = `<div class="zone-banner" style="background-image:url('img/arena/arene_${id}.webp')"><div class="zone-boss">${Art.boss(b.boss.id)}</div><div class="zone-title">${b.icon} ${b.name}</div></div>`;
@@ -56,8 +57,8 @@ Object.assign(UI, {
           </div>
         </div>`;
     // Forêt : la Zone est coupée en deux lieux de la scène (nids / banian) ; les autres biomes gardent l'écran complet
-    const view = id === 'forest' ? this._fv : 'all', showNests = view === 'all' || view === 'nests', showBoss = view === 'all' || view === 'boss';
-    const back = id === 'forest' ? this.forestBackHtml() : '';
+    const view = this._zv[id] || 'all', showNests = view === 'all' || view === 'nests', showBoss = view === 'all' || view === 'boss';
+    const back = this._zv[id] ? this.zoneBackHtml(id) : '';
     container.innerHTML = `${back}
       <div class="panel">
         ${banner}

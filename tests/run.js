@@ -1684,5 +1684,23 @@ check('Forêt : plan du camp (même plan dans la journée, réponses justes, 1 e
   const mig = T.Storage.migrate({ camp: { day: 5, done: true, score: 9 } }).camp, mg = mig.day === 5 && mig.done === true && mig.score === 0 && T.Storage.migrate({}).camp.day === -1;
   return same && other && valid && exact && res && lost && south && Object.keys(B.FOREST).join() === 'banian,nests,camp,ladder' && html.includes('data-house="camp"') && mg; })());
 
+check('Plaine : champ du jour (déterministe, réponses justes, aire du L, 1 essai/jour), vigie vers l\'ouest, scène à 4 lieux', (() => {
+  const G = T.GameEngine, st = T.state(), B = T.BiomeArt, g = { f: JSON.stringify(st.farm), sh: st.shards, tm: st.teacherMode, bd: G.bankDayNum };
+  st.teacherMode = true; G.bankDayNum = () => 20000; st.farm = { day: -1, done: false, score: 0 };
+  let ok = true;
+  for (let d = 19000; d < 19060; d++) {   // 60 journées : plans valides
+    const p = G.farmPlan(d), q = p.qs;
+    ok = ok && p.a2w < p.a1w && p.areaA === p.a1w * p.a1h + p.a2w * p.a2h && p.totA !== p.totB && q.length === 3
+      && q[0].choices[q[0].answerIndex] === `${p.areaA} m²` && q[1].choices[q[1].answerIndex] === `${p.totB} kg` && q[0].choices.length === 4 && new Set(q[0].choices).size === 4 && new Set(q[1].choices).size === 4
+      && q[2].answerIndex === (p.totA > p.totB ? 0 : 1) && p.a1w + 1 + p.bw <= 11 && p.a1h + p.a2h <= 5 && p.bh <= 5;
+  }
+  const same = JSON.stringify(G.farmPlan()) === JSON.stringify(G.farmPlan());
+  const r = G.farmFinish(3), second = G.farmFinish(3), done = G.farmDone(), res = r && r.reward === 3 * T.CONFIG.FARM.REWARD + T.CONFIG.FARM.BONUS && second === null && done;
+  const W = B.panoPlaces('plain', 'W'), at = id => W.find(p => p.id === id), west = at('lagoon').x < at('volcano').x && at('village').x < at('forest').x + 1 && !at('plain');   // vers l'ouest : sud à gauche, nord à droite
+  const html = T.UI.plainHtml();
+  st.farm = JSON.parse(g.f); st.shards = g.sh; st.teacherMode = g.tm; G.bankDayNum = g.bd;
+  const mig = T.Storage.migrate({ farm: { day: 7, done: true, score: 9 } }).farm;
+  return ok && same && res && west && Object.keys(B.PLAIN).join() === 'torea,grass,farm,mill' && html.includes('data-house="farm"') && mig.day === 7 && mig.score === 0 && T.Storage.migrate({}).farm.day === -1; })());
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

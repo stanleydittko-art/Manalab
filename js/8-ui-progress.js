@@ -63,7 +63,7 @@ Object.assign(UI, {
       else this.showToast(`🔒 Il faut les ${BIOME_ORDER.length} germes (${GameEngine.germCount()}/${BIOME_ORDER.length}) : apaise le boss de chaque biome.`, 'cyan');
     } else if (tabName.startsWith('biome')) {
       const id = tabName.split(':')[1];
-      if (id && GameEngine.biomeOpen(id)) { this.viewBiome = id; if (id === 'forest') this._fv = 'scene'; }
+      if (id && GameEngine.biomeOpen(id)) { this.viewBiome = id; if (this._zv[id]) this._zv[id] = 'scene'; }
       else if (!id && !GameEngine.biomeOpen(this.viewBiome)) this.viewBiome = 'lagoon';
       this.switchTab('biome');
     } else this.switchTab(tabName);

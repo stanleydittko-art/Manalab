@@ -50,10 +50,11 @@ Object.assign(UI, {
 });
 
 Object.assign(UI, {
-  _fv: 'scene',   // vue de la Forêt : 'scene' | 'nests' | 'boss' | 'camp' | 'vigie' (nids et banian = les deux moitiés de l'écran Zone, dans js/8-ui-biome.js)
+  // Vue de chaque biome à scène : 'scene' | 'nests' | 'boss' | 'camp' / 'farm' | 'vigie' (nids et boss = les deux moitiés de l'écran Zone, dans js/8-ui-biome.js)
+  _zv: { forest: 'scene', plain: 'scene' },
 
-  forestBackHtml() {
-    return `<button class="btn btn-sm btn-ghost vil-back" data-action="forest" data-do="back" aria-label="Retour à la clairière">← Forêt</button>`;
+  zoneBackHtml(id) {
+    return `<button class="btn btn-sm btn-ghost vil-back" data-action="${id}" data-do="back" aria-label="Retour à la scène">← ${BIOMES[id].short}</button>`;
   },
 
   forestHtml() {
@@ -71,25 +72,63 @@ Object.assign(UI, {
   },
 
   vigieHtml() {
-    return `${this.forestBackHtml()}
+    return `${this.zoneBackHtml('forest')}
       <div class="panel pano-panel"><div class="panel-title">🪜 Vue depuis la canopée</div>
         ${BiomeArt.panoramaSvg(this._panoOpen(), this._panoNames, { origin: 'forest', facing: 'E' })}
         <p class="pano-note">Tu regardes vers l’<strong>est</strong>, depuis la plateforme. Le <strong>nord</strong> (N) est à ta gauche et le <strong>sud</strong> (S) à ta droite. Plus un lieu est loin, plus il paraît petit et haut vers l’horizon.</p></div>`;
   },
 
+  plainHtml() {
+    const A = BiomeArt, boss = GameEngine.canChallengeBoss('plain') && !state.bosses.plain, farmNew = GameEngine.farmOpen() && !GameEngine.farmDone();
+    const info = { torea: { pulse: boss, badge: boss ? 1 : 0, sub: boss ? '⚔️ Boss prêt' : state.bosses.plain ? '🌾 Graine' : '' }, grass: {}, farm: { pulse: farmNew, badge: farmNew ? 1 : 0, sub: farmNew ? '📐 Champ du jour' : '' }, mill: {} };
+    const spots = Object.keys(A.PLAIN).map(id => {
+      const h = A.PLAIN[id], i = info[id];
+      return `<button class="vil-house ${i.pulse ? 'pulse' : ''}" data-action="plain" data-do="${id}" data-house="${id}" aria-label="${h.label}" style="left:${h.left}%;top:${h.top}%;width:${h.w}%;">
+        ${A.plainHouse(id, i)}
+        ${i.badge > 0 ? `<span class="map-badge vil-badge">${i.badge}</span>` : ''}
+        <span class="vil-label">${h.icon} ${h.label}${i.sub ? `<small>${i.sub}</small>` : ''}</span>
+      </button>`;
+    }).join('');
+    return `<div class="vil-full"><div class="vil-scene vol-scene">${A.plainScene()}${spots}</div></div>`;
+  },
+
+  plainVigieHtml() {
+    return `${this.zoneBackHtml('plain')}
+      <div class="panel pano-panel"><div class="panel-title">🌬️ Vue depuis le moulin</div>
+        ${BiomeArt.panoramaSvg(this._panoOpen(), this._panoNames, { origin: 'plain', facing: 'W' })}
+        <p class="pano-note">Tu regardes vers l’<strong>ouest</strong>, depuis la butte. Le <strong>sud</strong> (S) est à ta gauche et le <strong>nord</strong> (N) à ta droite. Plus un lieu est loin, plus il paraît petit et haut vers l’horizon.</p></div>`;
+  },
+
+  renderPlain(c) {
+    if (this._zv.plain === 'farm') c.innerHTML = `${this.zoneBackHtml('plain')}${this.farmHtml()}`;
+    else if (this._zv.plain === 'vigie') c.innerHTML = this.plainVigieHtml();
+    else c.innerHTML = this.plainHtml();
+  },
+
+  plainAction(d) {
+    if (d.do === 'dq-pick') return this._dqPick('farm', +d.i);
+    if (d.do === 'dq-next') return this._dqNext('farm');
+    const view = { torea: 'boss', grass: 'nests', farm: 'farm', mill: 'vigie' }[d.do] || 'scene';
+    if (view === 'farm') { if (!GameEngine.farmOpen()) return; this._farmStart(); }
+    this._zv.plain = view;
+    this.markDirty(['biome']);
+    this.renderDirty();
+    window.scrollTo(0, 0);
+  },
+
   renderForest(c) {
-    if (this._fv === 'camp') c.innerHTML = `${this.forestBackHtml()}${this.campHtml()}`;
-    else if (this._fv === 'vigie') c.innerHTML = this.vigieHtml();
+    if (this._zv.forest === 'camp') c.innerHTML = `${this.zoneBackHtml('forest')}${this.campHtml()}`;
+    else if (this._zv.forest === 'vigie') c.innerHTML = this.vigieHtml();
     else c.innerHTML = this.forestHtml();
   },
 
   forestAction(d) {
-    if (d.do === 'camp-pick') return this.campPick(+d.i);
-    if (d.do === 'camp-next') return this.campNext();
+    if (d.do === 'dq-pick') return this._dqPick('camp', +d.i);
+    if (d.do === 'dq-next') return this._dqNext('camp');
     const view = { banian: 'boss', nests: 'nests', camp: 'camp', ladder: 'vigie' }[d.do] || 'scene';
     if (view === 'camp') this._campStart();
     if (view === 'camp' && !GameEngine.campOpen()) return;
-    this._fv = view;
+    this._zv.forest = view;
     this.markDirty(['biome']);
     this.renderDirty();
     window.scrollTo(0, 0);

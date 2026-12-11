@@ -80,3 +80,6 @@
 .camp-panel { padding: 10px; }
 .camp-svg { display: block; width: 100%; height: auto; border-radius: var(--radius-md); margin-bottom: 8px; }
 .camp-next { width: 100%; margin-top: 10px; }
+.mill-blades { transform-box: fill-box; transform-origin: center; animation: mill-spin 9s linear infinite; }
+@keyframes mill-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .mill-blades { animation: none; } }
