@@ -22,7 +22,7 @@ function createDefaultState() {
     unlocked: { enclosures: false, producer: false, manadex: false, fusion: false, guardian: false, arena: false, market: false },
     teacherMode: false,
     seenTips: {},
-    guide: { done: {}, off: false }, // guide de Tiki : étapes terminées, désactivé ?
+    guide: { done: {}, off: false, soft: false, ahead: 0, shown: {} }, // guide de Tiki : étapes terminées, désactivé ?, mode discret (contour sans assombrir), étapes devancées par le joueur, étapes déjà montrées
     meteor: { trials: {}, done: false }, // analyse de la météorite : épreuves réussies, message décodé
 
     // Biomes : source des œufs, boss vaincus (= germes), instantané des compteurs à l'ouverture, fins
@@ -182,8 +182,8 @@ const Storage = {
       unlocked: { ...def.unlocked, ...(saved.unlocked || {}) },
       reservoir: Number.isFinite(saved.reservoir) ? Math.max(0, saved.reservoir) : 0,
       seenTips: { ...(saved.seenTips || {}) },
-      guide: saved.guide ? { done: { ...(saved.guide.done || {}) }, off: !!saved.guide.off }
-        : { done: {}, off: ((saved.stats && saved.stats.eggsHatched) || 0) > 0 },
+      guide: saved.guide ? { done: { ...(saved.guide.done || {}) }, off: !!saved.guide.off, soft: !!saved.guide.soft, ahead: Number.isInteger(saved.guide.ahead) && saved.guide.ahead > 0 ? saved.guide.ahead : 0, shown: { ...(saved.guide.shown || {}) } }
+        : { done: {}, off: ((saved.stats && saved.stats.eggsHatched) || 0) > 0, soft: false, ahead: 0, shown: {} },
       // Anciennes parties : l'intro n'est pas imposée à qui a déjà joué (elle reste dans le Journal)
       story: saved.story
         ? { ...def.story, ...saved.story, known: { ...(saved.story.known || {}) }, read: { ...(saved.story.read || {}) } }

@@ -366,7 +366,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
 // --- Guide de Tiki & quête ---
 {
   const ids = T.GUIDE_STEPS.map(g => g.id);
-  check('Guide : étapes uniques et valides', new Set(ids).size === ids.length && T.GUIDE_STEPS.every(g => (g.kind === 'dialog' || g.kind === 'spot') && (!g.skipIf || typeof g.skipIf === 'function')));
+  check('Guide : étapes uniques et valides', new Set(ids).size === ids.length && T.GUIDE_STEPS.every(g => (g.kind === 'dialog' || g.kind === 'spot' || g.kind === 'note') && (!g.skipIf || typeof g.skipIf === 'function')));
   check('Guide : étape spot = aim + (done ou ok)', T.GUIDE_STEPS.filter(g => g.kind === 'spot').every(g => typeof g.aim === 'function' && (g.ok || typeof g.done === 'function')));
   const st = T.state();
   Object.assign(st, T.createDefaultState());
@@ -1629,6 +1629,24 @@ check('Banque : dépôt, intérêts simples par journée de jeu, plafond, retrai
 check('Atelier : « Banque » 1 et 2 = Coffre ouvert avec 3 000 ✦, palier 1 puis 2, vraie partie intacte', (() => {
   const L = T.TestLab, G = T.GameEngine, st0 = T.state(), before = JSON.stringify(st0.bank), s1 = L.build('bank_1'), s2 = L.build('bank_2');
   return !!(s1 && s1.bosses.forest && !s1.bosses.plain && s1.shards === 3000 && s1.unlocked.market && s2 && s2.bosses.plain && s2.shards === 3000 && JSON.stringify(st0.bank) === before); })());
+
+check('Guide : autonomie (2 étapes devancées = mode discret), Traversées 2 et 3 discrètes, message d\'équipe sans plein écran, étapes de paliers, migration', (() => {
+  const st = T.state(), sv = JSON.stringify({ g: st.guide, s: st.stats, i: st.incubators, o: st.story.introSeen, tm: st.teacherMode, un: st.unlocked }), toast = T.UI.showToast, toasts = [];
+  T.UI.showToast = (t) => { toasts.push(t); };
+  Object.assign(st, T.createDefaultState()); st.story.introSeen = true; st.teacherMode = false;
+  const first = T.Guide.current().id === 'c1_welcome', soft0 = st.guide.soft === false && st.guide.ahead === 0;
+  st.stats.exercisesWon = 1; st.stats.collects = 1; st.stats.eggsHatched = 0; st.guide.done.c1_welcome = true; st.guide.done.c1_odds = true;
+  st.incubators[0].unlocked = true; st.incubators[0].egg = { remainingSec: 99 };
+  T.Guide.current();   // c1_egg (œuf déjà lancé), c1_mana et c1_lagoon devancés
+  const soft = st.guide.soft === true && st.guide.ahead >= 2 && T.Guide.soft({ id: 'x' }) === true;
+  const off = JSON.parse(JSON.stringify(st.guide)); off.soft = false; const d = T.GUIDE_STEPS.find(g => g.id === 'c6_route'), d7 = T.GUIDE_STEPS.find(g => g.id === 'c7_route'), d5 = T.GUIDE_STEPS.find(g => g.id === 'c5_route');
+  st.guide.soft = false; const trav = T.Guide.soft(d) && T.Guide.soft(d7) && !T.Guide.soft(d5);
+  const team = T.GUIDE_STEPS.find(g => g.id === 'c2_team'), tm = team.kind === 'note' && team.when({ stats: { eggsHatched: 3 } }) && !team.when({ stats: { eggsHatched: 2 } });
+  const tiers = ['c3_tier_medium', 'c3_tier_hard'].map(id => T.GUIDE_STEPS.find(g => g.id === id)), C = T.CONFIG.EXERCISE_TIER_REQ;
+  const tr = tiers.every(g => g && g.kind === 'spot' && g.ok) && !tiers[0].when({ stats: { exercisesWon: C.medium - 1 } }) && tiers[0].when({ stats: { exercisesWon: C.medium } }) && tiers[1].when({ stats: { exercisesWon: C.hard } });
+  const mig = T.Storage.migrate({ guide: { done: { a: true }, off: false, soft: true, ahead: 3 } }).guide, old = T.Storage.migrate({ guide: { done: {} } }).guide, mg = mig.soft === true && mig.ahead === 3 && old.soft === false && old.ahead === 0 && typeof old.shown === 'object';
+  Object.assign(st.guide, JSON.parse(sv).g); st.stats = JSON.parse(sv).s; st.story.introSeen = JSON.parse(sv).o; st.teacherMode = JSON.parse(sv).tm; T.UI.showToast = toast;
+  return first && soft0 && soft && trav && tm && tr && mg; })());
 
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

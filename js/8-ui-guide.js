@@ -21,12 +21,23 @@ const Guide = {
     for (const st of GUIDE_STEPS) {
       if (state.guide.done[st.id]) continue;
       if (st.when && !st.when(state)) continue; // pas encore le moment : on passe, sans l'oublier
-      if (st.skipIf && st.skipIf(state)) { state.guide.done[st.id] = true; continue; }
-      if (st.kind === 'spot' && st.done && st.done(state)) { this.finish(st); continue; }
+      if (st.skipIf && st.skipIf(state)) { state.guide.done[st.id] = true; this._ahead(st); continue; }
+      if (st.kind === 'spot' && st.done && st.done(state)) { const shown = state.guide.shown[st.id]; this.finish(st); if (!shown) this._ahead(st); continue; }
+      if (st.kind === 'note') { UI.showToast(typeof st.text === 'function' ? st.text(state) : st.text, 'cyan'); this.finish(st); continue; }   // simple message, sans écran ni clic
       return st;
     }
     return null;
   },
+
+  // Le joueur a fait l'étape AVANT qu'on la lui demande : assez de fois, il est autonome et le guide passe en mode discret
+  _ahead(st) {
+    if (!st.ahead || state.guide.soft) return;
+    state.guide.ahead = (state.guide.ahead || 0) + 1;
+    if (state.guide.ahead >= CONFIG.GUIDE.AHEAD_FOR_SOFT) state.guide.soft = true;
+    Storage.save();
+  },
+  // Mode discret : l'étape le demande (rappels), ou le joueur a montré son autonomie
+  soft(st) { return !!(st.soft || state.guide.soft); },
 
   finish(st) {
     state.guide.done[st.id] = true;
@@ -54,7 +65,7 @@ const Guide = {
   },
 
   restart() {
-    state.guide = { done: {}, off: false };
+    state.guide = { done: {}, off: false, soft: false, ahead: 0, shown: {} };
     Storage.save();
     this._stepKey = '';
     this.update();
@@ -95,7 +106,8 @@ const Guide = {
         const b = e.target.closest('[data-guide]');
         if (!b) return;
         AudioFX.play('click');
-        if (b.dataset.guide === 'skip') return this.turnOff();
+        if (b.dataset.guide === 'skip') return this.turnOff();   // « Désactiver le guide » : tout s'arrête
+        // « Passer cette étape » (ou OK) : seule l'étape en cours est terminée, le guide continue ensuite
         const st = this.current();
         if (st) { this.finish(st); this._stepKey = ''; this.update(); UI.markDirty(['nav']); }
       });
@@ -138,7 +150,7 @@ const Guide = {
         <h2>${st.title}</h2>
         <p>${text}</p>
         <button class="btn btn-primary btn-lg" data-guide="next">${st.button || 'OK'}</button>
-        <button class="guide-skip" data-guide="skip">Passer le guide</button>
+        <button class="guide-skip" data-guide="skip">Désactiver le guide</button>
       </div>`;
   },
 
@@ -153,17 +165,19 @@ const Guide = {
     }
     const text = route ? st.go : aim.text;
     const showOk = !route && st.ok;
-    const key = `s:${st.id}|${text}|${showOk}`;
-    l.className = 'guide-layer';
+    const soft = this.soft(st), key = `s:${st.id}|${text}|${showOk}|${soft}`;
+    l.className = soft ? 'guide-layer soft' : 'guide-layer';
+    state.guide.shown[st.id] = true;
     if (key !== this._stepKey) {
       this._stepKey = key;
       l.innerHTML = `
-        <div class="guide-hole"></div>
+        <div class="guide-hole${soft ? ' soft' : ''}"></div>
         <div class="guide-bubble">
           <span class="tiki" data-mood="point">${Art.tiki('point')}</span>
           <div class="guide-msg"><p>${text}</p>
             <div class="guide-btns">${showOk ? '<button class="btn btn-sm btn-primary" data-guide="next">OK</button>' : ''}
-              <button class="guide-skip" data-guide="skip">Passer le guide</button></div>
+              <button class="guide-skip" data-guide="next">Passer cette étape</button>
+              <button class="guide-skip" data-guide="skip">Désactiver le guide</button></div>
           </div>
         </div>`;
     }

@@ -1522,6 +1522,9 @@ html[data-place="map"] #chip-streak, html[data-place="map"] #chip-dex, html[data
   box-shadow: 0 0 0 9999px rgba(2, 8, 15, 0.74), 0 0 18px rgba(251, 191, 36, 0.9);
   animation: guide-glow 1.3s ease-in-out infinite;
 }
+/* Mode discret : contour qui pulse, l'écran n'est pas assombri */
+.guide-hole.soft { box-shadow: 0 0 16px rgba(251, 191, 36, 0.9); animation: guide-pulse 1.2s ease-in-out infinite; }
+@keyframes guide-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 @keyframes guide-glow { 0%, 100% { border-color: #fbbf24; } 50% { border-color: #fff3c4; } }
 .guide-bubble {
   position: fixed; left: 10px; right: 10px; top: calc(10px + env(safe-area-inset-top)); pointer-events: auto;
@@ -1535,7 +1538,7 @@ html[data-place="map"] #chip-streak, html[data-place="map"] #chip-dex, html[data
 .guide-msg p { font-size: 0.95rem; font-weight: 700; line-height: 1.35; }
 .guide-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
 html.guide-on .mission-bubble { display: none !important; }
-@media (prefers-reduced-motion: reduce) { .guide-hole { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .guide-hole, .guide-hole.soft { animation: none; } }
 
 .why-disabled { flex-basis: 100%; font-size: 0.82rem; color: #fcd34d; line-height: 1.35; }
 

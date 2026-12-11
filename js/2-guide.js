@@ -4,7 +4,9 @@
    (jamais par un simple clic sur « Suivant » quand l'élève doit agir).
    Deux sortes d'étapes :
      - 'dialog' : fenêtre plein écran avec Tiki (moments forts uniquement)
-     - 'spot'   : l'écran s'assombrit, seul l'élément à toucher reste éclairé
+     - 'spot'   : l'écran s'assombrit, seul l'élément à toucher reste éclairé (mode discret `soft` : simple contour qui pulse, sans assombrir)
+     - 'note'   : simple message (toast), sans écran ni clic
+     `ahead: true` = étape comptée quand le joueur la devance ; au bout de CONFIG.GUIDE.AHEAD_FOR_SOFT, le guide passe en mode discret.
    Chaque étape : { id, kind, skipIf(s), ... }
      dialog : title, text (texte ou fonction(s)), button, chapter (étiquette facultative « Chapitre N · Lieu »)
      spot   : aim(s) -> { tab, sel, text }, go (texte pendant le trajet), done(s) | ok:true
@@ -25,13 +27,13 @@ const GUIDE_STEPS = [
     aim: () => ({ tab: 'incubator', sel: '.proba-bar-wrap',
       text: 'Voici tes chances d’obtenir chaque rareté. Le total fait toujours 100 %.' }) },
 
-  { id: 'c1_egg', kind: 'spot', skipIf: s => GUIDE_HATCHED(s) || GUIDE_INCUBATING(s),
+  { id: 'c1_egg', kind: 'spot', ahead: true, skipIf: s => GUIDE_HATCHED(s) || GUIDE_INCUBATING(s),
     go: 'Va dans l’Incubateur pour lancer ton œuf.',
     aim: () => ({ tab: 'incubator', sel: '[data-action="start-incubation"]',
       text: `Lance ton premier œuf (il coûte ${CONFIG.EGG_SHARD_COST} Éclats ✦).` }),
     done: s => GUIDE_HATCHED(s) || GUIDE_INCUBATING(s) },
 
-  { id: 'c1_mana', kind: 'spot', skipIf: s => GUIDE_HATCHED(s) || s.stats.exercisesWon >= 1,
+  { id: 'c1_mana', kind: 'spot', ahead: true, skipIf: s => GUIDE_HATCHED(s) || s.stats.exercisesWon >= 1,
     go: 'Pendant que l’œuf incube, gagne du Mana : ouvre « Exercices ».',
     aim: () => ({ tab: 'exercises', sel: '[data-action="start-exercise"][data-diff="easy"]',
       text: 'Réponds à une question Facile : tu gagnes du Mana et des Éclats.' }),
@@ -52,7 +54,7 @@ const GUIDE_STEPS = [
     text: () => `Bravo${Story.heroName() ? ' ' + Story.heroName() : ''} ! Ta créature vit dans un enclos et y fabrique déjà des Éclats ✦. Allons les récolter !`,
     button: 'Voir mes enclos' },
 
-  { id: 'c1_lagoon', kind: 'spot', skipIf: s => (s.stats.collects || 0) >= 1,
+  { id: 'c1_lagoon', kind: 'spot', ahead: true, skipIf: s => (s.stats.collects || 0) >= 1,
     go: 'Touche l’onglet Enclos en bas.',
     aim: () => ({ tab: 'enclosures', sel: '[data-action="collect"]',
       text: 'Ici s’accumulent les Éclats de tes créatures. Touche « Récolter » : une bonne réponse au flash-quiz les met dans ta cagnotte.' }),
@@ -71,7 +73,7 @@ const GUIDE_STEPS = [
       text: 'Nouveau ! Ajoute des doses de Mana avec + et −. Chaque dose change tes chances : regarde les pourcentages bouger.' }),
     onDone: s => { s.seenTips.mana = true; } },
 
-  { id: 'c2_egg2', kind: 'spot', skipIf: s => s.stats.eggsHatched >= 2 || GUIDE_INCUBATING(s),
+  { id: 'c2_egg2', kind: 'spot', ahead: true, skipIf: s => s.stats.eggsHatched >= 2 || GUIDE_INCUBATING(s),
     go: 'Retourne dans l’onglet Œufs pour lancer un 2e œuf.',
     aim: s => s.shards >= CONFIG.EGG_SHARD_COST
       ? { tab: 'incubator', sel: '[data-action="start-incubation"]', text: 'Tu as assez d’Éclats : lance un 2e œuf !' }
@@ -84,10 +86,20 @@ const GUIDE_STEPS = [
     text: () => `Prochain objectif : découvrir ${CONFIG.LAGOON_BOSS.species} espèces du Lagon. Le bouton 💡 Aide, en haut, me fait revenir si tu hésites.`,
     button: 'À moi de jouer !' },
 
-  { id: 'c2_team', kind: 'dialog', when: s => s.stats.eggsHatched >= 3,
-    title: 'Pourquoi une équipe ?',
-    text: 'Tes créatures ne font pas que produire des Éclats : elles forment l’équipe qui explorera le Lagon, la Forêt et la Plaine pour t’approcher de la Pierre. Les types qui se renforcent (synergies) feront la différence.',
-    button: 'Compris !' },
+  // Message discret (toast), sans bulle plein écran : l'élan de la 3e éclosion n'est pas coupé
+  { id: 'c2_team', kind: 'note', when: s => s.stats.eggsHatched >= 3,
+    text: '🦎 Tiki : tes créatures forment aussi l’équipe qui explorera l’île. Les types qui se renforcent (synergies) feront la différence !' },
+
+  // Paliers d'exercices : le choix de la difficulté est le 1er vrai choix autonome du joueur
+  { id: 'c3_tier_medium', kind: 'spot', ok: true, when: s => s.stats.exercisesWon >= CONFIG.EXERCISE_TIER_REQ.medium,
+    go: 'Nouveauté dans les Exercices !',
+    aim: () => ({ tab: 'exercises', sel: '[data-action="start-exercise"][data-diff="medium"]',
+      text: `Palier Moyen débloqué ! Plus dur, mais il donne du Mana Pur : plus de chances de créatures rares. Le Difficile arrive à ${CONFIG.EXERCISE_TIER_REQ.hard} bonnes réponses.` }) },
+
+  { id: 'c3_tier_hard', kind: 'spot', ok: true, when: s => s.stats.exercisesWon >= CONFIG.EXERCISE_TIER_REQ.hard,
+    go: 'Nouveauté dans les Exercices !',
+    aim: () => ({ tab: 'exercises', sel: '[data-action="start-exercise"][data-diff="hard"]',
+      text: 'Palier Difficile débloqué ! Il donne le Mana Prismatique, le plus précieux. Les boss demandent quelques réponses difficiles.' }) },
 
   // ---------- Chapitre 3 : la base s'agrandit ----------
   { id: 'c3_pity', kind: 'spot', ok: true, when: s => s.unlocked.producer,
@@ -181,7 +193,7 @@ const GUIDE_STEPS = [
     text: 'L’Ancien Banian t’a donné sa graine. Trace la route vers la Plaine : moyennes, médianes, échelles et vitesses. Les scientifiques de Fenua y comptent les oiseaux !',
     button: 'Allons-y' },
 
-  { id: 'c6_route', kind: 'spot', when: s => s.bosses && s.bosses.forest, skipIf: s => s.travel.done.plain,
+  { id: 'c6_route', kind: 'spot', soft: true, when: s => s.bosses && s.bosses.forest, skipIf: s => s.travel.done.plain,
     go: 'Retourne sur la carte.',
     aim: () => ({ tab: 'map', sel: '[data-action="travel-open"]', text: `Touche « Tracer la route » : cette fois, 1 carreau = ${CONFIG.TRAVEL.KM.plain} km.` }),
     done: s => s.travel.done.plain },
@@ -191,7 +203,7 @@ const GUIDE_STEPS = [
     text: 'Le Grand Migrateur t’a confié la dernière graine. Avec les trois germes réunis, trace la route du Volcan : au sommet, la Pierre qui chante et le Gardien Alpha t’attendent.',
     button: 'Tracer la route' },
 
-  { id: 'c7_route', kind: 'spot', when: s => s.bosses && s.bosses.plain, skipIf: s => s.travel.done.volcano,
+  { id: 'c7_route', kind: 'spot', soft: true, when: s => s.bosses && s.bosses.plain, skipIf: s => s.travel.done.volcano,
     go: 'Retourne sur la carte.',
     aim: () => ({ tab: 'map', sel: '[data-action="travel-open"]', text: `Dernière traversée : la plus longue, 1 carreau = ${CONFIG.TRAVEL.KM.volcano} km.` }),
     done: s => s.travel.done.volcano }
