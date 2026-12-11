@@ -39,6 +39,7 @@ function createDefaultState() {
     farm: { day: -1, done: false, score: 0 },   // Champ du jour de la Plaine
     camp: { day: -1, done: false, score: 0 },   // Plan du camp de la Forêt : dernière journée jouée
     bank: { principal: 0, interest: 0, day: 0, seen: 0, up: 0, log: [] }, // Banque : dépôt, intérêts cumulés, dernier jour compté / vu, relevé
+    backup: { at: 0, bosses: 0, nag: 0 },   // dernière sauvegarde exportée (date, boss vaincus à ce moment-là, dernier jour de rappel)
     market: { reservoir: 0, potions: 0, targetEgg: null, saleSeen: '', conv: { day: -1, raw: 0, pure: 0 } }, // Marché : niveau du réservoir, potions, œuf ciblé, dernier jour de soldes vu, achats de Mana du jour
     achievements: {},
     catStats: {},   // bilan par catégorie : { calcul: { ok, total }, pourcentage: {...}, proba: {...} }
@@ -137,6 +138,11 @@ const Storage = {
     return out;
   },
 
+  _migrateBackup(raw) {
+    const r = raw && typeof raw === 'object' ? raw : {}, n = v => (Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
+    return { at: n(r.at), bosses: Math.min(n(r.bosses), 9), nag: n(r.nag) };
+  },
+
   // Marché : valeurs par défaut + achats de Mana du jour (jour de jeu, quantités bornées)
   _migrateMarket(raw) {
     const r = raw && typeof raw === 'object' ? raw : {}, def = createDefaultState().market, c = r.conv && typeof r.conv === 'object' ? r.conv : {};
@@ -207,6 +213,7 @@ const Storage = {
         : { ...def.story, introSeen: ((saved.stats && saved.stats.eggsHatched) || 0) > 0 },
       meteor: { trials: { ...((saved.meteor && saved.meteor.trials) || {}) }, done: !!(saved.meteor && saved.meteor.done) },
       arena: { ...def.arena, ...(saved.arena || {}), prep: { ...def.arena.prep, ...((saved.arena && saved.arena.prep) || {}) }, cleared: { lagoon: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.lagoon) || {}) }, forest: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.forest) || {}) }, plain: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.plain) || {}) } } },
+      backup: Storage._migrateBackup(saved.backup),
       market: Storage._migrateMarket(saved.market),
       bank: Storage._migrateBank(saved.bank),
       camp: Storage._migrateCamp(saved.camp),

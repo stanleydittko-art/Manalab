@@ -5,6 +5,7 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 
 let failures = 0;
+const pending = [];   // tests asynchrones : attendus avant le verdict final
 const check = (name, ok, info = '') => {
   if (!ok) failures++;
   console.log(`${ok ? '✅' : '❌'} ${name}${ok ? '' : ' → ' + info}`);
@@ -35,12 +36,13 @@ const ctx = {
   document: { getElementById: id => els[id] || (els[id] = mkEl()), querySelector: () => mkEl(), querySelectorAll: () => [],
     createElement: () => mkEl(), addEventListener() {}, documentElement: mkEl() },
   localStorage: { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } },
-  console, setInterval() {}, setTimeout() {}, requestAnimationFrame() {}, navigator: {}, Math, Date, JSON
+  console, setInterval() {}, setTimeout() {}, requestAnimationFrame() {}, navigator: {}, Math, Date, JSON,
+  btoa, atob, CompressionStream, DecompressionStream, TextEncoder, TextDecoder, Uint8Array, unescape, escape
 };
 ctx.window = ctx; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 const src = scripts.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__t = { StoryArt, VillageArt, MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, __swap: s => { state = s; }, GameEngine, ProbaEngine, ExerciseGenerators, Storage, TestLab, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART, HATCH_LESSON, TREASURE, BiomeArt };', ctx);
+vm.runInContext(src + '\n;this.__t = { SaveCode, StoryArt, VillageArt, MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, __swap: s => { state = s; }, GameEngine, ProbaEngine, ExerciseGenerators, Storage, TestLab, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART, HATCH_LESSON, TREASURE, BiomeArt };', ctx);
 const T = ctx.__t;
 check('Les 13+ scripts se chargent sans erreur', true);
 
@@ -1778,5 +1780,26 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
   restore();
 }
 
-console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
-process.exit(failures === 0 ? 0 : 1);
+// --- Code de sauvegarde (format compressé ML2, anciens codes, rappel) ---
+pending.push((async () => {
+  const SC = T.SaveCode, st = T.state(), big = JSON.parse(JSON.stringify(st));
+  for (let i = 0; i < 40; i++) big.specimens['sp_x' + i] = { uid: 'sp_x' + i, speciesId: 'honu_cristal', chromatic: false, enclosureId: null, born: 1700000000000 + i };
+  const code = await SC.encode(big), legacy = Buffer.from(JSON.stringify(big)).toString('base64');
+  const back = await SC.decode(code), spaced = await SC.decode(code.replace(/(.{60})/g, '$1\n ') + '\n'), old = await SC.decode(legacy), raw = await SC.decode(JSON.stringify(big));
+  check('Sauvegarde : code compressé « ML2. » — aller-retour identique, ≥ 3× plus court que l\'ancien code, sans caractère gênant', code.startsWith('ML2.') && JSON.stringify(back) === JSON.stringify(big) && code.length * 3 < legacy.length && /^[A-Za-z0-9._-]+$/.test(code), `${code.length} vs ${legacy.length}`);
+  check('Sauvegarde : espaces / retours à la ligne ignorés, ancien code et JSON brut toujours acceptés', JSON.stringify(spaced) === JSON.stringify(big) && JSON.stringify(old) === JSON.stringify(big) && JSON.stringify(raw) === JSON.stringify(big));
+  let bad = 0;
+  for (const t of ['', '   ', 'n’importe quoi', 'ML2.AAAA', 'ML2.' + code.slice(4, 40), btoa('{"a":1}'), btoa('pas du json'), '{"a":1}', '[]']) { try { await SC.decode(t); bad++; } catch (e) { /* attendu */ } }
+  check('Sauvegarde : codes invalides ou tronqués refusés (la partie actuelle reste intacte)', bad === 0, bad + ' acceptés');
+  check('Sauvegarde : une ancienne sauvegarde (sans `backup`) est migrée', (() => { const o = T.createDefaultState(); delete o.backup; const m = T.Storage.migrate(o); const w = T.Storage._migrateBackup({ at: -5, bosses: 99, nag: 'x' }); return m.backup.at === 0 && m.backup.nag === 0 && w.at === 0 && w.bosses === 9 && w.nag === 0; })());
+  const D = 86400000, now = 1.8e12, mk = (o = {}) => ({ stats: { eggsHatched: 20 }, bosses: {}, backup: { at: now - D, bosses: 0, nag: 0 }, ...o });
+  check('Sauvegarde : rappel — pas avant 8 œufs, après 7 jours, après un nouveau boss, une fois par jour, remis à zéro après une sauvegarde',
+    !SC.due(mk({ stats: { eggsHatched: 3 }, backup: { at: 0, bosses: 0, nag: 0 } }), now) && !SC.due(mk(), now) && SC.due(mk({ backup: { at: now - 8 * D, bosses: 0, nag: 0 } }), now)
+    && SC.due(mk({ bosses: { lagoon: true } }), now) && !SC.due(mk({ backup: { at: now - 8 * D, bosses: 0, nag: Math.floor(now / D) } }), now) && SC.due(mk({ backup: { at: now - 8 * D, bosses: 0, nag: Math.floor(now / D) } }), now, true)
+    && SC.due(mk({ backup: { at: 0, bosses: 0, nag: 0 } }), now) && (() => { const s = mk({ bosses: { lagoon: true } }); SC.mark(s, now); return !SC.due(s, now + 2 * D) && s.backup.bosses === 1 && s.backup.at === now; })());
+})());
+
+Promise.all(pending).then(() => {
+  console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
+  process.exit(failures === 0 ? 0 : 1);
+}).catch(e => { console.error(e); process.exit(1); });

@@ -21,7 +21,7 @@ Object.assign(UI, {
           <button id="set-font" class="btn btn-ghost">🔠 Grande police : ${st.bigFont ? 'OUI' : 'NON'}</button>
           <button id="set-contrast" class="btn btn-ghost">🌓 Contraste élevé : ${st.contrast ? 'OUI' : 'NON'}</button>
           <button id="set-calm" class="btn btn-ghost">🕊️ Moins d’animations : ${st.calm ? 'OUI' : 'NON'}</button>
-          <button id="set-save" class="btn btn-ghost">💾 Sauvegarde (export / import)</button>
+          <button id="set-save" class="btn btn-ghost">💾 Sauvegarde (changer d’appareil)${SaveCode.due(state, Date.now(), true) ? ' ⚠️' : ''}</button>
           <button id="set-teacher" class="btn btn-ghost">🎓 Mode enseignant</button>
           <button id="set-lab" class="btn btn-ghost">🧪 Atelier de test</button>
           <button id="set-reset" class="btn btn-danger">↺ Nouvelle partie</button>
@@ -40,43 +40,6 @@ Object.assign(UI, {
     on('set-lab', () => this.openTestLab());
     on('set-reset', () => this.openResetConfirmModal());
     on('set-close', () => this.closeModal());
-  },
-
-  // --- Export / import de la sauvegarde (code texte copiable) ---
-  openSaveModal() {
-    const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
-    this.openModal(`
-      <div>
-        <h2 style="margin-bottom:8px;text-align:center;">💾 Sauvegarde</h2>
-        <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:8px;">Copie ce code pour retrouver ta partie sur un autre appareil :</p>
-        <textarea id="save-export" readonly rows="3" class="code-area">${code}</textarea>
-        <button id="save-copy" class="btn btn-primary" style="width:100%;margin:8px 0 14px;">📋 Copier le code</button>
-        <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:8px;">Ou colle un code ici pour importer une partie :</p>
-        <textarea id="save-import" rows="3" class="code-area" placeholder="Colle le code ici"></textarea>
-        <div style="display:flex;gap:10px;margin-top:8px;">
-          <button id="save-back" class="btn btn-ghost" style="flex:1;">Retour</button>
-          <button id="save-load" class="btn btn-gold" style="flex:1;">Importer</button>
-        </div>
-      </div>
-    `);
-    document.getElementById('save-copy').addEventListener('click', async () => {
-      const area = document.getElementById('save-export');
-      try { await navigator.clipboard.writeText(area.value); this.showToast('Code copié !', 'cyan'); }
-      catch (e) { area.select(); this.showToast('Sélectionné : copie-le à la main.', 'cyan'); }
-    });
-    document.getElementById('save-back').addEventListener('click', () => this.openSettingsModal());
-    document.getElementById('save-load').addEventListener('click', () => {
-      try {
-        const txt = document.getElementById('save-import').value.trim();
-        const parsed = JSON.parse(decodeURIComponent(escape(atob(txt))));
-        if (!parsed || !Array.isArray(parsed.enclosures)) throw new Error('format');
-        state = Storage.migrate(parsed);
-        Storage.save();
-        location.reload();
-      } catch (e) {
-        this.showToast('Code invalide : la partie actuelle est conservée.', 'danger');
-      }
-    });
   },
 
   // --- Panneau enseignant (après saisie du code) ---

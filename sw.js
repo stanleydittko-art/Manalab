@@ -1,6 +1,6 @@
 /* Service Worker ManaLab — cache hors-ligne complet.
    RÈGLE : incrémenter CACHE_NAME (et CONFIG.BUILD) à chaque ajout/suppression/modification notable de fichier. */
-const CACHE_NAME = 'manalab-cache-v184';
+const CACHE_NAME = 'manalab-cache-v185';
 const FILES = [
   "./",
   "index.html",
@@ -161,6 +161,7 @@ const FILES = [
   "js/2-methods-interest.js",
   "js/3-state.js",
   "js/4-utils.js",
+  "js/4-savecode.js",
   "js/5-engine.js",
   "js/5-engine-eggs.js",
   "js/5-engine-hatchlog.js",
@@ -209,6 +210,7 @@ const FILES = [
   "js/8-ui-bossfight.js",
   "js/8-ui-market.js",
   "js/8-ui-economy.js",
+  "js/8-ui-save.js",
   "js/8-ui-bank.js",
   "js/8-ui-kitchen.js",
   "js/8-ui-village.js",

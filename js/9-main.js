@@ -33,6 +33,7 @@ function init() {
   // L'écran principal est la carte de l'île ; au tout début (chapitre 1 du guide), on démarre sur les Œufs
   UI.switchTab(state.stats.eggsHatched < 2 ? 'incubator' : 'map');
   UI.renderDirty();
+  UI.initBackup(); // stockage persistant + rappel de sauvegarde
   Story.boot(); // introduction (nouvelle partie) ou rattrapage des pages du Journal
 
   // Afficher les gains hors-ligne s'il y en a eu
