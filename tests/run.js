@@ -42,7 +42,7 @@ const ctx = {
 ctx.window = ctx; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 const src = scripts.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__t = { SaveCode, StoryArt, VillageArt, MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, __swap: s => { state = s; }, GameEngine, ProbaEngine, ExerciseGenerators, Storage, TestLab, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART, HATCH_LESSON, TREASURE, BiomeArt };', ctx);
+vm.runInContext(src + '\n;this.__t = { Recovery, SaveCode, StoryArt, VillageArt, MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, __swap: s => { state = s; }, GameEngine, ProbaEngine, ExerciseGenerators, Storage, TestLab, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART, HATCH_LESSON, TREASURE, BiomeArt };', ctx);
 const T = ctx.__t;
 check('Les 13+ scripts se chargent sans erreur', true);
 
@@ -1778,6 +1778,37 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     const arena = ['lagoon', 'forest', 'plain'].every(b => ['easy', 'medium', 'hard'].every(d => G.arenaReward(b, d) <= G.arenaCost(b, d)));
     return r({ prod: max }, false) / r({ prod: min }, false) <= 5 && r({ prod: 10 }, false) > r({ prod: 5 }, false) && arena && C.RESERVOIR_CAP_SEC === 480; })());
   restore();
+}
+
+// --- Code de reprise court (progression, pas la partie complète) ---
+{
+  const R = T.Recovery, G = T.GameEngine, CF = T.CONFIG;
+  check('Code de reprise : listes figées complètes (espèces, compagnons, méthodes, déblocages, boss, trésors) — nouvelle espèce = l\'ajouter À LA FIN de Recovery.DEX_IDS',
+    T.SPECIES_LIST.every(x => R.DEX_IDS.includes(x.id)) && R.DEX_IDS.every(id => T.SPECIES[id]) && new Set(R.DEX_IDS).size === R.DEX_IDS.length
+    && Object.values(T.SPECIES).filter(x => x.companionOnly).every(x => R.COMPANIONS.includes(x.id)) && R.COMPANIONS.length + 4 <= 31
+    && Object.keys(T.METHODS).every(m => R.METHODS.includes(m)) && R.METHODS.length <= 8 && Object.keys(T.createDefaultState().unlocked).every(k => R.UNLOCKS.includes(k))
+    && Object.keys(T.createDefaultState().bosses).join() === R.BOSSES.join() && T.TREASURE.LIST.length < 8);
+  let ok = true, why = '';
+  for (const id of ['new', 'lagoon_ready', 'forest_camp', 'plain_farm', 'bank_2', 'treasure_4', 'guardian', 'forest_ready']) {
+    const s0 = T.TestLab.build(id), code = R.encode(s0), r = R.decode(code);
+    if (!/^([0-9A-HJKMNP-TV-Z]{4}-){7}[0-9A-HJKMNP-TV-Z]{4}$/.test(code) || !r.ok) { ok = false; why = id + ' ' + code; break; }
+    const s1 = T.Storage.migrate(R.build(r.d)), again = R.encode(s1);
+    const sp = Object.values(s1.specimens).length, dex = Object.values(s0.manadex).filter(e => e.discovered).length, hasComp = !!s0.companion.uid;
+    const same = JSON.stringify(s1.bosses) === JSON.stringify(s0.bosses) && JSON.stringify(s1.travel.done) === JSON.stringify(s0.travel.done) && s1.stats.eggsHatched === s0.stats.eggsHatched
+      && s1.biome === s0.biome && s1.treasure.found.join() === s0.treasure.found.join() && s1.guardianDefeated === s0.guardianDefeated && s1.market.reservoir === s0.market.reservoir && s1.bank.up === s0.bank.up
+      && s1.enclosures.map(e => e.unlocked).join() === s0.enclosures.map(e => e.unlocked).join() && s1.labBoostLevel === s0.labBoostLevel && (hasComp ? !!s1.companion.uid : true);
+    if (!same || again !== code || sp < dex || s1.shards !== CF.SAVE.RESTORE.shards || !s1.story.introSeen || !s1.guide.off) { ok = false; why = `${id} same=${same} again=${again === code} sp=${sp}/${dex}`; break; }
+  }
+  check('Code de reprise : 8 points de reprise → code de 32 caractères, décodé, partie reconstruite avec la même progression et le même code', ok, why);
+  const sA = T.TestLab.build('guardian'), code = R.encode(sA);
+  check('Code de reprise : saisie tolérante (minuscules, espaces, O/0, I/L/1, sans tirets) ; faute de frappe ou code tronqué refusés ; ce n\'est pas confondu avec un long code', (() => {
+    const flat = code.replace(/-/g, ''), alt = flat.toLowerCase().replace(/0/g, 'o').replace(/1/g, 'l').replace(/(.{5})/g, '$1 ');
+    const swapped = flat.slice(0, 7) + (flat[7] === 'A' ? 'B' : 'A') + flat.slice(8);
+    return R.decode(alt).ok && R.decode(code).ok && !R.decode(swapped).ok && !R.decode(flat.slice(0, 20)).ok && !R.decode('').ok && R.normalize('ML2.AbCdEf') === null && R.normalize('n’importe quoi') === null && R.decode(swapped).msg.includes('lettre'); })());
+  check('Code de reprise : un code d\'une version future est refusé avec un message clair ; une petite partie donne un code court (nouvelle partie)', (() => {
+    const flat = code.replace(/-/g, ''), fut = 'Z' + flat.slice(1), n = R.encode(T.createDefaultState());
+    return !R.decode(fut).ok && n.replace(/-/g, '').length === 32 && R.decode(n).ok && R.summary(R.decode(n).d).eggs === 0; })());
+  check('Code de reprise : valeurs hors limites bornées sans casser le code', (() => { const s = T.createDefaultState(); s.stats.eggsHatched = 99999; s.stats.exercisesWon = 1e9; const r = R.decode(R.encode(s)); return r.ok && r.d.hatched === 1023 && r.d.wins === 8191; })());
 }
 
 // --- Code de sauvegarde (format compressé ML2, anciens codes, rappel) ---

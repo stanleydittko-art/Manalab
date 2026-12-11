@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 185, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 186, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -174,7 +174,7 @@ const CONFIG = {
   // Banque (Coffre de Tiki) : RATE = % par journée de jeu ; CAPS = plafond du DÉPÔT par palier (simples, puis composés), l'intérêt quotidien est limité à CAPS × RATE % ; CATCHUP_DAYS = jours rattrapés au plus après une absence
   BANK: { RATE: 10, CAPS: [1000, 2500], CATCHUP_DAYS: 7, HISTORY: 7, DEPOSITS: [100, 200, 500, 1000],
     UPGRADES: [{ cost: 15000, add: 1500, stage: 1 }, { cost: 60000, add: 4000, stage: 2 }] },   // agrandir le Coffre : coût, plafond de dépôt en plus, palier de Banque requis
-  SAVE: { REMIND_DAYS: 7, MIN_EGGS: 8 },   // rappel de sauvegarde : après N jours sans export (ou un nouveau boss), dès 8 œufs éclos
+  SAVE: { REMIND_DAYS: 7, MIN_EGGS: 8, RESTORE: { shards: 1500, raw: 4, pure: 1 } },   // rappel de sauvegarde : après N jours sans export (ou un nouveau boss), dès 8 œufs éclos
   // Puits d'Éclats (Marché) : la production passive gonfle vite, ces achats donnent un but à la réserve
   ECONOMY: {
     ORDER: { rare: 10000, epic: 40000, legendary: 150000 },   // Commande de spécimen : prix d'une espèce choisie, selon sa rareté
