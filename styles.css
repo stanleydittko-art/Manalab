@@ -1873,3 +1873,12 @@ html[data-tab="incubator"] #chip-mana, html[data-tab="exercises"] #chip-mana { d
 .hx-hist { display: flex; flex-direction: column; gap: 2px; font-size: 0.8rem; }
 .hx-nav { display: flex; gap: 10px; justify-content: space-between; }
 .hx-nav .btn { flex: 1; min-height: 46px; }
+
+/* Anti-clic réflexe : bouton d'une fenêtre explicative inactif quelques secondes (jauge qui se remplit) */
+button.locked { position: relative; overflow: hidden; opacity: 0.6; cursor: wait; }
+button.locked::after {
+  content: ''; position: absolute; left: 0; bottom: 0; height: 4px; width: 100%;
+  background: var(--accent-amber); transform-origin: left; animation: lock-fill var(--lock-ms, 2s) linear forwards;
+}
+@keyframes lock-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { button.locked::after { animation: none; transform: scaleX(1); } }

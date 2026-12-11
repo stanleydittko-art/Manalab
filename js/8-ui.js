@@ -37,7 +37,23 @@ const UI = {
     box.innerHTML = html;
     backdrop.classList.add('open');
     this._modalOpen = true;
+    this.lockButtons(box);
     Guide.update();
+  },
+
+  // Anti-clic réflexe : les boutons [data-lock] d'une fenêtre explicative restent inactifs CONFIG.MODAL_LOCK_MS (jauge qui se remplit)
+  lockButtons(root, ms = CONFIG.MODAL_LOCK_MS) {
+    if (!root || typeof root.querySelectorAll !== 'function') return;
+    const bs = [...root.querySelectorAll('[data-lock]')];
+    if (!bs.length || !(ms > 0)) return;
+    bs.forEach(b => { b.disabled = true; b.classList.add('locked'); b.style.setProperty('--lock-ms', `${ms}ms`); });
+    setTimeout(() => bs.forEach(b => { b.disabled = false; b.classList.remove('locked'); }), ms);
+  },
+
+  // Explication non urgente : pas pendant une question en cours, elle attend la fin (puis s'ouvre)
+  afterQuiz(fn) {
+    if (!this._quizLive) return fn();
+    (this._qDeferred = this._qDeferred || []).push(fn);
   },
 
   closeModal() {
@@ -45,6 +61,11 @@ const UI = {
     document.getElementById('modal-backdrop').classList.remove('open');
     this._modalOpen = false;
     Guide.update();
+    if (this._quizLive) {
+      this._quizLive = false;
+      const q = this._qDeferred || []; this._qDeferred = [];
+      if (q.length) setTimeout(() => { if (!this._modalOpen) q.forEach(f => f()); }, 600);
+    }
   },
 
   _clearQuizTimer() {

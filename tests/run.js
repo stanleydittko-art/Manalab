@@ -1648,5 +1648,16 @@ check('Guide : autonomie (2 étapes devancées = mode discret), Traversées 2 et
   Object.assign(st.guide, JSON.parse(sv).g); st.stats = JSON.parse(sv).s; st.story.introSeen = JSON.parse(sv).o; st.teacherMode = JSON.parse(sv).tm; T.UI.showToast = toast;
   return first && soft0 && soft && trav && tm && tr && mg; })());
 
+check('Anti-clic réflexe : [data-lock] inactifs puis actifs ; explication différée pendant une question', (() => {
+  const mk = () => { const cls = new Set(); return { disabled: false, classList: { add: c => cls.add(c), remove: c => cls.delete(c), has: c => cls.has(c) }, style: { setProperty() {} } }; };
+  const b = mk(), root = { querySelectorAll: () => [b] };
+  T.UI.lockButtons(root, 30);
+  const locked = b.disabled === true && b.classList.has('locked');
+  T.UI.lockButtons(root, 0); T.UI.lockButtons(null);
+  let ran = 0; T.UI._quizLive = true; T.UI.afterQuiz(() => { ran++; }); const held = ran === 0;
+  T.UI._quizLive = false; T.UI.afterQuiz(() => { ran++; }); const direct = ran === 1;
+  T.UI._qDeferred = [];
+  return locked && held && direct && T.CONFIG.MODAL_LOCK_MS >= 1000; })());
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

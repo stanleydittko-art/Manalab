@@ -123,7 +123,7 @@ Object.assign(UI, {
         <div class="tiki tiki-lg" data-mood="happy">${Art.tiki()}</div>
         <h2 style="margin-bottom:10px;">${tip.title}</h2>
         <p style="font-size:0.95rem;line-height:1.45;margin-bottom:16px;">${tip.text}</p>
-        <button id="btn-tip-ok" class="btn btn-primary" style="width:100%;">OK, compris !</button>
+        <button id="btn-tip-ok" class="btn btn-primary" data-lock style="width:100%;">OK, compris !</button>
       </div>
     `);
     document.getElementById('btn-tip-ok').addEventListener('click', () => this.closeModal());
@@ -132,8 +132,7 @@ Object.assign(UI, {
   // Explication d'une seule phrase à la 1re visite d'un onglet
   maybeShowFirstTip(tabName) {
     if (FIRST_VISIT_TIPS.includes(tabName) && !state.seenTips[tabName] && !this._modalOpen && !(Guide.active() && Guide.current())) {
-      this.showTip(tabName);
-      Storage.save();
+      this.afterQuiz(() => { if (!this._modalOpen && !state.seenTips[tabName]) { this.showTip(tabName); Storage.save(); } });
     }
   },
 

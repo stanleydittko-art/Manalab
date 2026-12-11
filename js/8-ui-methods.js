@@ -168,8 +168,8 @@ Object.assign(UI, {
           <div class="moffer-tiki">${Art.tiki('point')}</div>
           <div class="moffer-hook">${hook()}</div>
           <div class="moffer-ans">❌ Bonne réponse : <strong>${question.choices[question.answerIndex]}</strong><small>${question.explain}</small></div>
-          <button type="button" class="btn btn-lg btn-primary" id="moffer-yes">🔍 Montre-moi !</button>
-          <button type="button" class="btn btn-sm btn-ghost" id="moffer-no">Passer</button>
+          <button type="button" class="btn btn-lg btn-primary" id="moffer-yes" data-lock>🔍 Montre-moi !</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="moffer-no" data-lock>Passer</button>
         </div>`);
       document.getElementById('moffer-yes').addEventListener('click', () => { GameEngine.methodOfferAnswer(id, true); lesson(); });
       document.getElementById('moffer-no').addEventListener('click', () => { GameEngine.methodOfferAnswer(id, false); proceed(); });
@@ -182,11 +182,12 @@ Object.assign(UI, {
         ${kind === 'bubble' ? `<div class="moffer-bubble" id="mq-bubble">
           <div class="mb-tiki">${Art.tiki('think')}</div>
           <div class="mb-body"><div class="mb-hook">${hook()}</div>
-            <div class="mb-btns"><button type="button" class="btn btn-sm btn-primary" id="mq-yes">🔍 Montre-moi</button><button type="button" class="btn btn-sm btn-ghost" id="mq-no">Passer</button></div></div>
+            <div class="mb-btns"><button type="button" class="btn btn-sm btn-primary" id="mq-yes" data-lock>🔍 Montre-moi</button><button type="button" class="btn btn-sm btn-ghost" id="mq-no" data-lock>Passer</button></div></div>
         </div>` : ''}
-        <button type="button" class="btn btn-lg btn-primary mq-go" id="mq-go">Continuer ➜</button>
+        <button type="button" class="btn btn-lg btn-primary mq-go" id="mq-go" data-lock>Continuer ➜</button>
         <button type="button" class="mq-link" id="mq-help" ${kind === 'bubble' ? 'hidden' : ''}>🦎 Tiki m’explique</button>
       </div>`);
+    this.lockButtons(document.getElementById('mq-extra'));
     document.getElementById('mq-go').addEventListener('click', () => proceed());
     document.getElementById('mq-help').addEventListener('click', lesson);
     if (kind === 'bubble') {

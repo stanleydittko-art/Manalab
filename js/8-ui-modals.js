@@ -22,6 +22,7 @@ Object.assign(UI, {
       </div>
       <div id="quiz-feedback" class="quiz-feedback"></div>
     `);
+    this._quizLive = true;
 
     const finish = (isCorrect, timedOut = false) => {
       if (answered) return;

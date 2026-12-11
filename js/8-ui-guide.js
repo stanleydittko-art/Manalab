@@ -149,9 +149,10 @@ const Guide = {
         ${st.chapter ? `<div class="guide-chapter">${st.chapter}</div>` : ''}
         <h2>${st.title}</h2>
         <p>${text}</p>
-        <button class="btn btn-primary btn-lg" data-guide="next">${st.button || 'OK'}</button>
+        <button class="btn btn-primary btn-lg" data-lock data-guide="next">${st.button || 'OK'}</button>
         <button class="guide-skip" data-guide="skip">Désactiver le guide</button>
       </div>`;
+    UI.lockButtons(l);
   },
 
   showSpot(st, l) {

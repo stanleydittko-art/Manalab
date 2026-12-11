@@ -44,7 +44,8 @@ Object.assign(UI, {
     document.getElementById('tv-body').innerHTML = `<div class="tv-intro"><span class="tiki" data-mood="happy">${Art.tiki()}</span><div>
       <p><strong>Une carte rétrécit la réalité.</strong> Ici, chaque <strong>carreau</strong> représente toujours la même distance : c’est l’<strong>échelle</strong> (1 carreau = ${String(X).replace('.', ',')} km).</p>
       <p>1️⃣ Je compte les carreaux de la route · 2️⃣ je les multiplie par l’échelle · 3️⃣ avec la vitesse, je trouve le temps de trajet, puis l’heure de départ.</p></div></div>
-      <button type="button" class="btn btn-lg btn-primary" id="tv-start" style="width:100%;">C’est compris !</button>`;
+      <button type="button" class="btn btn-lg btn-primary" id="tv-start" data-lock style="width:100%;">C’est compris !</button>`;
+    this.lockButtons(document.getElementById('tv-body'));
     document.getElementById('tv-start').addEventListener('click', () => { state.seenTips.travel = true; Storage.save(); this._travelAsk(); });
   },
 

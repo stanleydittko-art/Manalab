@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 176, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 177, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -259,6 +259,7 @@ const CONFIG = {
   // Progression par paliers : onglets et mécaniques débloqués au fil du jeu
   // Guide de Tiki : après AHEAD_FOR_SOFT étapes devancées (le joueur agit avant qu'on le lui demande), le guide passe en mode discret (contour sans assombrir)
   GUIDE: { AHEAD_FOR_SOFT: 2 },
+  MODAL_LOCK_MS: 2000,   // boutons [data-lock] des fenêtres explicatives : inactifs ce temps-là (anti-clic réflexe)
 
   PROGRESSION: {
     enclosures: { eggsHatched: 1, label: 'Enclos',   hint: 'Fais éclore ton 1er œuf' },
