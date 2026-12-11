@@ -1709,12 +1709,12 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
   for (let d = 19000; d < 19080; d++) {
     const p = G.fishPlan(d), q = p.qs, red = p.r;
     ok = ok && p.b + p.r + p.g === p.n && p.fish.length === p.n && p.fish.filter(c => c === 'b').length === p.b && p.g !== p.r && p.r * 2 !== p.n
-      && q[0].choices[q[0].answerIndex] === `${p.n} poissons` && q[1].choices[q[1].answerIndex] === `${p.b * 100 / p.n} %` && q[2].choices[q[2].answerIndex] === `${red} sur ${p.n}`
+      && q[0].choices[q[0].answerIndex] === `${p.n} poissons` && q[1].choices[q[1].answerIndex] === `${p.b * 100 / p.n} %` && q[2].choices[q[2].answerIndex] === `${red} sur ${p.n}` && q.length === 4 && q[3].choices[q[3].answerIndex] === `${red * 100 / p.n} %` && Number.isInteger(red * 100 / p.n)
       && q.every(x => new Set(x.choices).size === x.choices.length && x.answerIndex >= 0) && Number.isInteger(p.b * 100 / p.n);
   }
   const same = JSON.stringify(G.fishPlan()) === JSON.stringify(G.fishPlan());
   const c0 = (st.catStats.proba || { total: 0 }).total; G.fishAnswer(true, 2); const cat = st.catStats.proba.total === c0 + 1;
-  const r = G.fishFinish(3), second = G.fishFinish(3), res = r && r.reward === 3 * T.CONFIG.FISH.REWARD + T.CONFIG.FISH.BONUS && second === null && G.fishDone();
+  const Qn = T.CONFIG.FISH.Q, r = G.fishFinish(Qn), second = G.fishFinish(Qn), res = r && r.reward === Qn * T.CONFIG.FISH.REWARD + T.CONFIG.FISH.BONUS && second === null && G.fishDone();
   const N = B.panoPlaces('lagoon', 'N'), at = id => N.find(p => p.id === id), north = at('forest').x < at('plain').x && at('arena').x < at('plain').x && !at('lagoon') && !at('village');   // vers le nord : l'ouest à gauche, l'est à droite
   const html = T.UI.lagoonHtml(), guide = T.GUIDE_STEPS.find(x => x.id === 'c4_volcano').aim();
   st.fish = JSON.parse(g.f); st.shards = g.sh; G.bankDayNum = g.bd; st.catStats = JSON.parse(g.cs);
