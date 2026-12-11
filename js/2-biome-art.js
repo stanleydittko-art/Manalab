@@ -123,6 +123,60 @@ const BiomeArt = {
     return `<span class="vil-art no-img"><svg viewBox="0 0 100 90" aria-hidden="true" focusable="false"><ellipse cx="50" cy="84" rx="40" ry="4.5" fill="#000" opacity=".2"/>${body}</svg></span>`;
   },
 
+  // Lieux du Lagon : fosse de Tohorā = boss, récifs = espèces et œufs, port = pêche du jour, phare = vigie
+  LAGOON: {
+    tohora: { left: 33, top: 30, w: 34, icon: '🐋', label: 'Fosse de Tohorā' },
+    reef:   { left: 36, top: 63, w: 28, icon: '🪸', label: 'Les récifs' },
+    port:   { left: 1,  top: 44, w: 36, icon: '⚓', label: 'Le port' },
+    light:  { left: 66, top: 20, w: 30, icon: '🗼', label: 'Phare' }
+  },
+
+  lagoonScene() {
+    const glow = [[60, 330, 5], [120, 400, 4], [250, 360, 6], [300, 440, 4], [200, 500, 5], [80, 520, 4], [320, 330, 3], [150, 300, 3]]
+      .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#a5f3fc" opacity=".7"/><circle cx="${x}" cy="${y}" r="${r * 2.4}" fill="#22d3ee" opacity=".18"/>`).join('');
+    return `<svg class="vil-bg" viewBox="0 0 ${this.W} ${this.H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs><linearGradient id="lgsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c1d95"/><stop offset="1" stop-color="#fb923c"/></linearGradient>
+        <linearGradient id="lgsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e7490"/><stop offset="1" stop-color="#083344"/></linearGradient></defs>
+      <rect width="${this.W}" height="200" fill="url(#lgsky)"/><circle cx="64" cy="64" r="2" fill="#fff"/><circle cx="150" cy="30" r="1.6" fill="#fff"/><circle cx="240" cy="70" r="1.8" fill="#fff"/><circle cx="300" cy="24" r="1.6" fill="#fff"/>
+      <path d="M0 200 Q60 186 120 200 T240 198 T360 196 V230 H0 Z" fill="#1e3a5f"/>
+      <rect y="206" width="${this.W}" height="${this.H - 206}" fill="url(#lgsea)"/>
+      <path d="M0 232 q30 -6 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 M0 300 q30 -6 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 M0 400 q30 -6 60 0 t60 0 t60 0 t60 0 t60 0 t60 0" fill="none" stroke="#67e8f9" stroke-width="2" opacity=".35"/>
+      <ellipse cx="180" cy="270" rx="72" ry="40" fill="#020617" opacity=".55"/><ellipse cx="180" cy="270" rx="46" ry="24" fill="#020617" opacity=".6"/>
+      ${glow}
+      <path d="M0 470 Q90 440 180 468 T360 452 V560 H0 Z" fill="#fde7b0" opacity=".9"/><path d="M0 500 Q120 478 220 500 T360 490 V560 H0 Z" fill="#e9c98a"/>
+    </svg>`;
+  },
+
+  // Lieu du Lagon (SVG de repli, repère 100 x 90)
+  lagoonHouse(id, o = {}) {
+    let body;
+    if (id === 'tohora') {   // l'ombre de la baleine : dos qui affleure, nageoire caudale, remous lumineux
+      body = `<ellipse cx="50" cy="62" rx="44" ry="14" fill="#020617" opacity=".5"/>
+        <path d="M14 64 Q40 30 76 52 Q86 58 92 66 Z" fill="#1e3a5f" stroke="#67e8f9" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M30 52 q8 -8 16 -4" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round"/><circle cx="34" cy="55" r="2" fill="#e0f2fe"/>
+        <path d="M82 50 Q92 28 100 22 Q94 40 90 54 Z" fill="#1e3a5f" stroke="#67e8f9" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M8 68 q10 -4 20 0 t20 0 t20 0 t20 0" fill="none" stroke="#a5f3fc" stroke-width="2" opacity=".8"/>${o.pulse ? '<circle cx="50" cy="52" r="40" fill="#22d3ee" opacity=".22"/>' : ''}`;
+    } else if (id === 'reef') {   // coraux lumineux et petits poissons
+      body = `<path d="M18 80 V52 M18 62 l-8 -10 M18 58 l8 -12" stroke="#f472b6" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <path d="M46 80 V40 M46 56 l-10 -12 M46 50 l11 -14 M46 66 l12 -8" stroke="#c084fc" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <path d="M74 80 V56 M74 66 l-8 -8 M74 62 l9 -10" stroke="#22d3ee" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <ellipse cx="50" cy="82" rx="42" ry="6" fill="#0f766e" opacity=".7"/>
+        ${[[18, 50], [46, 38], [57, 36], [74, 54], [36, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fef9c3"/><circle cx="${x}" cy="${y}" r="7" fill="#fde047" opacity=".25"/>`).join('')}
+        <path d="M60 24 q8 -6 16 0 q-8 6 -16 0 Z M76 24 l6 -4 v8 Z" fill="#fb923c"/>`;
+    } else if (id === 'port') {   // jetée en bois, pirogue, panneau d'horaires
+      body = `<path d="M0 66 H64 V74 H0 Z" fill="#a16207" stroke="#78350f" stroke-width="2"/><path d="M10 74 V86 M30 74 V86 M50 74 V86" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+        <path d="M56 72 Q74 90 94 72 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round"/><path d="M62 70 V50 L80 66 Z" fill="#fef3c7" stroke="#92400e" stroke-width="1.5"/><path d="M70 76 H98" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+        <rect x="6" y="36" width="30" height="22" rx="3" fill="#fef3c7" stroke="#78350f" stroke-width="2"/><path d="M6 58 V66 M36 58 V66" stroke="#78350f" stroke-width="3"/>
+        <path d="M12 47 q6 -6 12 0 q-6 6 -12 0 Z M24 47 l5 -4 v8 Z" fill="#0ea5e9"/><path d="M12 53 h18" stroke="#92400e" stroke-width="2"/>${o.pulse ? '<circle cx="22" cy="47" r="28" fill="#fde047" opacity=".2"/>' : ''}`;
+    } else {   // le phare : tour rayée rouge et blanc sur son rocher, lanterne allumée
+      body = `<path d="M10 82 Q20 66 38 72 L62 72 Q80 66 92 82 Z" fill="#64748b" stroke="#334155" stroke-width="2"/>
+        <path d="M38 72 L42 26 L58 26 L62 72 Z" fill="#fff7ed" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round"/><path d="M40 56 H60 L61 64 H39 Z M42 36 H58 L59 44 H41 Z" fill="#dc2626"/>
+        <rect x="41" y="14" width="18" height="12" rx="2" fill="#fde047" stroke="#92400e" stroke-width="2"/><path d="M40 14 L50 4 L60 14 Z" fill="#7f1d1d"/>
+        <path d="M60 20 L96 8 M60 20 L96 30 M40 20 L4 8 M40 20 L4 30" stroke="#fde047" stroke-width="3" opacity=".35" stroke-linecap="round"/>`;
+    }
+    return `<span class="vil-art no-img"><svg viewBox="0 0 100 90" aria-hidden="true" focusable="false"><ellipse cx="50" cy="86" rx="40" ry="3.5" fill="#000" opacity=".25"/>${body}</svg></span>`;
+  },
+
   volcanoScene() {
     return `<svg class="vil-bg" viewBox="0 0 ${this.W} ${this.H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       <defs>
@@ -175,7 +229,7 @@ const BiomeArt = {
     return P.FRONT.filter(id => id !== origin).map(id => {
       const dx = L[id].x - o.x, dy = L[id].y - o.y, dist = Math.hypot(dx, dy);
       // ang : 0 = droit devant. Vers le sud : l'est à gauche ; vers l'est : le sud à droite ; vers l'ouest : le nord à droite
-      const ang = (facing === 'E' ? Math.atan2(-dy, dx) : facing === 'W' ? Math.atan2(dy, -dx) : Math.atan2(dx, -dy)) * 180 / Math.PI;
+      const ang = (facing === 'E' ? Math.atan2(-dy, dx) : facing === 'W' ? Math.atan2(dy, -dx) : facing === 'N' ? Math.atan2(dx, dy) : Math.atan2(dx, -dy)) * 180 / Math.PI;
       const px = facing === 'S' ? 50 - ang / 90 * 45 : 50 + ang / 90 * 45;
       return { id, dist, ang, x: Math.round(px * P.W / 100), y: Math.round(190 - dist * 5.2), s: +(1.35 - dist * 0.06).toFixed(2) };
     }).filter(p => Math.abs(p.ang) <= 90).sort((a, b) => a.y - b.y);   // les plus lointains d'abord
@@ -194,8 +248,8 @@ const BiomeArt = {
 
   // open : { id: booléen } ; les lieux encore fermés restent dans la brume
   panoramaSvg(open, names, cfg = {}) {
-    const f = cfg.facing || 'S', ticks = { S: ['E', 'S', 'O'], E: ['N', 'E', 'S'], W: ['S', 'O', 'N'] }[f];
-    const fg = { S: { fill: '#44403c', edge: '#a8a29e' }, E: { fill: '#14532d', edge: '#4ade80' }, W: { fill: '#854d0e', edge: '#facc15' } }[f];
+    const f = cfg.facing || 'S', ticks = { S: ['E', 'S', 'O'], E: ['N', 'E', 'S'], W: ['S', 'O', 'N'], N: ['O', 'N', 'E'] }[f];
+    const fg = { S: { fill: '#44403c', edge: '#a8a29e' }, E: { fill: '#14532d', edge: '#4ade80' }, W: { fill: '#854d0e', edge: '#facc15' }, N: { fill: '#475569', edge: '#cbd5e1' } }[f];
     const P = this.PANO, flat = (a, b) => `<path d="M0 ${a} Q90 ${b} 180 ${a} T360 ${a} V250 H0 Z"/>`;
     const places = this.panoPlaces(cfg.origin, cfg.facing).map(p => {
       const ok = open[p.id], label = ok ? names[p.id] : '???';

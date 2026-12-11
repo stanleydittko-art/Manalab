@@ -124,6 +124,11 @@ Object.assign(UI, {
           this.volcanoAction(el.dataset);
           break;
 
+        case 'lagoon':
+          AudioFX.play('click');
+          this.lagoonAction(el.dataset);
+          break;
+
         case 'plain':
           AudioFX.play('click');
           this.plainAction(el.dataset);

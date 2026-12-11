@@ -11,6 +11,17 @@ Object.assign(GameEngine, {
     return n => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return Math.floor((((t ^ (t >>> 14)) >>> 0) / 4294967296) * n); };
   },
 
+  // Réponse d'un jeu du jour : même comptabilité que la Traversée, dans la catégorie de compétence donnée
+  _dayAnswer(ok, cat) {
+    state.stats.exercisesTotal++;
+    if (ok) { state.stats.exercisesWon++; state.streak++; if (state.streak > state.bestStreak) state.bestStreak = state.streak; } else state.streak = 0;
+    state.recentAnswers.push({ ok: !!ok, d: 'medium' });
+    while (state.recentAnswers.length > CONFIG.LAGOON_BOSS.window) state.recentAnswers.shift();
+    const c = state.catStats[cat] || (state.catStats[cat] = { ok: 0, total: 0 });
+    c.total++; if (ok) c.ok++;
+    this.emit('stateChanged', { areas: ['hud'] });
+  },
+
   // Question à 4 choix distincts (réponse juste mélangée) ; les pièges manquants sont complétés par ans + i × step
   _dayMcq(rnd, ans, wrongs, unit, prompt, explain, step = 1) {
     const w = [...new Set(wrongs.filter(v => v > 0 && v !== ans))];

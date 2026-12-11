@@ -35,6 +35,7 @@ function createDefaultState() {
     story: { introSeen: false, hero: null, name: '', known: {}, read: {} }, // histoire : intro vue, ancien héros (anciennes parties), pseudo du joueur, pages du Journal
     arena: { fights: 0, wins: 0, prep: { lagoon: 0, forest: 0, plain: 0 }, cleared: { lagoon: {}, forest: {}, plain: {} } }, // Arène : combats, victoires, points de préparation des boss
     companion: { uid: null, nick: '', changed: false, quest: null, owned: [] }, // compagnon actif, (nick : ancien champ, le surnom est sur le spécimen), déjà changé ?, quête de l'œuf { egg, base, fed }, autres compagnons (uids)
+    fish: { day: -1, done: false, score: 0 },   // Pêche du jour du Lagon
     farm: { day: -1, done: false, score: 0 },   // Champ du jour de la Plaine
     camp: { day: -1, done: false, score: 0 },   // Plan du camp de la Forêt : dernière journée jouée
     bank: { principal: 0, interest: 0, day: 0, seen: 0, log: [] }, // Banque : dépôt, intérêts cumulés, dernier jour compté / vu, relevé
@@ -203,6 +204,7 @@ const Storage = {
       bank: Storage._migrateBank(saved.bank),
       camp: Storage._migrateCamp(saved.camp),
       farm: Storage._migrateDayGame(saved.farm, CONFIG.FARM.Q),
+      fish: Storage._migrateDayGame(saved.fish, CONFIG.FISH.Q),
       treasure: Storage._migrateTreasure(saved.treasure),
       companion: { ...def.companion, ...(saved.companion || {}) },
       achievements: { ...(saved.achievements || {}) },

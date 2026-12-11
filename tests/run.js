@@ -1702,5 +1702,23 @@ check('Plaine : champ du jour (déterministe, réponses justes, aire du L, 1 ess
   const mig = T.Storage.migrate({ farm: { day: 7, done: true, score: 9 } }).farm;
   return ok && same && res && west && Object.keys(B.PLAIN).join() === 'torea,grass,farm,mill' && html.includes('data-house="farm"') && mig.day === 7 && mig.score === 0 && T.Storage.migrate({}).farm.day === -1; })());
 
+check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, compétences), vigie vers le nord, scène à 4 lieux, guide adapté', (() => {
+  const G = T.GameEngine, st = T.state(), B = T.BiomeArt, g = { f: JSON.stringify(st.fish), sh: st.shards, bd: G.bankDayNum, cs: JSON.stringify(st.catStats) };
+  G.bankDayNum = () => 20000; st.fish = { day: -1, done: false, score: 0 };
+  let ok = true;
+  for (let d = 19000; d < 19080; d++) {
+    const p = G.fishPlan(d), q = p.qs, red = p.r;
+    ok = ok && p.b + p.r + p.g === p.n && p.fish.length === p.n && p.fish.filter(c => c === 'b').length === p.b && p.g !== p.r && p.r * 2 !== p.n
+      && q[0].choices[q[0].answerIndex] === `${p.n} poissons` && q[1].choices[q[1].answerIndex] === `${p.b * 100 / p.n} %` && q[2].choices[q[2].answerIndex] === `${red} sur ${p.n}`
+      && q.every(x => new Set(x.choices).size === x.choices.length && x.answerIndex >= 0) && Number.isInteger(p.b * 100 / p.n);
+  }
+  const same = JSON.stringify(G.fishPlan()) === JSON.stringify(G.fishPlan());
+  const c0 = (st.catStats.proba || { total: 0 }).total; G.fishAnswer(true, 2); const cat = st.catStats.proba.total === c0 + 1;
+  const r = G.fishFinish(3), second = G.fishFinish(3), res = r && r.reward === 3 * T.CONFIG.FISH.REWARD + T.CONFIG.FISH.BONUS && second === null && G.fishDone();
+  const N = B.panoPlaces('lagoon', 'N'), at = id => N.find(p => p.id === id), north = at('forest').x < at('plain').x && at('arena').x < at('plain').x && !at('lagoon') && !at('village');   // vers le nord : l'ouest à gauche, l'est à droite
+  const html = T.UI.lagoonHtml(), guide = T.GUIDE_STEPS.find(x => x.id === 'c4_volcano').aim();
+  st.fish = JSON.parse(g.f); st.shards = g.sh; G.bankDayNum = g.bd; st.catStats = JSON.parse(g.cs);
+  return ok && same && cat && res && north && Object.keys(B.LAGOON).join() === 'tohora,reef,port,light' && html.includes('data-house="port"') && /tohora|boss-card/.test(guide.sel) && T.Storage.migrate({}).fish.day === -1; })());
+
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

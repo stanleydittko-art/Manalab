@@ -71,7 +71,7 @@ Object.assign(UI, {
       this._vil = 'square';   // on arrive toujours sur la place du village
       this.goToTab('market');
     } else if (id === 'lagoon') {
-      this.viewBiome = 'lagoon'; this.switchTab('biome');
+      this.viewBiome = 'lagoon'; this._zv.lagoon = 'scene'; this.switchTab('biome');
     } else if (GameEngine.travelPending() === id) {
       this.openTravel(id);   // lieu débloqué par son boss : la Traversée l'ouvre
     } else if (id === 'volcano') {

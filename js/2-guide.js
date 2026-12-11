@@ -164,12 +164,13 @@ const GUIDE_STEPS = [
   { id: 'c4_guardian', kind: 'dialog', when: s => s.unlocked.guardian,
     title: 'Une ombre dans le lagon',
     text: () => `Tu as découvert ${CONFIG.LAGOON_BOSS.species} espèces du Lagon. Tohorā, le Léviathan, veille sur l’eau. Pour l’apaiser, il faut maîtriser le calcul, les pourcentages et les probabilités. Tes jauges te montrent où tu en es. Chaque gardien protège un germe tombé du ciel et te le confie une fois apaisé : trois germes ouvrent le Volcan, où le Gardien Alpha protège la Pierre.`,
-    button: 'Voir la Zone' },
+    button: 'Voir le Lagon' },
 
   { id: 'c4_volcano', kind: 'spot', ok: true, when: s => s.unlocked.guardian,
     go: 'Sur la carte, touche le Lagon.',
-    aim: () => ({ tab: 'biome', sel: '.boss-card',
-      text: 'Voici le Léviathan. Le défi se mérite : la liste te dit ce qu’il te manque. Chaque boss vaincu donne un germe !' }) },
+    aim: () => UI._zv.lagoon === 'boss'
+      ? { tab: 'biome', sel: '.boss-card', text: 'Voici le Léviathan. Le défi se mérite : la liste te dit ce qu’il te manque. Chaque boss vaincu donne un germe !' }
+      : { tab: 'biome', sel: '.vil-house[data-house="tohora"]', text: 'Voici la fosse de Tohorā, le Léviathan du Lagon. Touche-la : le défi se mérite, la liste te dit ce qu’il te manque. Chaque boss vaincu donne un germe !' } },
 
   // ---------- Chapitres 5 à 7 : Forêt, Plaine, Volcan ----------
   { id: 'c5_meteor', kind: 'dialog', chapter: 'Chapitre 2 · La Forêt des Murmures', when: s => s.bosses && s.bosses.lagoon,

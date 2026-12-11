@@ -29,7 +29,7 @@ Object.assign(UI, {
     const container = document.getElementById('tab-biome');
     if (!GameEngine.biomeOpen(this.viewBiome)) this.viewBiome = 'lagoon';
     const zv = this._zv[this.viewBiome];   // Forêt et Plaine : scène à lieux (js/8-ui-biome-places.js) ; nids / banian-rocher = les deux moitiés de cet écran
-    if (zv && zv !== 'nests' && zv !== 'boss') return this.viewBiome === 'forest' ? this.renderForest(container) : this.renderPlain(container);
+    if (zv && zv !== 'nests' && zv !== 'boss') return this[{ forest: 'renderForest', plain: 'renderPlain', lagoon: 'renderLagoon' }[this.viewBiome]](container);
     const id = this.viewBiome, b = BIOMES[id], cur = GameEngine.getBiome() === id;
     const open = GameEngine.openBiomes();
     const banner = `<div class="zone-banner" style="background-image:url('img/arena/arene_${id}.webp')"><div class="zone-boss">${Art.boss(b.boss.id)}</div><div class="zone-title">${b.icon} ${b.name}</div></div>`;

@@ -51,7 +51,7 @@ Object.assign(UI, {
 
 Object.assign(UI, {
   // Vue de chaque biome à scène : 'scene' | 'nests' | 'boss' | 'camp' / 'farm' | 'vigie' (nids et boss = les deux moitiés de l'écran Zone, dans js/8-ui-biome.js)
-  _zv: { forest: 'scene', plain: 'scene' },
+  _zv: { forest: 'scene', plain: 'scene', lagoon: 'scene' },
 
   zoneBackHtml(id) {
     return `<button class="btn btn-sm btn-ghost vil-back" data-action="${id}" data-do="back" aria-label="Retour à la scène">← ${BIOMES[id].short}</button>`;
@@ -111,6 +111,44 @@ Object.assign(UI, {
     const view = { torea: 'boss', grass: 'nests', farm: 'farm', mill: 'vigie' }[d.do] || 'scene';
     if (view === 'farm') { if (!GameEngine.farmOpen()) return; this._farmStart(); }
     this._zv.plain = view;
+    this.markDirty(['biome']);
+    this.renderDirty();
+    window.scrollTo(0, 0);
+  },
+
+  lagoonHtml() {
+    const A = BiomeArt, boss = GameEngine.canChallengeBoss('lagoon') && !state.bosses.lagoon, fishNew = !GameEngine.fishDone();
+    const info = { tohora: { pulse: boss, badge: boss ? 1 : 0, sub: boss ? '⚔️ Boss prêt' : state.bosses.lagoon ? '🪸 Germe' : '' }, reef: {}, port: { pulse: fishNew, badge: fishNew ? 1 : 0, sub: fishNew ? '🎣 Pêche du jour' : '' }, light: {} };
+    const spots = Object.keys(A.LAGOON).map(id => {
+      const h = A.LAGOON[id], i = info[id];
+      return `<button class="vil-house ${i.pulse ? 'pulse' : ''}" data-action="lagoon" data-do="${id}" data-house="${id}" aria-label="${h.label}" style="left:${h.left}%;top:${h.top}%;width:${h.w}%;">
+        ${A.lagoonHouse(id, i)}
+        ${i.badge > 0 ? `<span class="map-badge vil-badge">${i.badge}</span>` : ''}
+        <span class="vil-label">${h.icon} ${h.label}${i.sub ? `<small>${i.sub}</small>` : ''}</span>
+      </button>`;
+    }).join('');
+    return `<div class="vil-full"><div class="vil-scene vol-scene">${A.lagoonScene()}${spots}</div></div>`;
+  },
+
+  lagoonVigieHtml() {
+    return `${this.zoneBackHtml('lagoon')}
+      <div class="panel pano-panel"><div class="panel-title">🗼 Vue depuis le phare</div>
+        ${BiomeArt.panoramaSvg(this._panoOpen(), this._panoNames, { origin: 'lagoon', facing: 'N' })}
+        <p class="pano-note">Tu regardes vers le <strong>nord</strong>, depuis le phare. L’<strong>ouest</strong> (O) est à ta gauche et l’<strong>est</strong> (E) à ta droite. Plus un lieu est loin, plus il paraît petit et haut vers l’horizon.</p></div>`;
+  },
+
+  renderLagoon(c) {
+    if (this._zv.lagoon === 'fish') c.innerHTML = `${this.zoneBackHtml('lagoon')}${this.fishHtml()}`;
+    else if (this._zv.lagoon === 'vigie') c.innerHTML = this.lagoonVigieHtml();
+    else c.innerHTML = this.lagoonHtml();
+  },
+
+  lagoonAction(d) {
+    if (d.do === 'dq-pick') return this._dqPick('fish', +d.i);
+    if (d.do === 'dq-next') return this._dqNext('fish');
+    const view = { tohora: 'boss', reef: 'nests', port: 'fish', light: 'vigie' }[d.do] || 'scene';
+    if (view === 'fish') this._fishStart();
+    this._zv.lagoon = view;
     this.markDirty(['biome']);
     this.renderDirty();
     window.scrollTo(0, 0);
