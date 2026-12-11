@@ -6,9 +6,9 @@
    ========================================================================== */
 Object.assign(UI, {
   // Onglet -> lieu (sert à n'afficher que la navigation du lieu courant)
-  SUB_TABS: ['biome', 'market'], // écrans de la carte (la Zone d'un biome) : le bouton Carte reste allumé (l'Arène est un écran à part, avec sa flèche ←)
+  SUB_TABS: ['biome', 'market', 'volcano'], // écrans de la carte (la Zone d'un biome) : le bouton Carte reste allumé (l'Arène est un écran à part, avec sa flèche ←)
   isSubTab(tab) { return this.SUB_TABS.includes(tab); },
-  PLACE_OF: { map: 'map', arena: 'arena', market: 'village', enclosures: 'lab', biome: 'lagoon', incubator: 'lab', exercises: 'lab', fusion: 'lab', manadex: 'lab', journal: 'lab' },
+  PLACE_OF: { map: 'map', arena: 'arena', market: 'village', volcano: 'volcano', enclosures: 'lab', biome: 'lagoon', incubator: 'lab', exercises: 'lab', fusion: 'lab', manadex: 'lab', journal: 'lab' },
   lastLabTab: null,
   viewBiome: 'lagoon', // biome affiché dans l'onglet Zone (change seulement via la carte)
   _mapSig: '',

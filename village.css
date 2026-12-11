@@ -71,3 +71,9 @@
 .bk-h { margin: 14px 0 6px; font-size: 0.95rem; }
 .bk-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
 .bk-table th, .bk-table td { padding: 6px 4px; text-align: center; border-bottom: 1px solid var(--glass-border); }
+
+/* Scène du Volcan (js/2-biome-art.js) : mêmes lieux à toucher que le Village, décor en SVG */
+.vol-scene { background: #0e7490; }
+.pano-panel { padding: 10px; }
+.pano-svg { display: block; width: 100%; height: auto; border-radius: var(--radius-md); }
+.pano-note { margin: 8px 2px 2px; font-size: 0.8rem; line-height: 1.45; color: var(--text-muted); }

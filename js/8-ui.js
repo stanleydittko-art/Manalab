@@ -5,7 +5,7 @@
    ========================================================================== */
 const UI = {
   activeTab: 'enclosures',
-  dirty: { hud: true, nav: true, enclosures: true, incubator: true, exercises: true, fusion: true, manadex: true, journal: true, map: true, biome: true, arena: true, market: true, methods: true },
+  dirty: { hud: true, nav: true, enclosures: true, incubator: true, exercises: true, fusion: true, manadex: true, journal: true, map: true, biome: true, arena: true, market: true, volcano: true, methods: true },
   _quizInterval: null,
   _modalOpen: false,
 
@@ -115,6 +115,7 @@ const UI = {
     if (this.activeTab === 'enclosures' && this.dirty.enclosures) { this.renderEnclosures(); this.dirty.enclosures = false; }
     if (this.activeTab === 'biome' && (this.dirty.biome || mapDirty)) { this.renderBiome(); this.dirty.biome = false; }
     if (this.activeTab === 'market' && this.dirty.market) { this.renderMarket(); this.dirty.market = false; }
+    if (this.activeTab === 'volcano' && this.dirty.volcano) { this.renderVolcano(); this.dirty.volcano = false; }
     if (this.activeTab === 'arena' && this.dirty.arena) { this.renderArena(); this.dirty.arena = false; }
     if (this.activeTab === 'incubator' && this.dirty.incubator) { this.renderIncubator(); this.dirty.incubator = false; }
     if (this.activeTab === 'exercises' && (this.dirty.exercises || this.dirty.methods)) { this.renderExercises(); this.dirty.exercises = false; this.dirty.methods = false; }

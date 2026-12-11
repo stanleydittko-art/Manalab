@@ -119,6 +119,11 @@ Object.assign(UI, {
           this.marketAction(el.dataset);
           break;
 
+        case 'volcano':
+          AudioFX.play('click');
+          this.volcanoAction(el.dataset);
+          break;
+
         case 'arena':
           AudioFX.play('click');
           this.arenaAction(el.dataset);

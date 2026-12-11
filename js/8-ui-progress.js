@@ -59,7 +59,7 @@ Object.assign(UI, {
       return;
     }
     if (tabName === 'guardian' || tabName === 'volcano') {
-      if (GameEngine.volcanoOpen()) this.openMeteorModal();
+      if (GameEngine.volcanoOpen()) { this._vol = 'scene'; this.switchTab('volcano'); }
       else this.showToast(`🔒 Il faut les ${BIOME_ORDER.length} germes (${GameEngine.germCount()}/${BIOME_ORDER.length}) : apaise le boss de chaque biome.`, 'cyan');
     } else if (tabName.startsWith('biome')) {
       const id = tabName.split(':')[1];

@@ -40,7 +40,7 @@ const ctx = {
 ctx.window = ctx; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 const src = scripts.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__t = { StoryArt, VillageArt, MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, __swap: s => { state = s; }, GameEngine, ProbaEngine, ExerciseGenerators, Storage, TestLab, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART, HATCH_LESSON, TREASURE };', ctx);
+vm.runInContext(src + '\n;this.__t = { StoryArt, VillageArt, MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, __swap: s => { state = s; }, GameEngine, ProbaEngine, ExerciseGenerators, Storage, TestLab, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART, HATCH_LESSON, TREASURE, BiomeArt };', ctx);
 const T = ctx.__t;
 check('Les 13+ scripts se chargent sans erreur', true);
 
@@ -1658,6 +1658,15 @@ check('Anti-clic réflexe : [data-lock] inactifs puis actifs ; explication diff�
   T.UI._quizLive = false; T.UI.afterQuiz(() => { ran++; }); const direct = ran === 1;
   T.UI._qDeferred = [];
   return locked && held && direct && T.CONFIG.MODAL_LOCK_MS >= 1000; })());
+
+check('Volcan : scène à 2 lieux, panorama (est à gauche, lointain plus haut et plus petit, lieux fermés dans la brume)', (() => {
+  const B = T.BiomeArt, ids = Object.keys(B.VOLCANO), pl = B.panoPlaces(), g = id => pl.find(p => p.id === id);
+  const svg = B.volcanoScene(), pano = B.panoramaSvg({ village: true, lagoon: true, forest: true, plain: false, arena: true }, { village: 'Village', lagoon: 'Lagon', forest: 'Forêt', plain: 'Plaine', arena: 'Arène' });
+  return ids.join() === 'stone,scope' && svg.includes('<svg') && ids.every(i => B.volcanoHouse(i).includes('<svg'))
+    && g('plain').x < g('arena').x && g('arena').x < g('forest').x   // plaine à l'est (gauche), forêt à l'ouest (droite)
+    && g('village').y < g('arena').y && g('village').s < g('arena').s   // le village est plus loin que l'arène
+    && pano.includes('???') && pano.includes('Lagon')
+    && T.UI.PLACE_OF.volcano === 'volcano' && T.UI.isSubTab('volcano'); })());
 
 console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);
