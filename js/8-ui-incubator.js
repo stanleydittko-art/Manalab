@@ -2,7 +2,7 @@
    [8. UI - ŒUFS : ACCUEIL EN SCÈNE]
    Plus de long écran : un accueil sans défilement (décor de couvoir, chances de l'œuf en une barre, les incubateurs
    visibles avec leur œuf, gros bouton « Préparer un œuf ») + sous-pages courtes (UI._inc.page) :
-   prep (origine, Mana, lancer), odds (distribution détaillée, chance garantie), log (Carnet d'éclosions).
+   prep (Mana, chances en direct, chance garantie, lancer), log (Carnet d'éclosions).
    Aucune règle ici : tout vient de GameEngine / ProbaEngine. Les barres d'incubation se mettent à jour dans 8-ui.js
    (data-inc-timer / data-inc-bar / .incubator-pod / .egg-visual).
    ========================================================================== */
@@ -11,7 +11,7 @@ Object.assign(UI, {
 
   // Navigation entre l'accueil et les sous-pages (data-action="inc-page" data-page="hub|prep|odds|log")
   incPage(page) {
-    this._inc.page = ['prep', 'odds', 'log'].includes(page) ? page : 'hub';
+    this._inc.page = ['prep', 'log'].includes(page) ? page : 'hub';
     if (this._inc.page === 'log') this._hl.open = true;   // le Carnet s'ouvre directement
     this.renderIncubator();
     this.dirty.incubator = false;
@@ -34,7 +34,6 @@ Object.assign(UI, {
     const page = this._inc.page;
     const back = title => `<div class="panel-header inc-head"><button class="btn btn-sm btn-ghost ah-back" data-action="inc-page" data-page="hub">← Œufs</button><div class="panel-title">${title}</div></div>`;
     if (page === 'prep') container.innerHTML = `<div class="panel">${back('🥚 Préparer un œuf')}${this._incPrepHtml(D)}</div>`;
-    else if (page === 'odds') container.innerHTML = `<div class="panel">${back('🧪 Probabilités ' + this.tipBtn(D.simple ? 'incubator' : 'mana'))}${this._incOddsHtml(D)}</div>`;
     else if (page === 'log') container.innerHTML = `<div class="panel">${back('📒 Carnet d’éclosions')}</div>${this.hatchLogHtml(D.odds)}`;
     else container.innerHTML = this._incHubHtml(D);
   },
@@ -48,22 +47,20 @@ Object.assign(UI, {
       <div class="proba-seg legendary" style="width:${odds.legendary}%">${odds.legendary >= 8 ? odds.legendary + '%' : ''}</div></div>`;
   },
 
+  // Chances de l'œuf en cours de préparation (barre + pourcentages qui bougent avec les doses, chance garantie)
   _incOddsHtml(D) {
-    const o = D.odds;
-    return `<div class="proba-bar-wrap">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-        <strong style="font-size:0.88rem;">${o.pityTriggered ? '🔥 JAUGE DE CHANCE À 100% : Épique ou Légendaire GARANTI !' : (D.simple ? 'Chances de ton œuf' : `Distribution de l'œuf (${D.totalSel}/${CONFIG.MAX_MANA_PER_EGG} doses injectées)`)}</strong>
-        <span style="font-size:0.76rem;color:var(--text-muted);">Total exact : 100%</span></div>
+    const o = D.odds, pityOn = state.unlocked.producer || state.teacherMode;
+    return `<div class="proba-bar-wrap inc-odds">
+      <strong style="font-size:0.84rem;">${o.pityTriggered ? '🔥 Épique ou Légendaire GARANTI !' : 'Chances de ton œuf'}</strong>
       ${this._incBarHtml(o)}
       <div class="proba-legend">
         <div class="proba-legend-item"><span class="rarity-pill rar-common">Commun</span><strong>${o.common}%</strong></div>
         <div class="proba-legend-item"><span class="rarity-pill rar-rare">Rare</span><strong>${o.rare}%</strong></div>
         <div class="proba-legend-item"><span class="rarity-pill rar-epic">Épique</span><strong>${o.epic}%</strong></div>
         <div class="proba-legend-item"><span class="rarity-pill rar-legendary">Légendaire</span><strong>${o.legendary}%</strong></div></div>
-      <div class="pity-bar-wrap" ${state.unlocked.producer || state.teacherMode ? '' : 'style="display:none;"'}>
-        <div style="display:flex;justify-content:space-between;font-size:0.78rem;"><span>🍀 <strong>Chance garantie</strong> ${this.tipBtn('pity')}</span><strong style="color:#facc15;">${state.pity}% / 100%</strong></div>
-        <div class="progress-track"><div class="progress-fill" style="width:${state.pity}%;background:linear-gradient(90deg,#c084fc,#facc15);"></div></div></div>
-      ${state.unlocked.producer ? `<p class="ac-help">🌈 Chance de variante Chroma : ${D.chromaPct} %</p>` : ''}
+      ${pityOn ? `<div class="pity-bar-wrap"><div style="display:flex;justify-content:space-between;font-size:0.78rem;"><span>🍀 <strong>Chance garantie</strong> ${this.tipBtn('pity')}</span><strong style="color:#facc15;">${state.pity}% / 100%</strong></div>
+        <div class="progress-track"><div class="progress-fill" style="width:${state.pity}%;background:linear-gradient(90deg,#c084fc,#facc15);"></div></div></div>` : ''}
+      ${state.unlocked.producer ? `<p class="ac-help">🌈 Variante Chroma : ${D.chromaPct} %</p>` : ''}
     </div>`;
   },
 
@@ -78,11 +75,10 @@ Object.assign(UI, {
           <span style="font-size:1.15rem;font-weight:800;">${sel[k]}</span>
           <button class="stepper-btn" data-action="mana-step" data-mana="${k}" data-delta="1" ${(sel[k] >= state.mana[k] || D.totalSel >= CONFIG.MAX_MANA_PER_EGG) ? 'disabled' : ''}>+</button>
         </div></div>`).join('');
-    return `<p class="inc-line">${o.pityTriggered ? '🔥 Épique ou Légendaire GARANTI !' : `Chances : <strong>${o.common} %</strong> commun · <strong>${o.rare} %</strong> rare · <strong>${o.epic} %</strong> épique · <strong>${o.legendary} %</strong> légendaire`}
-        <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="inc-page" data-page="odds">📊 Détail</button></p>
-      <button class="btn btn-lg btn-primary inc-launch" data-action="start-incubation" ${D.startWhy ? 'disabled' : ''}>
+    return `<button class="btn btn-lg btn-primary inc-launch" data-action="start-incubation" ${D.startWhy ? 'disabled' : ''}>
         ${D.simple ? '🥚 Lancer l’œuf' : '🥚 Lancer l’incubation'} (${D.sec}s • ${Utils.formatNum(D.eggCost)} ✦)</button>
       ${D.startWhy ? `<div class="why-disabled">👉 ${D.startWhy}</div>` : ''}
+      ${this._incOddsHtml(D)}
       <div class="mana-selector-grid" ${D.simple ? 'style="display:none;"' : ''}>${rows}</div>
       ${this.biomeChipsHtml()}`;
   },
@@ -95,7 +91,7 @@ Object.assign(UI, {
 
   _incPodHtml(inc) {
     if (!inc.unlocked) return `<div class="inc-pod locked"><span class="ip-lock">🔒</span><small>#${inc.id + 1}</small></div>`;
-    if (!inc.egg) return `<button class="inc-pod empty" data-action="inc-page" data-page="prep"><span class="ip-plus">＋</span><small>Vide</small></button>`;
+    if (!inc.egg) return `<div class="inc-pod empty"><span class="ip-plus">＋</span><small>Libre</small></div>`;
     const ready = inc.egg.remainingSec <= 0, pct = Math.min(100, Math.round(((inc.egg.durationSec - inc.egg.remainingSec) / inc.egg.durationSec) * 100));
     return `<div class="incubator-pod inc-pod ${ready ? 'ready' : ''}">
       <span class="biome-pill" data-inc-timer="${inc.id}">${ready ? 'PRÊT !' : Math.ceil(inc.egg.remainingSec) + 's'}</span>
@@ -116,10 +112,10 @@ Object.assign(UI, {
       <div class="ih-scene">
         <img class="ah-bg" src="img/village/village_dusk_portrait.webp" alt="" draggable="false" decoding="async" onerror="this.remove()">
         <div class="ah-shade"></div>
-        <div class="proba-bar-wrap ih-odds">${this._incBarHtml(D.odds)}</div>
+        ${D.simple ? `<div class="proba-bar-wrap ih-odds">${this._incBarHtml(D.odds)}</div>` : ''}
         <div class="ih-mid"><div class="ih-pods">${state.incubators.map(i => this._incPodHtml(i)).join('')}</div>${unlock}</div>
         <div class="ih-bar">
-          <button class="ah-spot-s" data-action="inc-page" data-page="odds" aria-label="Probabilités détaillées"><span>📊</span><small>Chances</small></button>
+          <span class="ah-spot-s ghost"></span>
           ${main}
           ${GameEngine.hatchLogOpen() ? `<button class="ah-spot-s" data-action="inc-page" data-page="log" aria-label="Carnet d’éclosions"><span>📒</span><small>Carnet</small></button>` : '<span class="ah-spot-s ghost"></span>'}
         </div>

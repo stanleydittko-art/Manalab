@@ -104,7 +104,7 @@ const GUIDE_STEPS = [
   // ---------- Chapitre 3 : la base s'agrandit ----------
   { id: 'c3_pity', kind: 'spot', ok: true, when: s => s.unlocked.producer,
     go: 'Nouveauté : va voir l’onglet Œufs.',
-    aim: () => ({ tab: 'incubator', sel: '.pity-bar-wrap, [data-page="odds"]',
+    aim: () => ({ tab: 'incubator', sel: '.pity-bar-wrap, [data-page="prep"]',
       text: 'Nouveau : la Chance garantie ! Chaque Commun la remplit de 10 %. À 100 %, ton prochain œuf est Épique ou Légendaire.' }),
     onDone: s => { s.seenTips.pity = true; } },
 

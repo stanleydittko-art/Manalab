@@ -1824,7 +1824,7 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
   const U = T.UI, src = fs.readFileSync(path.join(root, 'js/8-ui-incubator.js'), 'utf8'), guide = fs.readFileSync(path.join(root, 'js/2-guide.js'), 'utf8');
   check('Œufs : accueil en scène (incubateurs visibles, barre de chances .proba-bar-wrap, bouton Préparer) + pages prep / odds / log, en cache hors-ligne, repères du guide conservés',
     typeof U.incPage === 'function' && typeof U._incHubHtml === 'function' && U._inc.page === 'hub' && cacheList.includes('js/8-ui-incubator.js')
-    && ['proba-bar-wrap', 'incubator-pod', 'data-inc-timer', 'data-inc-bar', 'data-page="prep"', 'data-page="odds"', 'data-page="log"', 'mana-selector-grid', 'pity-bar-wrap', 'start-incubation'].every(k => src.includes(k))
+    && ['proba-bar-wrap', 'incubator-pod', 'data-inc-timer', 'data-inc-bar', 'data-page="prep"', 'data-page="log"', 'mana-selector-grid', 'pity-bar-wrap', 'start-incubation'].every(k => src.includes(k))
     && /start-incubation"\], \[data-page="prep"\]/.test(guide));
 }
 
