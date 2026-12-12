@@ -1837,6 +1837,15 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     && U.reservoirHtml().includes('data-action="collect"') && !U.reserveInnerHtml(true).includes('panel-title'));
 }
 
+// --- Fusion : laboratoire en scène + sous-pages ---
+{
+  const U = T.UI, src = fs.readFileSync(path.join(root, 'js/8-ui-fusion-hub.js'), 'utf8');
+  check('Fusion : accueil en scène + pages simple / sheet / cross, en cache hors-ligne, actions de fusion et de recyclage conservées',
+    typeof U.fuPage === 'function' && typeof U.fuCross === 'function' && typeof U._fuHubHtml === 'function' && U._fu.page === 'hub' && cacheList.includes('js/8-ui-fusion-hub.js')
+    && ['data-page="simple"', 'data-page="cross"', 'data-page="sheet"', 'data-action="fuse"', 'data-action="fuse-cross"', 'fusionOddsHtml'].every(k => src.includes(k))
+    && typeof U.crossFusionHtml === 'undefined');
+}
+
 // --- Code de reprise court (progression, pas la partie complète) ---
 {
   const R = T.Recovery, G = T.GameEngine, CF = T.CONFIG;

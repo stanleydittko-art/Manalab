@@ -6,6 +6,7 @@ Object.assign(UI, {
   // --- LIAISON DES ÉVÉNEMENTS (Délégation propre) ---
   switchTab(tabName) {
     this.activeTab = tabName;
+    if (tabName === 'fusion') this._fu.page = 'hub';   // on arrive toujours sur le labo
     if (tabName === 'enclosures') this._en.page = 'hub';   // on arrive toujours sur l'accueil des enclos
     if (tabName === 'incubator') this._inc.page = 'hub';   // on arrive toujours sur le couvoir
     if (tabName === 'map') this.treasureReset();
@@ -204,6 +205,16 @@ Object.assign(UI, {
           else if (this._inc.page !== 'hub') this.incPage('hub');   // l'œuf part : retour au couvoir, où on le voit
           break;
         }
+
+        case 'fu-page':
+          AudioFX.play('click');
+          this.fuPage(el.dataset.page, el.dataset.species);
+          break;
+
+        case 'fu-cross':
+          AudioFX.play('click');
+          this.fuCross(el.dataset.d);
+          break;
 
         case 'en-page':
           AudioFX.play('click');

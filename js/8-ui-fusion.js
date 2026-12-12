@@ -28,35 +28,6 @@ Object.assign(UI, {
     return fp.final || fp.pool.length === 0;
   },
 
-  // Section « Fusion croisée » (recettes dont les deux parents sont connus)
-  crossFusionHtml() {
-    const list = GameEngine.getCrossFusions();
-    if (!list.length) return '';
-    const cards = list.map(c => {
-      const r = c.recipe, A = SPECIES[r.a], B = SPECIES[r.b], H = c.resultDef;
-      return `<div class="fusion-card cross-card">
-        <div class="cross-row">
-          <div class="cross-parent"><div class="creature-svg-sm">${Art.species(A.id, false)}</div><div class="cross-name">${A.name}<br><small>×${c.haveA}</small></div></div>
-          <div class="cross-plus">+</div>
-          <div class="cross-parent"><div class="creature-svg-sm">${Art.species(B.id, false)}</div><div class="cross-name">${B.name}<br><small>×${c.haveB}</small></div></div>
-          <div class="cross-plus">=</div>
-          <div class="cross-parent ${c.resultKnown ? '' : 'mystery'}"><div class="creature-svg-sm">${Art.species(H.id, false)}</div>
-            <div class="cross-name">${c.resultKnown ? H.name : 'Hybride inconnu'}<br><small>${CONFIG.RARITY_LABELS[H.rarity]} • ${H.type}</small></div></div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
-          <button class="btn btn-primary" data-action="fuse-cross" data-recipe="${r.id}" data-mode="safe" ${c.canSafe ? '' : 'disabled'}>
-            🛡️ Croisement Sûr : ${CONFIG.FUSION_CROSS_SAFE_COUNT} exemplaires, dont 1 de chaque (100 %)
-          </button>
-          <button class="btn btn-purple" data-action="fuse-cross" data-recipe="${r.id}" data-mode="risky" ${c.canRisky ? '' : 'disabled'}>
-            🎲 Croisement Risqué : 1 de chaque (65 % / 35 % de perte)
-          </button>
-        </div>
-      </div>`;
-    }).join('');
-    return `<h3 class="dex-biome" style="margin-top:16px;">🧪 Fusion croisée <small>deux espèces rares, parfois de types différents, donnent un hybride</small></h3>
-      <div class="fusion-grid">${cards}</div>`;
-  },
-
   openCrossFusionModal(recipeId, mode) {
     const r = FUSION_RECIPES.find(x => x.id === recipeId);
     if (!r) return;

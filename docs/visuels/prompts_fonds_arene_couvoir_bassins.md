@@ -3,7 +3,7 @@
 > **Mode d'emploi** : comme pour `prompts_banque_vigies_intro.md` — coller le **Bloc commun** (§0) de ce fichier-là (style, lore, géographie, règles), joindre les images de référence de style, puis donner **un prompt à la fois**. Renvoyer les fichiers avec **exactement** les noms ci-dessous (WebP ou PNG).
 > Les écrans sont **vus sur téléphone en portrait** : les décors sont des scènes de fond, **calmes** (peu de détails au centre), car des boutons et des monstres sont posés dessus.
 
-**Total : 11 images** (3 Arène + 1 Arène finale + 1 Couvoir + 2 œufs/nid + 4 Bassins).
+**Total : 12 images** (3 Arène + 1 Arène finale + 1 Couvoir + 2 œufs/nid + 4 Bassins + 1 Labo de fusion).
 
 | # | Fichier (dossier) | Taille | Fond | Remplace |
 |---|---|---|---|---|
@@ -18,6 +18,7 @@
 | 9 | `bassin_2.webp` (`img/enclos/`) | 1280 × 680 | plein | dégradé CSS provisoire |
 | 10 | `bassin_3.webp` (`img/enclos/`) | 1280 × 680 | plein | dégradé CSS provisoire |
 | 11 | `bassin_4.webp` (`img/enclos/`) | 1280 × 680 | plein | dégradé CSS provisoire |
+| 12 | `fusion_labo.webp` (`img/fusion/`) | 1080 × 1680 | plein | provisoire : fond du village |
 
 Les Bassins sont **déjà branchés** dans le jeu : il suffit de déposer `img/enclos/bassin_N.webp` (le dégradé sert de repli tant que l'image manque).
 
@@ -75,4 +76,18 @@ Un **nid** rond en fibres de pandanus et mousse, posé au sol, vu de face légè
 ```
 Décor de jeu 1280x680, vue de face : "<NOM DU BASSIN>" de l'île de Fenua, ambiance ci-dessus. Sol plat dégagé sur le tiers
 inférieur, coin bas droit vide, bandeau haut calme. Même style 3D "toy" que les références. Aucune créature, aucun texte.
+```
+
+---
+
+## 12. 🧬 `fusion_labo.webp` (1080 × 1680, portrait)
+
+**Joindre** : `village_dusk_portrait.webp` et la capture de l'écran Fusion.
+
+Le **laboratoire de fusion** de Tiki : une salle de pierre et de bois ornée de motifs polynésiens, de nuit, éclairée par des lanternes et des cristaux de Mana. **Deux grandes cuves de verre vides** (cylindres à dôme, remplis d'une lueur bleue douce) côte à côte au centre, dans la zone **15 % → 50 % de la hauteur**, reliées par des tuyaux de lianes et de cristal vers un **socle central** lumineux (où se produit la fusion). Les cuves doivent être vides : les créatures y sont ajoutées par le jeu. **Haut de l'image calme**, **bas calme et sombre** (deux gros boutons posés dessus).
+
+```
+Fond d'écran portrait 1080x1680 : le laboratoire de fusion de Tiki, deux grandes cuves de verre vides côte à côte au centre,
+reliées par des tuyaux à un socle lumineux, cristaux de Mana bleus, lanternes, ambiance nocturne chaleureuse.
+Style 3D "toy" des références. Aucun monstre, aucun texte. Haut et bas de l'image calmes.
 ```
