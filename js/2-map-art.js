@@ -19,19 +19,19 @@ const MapArt = {
 
   // Sur l'illustration 3D (img/carte/carte_ile.webp, même repère 360 x 520) : positions, sentiers, brume et fichiers d'icônes
   spotsImg: {
-    village: { x: 108, y: 390 },
-    lagoon:  { x: 241, y: 374 },
-    forest:  { x: 90,  y: 239 },
-    plain:   { x: 288, y: 182 },
-    arena:   { x: 168, y: 284 },
-    volcano: { x: 180, y: 120 }
+    village: { x: 110, y: 388 },
+    lagoon:  { x: 233, y: 363 },
+    forest:  { x: 92,  y: 236 },
+    plain:   { x: 282, y: 192 },
+    arena:   { x: 182, y: 270 },
+    volcano: { x: 182, y: 127 }
   },
   ICON_FILE: { village: 'lieu_village', lagoon: 'lieu_lagon', forest: 'lieu_foret', plain: 'lieu_plaine', arena: 'lieu_arene', volcano: 'lieu_volcan' },
-  FOG: { forest: { x: 90, y: 239, w: 168 }, plain: { x: 288, y: 182, w: 160 }, volcano: { x: 180, y: 120, w: 200 } }, // brume de Mana sur les zones fermées (centre, largeur)
+  FOG: { forest: { x: 92, y: 236, w: 168 }, plain: { x: 282, y: 192, w: 160 }, volcano: { x: 182, y: 127, w: 190 } }, // brume de Mana sur les zones fermées (centre, largeur)
 
   // Tracés des 6 sentiers (même ordre que LIT : le sentier est doré quand ce lieu est ouvert)
   PATHS: ['M82 450 C140 456 205 436 252 388', 'M252 388 C346 340 112 334 138 258', 'M138 258 C152 208 218 196 192 140', 'M192 140 C186 136 182 128 180 120', 'M138 258 C112 252 86 258 62 268', 'M192 140 C226 146 262 158 288 182'],
-  PATHS_IMG: ['M108 390 C150 402 200 394 241 374', 'M241 374 C230 330 200 305 168 284', 'M168 284 C140 230 205 190 192 140', 'M192 140 C186 136 182 128 180 120', 'M168 284 C140 275 112 258 90 239', 'M192 140 C226 146 262 158 288 182'],
+  PATHS_IMG: ['M110 388 C150 396 200 388 233 363', 'M233 363 C225 330 205 300 182 270', 'M182 270 C165 230 190 190 175 157', 'M175 157 C176 145 179 135 182 127', 'M182 270 C150 262 120 250 92 236', 'M175 157 C220 158 262 170 282 192'],
   LIT: ['lagoon', 'forest', 'plain', 'volcano', 'forest', 'plain'],
 
   // Sentiers : « lit » = sentier ouvert (doré), sinon pointillé discret. img : tracés adaptés à l'illustration 3D
