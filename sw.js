@@ -1,6 +1,6 @@
 /* Service Worker ManaLab — cache hors-ligne complet.
    RÈGLE : incrémenter CACHE_NAME (et CONFIG.BUILD) à chaque ajout/suppression/modification notable de fichier. */
-const CACHE_NAME = 'manalab-cache-v186';
+const CACHE_NAME = 'manalab-cache-v187';
 const FILES = [
   "./",
   "index.html",
@@ -112,6 +112,24 @@ const FILES = [
   "img/oeufs/oeuf_veri.webp",
   "img/oeufs/oeuf_mao.webp",
   "img/oeufs/oeuf_haari.webp",
+  "img/lieux/volcan_fond.webp",
+  "img/lieux/volcan_pierre.webp",
+  "img/lieux/volcan_observatoire.webp",
+  "img/lieux/foret_fond.webp",
+  "img/lieux/foret_banian.webp",
+  "img/lieux/foret_nids.webp",
+  "img/lieux/foret_campement.webp",
+  "img/lieux/foret_echelle.webp",
+  "img/lieux/plaine_fond.webp",
+  "img/lieux/plaine_torea.webp",
+  "img/lieux/plaine_herbes.webp",
+  "img/lieux/plaine_ferme.webp",
+  "img/lieux/plaine_moulin.webp",
+  "img/lieux/lagon_fond.webp",
+  "img/lieux/lagon_fosse.webp",
+  "img/lieux/lagon_recifs.webp",
+  "img/lieux/lagon_port.webp",
+  "img/lieux/lagon_phare.webp",
   "img/village/village_day_portrait.webp",
   "img/village/village_dusk_portrait.webp",
   "img/village/village_night_portrait.webp",

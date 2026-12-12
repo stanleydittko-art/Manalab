@@ -2,8 +2,10 @@
    [2. BIOMES - ILLUSTRATION DES LIEUX]
    Scènes des biomes façon Village : un décor SVG (repère 360 x 560, comme la place du village) et des
    lieux à toucher (SVG repère 100 x 90, positions en % du décor). Pour l'instant : le Volcan.
-   Le Volcan est une caldeira ouverte sur la mer au nord (en bas de l'écran), avec la Pierre à moitié immergée
-   au milieu et un grand relief au sud (en haut) dont la crête porte l'Observatoire (une longue-vue).
+   Le Volcan est une caldeira ouverte sur la mer au nord (EN HAUT de l'écran depuis le build 187 : images 3D, nord en haut comme la carte),
+   avec la Pierre à moitié immergée au milieu de l'eau et un grand relief au sud (en bas, escalier) ; l'Observatoire (longue-vue dans un petit
+   dôme) est posé sur la crête de la falaise nord-est.
+   Images 3D : img/lieux/<biome>_fond.webp (1080 x 1680) + un WebP 600 x 540 par lieu, posés sur les SVG (qui restent le repli, voir FILES).
    Panorama : vue vers le sud depuis la crête ; chaque lieu est placé d'après sa direction réelle depuis
    le cratère sur la grille de la carte (TREASURE.LANDMARKS) : à gauche l'est, à droite l'ouest.
    Données visuelles pures (aucune règle de jeu).
@@ -12,9 +14,26 @@ const BiomeArt = {
   W: 360,
   H: 560,
 
+  // Images 3D (img/lieux/) posées sur les dessins SVG, qui restent le repli si un fichier manque (comme le Village)
+  FILES: {
+    volcano: { bg: 'volcan_fond', stone: 'volcan_pierre', scope: 'volcan_observatoire' },
+    forest:  { bg: 'foret_fond', banian: 'foret_banian', nests: 'foret_nids', camp: 'foret_campement', ladder: 'foret_echelle' },
+    plain:   { bg: 'plaine_fond', torea: 'plaine_torea', grass: 'plaine_herbes', farm: 'plaine_ferme', mill: 'plaine_moulin' },
+    lagoon:  { bg: 'lagon_fond', tohora: 'lagon_fosse', reef: 'lagon_recifs', port: 'lagon_port', light: 'lagon_phare' }
+  },
+  // Décor : le fond SVG, puis l'image 3D par-dessus (retirée si elle manque)
+  sceneArt(biome, svg) {
+    return `${svg}<img class="vil-bg vil-photo" src="img/lieux/${this.FILES[biome].bg}.webp" alt="" draggable="false" decoding="async" onerror="this.remove()">`;
+  },
+  // Lieu : image 3D sur le dessin SVG ; si l'image manque (onerror), le SVG réapparaît
+  _art(biome, id, svg) {
+    const f = this.FILES[biome][id];
+    return f ? `<span class="vil-art"><img class="vil-img" src="img/lieux/${f}.webp" alt="" draggable="false" decoding="async" onerror="this.parentNode.classList.add('no-img')">${svg}</span>` : `<span class="vil-art no-img">${svg}</span>`;
+  },
+
   // Lieux du Volcan : position en % du décor (left, top, largeur), icône, nom
   VOLCANO: {
-    stone: { left: 35, top: 57, w: 30, icon: '🪨', label: 'La Pierre' },
+    stone: { left: 34, top: 38, w: 32, icon: '🪨', label: 'La Pierre' },
     scope: { left: 62, top: 5, w: 22, icon: '🔭', label: 'Observatoire' }
   },
 
@@ -67,7 +86,7 @@ const BiomeArt = {
         <path d="M38 17 L34 80 M62 17 L66 80" stroke="#d6b97a" stroke-width="3" stroke-linecap="round"/>
         ${[28, 38, 48, 58, 68].map(y => `<path d="M${37 - (y - 17) * 0.06} ${y} L${63 + (y - 17) * 0.06} ${y}" stroke="#a16207" stroke-width="3.5" stroke-linecap="round"/>`).join('')}`;
     }
-    return `<span class="vil-art no-img"><svg viewBox="0 0 100 90" aria-hidden="true" focusable="false"><ellipse cx="50" cy="83" rx="36" ry="4.5" fill="#000" opacity=".2"/>${body}</svg></span>`;
+    return this._art('forest', id, `<svg viewBox="0 0 100 90" aria-hidden="true" focusable="false"><ellipse cx="50" cy="83" rx="36" ry="4.5" fill="#000" opacity=".2"/>${body}</svg>`);
   },
 
   // Lieux de la Plaine : rocher de Tōrea = boss, hautes herbes = espèces et œufs, ferme = champ du jour, moulin = vigie
@@ -120,12 +139,12 @@ const BiomeArt = {
         <g class="mill-blades"><path d="M50 30 L50 -2 M50 30 L50 62 M50 30 L18 30 M50 30 L82 30" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
         <path d="M50 -2 h9 v14 h-9 Z M50 62 h-9 v-14 h9 Z M18 30 v-9 h14 v9 Z M82 30 v9 h-14 v-9 Z" fill="#fef3c7" stroke="#92400e" stroke-width="1.5"/></g><circle cx="50" cy="30" r="3.5" fill="#78350f"/>`;
     }
-    return `<span class="vil-art no-img"><svg viewBox="0 0 100 90" aria-hidden="true" focusable="false"><ellipse cx="50" cy="84" rx="40" ry="4.5" fill="#000" opacity=".2"/>${body}</svg></span>`;
+    return this._art('plain', id, `<svg viewBox="0 0 100 90" aria-hidden="true" focusable="false"><ellipse cx="50" cy="84" rx="40" ry="4.5" fill="#000" opacity=".2"/>${body}</svg>`);
   },
 
   // Lieux du Lagon : fosse de Tohorā = boss, récifs = espèces et œufs, port = pêche du jour, phare = vigie
   LAGOON: {
-    tohora: { left: 33, top: 30, w: 34, icon: '🐋', label: 'Fosse de Tohorā' },
+    tohora: { left: 29, top: 26, w: 42, icon: '🐋', label: 'Fosse de Tohorā' },
     reef:   { left: 36, top: 63, w: 28, icon: '🪸', label: 'Les récifs' },
     port:   { left: 1,  top: 44, w: 36, icon: '⚓', label: 'Le port' },
     light:  { left: 66, top: 20, w: 30, icon: '🗼', label: 'Phare' }
@@ -174,7 +193,7 @@ const BiomeArt = {
         <rect x="41" y="14" width="18" height="12" rx="2" fill="#fde047" stroke="#92400e" stroke-width="2"/><path d="M40 14 L50 4 L60 14 Z" fill="#7f1d1d"/>
         <path d="M60 20 L96 8 M60 20 L96 30 M40 20 L4 8 M40 20 L4 30" stroke="#fde047" stroke-width="3" opacity=".35" stroke-linecap="round"/>`;
     }
-    return `<span class="vil-art no-img"><svg viewBox="0 0 100 90" aria-hidden="true" focusable="false"><ellipse cx="50" cy="86" rx="40" ry="3.5" fill="#000" opacity=".25"/>${body}</svg></span>`;
+    return this._art('lagoon', id, `<svg viewBox="0 0 100 90" aria-hidden="true" focusable="false"><ellipse cx="50" cy="86" rx="40" ry="3.5" fill="#000" opacity=".25"/>${body}</svg>`);
   },
 
   volcanoScene() {
@@ -216,7 +235,7 @@ const BiomeArt = {
         <rect x="70" y="35" width="10" height="19" rx="3" fill="#fbbf24" stroke="#78350f" stroke-width="2"/><rect x="26" y="38" width="5" height="13" fill="#78350f"/><rect x="48" y="38" width="4" height="13" fill="#fbbf24"/></g>
         <ellipse cx="50" cy="82" rx="26" ry="5" fill="#57534e"/>`;
     }
-    return `<span class="vil-art no-img"><svg viewBox="0 0 100 90" aria-hidden="true" focusable="false"><ellipse cx="50" cy="82" rx="38" ry="5" fill="#000" opacity=".18"/>${body}</svg></span>`;
+    return this._art('volcano', id, `<svg viewBox="0 0 100 90" aria-hidden="true" focusable="false"><ellipse cx="50" cy="82" rx="38" ry="5" fill="#000" opacity=".18"/>${body}</svg>`);
   },
 
   // --- Panorama depuis la crête (regard vers le sud : l'est est à gauche) ---

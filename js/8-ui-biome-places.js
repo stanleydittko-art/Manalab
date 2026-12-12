@@ -18,7 +18,7 @@ Object.assign(UI, {
         <span class="vil-label">${h.icon} ${h.label}${i.sub ? `<small>${i.sub}</small>` : ''}</span>
       </button>`;
     }).join('');
-    return `<div class="vil-full"><div class="vil-scene vol-scene">${A.volcanoScene()}${spots}</div></div>`;
+    return `<div class="vil-full"><div class="vil-scene vol-scene">${A.sceneArt('volcano', A.volcanoScene())}${spots}</div></div>`;
   },
 
   // Lieux visibles dans un panorama (les autres restent dans la brume)
@@ -68,7 +68,7 @@ Object.assign(UI, {
         <span class="vil-label">${h.icon} ${h.label}${i.sub ? `<small>${i.sub}</small>` : ''}</span>
       </button>`;
     }).join('');
-    return `<div class="vil-full"><div class="vil-scene vol-scene">${A.forestScene()}${spots}</div></div>`;
+    return `<div class="vil-full"><div class="vil-scene vol-scene">${A.sceneArt('forest', A.forestScene())}${spots}</div></div>`;
   },
 
   vigieHtml() {
@@ -89,7 +89,7 @@ Object.assign(UI, {
         <span class="vil-label">${h.icon} ${h.label}${i.sub ? `<small>${i.sub}</small>` : ''}</span>
       </button>`;
     }).join('');
-    return `<div class="vil-full"><div class="vil-scene vol-scene">${A.plainScene()}${spots}</div></div>`;
+    return `<div class="vil-full"><div class="vil-scene vol-scene">${A.sceneArt('plain', A.plainScene())}${spots}</div></div>`;
   },
 
   plainVigieHtml() {
@@ -127,7 +127,7 @@ Object.assign(UI, {
         <span class="vil-label">${h.icon} ${h.label}${i.sub ? `<small>${i.sub}</small>` : ''}</span>
       </button>`;
     }).join('');
-    return `<div class="vil-full"><div class="vil-scene vol-scene">${A.lagoonScene()}${spots}</div></div>`;
+    return `<div class="vil-full"><div class="vil-scene vol-scene">${A.sceneArt('lagoon', A.lagoonScene())}${spots}</div></div>`;
   },
 
   lagoonVigieHtml() {

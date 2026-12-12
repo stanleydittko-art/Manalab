@@ -1780,6 +1780,24 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
   restore();
 }
 
+// --- Images 3D des lieux de biomes (img/lieux/) ---
+{
+  const B = T.BiomeArt, K = { volcano: B.VOLCANO, forest: B.FOREST, plain: B.PLAIN, lagoon: B.LAGOON };
+  const files = Object.values(B.FILES).flatMap(o => Object.values(o));
+  check('Lieux 3D : chaque lieu et chaque fond de biome a son image (img/lieux/), en cache hors-ligne (sw.js), sans doublon', files.length === 18 && new Set(files).size === 18
+    && files.every(f => fs.existsSync(path.join(root, 'img/lieux', f + '.webp')) && cacheList.includes(`img/lieux/${f}.webp`))
+    && Object.keys(K).every(b => B.FILES[b].bg && Object.keys(K[b]).every(id => B.FILES[b][id]) && Object.keys(B.FILES[b]).filter(k => k !== 'bg').length === Object.keys(K[b]).length));
+  const dims = b => { const k = b.toString('ascii', 12, 16);   // dimensions d'un WebP : VP8X (étendu), VP8 (avec perte) ou VP8L (sans perte)
+    if (k === 'VP8X') return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+    if (k === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+    const v = b.readUInt32LE(21); return [(v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1]; };
+  const sizes = files.every(f => { const [w, h] = dims(fs.readFileSync(path.join(root, 'img/lieux', f + '.webp')));
+    return /_fond$/.test(f) ? (w === 1080 && h === 1680) : (w === 600 && h === 540); });
+  check('Lieux 3D : fonds 1080 × 1680 (9:14, comme le décor SVG 360 × 560) et lieux 600 × 540 (10:9, comme les maisons du Village)', sizes);
+  check('Lieux 3D : le lieu est une image sur son dessin de repli (onerror → SVG), le fond aussi', ['volcano', 'forest', 'plain', 'lagoon'].every(b => { const id = Object.keys(K[b])[0], h = B[b + 'House'](id, {});
+    return /<img class="vil-img" src="img\/lieux\/[a-z_]+\.webp"[^>]*onerror="this\.parentNode\.classList\.add\('no-img'\)"/.test(h) && h.includes('<svg') && /onerror="this\.remove\(\)"/.test(B.sceneArt(b, '<svg></svg>')); }));
+}
+
 // --- Code de reprise court (progression, pas la partie complète) ---
 {
   const R = T.Recovery, G = T.GameEngine, CF = T.CONFIG;
