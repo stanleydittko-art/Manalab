@@ -1819,6 +1819,15 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
   check('Arène : chaque sous-page (terrain, équipe, plan) a son contenu et un retour « ← Arène » vers l\'accueil', pages.every((h, i) => h.includes(Object.values(parts)[i]) && h.includes('data-do="page" data-id="hub"')) && typeof U._arenaHub === 'function' && /data-do="hubgo"/.test(fs.readFileSync(path.join(root, 'js/8-ui-arena-hub.js'), 'utf8')) && cacheList.includes('js/8-ui-arena-hub.js'));
 }
 
+// --- Œufs : couvoir en scène + sous-pages ---
+{
+  const U = T.UI, src = fs.readFileSync(path.join(root, 'js/8-ui-incubator.js'), 'utf8'), guide = fs.readFileSync(path.join(root, 'js/2-guide.js'), 'utf8');
+  check('Œufs : accueil en scène (incubateurs visibles, barre de chances .proba-bar-wrap, bouton Préparer) + pages prep / odds / log, en cache hors-ligne, repères du guide conservés',
+    typeof U.incPage === 'function' && typeof U._incHubHtml === 'function' && U._inc.page === 'hub' && cacheList.includes('js/8-ui-incubator.js')
+    && ['proba-bar-wrap', 'incubator-pod', 'data-inc-timer', 'data-inc-bar', 'data-page="prep"', 'data-page="odds"', 'data-page="log"', 'mana-selector-grid', 'pity-bar-wrap', 'start-incubation'].every(k => src.includes(k))
+    && /start-incubation"\], \[data-page="prep"\]/.test(guide));
+}
+
 // --- Code de reprise court (progression, pas la partie complète) ---
 {
   const R = T.Recovery, G = T.GameEngine, CF = T.CONFIG;

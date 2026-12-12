@@ -6,6 +6,7 @@ Object.assign(UI, {
   // --- LIAISON DES ÉVÉNEMENTS (Délégation propre) ---
   switchTab(tabName) {
     this.activeTab = tabName;
+    if (tabName === 'incubator') this._inc.page = 'hub';   // on arrive toujours sur le couvoir
     if (tabName === 'map') this.treasureReset();
     document.documentElement.dataset.tab = tabName; // l'en-tête s'adapte à l'écran (Mana seulement sur Œufs/Exercices)
     this.applyPlace(tabName);
@@ -199,8 +200,13 @@ Object.assign(UI, {
         case 'start-incubation': {
           const res = GameEngine.startIncubation();
           if (!res.ok) this.showToast(res.msg, 'danger');
+          else if (this._inc.page !== 'hub') this.incPage('hub');   // l'œuf part : retour au couvoir, où on le voit
           break;
         }
+
+        case 'inc-page':
+          this.incPage(el.dataset.page);
+          break;
 
         case 'unlock-incubator':
           GameEngine.unlockIncubator(Number(el.dataset.inc));

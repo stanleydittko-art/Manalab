@@ -29,7 +29,7 @@ const GUIDE_STEPS = [
 
   { id: 'c1_egg', kind: 'spot', ahead: true, skipIf: s => GUIDE_HATCHED(s) || GUIDE_INCUBATING(s),
     go: 'Va dans l’Incubateur pour lancer ton œuf.',
-    aim: () => ({ tab: 'incubator', sel: '[data-action="start-incubation"]',
+    aim: () => ({ tab: 'incubator', sel: '[data-action="start-incubation"], [data-page="prep"]',
       text: `Lance ton premier œuf (il coûte ${CONFIG.EGG_SHARD_COST} Éclats ✦).` }),
     done: s => GUIDE_HATCHED(s) || GUIDE_INCUBATING(s) },
 
@@ -69,14 +69,14 @@ const GUIDE_STEPS = [
   { id: 'c2_dose', kind: 'spot', ok: true,
     skipIf: s => s.stats.eggsHatched >= 2 || GUIDE_INCUBATING(s) || s.mana.raw + s.mana.pure + s.mana.prismatic < 1,
     go: 'Retourne dans l’onglet Œufs : une nouveauté t’y attend.',
-    aim: () => ({ tab: 'incubator', sel: '.mana-selector-grid',
+    aim: () => ({ tab: 'incubator', sel: '.mana-selector-grid, [data-page="prep"]',
       text: 'Nouveau ! Ajoute des doses de Mana avec + et −. Chaque dose change tes chances : regarde les pourcentages bouger.' }),
     onDone: s => { s.seenTips.mana = true; } },
 
   { id: 'c2_egg2', kind: 'spot', ahead: true, skipIf: s => s.stats.eggsHatched >= 2 || GUIDE_INCUBATING(s),
     go: 'Retourne dans l’onglet Œufs pour lancer un 2e œuf.',
     aim: s => s.shards >= CONFIG.EGG_SHARD_COST
-      ? { tab: 'incubator', sel: '[data-action="start-incubation"]', text: 'Tu as assez d’Éclats : lance un 2e œuf !' }
+      ? { tab: 'incubator', sel: '[data-action="start-incubation"], [data-page="prep"]', text: 'Tu as assez d’Éclats : lance un 2e œuf !' }
       : { tab: 'exercises', sel: '[data-action="start-exercise"][data-diff="easy"]',
           text: `Il te manque ${Math.ceil(CONFIG.EGG_SHARD_COST - s.shards)} ✦ : chaque bonne réponse en rapporte aussi.` },
     done: s => s.stats.eggsHatched >= 2 || GUIDE_INCUBATING(s) },
@@ -104,7 +104,7 @@ const GUIDE_STEPS = [
   // ---------- Chapitre 3 : la base s'agrandit ----------
   { id: 'c3_pity', kind: 'spot', ok: true, when: s => s.unlocked.producer,
     go: 'Nouveauté : va voir l’onglet Œufs.',
-    aim: () => ({ tab: 'incubator', sel: '.pity-bar-wrap',
+    aim: () => ({ tab: 'incubator', sel: '.pity-bar-wrap, [data-page="odds"]',
       text: 'Nouveau : la Chance garantie ! Chaque Commun la remplit de 10 %. À 100 %, ton prochain œuf est Épique ou Légendaire.' }),
     onDone: s => { s.seenTips.pity = true; } },
 

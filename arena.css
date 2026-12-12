@@ -402,3 +402,33 @@ html[data-arena-page="hub"] .arena-go, html[data-arena-page="terrain"] .arena-go
 
 /* Plan de bataille : conseils repliés (le plus important = le calcul) */
 .ac-more { margin-top: 8px; } .ac-more summary { cursor: pointer; font-weight: 800; padding: 8px 2px; color: var(--text-muted); }
+
+/* --- Œufs : couvoir en scène (js/8-ui-incubator.js) --- */
+.inc-head, .arena-head:has(.ah-back) { display: flex; align-items: center; gap: 10px; }
+.ih-scene { position: relative; width: 100%; height: clamp(350px, calc(100dvh - 372px), 540px); border-radius: var(--radius-md); overflow: hidden; border: 1px solid rgba(125, 211, 252, 0.4); background: #14202e; }
+.ih-scene .ah-sum { top: 8px; }
+.ih-odds { position: absolute; left: 10px; right: 10px; top: 8px; padding: 6px 8px; border-radius: 12px; background: rgba(5, 10, 24, 0.7); }
+.ih-odds small { display: block; font-weight: 800; font-size: 0.72rem; margin-bottom: 3px; }
+.ih-mid { position: absolute; left: 8px; right: 8px; top: 52px; bottom: 72px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.ih-pods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.inc-pod { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 5px 4px; min-height: 128px; gap: 4px; border-radius: 16px; background: rgba(5, 10, 24, 0.72); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font: inherit; }
+.inc-pod.ready { border-color: #facc15; box-shadow: 0 0 16px rgba(250, 204, 21, 0.5); }
+.inc-pod .egg-visual { width: 48px; height: 48px; }
+.inc-pod .progress-track { width: 100%; }
+.inc-pod .btn-sm { font-size: 0.72rem; padding: 5px 6px; white-space: nowrap; }
+.inc-pod.empty, .inc-pod.locked { justify-content: center; border-style: dashed; color: var(--text-muted); cursor: pointer; }
+.inc-pod.locked { cursor: default; opacity: 0.7; }
+.ip-plus, .ip-lock { font-size: 2rem; line-height: 1; }
+.inc-unlock { flex-direction: row !important; flex-wrap: wrap; justify-content: center; padding: 4px 8px; border-radius: 12px; background: rgba(5, 10, 24, 0.75); font-size: 0.7rem; line-height: 1.3; display: flex; flex-direction: column; gap: 3px; align-items: center; text-align: center; }
+.ih-bar { position: absolute; left: 8px; right: 8px; bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.ih-main { flex: 1; white-space: nowrap; padding-left: 6px; padding-right: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; min-height: 58px; }
+.ih-main small { font-weight: 800; font-size: 0.72rem; }
+.ah-spot-s { flex: 0 0 56px; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3b82a8, #0f2b46); border: 2px solid rgba(125, 211, 252, 0.8); color: #fff; cursor: pointer; }
+.ah-spot-s span { font-size: 1.3rem; line-height: 1; } .ah-spot-s small { font-size: 0.6rem; font-weight: 800; }
+.ah-spot-s.ghost { visibility: hidden; }
+.inc-mana { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.inc-mana .im-name { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; } .inc-mana small { font-size: 0.72rem; color: var(--text-muted); }
+.inc-line { font-size: 0.86rem; margin: 6px 0 10px; line-height: 1.5; }
+.inc-launch { width: 100%; margin-top: 10px; }
+.mana-selector-grid .inc-mana { flex-direction: row; padding: 6px 10px; }
+.inc-mana .mana-stepper { margin: 0; flex: 0 0 auto; }

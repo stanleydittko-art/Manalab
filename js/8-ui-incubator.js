@@ -1,0 +1,128 @@
+/* ==========================================================================
+   [8. UI - ŒUFS : ACCUEIL EN SCÈNE]
+   Plus de long écran : un accueil sans défilement (décor de couvoir, chances de l'œuf en une barre, les incubateurs
+   visibles avec leur œuf, gros bouton « Préparer un œuf ») + sous-pages courtes (UI._inc.page) :
+   prep (origine, Mana, lancer), odds (distribution détaillée, chance garantie), log (Carnet d'éclosions).
+   Aucune règle ici : tout vient de GameEngine / ProbaEngine. Les barres d'incubation se mettent à jour dans 8-ui.js
+   (data-inc-timer / data-inc-bar / .incubator-pod / .egg-visual).
+   ========================================================================== */
+Object.assign(UI, {
+  _inc: { page: 'hub' },
+
+  // Navigation entre l'accueil et les sous-pages (data-action="inc-page" data-page="hub|prep|odds|log")
+  incPage(page) {
+    this._inc.page = ['prep', 'odds', 'log'].includes(page) ? page : 'hub';
+    if (this._inc.page === 'log') this._hl.open = true;   // le Carnet s'ouvre directement
+    this.renderIncubator();
+    this.dirty.incubator = false;
+  },
+
+  _incData() {
+    const sel = state.manaSelection, totalSel = sel.raw + sel.pure + sel.prismatic, simple = !state.unlocked.enclosures && !state.teacherMode;
+    const eggCost = GameEngine.getEggCost(), freeInc = state.incubators.find(i => i.unlocked && !i.egg);
+    const startWhy = !freeInc ? 'Tes incubateurs sont occupés : ouvre d’abord un œuf prêt.'
+      : totalSel === 0 ? 'Il te faut au moins 1 dose de Mana.'
+      : state.shards < eggCost ? `Il te faut ${Utils.formatNum(eggCost)} ✦ (tu en as ${Utils.formatNum(state.shards)}).` : '';
+    const sec = Math.round(CONFIG.INCUBATION_BASE_SEC + totalSel * CONFIG.INCUBATION_PER_MANA_SEC);
+    return { sel, totalSel, simple, eggCost, freeInc, startWhy, sec, odds: ProbaEngine.computeOdds(sel), chromaPct: Math.round(ProbaEngine.getChromaticChance() * 100) };
+  },
+
+  renderIncubator() {
+    const container = document.getElementById('tab-incubator');
+    const D = this._incData();
+    if (D.simple) { GameEngine.setAutoDose(); Object.assign(D, this._incData()); }   // mode simplifié : dosage automatique
+    const page = this._inc.page;
+    const back = title => `<div class="panel-header inc-head"><button class="btn btn-sm btn-ghost ah-back" data-action="inc-page" data-page="hub">← Œufs</button><div class="panel-title">${title}</div></div>`;
+    if (page === 'prep') container.innerHTML = `<div class="panel">${back('🥚 Préparer un œuf')}${this._incPrepHtml(D)}</div>`;
+    else if (page === 'odds') container.innerHTML = `<div class="panel">${back('🧪 Probabilités ' + this.tipBtn(D.simple ? 'incubator' : 'mana'))}${this._incOddsHtml(D)}</div>`;
+    else if (page === 'log') container.innerHTML = `<div class="panel">${back('📒 Carnet d’éclosions')}</div>${this.hatchLogHtml(D.odds)}`;
+    else container.innerHTML = this._incHubHtml(D);
+  },
+
+  // Barre de distribution des 4 raretés (commune à l'accueil, version fine, et à la page Probabilités)
+  _incBarHtml(odds) {
+    return `<div class="proba-bar-track">
+      <div class="proba-seg common" style="width:${odds.common}%">${odds.common >= 11 ? odds.common + '%' : ''}</div>
+      <div class="proba-seg rare" style="width:${odds.rare}%">${odds.rare >= 11 ? odds.rare + '%' : ''}</div>
+      <div class="proba-seg epic" style="width:${odds.epic}%">${odds.epic >= 9 ? odds.epic + '%' : ''}</div>
+      <div class="proba-seg legendary" style="width:${odds.legendary}%">${odds.legendary >= 8 ? odds.legendary + '%' : ''}</div></div>`;
+  },
+
+  _incOddsHtml(D) {
+    const o = D.odds;
+    return `<div class="proba-bar-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <strong style="font-size:0.88rem;">${o.pityTriggered ? '🔥 JAUGE DE CHANCE À 100% : Épique ou Légendaire GARANTI !' : (D.simple ? 'Chances de ton œuf' : `Distribution de l'œuf (${D.totalSel}/${CONFIG.MAX_MANA_PER_EGG} doses injectées)`)}</strong>
+        <span style="font-size:0.76rem;color:var(--text-muted);">Total exact : 100%</span></div>
+      ${this._incBarHtml(o)}
+      <div class="proba-legend">
+        <div class="proba-legend-item"><span class="rarity-pill rar-common">Commun</span><strong>${o.common}%</strong></div>
+        <div class="proba-legend-item"><span class="rarity-pill rar-rare">Rare</span><strong>${o.rare}%</strong></div>
+        <div class="proba-legend-item"><span class="rarity-pill rar-epic">Épique</span><strong>${o.epic}%</strong></div>
+        <div class="proba-legend-item"><span class="rarity-pill rar-legendary">Légendaire</span><strong>${o.legendary}%</strong></div></div>
+      <div class="pity-bar-wrap" ${state.unlocked.producer || state.teacherMode ? '' : 'style="display:none;"'}>
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;"><span>🍀 <strong>Chance garantie</strong> ${this.tipBtn('pity')}</span><strong style="color:#facc15;">${state.pity}% / 100%</strong></div>
+        <div class="progress-track"><div class="progress-fill" style="width:${state.pity}%;background:linear-gradient(90deg,#c084fc,#facc15);"></div></div></div>
+      ${state.unlocked.producer ? `<p class="ac-help">🌈 Chance de variante Chroma : ${D.chromaPct} %</p>` : ''}
+    </div>`;
+  },
+
+  // Page « Préparer un œuf » : origine, doses de Mana (compactes), chances en une ligne, bouton Lancer
+  _incPrepHtml(D) {
+    const sel = D.sel, o = D.odds;
+    const rows = [['raw', 'Mana Brut', 'mana-raw', 'Facile'], ['pure', 'Mana Pur', 'mana-pure', 'Moyen'], ['prismatic', 'Mana Prismatique', 'mana-prismatic', 'Difficile']].map(([k, label, badge, lvl]) => `
+      <div class="mana-control inc-mana">
+        <div class="im-name"><span class="mana-badge ${badge}">${label}</span><small>${lvl} · stock <strong>${state.mana[k]}</strong></small></div>
+        <div class="mana-stepper">
+          <button class="stepper-btn" data-action="mana-step" data-mana="${k}" data-delta="-1" ${sel[k] <= 0 ? 'disabled' : ''}>−</button>
+          <span style="font-size:1.15rem;font-weight:800;">${sel[k]}</span>
+          <button class="stepper-btn" data-action="mana-step" data-mana="${k}" data-delta="1" ${(sel[k] >= state.mana[k] || D.totalSel >= CONFIG.MAX_MANA_PER_EGG) ? 'disabled' : ''}>+</button>
+        </div></div>`).join('');
+    return `<p class="inc-line">${o.pityTriggered ? '🔥 Épique ou Légendaire GARANTI !' : `Chances : <strong>${o.common} %</strong> commun · <strong>${o.rare} %</strong> rare · <strong>${o.epic} %</strong> épique · <strong>${o.legendary} %</strong> légendaire`}
+        <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="inc-page" data-page="odds">📊 Détail</button></p>
+      <button class="btn btn-lg btn-primary inc-launch" data-action="start-incubation" ${D.startWhy ? 'disabled' : ''}>
+        ${D.simple ? '🥚 Lancer l’œuf' : '🥚 Lancer l’incubation'} (${D.sec}s • ${Utils.formatNum(D.eggCost)} ✦)</button>
+      ${D.startWhy ? `<div class="why-disabled">👉 ${D.startWhy}</div>` : ''}
+      <div class="mana-selector-grid" ${D.simple ? 'style="display:none;"' : ''}>${rows}</div>
+      ${this.biomeChipsHtml()}`;
+  },
+
+  // Condition de déblocage en une ligne (la première non remplie)
+  _incReq(id) {
+    const r = GameEngine.getUnlockRequirement('incubator', id), it = r.items.find(x => !x.done);
+    return r.met || !it ? '' : `<small class="req-line">⬜ ${it.have}${it.unit || ''} / ${it.need}${it.unit || ''} ${it.label}</small>`;
+  },
+
+  _incPodHtml(inc) {
+    if (!inc.unlocked) return `<div class="inc-pod locked"><span class="ip-lock">🔒</span><small>#${inc.id + 1}</small></div>`;
+    if (!inc.egg) return `<button class="inc-pod empty" data-action="inc-page" data-page="prep"><span class="ip-plus">＋</span><small>Vide</small></button>`;
+    const ready = inc.egg.remainingSec <= 0, pct = Math.min(100, Math.round(((inc.egg.durationSec - inc.egg.remainingSec) / inc.egg.durationSec) * 100));
+    return `<div class="incubator-pod inc-pod ${ready ? 'ready' : ''}">
+      <span class="biome-pill" data-inc-timer="${inc.id}">${ready ? 'PRÊT !' : Math.ceil(inc.egg.remainingSec) + 's'}</span>
+      <div class="egg-visual ${ready ? 'egg-wobble' : ''}">${Art.egg(inc.egg.overchargeWon, Art.eggStage(pct, ready))}</div>
+      <div class="progress-track"><div class="progress-fill" data-inc-bar="${inc.id}" style="width:${pct}%;background:${ready ? 'linear-gradient(90deg,#facc15,#fef08a)' : 'linear-gradient(90deg,#14b8a6,#38bdf8)'};"></div></div>
+      ${ready ? `<button class="btn btn-sm btn-gold" data-action="open-hatch-modal" data-inc="${inc.id}">✨ Ouvrir</button>`
+        : `<button class="btn btn-sm btn-purple" data-action="accelerate-egg" data-inc="${inc.id}" aria-label="Accélérer avec un Flash-Quiz de 10 secondes">⚡ Accélérer</button>`}</div>`;
+  },
+
+  _incHubHtml(D) {
+    const nextLocked = state.incubators.find(i => !i.unlocked);
+    const unlock = nextLocked ? `<div class="inc-unlock"><button class="btn btn-sm btn-gold" data-action="unlock-incubator" data-inc="${nextLocked.id}" ${(state.shards >= CONFIG.INCUBATOR_COSTS[nextLocked.id] && GameEngine.getUnlockRequirement('incubator', nextLocked.id).met) ? '' : 'disabled'}>🔓 Incubateur #${nextLocked.id + 1} (${Utils.formatNum(CONFIG.INCUBATOR_COSTS[nextLocked.id])} ✦)</button>${this._incReq(nextLocked.id)}</div>` : '';
+    const main = D.simple
+      ? `<button class="btn btn-lg btn-gold ih-main" data-action="start-incubation" ${D.startWhy ? 'disabled' : ''}>🥚 Lancer l’œuf<small>${D.sec}s • ${Utils.formatNum(D.eggCost)} ✦</small></button>`
+      : `<button class="btn btn-lg btn-gold ih-main" data-action="inc-page" data-page="prep">🥚 Préparer un œuf<small>Mana et origine</small></button>`;
+    return `<div class="panel">
+      <div class="panel-header"><div class="panel-title">🥚 Œufs ${this.tipBtn(D.simple ? 'incubator' : 'mana')}</div>${state.unlocked.producer ? `<span class="chromatic-badge">🌈 Chroma : ${D.chromaPct}%</span>` : ''}</div>
+      <div class="ih-scene">
+        <img class="ah-bg" src="img/village/village_dusk_portrait.webp" alt="" draggable="false" decoding="async" onerror="this.remove()">
+        <div class="ah-shade"></div>
+        <div class="proba-bar-wrap ih-odds">${this._incBarHtml(D.odds)}</div>
+        <div class="ih-mid"><div class="ih-pods">${state.incubators.map(i => this._incPodHtml(i)).join('')}</div>${unlock}</div>
+        <div class="ih-bar">
+          <button class="ah-spot-s" data-action="inc-page" data-page="odds" aria-label="Probabilités détaillées"><span>📊</span><small>Chances</small></button>
+          ${main}
+          ${GameEngine.hatchLogOpen() ? `<button class="ah-spot-s" data-action="inc-page" data-page="log" aria-label="Carnet d’éclosions"><span>📒</span><small>Carnet</small></button>` : '<span class="ah-spot-s ghost"></span>'}
+        </div>
+      </div></div>`;
+  }
+});
