@@ -1863,6 +1863,14 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     && typeof U.crossFusionHtml === 'undefined');
 }
 
+// --- Journal : la caldeira remplace le cône de volcan dans les dessins SVG ---
+{
+  const SA = T.StoryArt, pages = ['prologue', 'stone_sings', 'blue_dust', 'guardian', 'end_planted'].map(id => SA.page(id));
+  check('Journal : les dessins SVG de la page 1, de la Pierre, de la poussière, du Gardien et des fins montrent une caldeira (anneau + lac), plus de cône de volcan ni de lave',
+    pages.every(h => h.includes('<svg') && h.includes('<ellipse')) && !SA.meteor().includes('M0 110 V94 L58 90 L84 54') && /caldeira/.test(SA.meteor()) && /caldeira/.test(SA.page('end_planted'))
+    && !pages.some(h => /volcan/i.test(h)) && typeof SA._caldera === 'function');
+}
+
 // --- Méthodes / Atelier : écrans en tuiles ---
 {
   const U = T.UI, c = { innerHTML: '' }, o = [U._mcOpen, U._mcAll];

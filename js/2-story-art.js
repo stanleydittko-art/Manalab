@@ -1,6 +1,6 @@
 /* ==========================================================================
    [2. HISTOIRE - ILLUSTRATIONS]
-   Scènes SVG de l'introduction (ciel, volcan, lagon). Données visuelles pures.
+   Scènes SVG de l'introduction et du Journal (ciel, caldeira, lagon). Données visuelles pures.
    ========================================================================== */
 const StoryArt = {
   _stars: '<g fill="#fff" opacity=".85"><circle cx="18" cy="14" r="1"/><circle cx="46" cy="30" r=".8"/><circle cx="70" cy="10" r="1.1"/><circle cx="132" cy="18" r="1"/><circle cx="160" cy="34" r=".9"/><circle cx="184" cy="12" r="1.2"/><circle cx="110" cy="26" r=".7"/><circle cx="30" cy="48" r=".8"/></g>',
@@ -8,22 +8,30 @@ const StoryArt = {
         '<linearGradient id="sa-tail" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd27a" stop-opacity="0"/><stop offset="1" stop-color="#ffd27a"/></linearGradient>' +
         '<radialGradient id="sa-glow"><stop offset="0" stop-color="#e0f7ff"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient></defs>' +
         '<rect width="200" height="110" fill="url(#sa-sky)"/>',
-  _volcano: '<path d="M0 110 V94 L58 90 L84 54 L100 50 L116 54 L142 90 L200 94 V110Z" fill="#0a1626"/>',
+  // Caldeira (ancien volcan effondré sur lui-même) vue de face : anneau de falaises, bassin intérieur, lac et, si `stone`, la Pierre qui chante au centre.
+  // Repère 200 x 110 (rebord à y ≈ 58, lac en y ≈ 63) ; `s`, `x`, `y` : échelle et décalage pour la placer dans une autre scène. Aucun feu, aucune lave.
+  _caldera(o = {}) {
+    const c = { rock: '#0a1626', inner: '#0e2038', lake: '#22d3ee', rim: '#1d3557', s: 1, x: 0, y: 0, ...o };
+    return `<g transform="translate(${c.x} ${c.y}) scale(${c.s})"><path d="M0 110 V96 L22 84 Q40 62 70 58 L130 58 Q160 62 178 84 L200 96 V120Z" fill="${c.rock}"/>
+      <path d="M22 84 Q40 62 70 58 L130 58 Q160 62 178 84" fill="none" stroke="${c.rim}" stroke-width="1.4"/>
+      <ellipse cx="100" cy="62" rx="56" ry="7.5" fill="${c.inner}"/><ellipse cx="100" cy="63.4" rx="46" ry="5.2" fill="${c.lake}" opacity=".8"/>
+      <path d="M72 63 q8 -2 16 0 M110 65 q9 -2 18 0" stroke="#e0f7ff" stroke-width=".9" fill="none" opacity=".7"/>${c.stone ? '<ellipse cx="100" cy="63.5" rx="5" ry="2.4" fill="#e0f7ff"/>' : ''}</g>`;
+  },
 
   // 0 : la météorite traverse le ciel
   meteor() {
-    return `<svg viewBox="0 0 200 110" role="img" aria-label="Une météorite traverse le ciel au-dessus d'un volcan">${this._sky}${this._stars}
+    return `<svg viewBox="0 0 200 110" role="img" aria-label="Une météorite traverse le ciel au-dessus d'une caldeira">${this._sky}${this._stars}
       <line x1="22" y1="6" x2="93" y2="49" stroke="url(#sa-tail)" stroke-width="4" stroke-linecap="round"/>
       <circle cx="95" cy="50" r="4.5" fill="#ffd27a"/>
       <g fill="#ffd27a" opacity=".85"><circle cx="118" cy="34" r="2.2"/><circle cx="146" cy="26" r="2"/><circle cx="172" cy="40" r="2"/></g>
-      <g stroke="#ffd27a" stroke-width="1" stroke-dasharray="1.5 3" opacity=".6"><path d="M95 50 L118 34"/><path d="M95 50 L146 26"/><path d="M95 50 L172 40"/></g>${this._volcano}</svg>`;
+      <g stroke="#ffd27a" stroke-width="1" stroke-dasharray="1.5 3" opacity=".6"><path d="M95 50 L118 34"/><path d="M95 50 L146 26"/><path d="M95 50 L172 40"/></g>${this._caldera({ y: -4 })}</svg>`;
   },
 
   // 1 : la Pierre qui chante (ondes sonores)
   stone() {
-    return `<svg viewBox="0 0 200 110" role="img" aria-label="Une pierre lumineuse dans la caldeira émet des ondes">${this._sky}${this._stars}${this._volcano}
-      <circle cx="100" cy="46" r="20" fill="url(#sa-glow)"/><circle cx="100" cy="46" r="4" fill="#e0f7ff"/>
-      <g fill="none" stroke="#7dd3fc" stroke-linecap="round" stroke-width="1.6"><path d="M80 42 Q100 24 120 42" opacity=".85"/><path d="M70 38 Q100 12 130 38" opacity=".55"/><path d="M60 34 Q100 2 140 34" opacity=".3"/></g></svg>`;
+    return `<svg viewBox="0 0 200 110" role="img" aria-label="Une pierre lumineuse dans la caldeira émet des ondes">${this._sky}${this._stars}${this._caldera({ stone: true, y: -4 })}
+      <circle cx="100" cy="58" r="20" fill="url(#sa-glow)"/><circle cx="100" cy="57.5" r="3.6" fill="#e0f7ff"/>
+      <g fill="none" stroke="#7dd3fc" stroke-linecap="round" stroke-width="1.6"><path d="M80 50 Q100 32 120 50" opacity=".85"/><path d="M70 46 Q100 20 130 46" opacity=".55"/><path d="M60 42 Q100 8 140 42" opacity=".3"/></g></svg>`;
   },
 
   // 2 : la poussière bleue contamine le lagon

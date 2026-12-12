@@ -127,7 +127,7 @@ Object.assign(StoryArt, {
   // Le Gardien se souvient : la pieuvre dans la caldeira
   pageGuardian() {
     const arms = [[-44, 6], [-30, 20], [-14, 28], [14, 28], [30, 20], [44, 6]].map(([dx, dy]) => `<path d="M100 62 q${dx} ${dy * .5} ${dx * 1.2} ${dy + 18}" stroke="#a21caf" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('');
-    return this._svg('Une pieuvre ancienne dans le lac de la caldeira', `${this._night('gd', '#3b0764', '#fb7185')}<path d="M0 110 L40 50 L70 64 L100 56 L130 64 L160 50 L200 110Z" fill="#431407"/><path d="M70 110 L100 68 L130 110Z" fill="#0e7490"/>
+    return this._svg('Une pieuvre ancienne dans le lac de la caldeira', `${this._night('gd', '#3b0764', '#fb7185')}${this._caldera({ rock: '#3b1a12', inner: '#2a0f0b', rim: '#6b2d1d', lake: '#0e9fb4' })}
       ${arms}<ellipse cx="100" cy="54" rx="22" ry="20" fill="#c026d3"/><circle cx="92" cy="52" r="4" fill="#fff"/><circle cx="108" cy="52" r="4" fill="#fff"/><circle cx="93" cy="53" r="2" fill="#0f172a"/><circle cx="109" cy="53" r="2" fill="#0f172a"/>`);
   },
   // Message de la Pierre : trois germes
@@ -136,9 +136,9 @@ Object.assign(StoryArt, {
     return this._svg('Trois germes de couleurs différentes qui brillent', `${this._night('mf', '#050b1f', '#2e1065')}${this._stars([[20, 18], [60, 30], [140, 16], [182, 28]])}
       <path d="M100 8 V30" stroke="#fde68a" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round"/>${germ(52, '#2dd4bf', 'corail')}${germ(100, '#4ade80', 'Ora')}${germ(148, '#fbbf24', 'vents')}`);
   },
-  // Fins : germes plantés dans le cratère, onde bleue
+  // Fins : germes plantés dans la caldeira, onde bleue
   pagePlanted() {
-    return this._svg('Trois pousses sortent de la caldeira, une onde bleue se répand', `${this._night('ep', '#0c4a6e', '#bae6fd')}<path d="M0 110 L50 62 L150 62 L200 110Z" fill="#7c2d12"/><ellipse cx="100" cy="62" rx="50" ry="8" fill="#451a03"/>
+    return this._svg('Trois pousses sortent de la caldeira, une onde bleue se répand', `${this._night('ep', '#0c4a6e', '#bae6fd')}${this._caldera({ rock: '#7c2d12', inner: '#5a2a12', rim: '#a8553a', lake: '#22d3ee' })}
       <circle cx="100" cy="62" r="20" fill="none" stroke="#38bdf8" stroke-width="2" opacity=".8"/><circle cx="100" cy="62" r="40" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity=".5"/>
       <path d="M86 62 V46 M100 62 V36 M114 62 V46" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/><path d="M92 62 C96 54 104 54 108 62Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1"/><circle cx="86" cy="44" r="5" fill="#2dd4bf"/><circle cx="100" cy="34" r="5" fill="#4ade80"/><circle cx="114" cy="44" r="5" fill="#fbbf24"/>`);
   },
@@ -162,7 +162,7 @@ Object.assign(StoryArt, {
       <path d="M118 80 C140 60 160 44 176 24" fill="none" stroke="#fde68a" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/><path d="M176 14 l3 7 7 1 -5 5 1 7 -6 -4 -6 4 1 -7 -5 -5 7 -1Z" fill="#fff"/>`);
   },
 
-  // Poussière bleue : le Mana s'échappe du volcan, mais brille plus fort sur trois zones (lagon, forêt, plaine)
+  // Poussière bleue : le Mana s'échappe de la caldeira, mais brille plus fort sur trois zones (lagon, forêt, plaine)
   pageDust() {
     const halo = (x, y, c) => `<circle cx="${x}" cy="${y}" r="17" fill="${c}" opacity=".28"/><circle cx="${x}" cy="${y}" r="10" fill="${c}" opacity=".45"/>`;
     const critter = (x, y, c) => `<ellipse cx="${x}" cy="${y + 2}" rx="6" ry="4.6" fill="#0f172a" stroke="${c}" stroke-width="1.6"/><circle cx="${x - 2}" cy="${y}" r="1" fill="#fff"/><circle cx="${x + 2}" cy="${y}" r="1" fill="#fff"/><path d="M${x - 3} ${y - 3} l-1.5 -3 M${x + 3} ${y - 3} l1.5 -3" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/>`;
@@ -171,8 +171,8 @@ Object.assign(StoryArt, {
       <path d="M0 84 Q50 76 100 84 T200 82 V110 H0Z" fill="#0c3a57"/><path d="M0 98 Q60 90 120 98 T200 96 V110 H0Z" fill="#14532d"/>
       <path d="M118 84 Q150 80 200 84 V110 H118Z" fill="#a16207" opacity=".55"/>
       <path d="M88 24 Q100 4 112 24 Q124 50 138 78 H62 Q76 50 88 24Z" fill="#38bdf8" opacity=".18"/><path d="M92 26 Q100 10 108 26 Q118 50 128 78 H72 Q82 50 92 26Z" fill="#38bdf8" opacity=".22"/>
-      <path d="M50 90 L82 56 L100 46 L118 56 L150 90Z" fill="#071426" stroke="#0e2a47" stroke-width="1.5"/><path d="M90 48 Q100 40 110 48 Q100 54 90 48Z" fill="#7dd3fc"/>
-      <path d="M100 44 V28" stroke="#bae6fd" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+      ${this._caldera({ s: .55, x: 45, y: 29.5, rock: '#071426', rim: '#0e2a47', stone: true })}
+      <path d="M100 58 V28" stroke="#bae6fd" stroke-width="3" stroke-linecap="round" opacity=".9"/>
       <g fill="#7dd3fc" opacity=".75"><circle cx="76" cy="50" r="1.6"/><circle cx="64" cy="64" r="1.6"/><circle cx="124" cy="48" r="1.6"/><circle cx="138" cy="62" r="1.6"/></g>
       ${halo(34, 82, '#2dd4bf')}${halo(100, 91, '#4ade80')}${halo(168, 84, '#fbbf24')}
       ${critter(34, 80, '#2dd4bf')}${critter(100, 89, '#4ade80')}${critter(168, 82, '#fbbf24')}
