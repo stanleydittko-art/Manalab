@@ -55,8 +55,8 @@ Object.assign(UI, {
       ${ar.chart ? `<div class="ac-axis"><small>Puissance ⚔️ (0 → ${max})</small></div>${this._acRow('Équipe', team, max, 'me')}${this._acRow('Ennemis', foes, max, 'foe')}${this._acAlert('ton équipe', team)}${this._acAlert('les ennemis', foes)}` : ''}`;
     return `<div class="arena-stats arena-analysis${pl ? '' : ' plan-todo'}">
       <h3 class="arena-h">🧮 Plan de bataille ${this.tipBtn('arenaStats')}</h3>${body}${chart}
-      ${this._acAdvice(team, foes)}
-      <div class="ac-syn">${sy.syn ? `✨ Synergie <strong>${sy.syn.name}</strong> : +${Math.round(sy.bonus * 100)} % de dégâts` : '💡 Mélange les types pour une synergie.'}</div>
+      <details class="ac-more"><summary>💡 Conseils</summary>${this._acAdvice(team, foes)}
+      <div class="ac-syn">${sy.syn ? `✨ Synergie <strong>${sy.syn.name}</strong> : +${Math.round(sy.bonus * 100)} % de dégâts` : '💡 Mélange les types pour une synergie.'}</div></details>
     </div>`;
   }
 });
