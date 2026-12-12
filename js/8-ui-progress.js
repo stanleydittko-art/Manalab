@@ -77,20 +77,18 @@ Object.assign(UI, {
       `<div>${it.done ? '✅' : '⬜'} ${it.have}${it.unit || ''} / ${it.need}${it.unit || ''} ${it.label}</div>`).join('')}</div>`;
   },
 
-  // --- Réservoir d'Éclats (affiché en haut de l'onglet Enclos) ---
+  // --- Réservoir d'Éclats : bandeau compact posé en haut de la scène de l'onglet Enclos ---
   reservoirHtml() {
     const cap = GameEngine.getReservoirCap();
     const pct = Math.round(GameEngine.getReservoirRatio() * 100);
     const gain = GameEngine.getCollectGain();
     return `
       <div class="reservoir-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <strong>💎 Réservoir d'Éclats ${this.tipBtn('reservoir')}</strong>
-          <span data-res-txt style="font-size:0.84rem;">${Utils.formatNum(Math.floor(state.reservoir))} / ${Utils.formatNum(Math.floor(cap))} ✦</span>
+        <div class="rb-main">
+          <div class="rb-top"><strong>💎 ${this.tipBtn('reservoir')}</strong><span data-res-txt>${Utils.formatNum(Math.floor(state.reservoir))} / ${Utils.formatNum(Math.floor(cap))} ✦</span></div>
+          <div class="progress-track"><div data-res-bar class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#14b8a6,#facc15);"></div></div>
         </div>
-        <div class="progress-track"><div data-res-bar class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#14b8a6,#facc15);"></div></div>
-        <button class="btn btn-gold" data-action="collect" ${gain > 0 ? '' : 'disabled'}>💎 Récolter (flash-quiz) <span data-res-gain>+${Utils.formatNum(gain)}</span> ✦</button>
-        <div class="why-disabled" data-res-why style="display:${gain > 0 ? 'none' : ''};">👉 Rien à récolter pour l’instant : place des créatures en enclos et reviens dans quelques instants.</div>
+        <button class="btn btn-gold" data-action="collect" ${gain > 0 ? '' : 'disabled'}>💎 Récolter <span data-res-gain>+${Utils.formatNum(gain)}</span> ✦</button>
       </div>`;
   },
 
@@ -105,8 +103,6 @@ Object.assign(UI, {
     if (gainEl) gainEl.textContent = `+${Utils.formatNum(GameEngine.getCollectGain())}`;
     const btn = document.querySelector('[data-action="collect"]');
     if (btn) btn.disabled = GameEngine.getCollectGain() <= 0;
-    const why = document.querySelector('[data-res-why]');
-    if (why) why.style.display = GameEngine.getCollectGain() > 0 ? 'none' : '';
   },
 
   // --- Aides contextuelles (bouton ❓) ---

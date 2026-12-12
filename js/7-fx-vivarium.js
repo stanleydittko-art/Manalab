@@ -9,7 +9,7 @@
    ========================================================================== */
 const Vivarium = {
   ACTOR: 48,           // taille d'une créature (px) = cible tactile
-  HEIGHT: 190,         // hauteur de la scène (px)
+  HEIGHT: 170,         // hauteur de la scène (px)
   MOVE_EVERY_MS: 2600,
   SPEED_PX_S: 26,
   _timer: null,

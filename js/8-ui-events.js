@@ -6,6 +6,7 @@ Object.assign(UI, {
   // --- LIAISON DES ÉVÉNEMENTS (Délégation propre) ---
   switchTab(tabName) {
     this.activeTab = tabName;
+    if (tabName === 'enclosures') this._en.page = 'hub';   // on arrive toujours sur l'accueil des enclos
     if (tabName === 'incubator') this._inc.page = 'hub';   // on arrive toujours sur le couvoir
     if (tabName === 'map') this.treasureReset();
     document.documentElement.dataset.tab = tabName; // l'en-tête s'adapte à l'écran (Mana seulement sur Œufs/Exercices)
@@ -203,6 +204,11 @@ Object.assign(UI, {
           else if (this._inc.page !== 'hub') this.incPage('hub');   // l'œuf part : retour au couvoir, où on le voit
           break;
         }
+
+        case 'en-page':
+          AudioFX.play('click');
+          this.enPage(el.dataset.page, el.dataset.enc);
+          break;
 
         case 'inc-page':
           this.incPage(el.dataset.page);

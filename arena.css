@@ -432,3 +432,18 @@ html[data-arena-page="hub"] .arena-go, html[data-arena-page="terrain"] .arena-go
 .inc-launch { width: 100%; margin-top: 10px; }
 .mana-selector-grid .inc-mana { flex-direction: row; padding: 6px 10px; }
 .inc-mana .mana-stepper { margin: 0; flex: 0 0 auto; }
+
+/* --- Enclos : accueil en scène (js/8-ui-enclos.js) --- */
+.en-scene { position: relative; margin: 8px 0; }
+.en-scene .viv-scene { margin: 0; }
+.en-scene .reservoir-box { position: absolute; left: 8px; right: 8px; top: 8px; margin: 0; padding: 5px 8px; flex-direction: row; align-items: center; gap: 8px; z-index: 3; background: rgba(5, 10, 24, 0.78); }
+.rb-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.rb-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; }
+.en-scene .reservoir-box .btn { padding: 6px 8px; font-size: 0.78rem; flex: none; white-space: nowrap; }
+.en-pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; margin-bottom: 8px; }
+.en-pill { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 6px; border-radius: 14px; background: linear-gradient(165deg, rgba(8, 30, 46, 0.85), rgba(4, 15, 26, 0.92)); border: 1px solid var(--glass-border); color: #fff; font: inherit; cursor: pointer; }
+.en-pill small { font-size: 0.7rem; color: var(--text-muted); } .en-pill.unstable { border-color: var(--accent-danger); }
+.en-bar { display: flex; gap: 8px; }
+.en-btn { flex: 1; position: relative; min-height: 44px; padding: 6px 8px; font-size: 0.9rem; }
+.en-dot { position: absolute; top: 4px; right: 6px; width: 11px; height: 11px; border-radius: 50%; background: #f43f5e; border: 2px solid #fff; }
+.en-upg { flex-direction: column; align-items: stretch; } .en-upg .upgrade-pill-btn { flex: 0 0 auto; min-height: 52px; }

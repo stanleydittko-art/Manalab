@@ -49,9 +49,9 @@ Object.assign(UI, {
   },
 
   // Contenu du panneau Réserve (réécrit seul quand on change un filtre : le reste de l'onglet n'est pas touché)
-  reserveInnerHtml() {
+  reserveInnerHtml(noHead) {   // noHead : le titre est déjà dans la barre « ← Enclos » de la page
     const F = this._res, total = GameEngine.getReserveSpecimens().length;
-    const head = `<div class="panel-header"><div><div class="panel-title">📦 Réserve (${total})</div></div></div>`;
+    const head = noHead ? '' : `<div class="panel-header"><div><div class="panel-title">📦 Réserve (${total})</div></div></div>`;
     if (total === 0) return head + `<div style="text-align:center;padding:18px;color:var(--text-muted);font-size:0.86rem;">Réserve vide. Fais éclore des œufs !</div>`;
     const list = this._resList = this.reserveItems(F);
     const chip = (k, v, label, on) => `<button type="button" class="dex-chip ${on ? 'on' : ''}" data-action="res-f" data-k="${k}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
@@ -67,7 +67,7 @@ Object.assign(UI, {
 
   renderReservePanel() {
     const el = document.getElementById('reserve-panel');
-    if (el) el.innerHTML = this.reserveInnerHtml();
+    if (el) el.innerHTML = this.reserveInnerHtml(true);
   },
 
   reserveFilter(d) {
