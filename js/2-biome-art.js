@@ -250,7 +250,7 @@ const BiomeArt = {
       // ang : 0 = droit devant. Vers le sud : l'est à gauche ; vers l'est : le sud à droite ; vers l'ouest : le nord à droite
       const ang = (facing === 'E' ? Math.atan2(-dy, dx) : facing === 'W' ? Math.atan2(dy, -dx) : facing === 'N' ? Math.atan2(dx, dy) : Math.atan2(dx, -dy)) * 180 / Math.PI;
       const px = facing === 'S' ? 50 - ang / 90 * 45 : 50 + ang / 90 * 45;
-      return { id, dist, ang, x: Math.round(px * P.W / 100), y: Math.round(190 - dist * 5.2), s: +(1.35 - dist * 0.06).toFixed(2) };
+      return { id, dist, ang, x: Math.round(px * P.W / 100), y: Math.round(192 - dist * 6.6), s: +(1.35 - dist * 0.06).toFixed(2) };
     }).filter(p => Math.abs(p.ang) <= 90).sort((a, b) => a.y - b.y);   // les plus lointains d'abord
   },
 
