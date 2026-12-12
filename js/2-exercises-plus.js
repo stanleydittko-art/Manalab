@@ -101,7 +101,7 @@
   } });
   add('medium', { grade: 3, cat: 'propor', make(g) {
     const [n, d, val] = g._pick([[50000, 4, 2], [25000, 8, 2], [100000, 3, 3], [20000, 10, 2], [50000, 6, 3], [100000, 5, 5]]);
-    return { prompt: `Sur une carte à l’échelle 1/${n.toLocaleString('fr-FR')}, ${d} cm représentent combien de km en réalité ?`, val, explain: `${d} cm × ${n.toLocaleString('fr-FR')} = ${(d * n).toLocaleString('fr-FR')} cm = ${val} km (100 000 cm = 1 km).`, deltas: [-2, -1, 1, 2, 3, 5], schema: MethodKit.rate(100000 / n, 1, d, 'cm carte', 'km') };
+    return { prompt: `Sur une carte à l’échelle 1/${n.toLocaleString('fr-FR')} (1 cm sur la carte = ${n.toLocaleString('fr-FR')} cm en réalité), ${d} cm sur la carte représentent combien de km en réalité ?`, val, explain: `${d} cm × ${n.toLocaleString('fr-FR')} = ${(d * n).toLocaleString('fr-FR')} cm = ${val} km (100 000 cm = 1 km).`, deltas: [-2, -1, 1, 2, 3, 5], schema: MethodKit.rate(100000 / n, 1, d, 'cm carte', 'km') };
   } });
   add('medium', { grade: 3, cat: 'propor', make(g) {
     const v = g._randInt(20, 90), t = g._randInt(2, 5);

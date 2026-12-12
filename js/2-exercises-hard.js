@@ -91,7 +91,7 @@
   add({ grade: 4, cat: 'propor', make(g) {   // carte → distance → durée
     let sc, d, v, km, val;
     do { sc = g._pick([25000, 50000, 100000]); d = g._randInt(4, 14); v = g._pick([3, 4, 5, 6, 8, 10, 12]); km = d * sc / 100000; val = km * 60 / v; } while (!Number.isInteger(km * 2) || !Number.isInteger(val) || val > 120 || val < 5);
-    return { prompt: `Sur une carte à l'échelle 1/${sc.toLocaleString('fr-FR')}, deux îlots sont distants de ${d} cm. Une pirogue file à ${v} km/h. Combien de minutes dure la traversée ?`, val, explain: `Étape 1 : ${d} cm × ${sc.toLocaleString('fr-FR')} = ${(d * sc).toLocaleString('fr-FR')} cm = ${f(km)} km. Étape 2 : durée = ${f(km)} ÷ ${v} = ${f(km / v)} h = ${val} min.`, deltas: D(val, [Math.round(km / v * 100), km, d * 60 / v], undefined, [5, 10, 15]) };
+    return { prompt: `Sur une carte à l'échelle 1/${sc.toLocaleString('fr-FR')} (1 cm sur la carte = ${sc.toLocaleString('fr-FR')} cm en réalité), deux îlots sont distants de ${d} cm sur la carte. Une pirogue file à ${v} km/h. Combien de minutes dure la traversée ?`, val, explain: `Étape 1 : ${d} cm × ${sc.toLocaleString('fr-FR')} = ${(d * sc).toLocaleString('fr-FR')} cm = ${f(km)} km. Étape 2 : durée = ${f(km)} ÷ ${v} = ${f(km / v)} h = ${val} min.`, deltas: D(val, [Math.round(km / v * 100), km, d * 60 / v], undefined, [5, 10, 15]) };
   } });
   add({ grade: 3, cat: 'propor', make(g) {   // quantité proportionnelle puis remise
     let n, u, k, r, total, val;
