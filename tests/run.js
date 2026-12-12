@@ -1831,9 +1831,9 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
 // --- Enclos : accueil en scène + sous-pages ---
 {
   const U = T.UI, src = fs.readFileSync(path.join(root, 'js/8-ui-enclos.js'), 'utf8');
-  check('Enclos : accueil en scène (vivarium + réservoir, pastilles) + pages enc / reserve / upg, en cache hors-ligne, repère « Récolter » du guide conservé',
+  check('Enclos : accueil en scène (vivarium + réservoir, pastilles) + un écran par bassin + pages reserve / upg, en cache hors-ligne, repère « Récolter » du guide conservé',
     typeof U.enPage === 'function' && typeof U._enHubHtml === 'function' && U._en.page === 'hub' && cacheList.includes('js/8-ui-enclos.js')
-    && ['sceneHtml', 'reservoirHtml', 'data-page="reserve"', 'data-page="upg"', 'data-page="enc"', 'quick-fill', 'stabilize', 'unlock-enclosure', 'buy-lab-boost'].every(k => src.includes(k))
+    && ['sceneHtml', 'reservoirHtml', 'data-page="reserve"', 'data-page="upg"', 'data-enc', 'quick-fill', 'stabilize', 'unlock-enclosure', 'buy-lab-boost'].every(k => src.includes(k))
     && U.reservoirHtml().includes('data-action="collect"') && !U.reserveInnerHtml(true).includes('panel-title'));
 }
 

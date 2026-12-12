@@ -21,23 +21,25 @@ const Vivarium = {
   },
 
   // Spécimens affichés : les plus rares d'abord, limités pour rester fluide
-  placed() {
+  placed(encId) {   // encId : seulement les créatures de ce bassin (un écran par bassin) ; sans argument : tous
     const order = { legendary: 0, epic: 1, rare: 2, common: 3 };
     const list = [];
     for (const enc of state.enclosures) {
-      if (!enc.unlocked) continue;
+      if (!enc.unlocked || (encId !== undefined && enc.id !== encId)) continue;
       for (const uid of enc.slots) if (uid && state.specimens[uid]) list.push(state.specimens[uid]);
     }
     list.sort((a, b) => order[SPECIES[a.speciesId].rarity] - order[SPECIES[b.speciesId].rarity]);
     return list.slice(0, CONFIG.VIVARIUM_MAX);
   },
 
-  sceneHtml() {
-    return `<div class="viv-scene" id="vivarium" style="height:${this.HEIGHT}px;">
+  // Décor propre à chaque bassin : image facultative img/enclos/bassin_N.webp (sinon le dégradé .viv-bN du CSS)
+  sceneHtml(encId = 0) {
+    return `<div class="viv-scene viv-b${encId}" id="vivarium" data-enc="${encId}" style="height:${this.HEIGHT}px;">
+      <img class="viv-bg" src="img/enclos/bassin_${encId + 1}.webp" alt="" draggable="false" decoding="async" onerror="this.remove()">
       <div class="viv-glow"></div>
       <div class="viv-actors"></div>
       <button class="viv-pile" data-action="collect-pile" aria-label="Récolter les cristaux"></button>
-      <div class="viv-empty" style="display:none;">Place une créature en enclos pour la voir vivre ici.</div>
+      <div class="viv-empty" style="display:none;">Ce bassin est vide : place-y une créature.</div>
     </div>`;
   },
 
@@ -45,7 +47,7 @@ const Vivarium = {
   mount() {
     const root = document.getElementById('vivarium');
     if (!root) { this.stop(); return; }
-    const list = this.placed();
+    const list = this.placed(Number(root.dataset.enc || 0));
     const box = root.querySelector('.viv-actors');
     root.querySelector('.viv-empty').style.display = list.length ? 'none' : '';
     box.innerHTML = list.map(sp => {

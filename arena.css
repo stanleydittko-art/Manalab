@@ -447,3 +447,17 @@ html[data-arena-page="hub"] .arena-go, html[data-arena-page="terrain"] .arena-go
 .en-btn { flex: 1; position: relative; min-height: 44px; padding: 6px 8px; font-size: 0.9rem; }
 .en-dot { position: absolute; top: 4px; right: 6px; width: 11px; height: 11px; border-radius: 50%; background: #f43f5e; border: 2px solid #fff; }
 .en-upg { flex-direction: column; align-items: stretch; } .en-upg .upgrade-pill-btn { flex: 0 0 auto; min-height: 52px; }
+
+/* Un écran par bassin : décors, onglets, places compactes */
+.en-head { gap: 8px; } .comp-mini { width: 46px; min-height: 46px; height: 46px; padding: 0; margin: 0; border-radius: 50%; justify-content: center; flex: none; position: relative; }
+.comp-mini .map-badge { position: absolute !important; top: -4px; right: -4px; }
+.viv-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none; }
+.viv-b1 { background: radial-gradient(ellipse at 50% 100%, rgba(244, 114, 182, 0.3), transparent 65%), linear-gradient(180deg, #2a0f2e 0%, #4a1d4f 55%, #7a2d63 100%); }
+.viv-b2 { background: radial-gradient(ellipse at 50% 100%, rgba(74, 222, 128, 0.32), transparent 65%), linear-gradient(180deg, #06240f 0%, #0d4220 55%, #1a6a35 100%); }
+.viv-b3 { background: radial-gradient(ellipse at 50% 100%, rgba(129, 140, 248, 0.35), transparent 65%), linear-gradient(180deg, #05051a 0%, #0b0b3a 55%, #1c1c6a 100%); }
+.en-pill.on { border-color: var(--accent-cyan); box-shadow: 0 0 12px rgba(46, 242, 224, 0.35); background: rgba(46, 242, 224, 0.12); }
+.en-slots { margin-bottom: 6px; gap: 6px; } .en-slot { min-height: 70px; padding: 4px; gap: 2px; }
+.en-slot .creature-svg-sm { width: 36px; height: 36px; } .en-rate, .en-slot small { font-size: 0.68rem; color: var(--accent-cyan); font-weight: 700; } .en-slot.empty-clickable small { color: var(--text-dim); } .en-plus { font-size: 1.3rem; opacity: 0.5; }
+.en-info { font-size: 0.78rem; text-align: center; margin-bottom: 8px; }
+.en-unstable { margin-bottom: 6px; }
+.en-pills .en-pill { flex-direction: row; justify-content: center; gap: 6px; padding: 5px 6px; } .en-pills .en-pill strong { font-size: 0.82rem; }
