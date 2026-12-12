@@ -1890,3 +1890,7 @@ button.locked::after {
 }
 @keyframes lock-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { button.locked::after { animation: none; transform: scaleX(1); } }
+
+/* Bonne réponse : l'élève valide (Continuer) ou demande l'explication */
+.quiz-ok-actions { display: flex; gap: 8px; margin-top: 8px; }
+.quiz-ok-actions .btn { flex: 1; min-height: 40px; }

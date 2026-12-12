@@ -39,7 +39,7 @@ Object.assign(UI, {
       const fb = document.getElementById('quiz-feedback');
       fb.className = `quiz-feedback show ${isCorrect ? 'ok' : 'ko'}`;
       fb.innerHTML = isCorrect
-        ? `✅ <strong>Bravo !</strong> ${question.explain}`
+        ? `✅ <strong>Bravo !</strong><div class="quiz-ok-actions"><button class="btn btn-primary" id="quiz-continue">Continuer</button><button class="btn" id="quiz-explain">💡 Voir l’explication</button></div><div id="quiz-explain-txt" style="display:none;margin-top:6px;">${question.explain}</div>`
         : `❌ <strong>${timedOut ? 'Temps écoulé !' : 'Raté !'}</strong> ${question.explain}`;
 
       AudioFX.play(isCorrect ? 'correct' : 'wrong');
@@ -53,12 +53,18 @@ Object.assign(UI, {
         return;
       }
 
-      setTimeout(() => {
+      const done = () => {
         this.closeModal();
         if (isCorrect) { if (onSuccess) onSuccess(); }
         else { if (onFail) onFail(); }
         this.renderDirty();
-      }, 1350);
+      };
+      if (isCorrect) {   // bonne réponse : l'élève valide lui-même (il a pu cliquer au hasard et vouloir comprendre) ; erreur : correction affichée puis fermeture auto
+        document.getElementById('quiz-continue').addEventListener('click', done);
+        document.getElementById('quiz-explain').addEventListener('click', e => {
+          document.getElementById('quiz-explain-txt').style.display = 'block'; e.currentTarget.remove();
+        });
+      } else setTimeout(done, 1350);
     };
 
     document.querySelectorAll('#modal-box .quiz-choice-btn').forEach(btn => {

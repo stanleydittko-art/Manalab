@@ -15,10 +15,11 @@ Object.assign(GameEngine, {
   bankBalance() { return state.bank.principal + state.bank.interest; },
   bankDayNum() { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); },
 
-  // Intérêt d'une journée (arrondi à l'Éclat inférieur), au plus CAPS × RATE % par jour
+  // Intérêt d'une journée (arrondi à l'Éclat inférieur) : simples = au plus CAPS × RATE % par jour ; composés = jusqu'au plafond du solde
   _bankGain(principal, interest, stage, cap) {
-    const base = stage === 2 ? principal + interest : principal, R = CONFIG.BANK.RATE;
-    return Math.max(0, Math.min(Math.floor(base * R / 100), Math.floor(cap * R / 100)));
+    const R = CONFIG.BANK.RATE;
+    if (stage === 2) return Math.max(0, Math.min(Math.floor((principal + interest) * R / 100), cap * CONFIG.BANK.BAL_MULT - principal - interest));   // composés : seul le SOLDE est plafonné (BAL_MULT × plafond de dépôt), sinon l'écart avec les simples disparaîtrait au dépôt maximum
+    return Math.max(0, Math.min(Math.floor(principal * R / 100), Math.floor(cap * R / 100)));
   },
 
   // Compte les journées écoulées depuis le dernier passage. Idempotent ; l'horloge qui recule ne donne rien et ne fait jamais reculer `day`.

@@ -20,7 +20,7 @@ Object.assign(UI, {
       <div class="panel-header"><div><div class="panel-title">🏦 Coffre de Tiki</div><div class="panel-desc">Palier ${st} · ${st === 2 ? 'intérêts composés' : 'intérêts simples'} · ${B.RATE} % par jour</div></div></div>
       <div class="bk-tiki">🦎 ${tiki}</div>
       <div class="bk-sum"><div><small>Dépôt</small><strong>${this._bkN(b.principal)} ✦</strong></div><div><small>Intérêts</small><strong>+${this._bkN(b.interest)} ✦</strong></div><div><small>Solde</small><strong>${this._bkN(bal)} ✦</strong></div></div>
-      <div class="bk-cap" role="img" aria-label="Solde ${bal} sur ${cap}"><i style="width:${pct}%"></i></div><small class="bk-capt">Plafond de dépôt : ${this._bkN(b.principal)} / ${this._bkN(cap)} ✦ · intérêts : au plus ${this._bkN(maxDay)} ✦ par jour</small>
+      <div class="bk-cap" role="img" aria-label="Solde ${bal} sur ${cap}"><i style="width:${pct}%"></i></div><small class="bk-capt">Plafond de dépôt : ${this._bkN(b.principal)} / ${this._bkN(cap)} ✦ · ${st === 2 ? `solde au plus ${this._bkN(cap * B.BAL_MULT)} ✦` : `intérêts : au plus ${this._bkN(maxDay)} ✦ par jour`}</small>
       <div class="bk-btns"><button class="btn btn-gold" data-action="market" data-do="bk-dep">⬇️ Déposer</button><button class="btn btn-primary" data-action="market" data-do="bk-wd" ${bal > 0 ? '' : 'disabled'}>⬆️ Retirer</button></div>
       ${this._bkUpgradeHtml()}
       ${test}

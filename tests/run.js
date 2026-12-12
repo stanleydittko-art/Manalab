@@ -1622,12 +1622,14 @@ check('Banque : dépôt, intérêts simples par journée de jeu, plafond, retrai
   const wd = G.bankWithdraw(300), afterWd = wd.ok && st.bank.interest === 550 - 300 && G.bankWithdraw(99999).ok === false;
   const shB = st.shards, nAll = G.bankBalance(), all = G.bankWithdraw(nAll), empty = all.ok && G.bankBalance() === 0 && st.bank.log.length === 0 && st.shards === shB + nAll;
   const proj = (st.bank.principal = 500, st.bank.interest = 0, G.bankProject(3, 1).map(r => r.bal).join() === '550,600,650' && G.bankProject(3, 2).map(r => r.bal).join() === '550,605,665');
+  const mx = (st.bosses.plain = true, st.bank.principal = G.bankCap(), st.bank.interest = 0, G.bankProject(7, 1)[6].bal < G.bankProject(7, 2)[6].bal && G.bankProject(60, 2).pop().bal === G.bankCap() * B.BAL_MULT);
+  st.bosses.plain = false; st.bank.principal = 500; st.bank.interest = 0;
   const q1 = G.bankQuestion(500), qs = []; st.bosses.plain = true; for (let i = 0; i < 12; i++) qs.push(G.bankQuestion(500));
   const sch = [q1, ...qs].every(q => !q.schema || (q.method === 'interet' && Number(q.choices[q.answerIndex].replace(/\D/g, '')) === T.MethodKit.answer(q.schema)));
   const ok = [q1, ...qs].every(q => q.choices.length === 4 && q.choices[q.answerIndex] && !/undefined|NaN/.test(q.prompt + q.explain + q.choices.join()) && new Set(q.choices).size === 4);
   const mig = T.Storage._migrateBank({ principal: -5, interest: 'x', day: 5.5, log: [{ d: 1, gain: 2, bal: 3 }, { bad: 1 }] }), migOk = mig.principal === 0 && mig.interest === 0 && mig.day === 0 && mig.log.length === 1 && T.Storage._migrateBank(undefined).log.length === 0;
   G.bankDayNum = day0; const o = JSON.parse(sv); st.bank = o.b; st.shards = o.sh; st.bosses = o.bs; st.teacherMode = o.tm; st.unlocked.market = o.un;
-  return closed && stage1 && same && simple && back && far >= 0 && catchup && over && afterWd && empty && proj && ok && sch && migOk; })());
+  return closed && stage1 && same && simple && back && far >= 0 && catchup && over && afterWd && empty && proj && mx && ok && sch && migOk; })());
 check('Atelier : « Banque » 1 et 2 = Coffre ouvert avec 3 000 ✦, palier 1 puis 2, vraie partie intacte', (() => {
   const L = T.TestLab, G = T.GameEngine, st0 = T.state(), before = JSON.stringify(st0.bank), s1 = L.build('bank_1'), s2 = L.build('bank_2');
   return !!(s1 && s1.bosses.forest && !s1.bosses.plain && s1.shards === 3000 && s1.unlocked.market && s2 && s2.bosses.plain && s2.shards === 3000 && JSON.stringify(st0.bank) === before); })());

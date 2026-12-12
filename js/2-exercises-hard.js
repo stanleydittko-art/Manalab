@@ -100,6 +100,6 @@
   } });
   add({ grade: 4, cat: 'propor', make(g) {   // partage en « parts » d'un total
     const [a, b] = g._pick([[2, 3], [3, 2], [1, 4], [3, 5], [2, 5], [4, 3]]), k = g._randInt(3, 6), T = (a + b) * k, val = a * k;
-    return { prompt: `Un mélange se fait avec ${a} mesure${a > 1 ? 's' : ''} de Mana pur pour ${b} d'eau. On veut préparer ${T} mesures de mélange en tout. Combien de mesures de Mana pur faut-il ?`, val, explain: `Étape 1 : le mélange compte ${a} + ${b} = ${a + b} parts, donc 1 part = ${T} ÷ ${a + b} = ${k} mesures. Étape 2 : Mana pur = ${a} parts × ${k} = ${val} mesures.`, deltas: D(val, [T - val, b * k, T / a], undefined, [2, 4]) };
+    return { prompt: `Un mélange se fait avec ${a} mesure${a > 1 ? 's' : ''} de Mana pur pour ${b} d'eau. On veut préparer ${T} mesures de mélange au total (Mana pur ET eau comptés ensemble). Combien de mesures de Mana pur faut-il ?`, val, explain: `Étape 1 : le mélange total compte ${a} + ${b} = ${a + b} parts (Mana pur + eau), donc 1 part = ${T} ÷ ${a + b} = ${k} mesures. Étape 2 : Mana pur = ${a} parts × ${k} = ${val} mesures.`, deltas: D(val, [T - val, b * k, T / a], undefined, [2, 4]) };
   } });
 })();
