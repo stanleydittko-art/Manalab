@@ -76,6 +76,9 @@
 .vol-scene { background: #0e7490; }
 .pano-panel { padding: 10px; }
 .pano-svg { display: block; width: 100%; height: auto; border-radius: var(--radius-md); }
+.pano-svg.no-img .pano-ic, .pano-svg.no-img .pano-bg { display: none; }
+.pano-svg:not(.no-img) .pano-fb { display: none; }
+.pano-ic { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)); }
 .pano-note { margin: 8px 2px 2px; font-size: 0.8rem; line-height: 1.45; color: var(--text-muted); }
 .camp-panel { padding: 10px; }
 .camp-svg { display: block; width: 100%; height: auto; border-radius: var(--radius-md); margin-bottom: 8px; }

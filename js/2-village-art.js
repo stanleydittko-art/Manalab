@@ -14,7 +14,7 @@ const VillageArt = {
     market:  { left: 4,  top: 42, w: 34, icon: '🛖', label: 'Marché' },
     tiki:    { left: 31, top: 20, w: 38, icon: '📐', label: 'Case de Tiki' },
     kitchen: { left: 63, top: 42, w: 34, icon: '🍳', label: 'Cuisine' },
-    bank:    { left: 3,  top: 63, w: 32, icon: '🏦', label: 'Banque' }
+    bank:    { left: 3,  top: 65, w: 32, icon: '🏦', label: 'Banque' }
   },
 
   // Moment de la journée d'après l'heure réelle (l'élève voit le jour tomber)

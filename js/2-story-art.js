@@ -53,6 +53,9 @@ const StoryArt = {
   // Scène par nom ('meteor' | 'stone' | 'dust' | 'creatures' | 'lab')
   scene(name) {
     const f = { meteor: this.meteor, stone: this.stone, dust: this.dust, creatures: this.creatures, lab: this.lab }[name] || this.meteor;
-    return f.call(this);
-  }
+    const svg = f.call(this);
+    // image 3D posée sur le dessin SVG de repli (onerror → l'image disparaît, le dessin reste)
+    return this.PHOTO.includes(name) ? `${svg}<img class="story-photo" src="img/intro/intro_${name}.webp" alt="" draggable="false" decoding="async" onerror="this.remove()">` : svg;
+  },
+  PHOTO: ['meteor', 'stone', 'dust']
 };

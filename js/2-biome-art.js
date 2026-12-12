@@ -254,6 +254,9 @@ const BiomeArt = {
     }).filter(p => Math.abs(p.ang) <= 90).sort((a, b) => a.y - b.y);   // les plus lointains d'abord
   },
 
+  // Image 3D de la vigie (img/vigie/) selon le lieu d'observation ; les lieux y sont posés avec les icônes de la carte
+  PANO_FILE: { volcano: 'vigie_caldeira', forest: 'vigie_foret', plain: 'vigie_plaine', lagoon: 'vigie_lagon' },
+
   _shape(id) {
     switch (id) {
       case 'village': return `<path d="M-22 0 L-16 -14 L-10 0 Z M-8 0 L0 -18 L8 0 Z M10 0 L16 -13 L22 0 Z" fill="#c08a3e" stroke="#8a5f24" stroke-width="1.5"/>`;
@@ -269,10 +272,11 @@ const BiomeArt = {
   panoramaSvg(open, names, cfg = {}) {
     const f = cfg.facing || 'S', ticks = { S: ['E', 'S', 'O'], E: ['N', 'E', 'S'], W: ['S', 'O', 'N'], N: ['O', 'N', 'E'] }[f];
     const fg = { S: { fill: '#44403c', edge: '#a8a29e' }, E: { fill: '#14532d', edge: '#4ade80' }, W: { fill: '#854d0e', edge: '#facc15' }, N: { fill: '#475569', edge: '#cbd5e1' } }[f];
+    const file = this.PANO_FILE[cfg.origin || 'volcano'];
     const P = this.PANO, flat = (a, b) => `<path d="M0 ${a} Q90 ${b} 180 ${a} T360 ${a} V250 H0 Z"/>`;
     const places = this.panoPlaces(cfg.origin, cfg.facing).map(p => {
       const ok = open[p.id], label = ok ? names[p.id] : '???';
-      return `<g transform="translate(${p.x} ${p.y}) scale(${p.s})"><g opacity="${ok ? 1 : 0.4}">${this._shape(p.id)}</g>
+      return `<g transform="translate(${p.x} ${p.y}) scale(${p.s})"><g opacity="${ok ? 1 : 0.4}"><g class="pano-fb">${this._shape(p.id)}</g><image class="pano-ic" href="img/carte/${MapArt.ICON_FILE[p.id]}.webp" x="-21" y="-38" width="42" height="42"/></g>
         ${ok ? '' : '<ellipse cx="0" cy="-8" rx="34" ry="13" fill="#fff" opacity=".7"/>'}
         <text y="11" text-anchor="middle" font-size="${(10 / p.s).toFixed(1)}" font-weight="800" fill="#fff" stroke="#1e293b" stroke-width="3" paint-order="stroke">${label}</text></g>`;
     }).join('');
@@ -280,13 +284,14 @@ const BiomeArt = {
     return `<svg class="pano-svg" viewBox="0 0 ${P.W} ${P.H}" role="img" aria-label="Panorama de l’île vue depuis le bord de la caldeira">
       <defs><linearGradient id="psky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#e0f2fe"/></linearGradient>
         <linearGradient id="pland" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7d49a"/><stop offset="1" stop-color="#4d8f4a"/></linearGradient></defs>
-      <rect width="${P.W}" height="${P.HORIZON}" fill="url(#psky)"/>
+      <g class="pano-fb"><rect width="${P.W}" height="${P.HORIZON}" fill="url(#psky)"/>
       <rect y="${P.HORIZON - 14}" width="${P.W}" height="14" fill="#0ea5e9"/>
       <path d="M0 ${P.HORIZON} L70 ${P.HORIZON - 4} L150 ${P.HORIZON - 1} L250 ${P.HORIZON - 5} L360 ${P.HORIZON - 1} V250 H0 Z" fill="url(#pland)"/>
-      <ellipse cx="180" cy="${P.HORIZON + 4}" rx="190" ry="9" fill="#fff" opacity=".35"/>
+      <ellipse cx="180" cy="${P.HORIZON + 4}" rx="190" ry="9" fill="#fff" opacity=".35"/></g>
+      ${file ? `<image class="pano-bg" href="img/vigie/${file}.webp" width="${P.W}" height="${P.H}" preserveAspectRatio="xMidYMid slice" onerror="this.closest('svg').classList.add('no-img')"/>` : ''}
       ${places}
-      <path d="M0 250 V212 Q40 200 90 214 Q150 226 200 210 Q270 196 330 214 L360 208 V250 Z" fill="${fg.fill}"/>
-      <path d="M0 212 Q40 200 90 214 Q150 226 200 210 Q270 196 330 214 L360 208" fill="none" stroke="${fg.edge}" stroke-width="3"/>
+      <g class="pano-fb"><path d="M0 250 V212 Q40 200 90 214 Q150 226 200 210 Q270 196 330 214 L360 208 V250 Z" fill="${fg.fill}"/>
+      <path d="M0 212 Q40 200 90 214 Q150 226 200 210 Q270 196 330 214 L360 208" fill="none" stroke="${fg.edge}" stroke-width="3"/></g>
       ${tick(22, ticks[0])}${tick(180, ticks[1])}${tick(338, ticks[2])}
     </svg>`;
   }
