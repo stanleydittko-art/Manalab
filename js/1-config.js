@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 189, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 190, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -103,7 +103,7 @@ const CONFIG = {
   // Trajet : durée entre MIN_TRIP et MAX_TRIP minutes (multiples de 5) ; la nuit tombe à NIGHT_MIN (18 h) ; TRANSPORT : vitesses possibles (km/h)
   TRAVEL: { CELL: 20, KM: { forest: 3, plain: 5, volcano: 8 }, ORDER: ['forest', 'plain', 'volcano'], LABEL: { forest: { to: 'à la Forêt', the: 'la Forêt', terrain: '🌿 Forêt dense : des sentiers de terre, pas de route. On avance à pied ou en engin tout-terrain.' },
       plain: { to: 'à la Plaine', the: 'la Plaine', terrain: '🌾 Plaine ouverte : des pistes de terre battue, parfaites pour un cheval ou un véhicule tout-terrain.' },
-      volcano: { to: 'au Volcan', the: 'le Volcan', terrain: '🌋 Pentes de cendres et de roche : seuls les engins tout-terrain passent.' } }, NIGHT_MIN: 18 * 60, MIN_TRIP: 20, MAX_TRIP: 360,
+      volcano: { to: 'à la Caldeira', the: 'la Caldeira', terrain: '🌋 Pentes de cendres et de roche autour du lac : seuls les engins tout-terrain passent.' } }, NIGHT_MIN: 18 * 60, MIN_TRIP: 20, MAX_TRIP: 360,
     // Moyens de transport selon le terrain à traverser (how = « Tu fais … <how> ») ; les vitesses font tomber juste la durée (km/h, minutes entières)
     TRANSPORT: {
       forest: [{ how: 'à pied', icon: '🥾', speeds: [6, 9] }, { how: 'en quad', icon: '🛵', speeds: [12, 18] }, { how: 'à moto', icon: '🏍️', speeds: [36] }],

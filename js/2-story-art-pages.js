@@ -127,7 +127,7 @@ Object.assign(StoryArt, {
   // Le Gardien se souvient : la pieuvre dans la caldeira
   pageGuardian() {
     const arms = [[-44, 6], [-30, 20], [-14, 28], [14, 28], [30, 20], [44, 6]].map(([dx, dy]) => `<path d="M100 62 q${dx} ${dy * .5} ${dx * 1.2} ${dy + 18}" stroke="#a21caf" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('');
-    return this._svg('Une pieuvre ancienne dans le cratère du volcan', `${this._night('gd', '#3b0764', '#fb7185')}<path d="M0 110 L40 50 L70 64 L100 56 L130 64 L160 50 L200 110Z" fill="#431407"/><path d="M70 110 L100 68 L130 110Z" fill="#0e7490"/>
+    return this._svg('Une pieuvre ancienne dans le lac de la caldeira', `${this._night('gd', '#3b0764', '#fb7185')}<path d="M0 110 L40 50 L70 64 L100 56 L130 64 L160 50 L200 110Z" fill="#431407"/><path d="M70 110 L100 68 L130 110Z" fill="#0e7490"/>
       ${arms}<ellipse cx="100" cy="54" rx="22" ry="20" fill="#c026d3"/><circle cx="92" cy="52" r="4" fill="#fff"/><circle cx="108" cy="52" r="4" fill="#fff"/><circle cx="93" cy="53" r="2" fill="#0f172a"/><circle cx="109" cy="53" r="2" fill="#0f172a"/>`);
   },
   // Message de la Pierre : trois germes
@@ -138,7 +138,7 @@ Object.assign(StoryArt, {
   },
   // Fins : germes plantés dans le cratère, onde bleue
   pagePlanted() {
-    return this._svg('Trois pousses sortent du cratère, une onde bleue se répand', `${this._night('ep', '#0c4a6e', '#bae6fd')}<path d="M0 110 L50 62 L150 62 L200 110Z" fill="#7c2d12"/><ellipse cx="100" cy="62" rx="50" ry="8" fill="#451a03"/>
+    return this._svg('Trois pousses sortent de la caldeira, une onde bleue se répand', `${this._night('ep', '#0c4a6e', '#bae6fd')}<path d="M0 110 L50 62 L150 62 L200 110Z" fill="#7c2d12"/><ellipse cx="100" cy="62" rx="50" ry="8" fill="#451a03"/>
       <circle cx="100" cy="62" r="20" fill="none" stroke="#38bdf8" stroke-width="2" opacity=".8"/><circle cx="100" cy="62" r="40" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity=".5"/>
       <path d="M86 62 V46 M100 62 V36 M114 62 V46" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/><path d="M92 62 C96 54 104 54 108 62Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1"/><circle cx="86" cy="44" r="5" fill="#2dd4bf"/><circle cx="100" cy="34" r="5" fill="#4ade80"/><circle cx="114" cy="44" r="5" fill="#fbbf24"/>`);
   },
@@ -166,7 +166,7 @@ Object.assign(StoryArt, {
   pageDust() {
     const halo = (x, y, c) => `<circle cx="${x}" cy="${y}" r="17" fill="${c}" opacity=".28"/><circle cx="${x}" cy="${y}" r="10" fill="${c}" opacity=".45"/>`;
     const critter = (x, y, c) => `<ellipse cx="${x}" cy="${y + 2}" rx="6" ry="4.6" fill="#0f172a" stroke="${c}" stroke-width="1.6"/><circle cx="${x - 2}" cy="${y}" r="1" fill="#fff"/><circle cx="${x + 2}" cy="${y}" r="1" fill="#fff"/><path d="M${x - 3} ${y - 3} l-1.5 -3 M${x + 3} ${y - 3} l1.5 -3" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/>`;
-    return this._svg('Le volcan laisse échapper une poussière bleue qui brille plus fort sur trois zones : lagon, forêt et plaine', `${this._night('bd', '#050b1f', '#12305a')}${this._stars([[16, 14], [48, 28], [84, 12], [124, 20], [170, 12], [186, 34]])}
+    return this._svg('La caldeira laisse échapper une poussière bleue qui brille plus fort sur trois zones : lagon, forêt et plaine', `${this._night('bd', '#050b1f', '#12305a')}${this._stars([[16, 14], [48, 28], [84, 12], [124, 20], [170, 12], [186, 34]])}
       <path d="M160 12 a9 9 0 1 0 8 13 a7 7 0 1 1 -8 -13Z" fill="#f1f5f9"/>
       <path d="M0 84 Q50 76 100 84 T200 82 V110 H0Z" fill="#0c3a57"/><path d="M0 98 Q60 90 120 98 T200 96 V110 H0Z" fill="#14532d"/>
       <path d="M118 84 Q150 80 200 84 V110 H118Z" fill="#a16207" opacity=".55"/>

@@ -13,7 +13,8 @@ Object.assign(UI, {
     ['Chromatique 🌈', 'Une variante très rare d’une créature : elle produit trois fois plus.'],
     ['Synergie', 'Deux types différents dans le même enclos donnent un bonus de production.'],
     ['Maîtrise', 'Tes réponses récentes. Les boss attendent un bon taux de réussite, même aux questions Difficiles.'],
-    ['Biome et germe', 'Chaque biome (Lagon, Forêt, Plaine) a un boss. Le vaincre te vaut le germe tombé du ciel près de lui ; avec les trois, tu pourras tracer la route du Volcan.'],
+    ['La Caldeira', 'Mou’a Ora était un volcan. Il s’est effondré sur lui-même et a laissé une immense cuvette ronde, une caldeira : l’eau de la mer et de la pluie s’y est accumulée en lac, avec un îlot au milieu. C’est là que se trouve la Pierre qui chante.'],
+    ['Biome et germe', 'Chaque biome (Lagon, Forêt, Plaine) a un boss. Le vaincre te vaut le germe tombé du ciel près de lui ; avec les trois, tu pourras tracer la route de la Caldeira.'],
     ['Traversée', 'Après chaque boss, Tiki trace la route vers le prochain lieu : compte les carreaux, multiplie par l’échelle (1 carreau = … km), calcule la durée avec la vitesse, puis l’heure de départ avant la nuit. Réussis les 3 questions pour ouvrir le lieu.']
   ],
 
@@ -120,7 +121,7 @@ Object.assign(UI, {
       <div class="help-box">
         <div class="tiki tiki-lg" data-mood="happy">${Art.tiki()}</div>
         <h2>🌋 Vers la météorite</h2>
-        <p class="help-sub">Apaise le Gardien pour déchiffrer les mystères de la Pierre qui chante. Réunis d’abord les trois germes, puis trace la route pour atteindre le volcan Mou’a Ora. Voici le chemin :</p>
+        <p class="help-sub">Apaise le Gardien pour déchiffrer les mystères de la Pierre qui chante. Réunis d’abord les trois germes, puis trace la route pour atteindre la caldeira de Mou’a Ora. Voici le chemin :</p>
         <ul class="quest-list">${rows}</ul>
         ${this.masteryHtml()}
         <button id="quest-close" class="btn btn-primary" style="width:100%;">Compris</button>

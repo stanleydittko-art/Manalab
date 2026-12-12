@@ -25,11 +25,11 @@ Object.assign(UI, {
   _panoOpen() {
     return { village: !!state.unlocked.market || state.teacherMode, lagoon: true, forest: GameEngine.biomeOpen('forest'), plain: GameEngine.biomeOpen('plain'), arena: GameEngine.arenaOpen(), volcano: GameEngine.volcanoOpen() };
   },
-  _panoNames: { village: 'Village', lagoon: 'Lagon', forest: 'Forêt', plain: 'Plaine', arena: 'Arène', volcano: 'Volcan' },
+  _panoNames: { village: 'Village', lagoon: 'Lagon', forest: 'Forêt', plain: 'Plaine', arena: 'Arène', volcano: 'Caldeira' },
 
   panoramaHtml() {
-    return `<button class="btn btn-sm btn-ghost vil-back" data-action="volcano" data-do="back" aria-label="Retour au volcan">← Volcan</button>
-      <div class="panel pano-panel"><div class="panel-title">🔭 Vue depuis le sommet</div>
+    return `<button class="btn btn-sm btn-ghost vil-back" data-action="volcano" data-do="back" aria-label="Retour à la caldeira">← Caldeira</button>
+      <div class="panel pano-panel"><div class="panel-title">🔭 Vue depuis l’Observatoire</div>
         ${BiomeArt.panoramaSvg(this._panoOpen(), this._panoNames)}
         <p class="pano-note">Tu regardes vers le <strong>sud</strong>, depuis la crête. L’<strong>est</strong> (E) est à ta gauche et l’<strong>ouest</strong> (O) à ta droite. Plus un lieu est loin, plus il paraît petit et haut vers l’horizon.</p></div>`;
   },

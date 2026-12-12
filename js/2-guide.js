@@ -163,7 +163,7 @@ const GUIDE_STEPS = [
   // ---------- Chapitre 4 : le boss du Lagon ----------
   { id: 'c4_guardian', kind: 'dialog', when: s => s.unlocked.guardian,
     title: 'Une ombre dans le lagon',
-    text: () => `Tu as découvert ${CONFIG.LAGOON_BOSS.species} espèces du Lagon. Tohorā, le Léviathan, veille sur l’eau. Pour l’apaiser, il faut maîtriser le calcul, les pourcentages et les probabilités. Tes jauges te montrent où tu en es. Chaque gardien protège un germe tombé du ciel et te le confie une fois apaisé : trois germes ouvrent le Volcan, où le Gardien Alpha protège la Pierre.`,
+    text: () => `Tu as découvert ${CONFIG.LAGOON_BOSS.species} espèces du Lagon. Tohorā, le Léviathan, veille sur l’eau. Pour l’apaiser, il faut maîtriser le calcul, les pourcentages et les probabilités. Tes jauges te montrent où tu en es. Chaque gardien protège un germe tombé du ciel et te le confie une fois apaisé : trois germes ouvrent la Caldeira, où le Gardien Alpha protège la Pierre.`,
     button: 'Voir le Lagon' },
 
   { id: 'c4_volcano', kind: 'spot', ok: true, when: s => s.unlocked.guardian,
@@ -199,9 +199,9 @@ const GUIDE_STEPS = [
     aim: () => ({ tab: 'map', sel: '[data-action="travel-open"]', text: `Touche « Tracer la route » : cette fois, 1 carreau = ${CONFIG.TRAVEL.KM.plain} km.` }),
     done: s => s.travel.done.plain },
 
-  { id: 'c7_volcano', kind: 'dialog', chapter: 'Chapitre 4 · Le Volcan', when: s => s.bosses && s.bosses.plain,
+  { id: 'c7_volcano', kind: 'dialog', chapter: 'Chapitre 4 · La Caldeira', when: s => s.bosses && s.bosses.plain,
     title: 'Les trois germes',
-    text: 'Le Grand Migrateur t’a confié la dernière graine. Avec les trois germes réunis, trace la route du Volcan : au sommet, la Pierre qui chante et le Gardien Alpha t’attendent.',
+    text: 'Le Grand Migrateur t’a confié la dernière graine. Avec les trois germes réunis, trace la route de la Caldeira, l’ancien volcan effondré sur lui-même : au cœur du lac, la Pierre qui chante et le Gardien Alpha t’attendent.',
     button: 'Tracer la route' },
 
   { id: 'c7_route', kind: 'spot', soft: true, when: s => s.bosses && s.bosses.plain, skipIf: s => s.travel.done.volcano,

@@ -60,7 +60,7 @@ const MapArt = {
   },
 
   baseSvg(open) {
-    return `<svg class="map-svg map-svg-fb" viewBox="0 0 ${this.W} ${this.H}" role="img" aria-label="Carte de l'île de Fenua : le labo, le lagon et le volcan" xmlns="http://www.w3.org/2000/svg">
+    return `<svg class="map-svg map-svg-fb" viewBox="0 0 ${this.W} ${this.H}" role="img" aria-label="Carte de l'île de Fenua : le labo, le lagon et la caldeira" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="ma-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06222e"/><stop offset="1" stop-color="#0a4a5a"/></linearGradient>
         <linearGradient id="ma-land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b4a3a"/><stop offset="1" stop-color="#1f6b4a"/></linearGradient>

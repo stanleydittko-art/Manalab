@@ -277,7 +277,7 @@ const BiomeArt = {
         <text y="11" text-anchor="middle" font-size="${(10 / p.s).toFixed(1)}" font-weight="800" fill="#fff" stroke="#1e293b" stroke-width="3" paint-order="stroke">${label}</text></g>`;
     }).join('');
     const tick = (x, t) => `<text x="${x}" y="236" text-anchor="middle" font-size="11" font-weight="800" fill="#fef3c7" stroke="#1c1917" stroke-width="3" paint-order="stroke">${t}</text>`;
-    return `<svg class="pano-svg" viewBox="0 0 ${P.W} ${P.H}" role="img" aria-label="Panorama de l’île vue depuis le sommet du volcan">
+    return `<svg class="pano-svg" viewBox="0 0 ${P.W} ${P.H}" role="img" aria-label="Panorama de l’île vue depuis le bord de la caldeira">
       <defs><linearGradient id="psky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#e0f2fe"/></linearGradient>
         <linearGradient id="pland" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7d49a"/><stop offset="1" stop-color="#4d8f4a"/></linearGradient></defs>
       <rect width="${P.W}" height="${P.HORIZON}" fill="url(#psky)"/>

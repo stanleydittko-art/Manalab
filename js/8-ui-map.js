@@ -19,7 +19,7 @@ Object.assign(UI, {
     { id: 'forest', icon: '🌿', label: 'Forêt' },
     { id: 'plain', icon: '⛰️', label: 'Plaine' },
     { id: 'arena', icon: '🏟️', label: 'Arène' },
-    { id: 'volcano', icon: '🌋', label: 'Volcan' }
+    { id: 'volcano', icon: '🌋', label: 'Caldeira' }
   ],
 
   // Onglet (ou cible de mission « biome:forest ») -> lieu

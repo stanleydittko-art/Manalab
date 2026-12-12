@@ -21,7 +21,7 @@ const StoryArt = {
 
   // 1 : la Pierre qui chante (ondes sonores)
   stone() {
-    return `<svg viewBox="0 0 200 110" role="img" aria-label="Une pierre lumineuse dans le cratère émet des ondes">${this._sky}${this._stars}${this._volcano}
+    return `<svg viewBox="0 0 200 110" role="img" aria-label="Une pierre lumineuse dans la caldeira émet des ondes">${this._sky}${this._stars}${this._volcano}
       <circle cx="100" cy="46" r="20" fill="url(#sa-glow)"/><circle cx="100" cy="46" r="4" fill="#e0f7ff"/>
       <g fill="none" stroke="#7dd3fc" stroke-linecap="round" stroke-width="1.6"><path d="M80 42 Q100 24 120 42" opacity=".85"/><path d="M70 38 Q100 12 130 38" opacity=".55"/><path d="M60 34 Q100 2 140 34" opacity=".3"/></g></svg>`;
   },

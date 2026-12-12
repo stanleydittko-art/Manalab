@@ -178,7 +178,7 @@ Object.assign(UI, {
         <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:14px;">${final
           ? 'Le Gardien s’écarte de la Pierre. Tu peux enfin décoder son message.'
           : next ? `Une nouvelle destination t’attend : <strong>${next.name}</strong>. Trace la route sur la carte pour l’atteindre !`
-          : route ? 'Les trois germes sont réunis : trace la route vers le Volcan !' : 'Il reste des germes à trouver.'}</p>
+          : route ? 'Les trois germes sont réunis : trace la route vers la Caldeira !' : 'Il reste des germes à trouver.'}</p>
         <button id="btn-victory-ok" class="btn btn-lg btn-gold" style="width:100%;">${final ? 'Retour à la Pierre' : route ? '🧭 Tracer la route' : 'Continuer'}</button>
       </div>`);
     document.getElementById('btn-victory-ok').addEventListener('click', () => {

@@ -20,14 +20,14 @@ const TREASURE = {
     forest:  { x: 4, y: 14, name: 'le grand banian', from: 'du grand banian' },
     arena:   { x: 9, y: 12, name: 'l’Arène', from: 'de l’Arène' },
     plain:   { x: 14, y: 16, name: 'la Plaine', from: 'de la Plaine' },
-    volcano: { x: 9, y: 19, name: 'le cratère du volcan', from: 'du cratère du volcan' }
+    volcano: { x: 9, y: 19, name: 'le centre de la caldeira', from: 'du centre de la caldeira' }
   },
   // Trésors dans l'ordre : l'indice se débloque avec `unlock(state)` ; un seul trésor actif à la fois
   LIST: [
     { id: 't1', kind: 'abs', unlock: s => !!(s.travel && s.travel.done && s.travel.done.forest), reward: { shards: 300, mana: { pure: 1 } } },
     { id: 't2', kind: 'rel', unlock: s => !!(s.bosses && s.bosses.forest), reward: { shards: 600, mana: { pure: 2 }, potions: 1 } },
     { id: 't3', kind: 'dist', unlock: s => !!(s.bosses && s.bosses.plain), reward: { shards: 1000, mana: { pure: 2, prismatic: 1 }, potions: 1 } },   // distances en km + échelle (proportionnalité)
-    { id: 't4', kind: 'neg', unlock: s => !!s.guardianDefeated, reward: { shards: 1500, mana: { pure: 3, prismatic: 2 }, potions: 2 } }   // BONUS après le Gardien Alpha : repère centré sur le cratère, coordonnées négatives
+    { id: 't4', kind: 'neg', unlock: s => !!s.guardianDefeated, reward: { shards: 1500, mana: { pure: 3, prismatic: 2 }, potions: 2 } }   // BONUS après le Gardien Alpha : repère centré sur la caldeira, coordonnées négatives
   ],
 
   isLand(x, y) { return x >= 0 && y >= 0 && x < this.W && y < this.H && this.LAND[this.H - 1 - y][x] === '#'; },
@@ -60,9 +60,9 @@ const TREASURE = {
     if (def.kind === 'neg') {
       const o = this.LANDMARKS.volcano, f = n => (n < 0 ? '−' + -n : n > 0 ? '+' + n : '0'), p = `(${f(cur.x - o.x)} ; ${f(cur.y - o.y)})`;
       return [
-        `Prends le cratère du volcan comme nouvelle origine (0 ; 0). L’éclat est au point ${p}.`,
-        `Une note griffonnée au labo : « repère centré sur le cratère, éclat en ${p} ». Un nombre négatif se lit vers la gauche ou vers le bas.`,
-        `Dans le repère dont l’origine est le cratère du volcan, l’éclat a pour abscisse ${f(cur.x - o.x)} et pour ordonnée ${f(cur.y - o.y)}.`
+        `Prends le centre de la caldeira comme nouvelle origine (0 ; 0). L’éclat est au point ${p}.`,
+        `Une note griffonnée au labo : « repère centré sur la caldeira, éclat en ${p} ». Un nombre négatif se lit vers la gauche ou vers le bas.`,
+        `Dans le repère dont l’origine est le centre de la caldeira, l’éclat a pour abscisse ${f(cur.x - o.x)} et pour ordonnée ${f(cur.y - o.y)}.`
       ][cur.v % 3];
     }
     const lm = this.LANDMARKS[cur.lm];
@@ -86,7 +86,7 @@ const TREASURE = {
   // Rappel de repère sous l'indice (page du Journal)
   clueNote(cur) {
     const def = this.LIST.find(t => t.id === cur.id), o = this.clueOrigin(cur);
-    if (def && def.kind === 'neg') return `Sur la grille de la carte, le cratère du volcan est le carreau ⊙ ${this.coord(o.x, o.y)} : c’est la nouvelle origine. Ajoute ou retire les nombres de l’indice à ses coordonnées.`;
+    if (def && def.kind === 'neg') return `Sur la grille de la carte, le centre de la caldeira est le carreau ⊙ ${this.coord(o.x, o.y)} : c’est la nouvelle origine. Ajoute ou retire les nombres de l’indice à ses coordonnées.`;
     const base = 'Repère de la carte : (0 ; 0) est tout en bas à gauche, le premier nombre se lit vers la droite, le second vers le haut.';
     return o ? `${base} Ton point de départ est le carreau ⊙ ${this.coord(o.x, o.y)}, marqué sur la grille.` : base;
   },

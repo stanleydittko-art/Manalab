@@ -27,7 +27,7 @@ const TestLab = {
       steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', 'forestOpen', 'treasure'] },
     { id: 'treasure_3', icon: '🗺️', label: 'Chasse au trésor : trésor 3', desc: 'Éclats 1 et 2 trouvés, boss de la Plaine vaincu : l\'indice en kilomètres (échelle) du 3e éclat vient d\'apparaître.', guide: 'c6_plain',
       steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone', { treasureFound: ['t1', 't2'] }, 'treasure'] },
-    { id: 'treasure_4', icon: '🗺️', label: 'Chasse au trésor : trésor 4', desc: 'Éclats 1 à 3 trouvés, Gardien Alpha vaincu (trésor bonus) : l\'indice à coordonnées négatives (origine au cratère) du dernier éclat vient d\'apparaître.', guide: 'c6_plain',
+    { id: 'treasure_4', icon: '🗺️', label: 'Chasse au trésor : trésor 4', desc: 'Éclats 1 à 3 trouvés, Gardien Alpha vaincu (trésor bonus) : l\'indice à coordonnées négatives (origine au centre de la caldeira) du dernier éclat vient d\'apparaître.', guide: 'c6_plain',
       steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone', 'volcanoOpen', 'guardianDone', { treasureFound: ['t1', 't2', 't3'] }, 'treasure'] },
     { id: 'treasure_2', icon: '🗺️', label: 'Chasse au trésor : trésor 2', desc: '1er éclat déjà trouvé (page du labo lue), boss de la Forêt vaincu : l\'indice relatif du 2e éclat vient d\'apparaître.', guide: 'c6_plain',
       steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', 'forestOpen', 'meetForest', 'forestDone', { treasureFound: ['t1'] }, 'treasure'] },
@@ -36,9 +36,9 @@ const TestLab = {
       steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 2 }, 'forestOpen', 'meetForest'] },
     { id: 'plain_route', icon: '🌾', label: 'Plaine : route à tracer', desc: 'Boss de la Forêt vaincu, compagnon au stade 2 : le stade 3 attend un Plan de bataille réussi contre le boss de la Forêt.', guide: 'c6_plain',
       steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true }, 'forestOpen', 'meetForest', 'forestDone'] },
-    { id: 'volcano_route', icon: '🌋', label: 'Volcan : route à tracer', desc: 'Les trois germes réunis, compagnon au stade 3 : la Traversée vers le Volcan attend.', guide: 'c7_volcano',
+    { id: 'volcano_route', icon: '🌋', label: 'Caldeira : route à tracer', desc: 'Les trois germes réunis, compagnon au stade 3 : la Traversée vers la Caldeira attend.', guide: 'c7_volcano',
       steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone'] },
-    { id: 'guardian', icon: '👑', label: 'Avant le Gardien Alpha', desc: 'Volcan atteint : le boss final est accessible.', guide: null,
+    { id: 'guardian', icon: '👑', label: 'Avant le Gardien Alpha', desc: 'Caldeira atteinte : le boss final est accessible.', guide: null,
       steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone', 'volcanoOpen'] }
   ],
 

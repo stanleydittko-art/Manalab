@@ -5,7 +5,7 @@
 const TIPS = {
   map: {
     title: '🗺️ La carte',
-    text: 'Touche un lieu pour y aller : le Village pour le marché, le Lagon, la Forêt et la Plaine pour leurs boss et leurs œufs, l’Arène pour combattre, le Volcan pour affronter le Gardien. Tes œufs, enclos, exercices et fusions sont dans la barre du bas.'
+    text: 'Touche un lieu pour y aller : le Village pour le marché, le Lagon, la Forêt et la Plaine pour leurs boss et leurs œufs, l’Arène pour combattre, la Caldeira (l’ancien volcan effondré) pour affronter le Gardien. Tes œufs, enclos, exercices et fusions sont dans la barre du bas.'
   },
   arena: {
     title: '🏟️ L’Arène',
@@ -73,7 +73,7 @@ const TIPS = {
   },
   guardian: {
     title: '👑 Les boss de biome',
-    text: 'Chaque biome a son boss : 3 défis chronométrés d’affilée. Il faut découvrir des espèces du biome, beaucoup de bonnes réponses et un bon taux de réussite. Chaque victoire donne un germe, puis il faut tracer la route sur la carte (échelle, vitesse, temps) pour ouvrir le nouveau lieu. Avec les 3 germes, la route du Volcan se trace !'
+    text: 'Chaque biome a son boss : 3 défis chronométrés d’affilée. Il faut découvrir des espèces du biome, beaucoup de bonnes réponses et un bon taux de réussite. Chaque victoire donne un germe, puis il faut tracer la route sur la carte (échelle, vitesse, temps) pour ouvrir le nouveau lieu. Avec les 3 germes, la route de la Caldeira se trace !'
   },
   biome: {
     title: '🧭 La Zone',

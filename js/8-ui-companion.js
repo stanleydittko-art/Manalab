@@ -73,7 +73,7 @@ Object.assign(UI, {
         <div style="flex:1;"><strong>${i === 0 ? '💞 ' : ''}${sp.nick || d.name}</strong><br><small>Stade ${d.stage || 1} / 3 · ${this.companionBonusText(sp.speciesId)}</small></div>
         ${i === 0 ? '<small>Actif</small>' : `<button class="btn btn-sm btn-ghost" data-comp-do="activate" data-uid="${sp.uid}">Choisir</button>`}</div>`;
     }).join('') : '';
-    return (eggs ? `<div class="hero-box" style="flex-direction:column;align-items:stretch;gap:8px;"><strong>🌋 Les œufs du cratère</strong>
+    return (eggs ? `<div class="hero-box" style="flex-direction:column;align-items:stretch;gap:8px;"><strong>🌋 Les œufs de la caldeira</strong>
         <small>Après la grande aventure, deux autres œufs dorment près de la Pierre. Un seul compagnon est actif à la fois.</small>${eggs}</div>` : '')
       + (coll ? `<div class="hero-box" style="flex-direction:column;align-items:stretch;gap:8px;"><strong>🤝 Tes compagnons</strong>
         <small>Le compagnon actif donne son bonus. Tu peux en changer quand tu veux, gratuitement : chacun garde son stade.</small>${coll}</div>` : '');
@@ -229,7 +229,7 @@ Object.assign(UI, {
     this.showSpecimenRevealModal(res, '🌟 Ton compagnon a évolué !');
   },
 
-  // Épreuve d'un œuf du cratère : 3 questions dans la compétence de son animal
+  // Épreuve d'un œuf de la caldeira : 3 questions dans la compétence de son animal
   runExtraTrial(eggId) {
     const X = CONFIG.COMPANION.EXTRA, d = SPECIES[eggId];
     this.runCompanionTrial(0, 0, [], { cat: X.CAT[d.line], title: `🥚 Œuf ${d.type}`, n: X.QUESTIONS, end: s => this.endExtraTrial(eggId, s) });

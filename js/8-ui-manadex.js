@@ -40,7 +40,7 @@ Object.assign(UI, {
   dexItems() {
     const F = this._dex, items = [];
     BIOME_ORDER.forEach(id => { if (GameEngine.biomeOpen(id)) GameEngine.biomeSpecies(id).forEach(def => items.push({ def, ent: state.manadex[def.id], zone: id })); });
-    if (SPECIES.fee_ora && GameEngine.ritualOpen()) items.push({ def: SPECIES.fee_ora, ent: this.dexGuardianEntry(), zone: 'guardian', lockedMsg: 'Accomplis le Rituel de la Pierre, au sommet du Volcan, pour le révéler.' });
+    if (SPECIES.fee_ora && GameEngine.ritualOpen()) items.push({ def: SPECIES.fee_ora, ent: this.dexGuardianEntry(), zone: 'guardian', lockedMsg: 'Accomplis le Rituel de la Pierre, au cœur de la Caldeira, pour le révéler.' });
     const q = F.q.trim().toLowerCase();
     return items.filter(it => {
       const found = !!(it.ent && it.ent.discovered);

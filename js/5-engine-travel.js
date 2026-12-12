@@ -30,7 +30,7 @@ Object.assign(GameEngine, {
   travelComplete(id) {
     if (!CONFIG.TRAVEL.KM[id] || state.travel.done[id]) return false;
     state.travel.done[id] = true;
-    if (id === 'volcano') this.emit('toast', { text: '🌋 Le Volcan est ouvert !', tone: 'gold' });
+    if (id === 'volcano') this.emit('toast', { text: '🌋 La Caldeira est ouverte !', tone: 'gold' });
     else {   // le biome s'ouvre : source d'œufs et compteurs « depuis l'ouverture » repartent d'ici
       state.biomeStart[id] = Storage.snapshot(state);
       state.biome = id;

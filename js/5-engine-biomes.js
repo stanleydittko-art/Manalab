@@ -100,7 +100,7 @@ Object.assign(GameEngine, {
       opened = next;   // destination débloquée : le biome ne s'ouvre qu'à la fin de la Traversée (travelComplete)
       this.emit('toast', { text: `🧭 Nouvelle destination : ${BIOMES[next].name} ! Trace la route sur la carte.`, tone: 'gold' });
     } else if (firstTime && this.germCount() === BIOME_ORDER.length) {
-      this.emit('toast', { text: '🌋 Les trois germes sont réunis : trace la route vers le Volcan !', tone: 'gold' });
+      this.emit('toast', { text: '🌋 Les trois germes sont réunis : trace la route vers la Caldeira !', tone: 'gold' });
     }
     AudioFX.play('hatch_legendary');
     AudioFX.play('chromatic');

@@ -241,11 +241,11 @@ Object.assign(GameEngine, {
       return { text: `Affronte ${b.boss.name} !`, tab };
     }
     // Volcan : Gardien Alpha, message, fins
-    if (!state.guardianDefeated) return { text: 'Affronte le Gardien Alpha, au sommet !', tab: 'guardian' };
+    if (!state.guardianDefeated) return { text: 'Affronte le Gardien Alpha, au cœur de la caldeira !', tab: 'guardian' };
     if (!state.meteor.done) return { text: 'Décode le message de la Pierre qui chante !', tab: 'guardian' };
-    if (!state.ending.planted) return { text: 'Plante les trois germes au cœur du volcan !', tab: 'guardian' };
+    if (!state.ending.planted) return { text: 'Plante les trois germes au cœur de la caldeira !', tab: 'guardian' };
     if (!state.ending.choice) return { text: 'Fais ton choix pour l’avenir de Fenua.', tab: 'guardian' };
-    if (this.secretUnlocked() && !state.ending.secret) return { text: 'Un message mystérieux attend ta réponse, au Volcan…', tab: 'guardian' };
+    if (this.secretUnlocked() && !state.ending.secret) return { text: 'Un message mystérieux attend ta réponse, à la Caldeira…', tab: 'guardian' };
     return null;
   },
 });

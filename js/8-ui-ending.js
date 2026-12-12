@@ -19,7 +19,7 @@ Object.assign(UI, {
     this._endingBox(`
       <div class="germ-row big">${BIOME_ORDER.map(id => `<span class="germ on">${BIOMES[id].germ.icon}</span>`).join('')}</div>
       <h2>Les trois germes</h2>
-      <p class="help-sub">Le Gardien a parlé : réunis, les trois germes feront grandir un écosystème stable. Au cœur du cratère, tu les déposes l’un après l’autre.</p>
+      <p class="help-sub">Le Gardien a parlé : réunis, les trois germes feront grandir un écosystème stable. Au cœur de la caldeira, tu les déposes l’un après l’autre.</p>
       <button id="end-plant" class="btn btn-lg btn-gold" style="width:100%;">🌱 Planter les trois germes</button>
       <button id="end-close" class="btn btn-ghost" style="width:100%;margin-top:8px;">Plus tard</button>`);
     document.getElementById('end-close').addEventListener('click', () => this.openMeteorModal());
