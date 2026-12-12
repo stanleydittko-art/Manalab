@@ -33,8 +33,8 @@ const BiomeArt = {
 
   // Lieux du Volcan : position en % du décor (left, top, largeur), icône, nom
   VOLCANO: {
-    stone: { left: 34, top: 38, w: 32, icon: '🪨', label: 'La Pierre' },
-    scope: { left: 62, top: 5, w: 22, icon: '🔭', label: 'Observatoire' }
+    stone: { left: 34, top: 36, w: 32, icon: '🪨', label: 'La Pierre' },
+    scope: { left: 66, top: 4, w: 22, icon: '🔭', label: 'Observatoire' }
   },
 
   // Lieux de la Forêt (clairière sous la canopée) : Banian = boss, nids = espèces et œufs, campement = plan à l'échelle, échelle = vigie
