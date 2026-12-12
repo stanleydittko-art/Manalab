@@ -1807,8 +1807,8 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
   const list = [['img/village/maison_bank.webp', 600, 540], ...Object.values(B.PANO_FILE).map(f => [`img/vigie/${f}.webp`, 1080, 750]), ...T.StoryArt.PHOTO.map(n => [`img/intro/intro_${n}.webp`, 1280, 704])];
   check('Images 3D (Banque, vigies, intro) : présentes, en cache hors-ligne, bonnes dimensions (vigie 36:25, intro 20:11)', list.every(([f, w, h]) => fs.existsSync(path.join(root, f)) && cacheList.includes(f) && dims(fs.readFileSync(path.join(root, f))).join() === [w, h].join()));
   const open = { village: 1, lagoon: 1, forest: 1, plain: 1, arena: 1, volcano: 1 }, nm = { village: 'V', lagoon: 'L', forest: 'F', plain: 'P', arena: 'A', volcano: 'C' };
-  check('Vigies : l\'image 3D est sur le dessin de repli (onerror → no-img), icônes de la carte pour les lieux', [['volcano', 'S'], ['forest', 'E'], ['plain', 'W'], ['lagoon', 'N']].every(([o, f]) => { const h = B.panoramaSvg(open, nm, { origin: o, facing: f });
-    return h.includes(`img/vigie/${B.PANO_FILE[o]}.webp`) && /onerror="this\.closest\('svg'\)\.classList\.add\('no-img'\)"/.test(h) && h.includes('img/carte/lieu_') && h.includes('pano-fb'); }));
+  check('Vigies : l\'image 3D est sur le dessin de repli (onerror → no-img), sans icône de lieu sur l\'image (seul le repli les montre)', [['volcano', 'S'], ['forest', 'E'], ['plain', 'W'], ['lagoon', 'N']].every(([o, f]) => { const h = B.panoramaSvg(open, nm, { origin: o, facing: f });
+    return h.includes(`img/vigie/${B.PANO_FILE[o]}.webp`) && /onerror="this\.closest\('svg'\)\.classList\.add\('no-img'\)"/.test(h) && h.includes('img/carte/lieu_') === false && h.includes('pano-fb'); }));
   check('Introduction : image 3D sur le dessin de repli (onerror → retirée) pour la météorite, la Pierre et la poussière', T.StoryArt.PHOTO.every(n => { const h = T.StoryArt.scene(n); return h.includes('<svg') && h.includes(`img/intro/intro_${n}.webp`) && /onerror="this\.remove\(\)"/.test(h); }));
 }
 

@@ -31,7 +31,7 @@ Object.assign(UI, {
     return `<button class="btn btn-sm btn-ghost vil-back" data-action="volcano" data-do="back" aria-label="Retour à la caldeira">← Caldeira</button>
       <div class="panel pano-panel"><div class="panel-title">🔭 Vue depuis l’Observatoire</div>
         ${BiomeArt.panoramaSvg(this._panoOpen(), this._panoNames)}
-        <p class="pano-note">Tu regardes vers le <strong>sud</strong>, depuis la crête. L’<strong>est</strong> (E) est à ta gauche et l’<strong>ouest</strong> (O) à ta droite. Plus un lieu est loin, plus il paraît petit et haut vers l’horizon.</p></div>`;
+        <p class="pano-note">Tu regardes vers le <strong>sud</strong>, depuis la crête. L’<strong>est</strong> (E) est à ta gauche et l’<strong>ouest</strong> (O) à ta droite. Prends le temps d’admirer l’île : sauras-tu reconnaître les lieux ?</p></div>`;
   },
 
   renderVolcano() {
@@ -75,7 +75,7 @@ Object.assign(UI, {
     return `${this.zoneBackHtml('forest')}
       <div class="panel pano-panel"><div class="panel-title">🪜 Vue depuis la canopée</div>
         ${BiomeArt.panoramaSvg(this._panoOpen(), this._panoNames, { origin: 'forest', facing: 'E' })}
-        <p class="pano-note">Tu regardes vers l’<strong>est</strong>, depuis la plateforme. Le <strong>nord</strong> (N) est à ta gauche et le <strong>sud</strong> (S) à ta droite. Plus un lieu est loin, plus il paraît petit et haut vers l’horizon.</p></div>`;
+        <p class="pano-note">Tu regardes vers l’<strong>est</strong>, depuis la plateforme. Le <strong>nord</strong> (N) est à ta gauche et le <strong>sud</strong> (S) à ta droite. Prends le temps d’admirer l’île : sauras-tu reconnaître les lieux ?</p></div>`;
   },
 
   plainHtml() {
@@ -96,7 +96,7 @@ Object.assign(UI, {
     return `${this.zoneBackHtml('plain')}
       <div class="panel pano-panel"><div class="panel-title">🌬️ Vue depuis le moulin</div>
         ${BiomeArt.panoramaSvg(this._panoOpen(), this._panoNames, { origin: 'plain', facing: 'W' })}
-        <p class="pano-note">Tu regardes vers l’<strong>ouest</strong>, depuis la butte. Le <strong>sud</strong> (S) est à ta gauche et le <strong>nord</strong> (N) à ta droite. Plus un lieu est loin, plus il paraît petit et haut vers l’horizon.</p></div>`;
+        <p class="pano-note">Tu regardes vers l’<strong>ouest</strong>, depuis la butte. Le <strong>sud</strong> (S) est à ta gauche et le <strong>nord</strong> (N) à ta droite. Prends le temps d’admirer l’île : sauras-tu reconnaître les lieux ?</p></div>`;
   },
 
   renderPlain(c) {
@@ -134,7 +134,7 @@ Object.assign(UI, {
     return `${this.zoneBackHtml('lagoon')}
       <div class="panel pano-panel"><div class="panel-title">🗼 Vue depuis le phare</div>
         ${BiomeArt.panoramaSvg(this._panoOpen(), this._panoNames, { origin: 'lagoon', facing: 'N' })}
-        <p class="pano-note">Tu regardes vers le <strong>nord</strong>, depuis le phare. L’<strong>ouest</strong> (O) est à ta gauche et l’<strong>est</strong> (E) à ta droite. Plus un lieu est loin, plus il paraît petit et haut vers l’horizon.</p></div>`;
+        <p class="pano-note">Tu regardes vers le <strong>nord</strong>, depuis le phare. L’<strong>ouest</strong> (O) est à ta gauche et l’<strong>est</strong> (E) à ta droite. Prends le temps d’admirer l’île : sauras-tu reconnaître les lieux ?</p></div>`;
   },
 
   renderLagoon(c) {

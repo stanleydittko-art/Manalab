@@ -276,7 +276,7 @@ const BiomeArt = {
     const P = this.PANO, flat = (a, b) => `<path d="M0 ${a} Q90 ${b} 180 ${a} T360 ${a} V250 H0 Z"/>`;
     const places = this.panoPlaces(cfg.origin, cfg.facing).map(p => {
       const ok = open[p.id], label = ok ? names[p.id] : '???';
-      return `<g transform="translate(${p.x} ${p.y}) scale(${p.s})"><g opacity="${ok ? 1 : 0.4}"><g class="pano-fb">${this._shape(p.id)}</g><image class="pano-ic" href="img/carte/${MapArt.ICON_FILE[p.id]}.webp" x="-21" y="-38" width="42" height="42"/></g>
+      return `<g transform="translate(${p.x} ${p.y}) scale(${p.s})"><g opacity="${ok ? 1 : 0.4}">${this._shape(p.id)}</g>
         ${ok ? '' : '<ellipse cx="0" cy="-8" rx="34" ry="13" fill="#fff" opacity=".7"/>'}
         <text y="11" text-anchor="middle" font-size="${(10 / p.s).toFixed(1)}" font-weight="800" fill="#fff" stroke="#1e293b" stroke-width="3" paint-order="stroke">${label}</text></g>`;
     }).join('');
@@ -289,7 +289,7 @@ const BiomeArt = {
       <path d="M0 ${P.HORIZON} L70 ${P.HORIZON - 4} L150 ${P.HORIZON - 1} L250 ${P.HORIZON - 5} L360 ${P.HORIZON - 1} V250 H0 Z" fill="url(#pland)"/>
       <ellipse cx="180" cy="${P.HORIZON + 4}" rx="190" ry="9" fill="#fff" opacity=".35"/></g>
       ${file ? `<image class="pano-bg" href="img/vigie/${file}.webp" width="${P.W}" height="${P.H}" preserveAspectRatio="xMidYMid slice" onerror="this.closest('svg').classList.add('no-img')"/>` : ''}
-      ${places}
+      <g class="pano-fb">${places}</g>
       <g class="pano-fb"><path d="M0 250 V212 Q40 200 90 214 Q150 226 200 210 Q270 196 330 214 L360 208 V250 Z" fill="${fg.fill}"/>
       <path d="M0 212 Q40 200 90 214 Q150 226 200 210 Q270 196 330 214 L360 208" fill="none" stroke="${fg.edge}" stroke-width="3"/></g>
       ${tick(22, ticks[0])}${tick(180, ticks[1])}${tick(338, ticks[2])}
