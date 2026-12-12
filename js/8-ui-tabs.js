@@ -14,7 +14,7 @@ Object.assign(UI, {
       : 100;
 
     if (this._exSub !== 'play') {   // sous-onglets Méthodes / Atelier (js/8-ui-carnet.js)
-      container.innerHTML = `<div class="panel"><div class="panel-header"><div class="panel-title">⚡ Exercices ${this.tipBtn('exercises')}</div></div>${this.exSubTabsHtml()}</div><div id="ex-sub"></div>`;
+      container.innerHTML = `<div class="panel ex-subpanel">${this.exSubTabsHtml()}</div><div id="ex-sub"></div>`;   // titre masqué : on gagne la place pour tout garder sur un écran
       this.renderExercisesSub(document.getElementById('ex-sub'));
       this.bindExercisesSub(container);
       return;

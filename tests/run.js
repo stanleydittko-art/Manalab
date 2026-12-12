@@ -1846,6 +1846,19 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     && typeof U.crossFusionHtml === 'undefined');
 }
 
+// --- Méthodes / Atelier : écrans en tuiles ---
+{
+  const U = T.UI, c = { innerHTML: '' }, o = [U._mcOpen, U._mcAll];
+  U._mcOpen = null; U._mcAll = false; U.renderCarnetMethods(c); const hub = c.innerHTML;
+  U._mcAll = true; U.renderCarnetMethods(c); const pal = c.innerHTML;
+  U._mcAll = false; U._mcOpen = 'stats'; U.renderCarnetMethods(c); const sheet = c.innerHTML;
+  U._mcOpen = o[0]; U._mcAll = o[1]; U.renderCarnetWorkshop(c);
+  check('Méthodes : accueil en tuiles (5 méthodes + Paliers), page Paliers et fiche avec « À retenir » en ◀ ▶ ; Atelier en tuiles à lancement direct',
+    (hub.match(/class="mt-tile /g) || []).length >= 6 && hub.includes('data-mspage="1"') && !hub.includes('mc-recap')
+    && pal.includes('data-mspage="0"') && sheet.includes('data-recap="1"') && sheet.includes('data-back') && sheet.includes('data-next=')
+    && (c.innerHTML.match(/class="ws-tile /g) || []).length >= 8 && c.innerHTML.includes('data-workshop="pct"'));
+}
+
 // --- Code de reprise court (progression, pas la partie complète) ---
 {
   const R = T.Recovery, G = T.GameEngine, CF = T.CONFIG;

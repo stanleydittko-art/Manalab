@@ -4,7 +4,7 @@
    Le bouton 📐 de l'en-tête ouvre Exercices > Méthodes. Les barres de compétences ne sont plus dans l'onglet (elles restent dans le Bilan).
    ========================================================================== */
 Object.assign(UI, {
-  _exSub: 'play', _mcOpen: null, _mcAll: false,   // sous-onglet d'Exercices, fiche ouverte, liste complète des paliers
+  _exSub: 'play', _mcOpen: null, _mcAll: false, _mcStep: 0,   // sous-onglet d'Exercices, fiche ouverte, page Paliers, idée « À retenir » affichée
 
   openCarnet(sub = 'methods') { this._exSub = sub; this.markDirty(['exercises', 'methods']); this.goToTab('exercises'); this.renderDirty(); },
   setExSub(sub) { this._exSub = sub; this.markDirty(['exercises', 'methods']); this.renderDirty(); },
@@ -66,81 +66,82 @@ Object.assign(UI, {
     return this.renderCarnetMethods(c);
   },
 
+  // Méthodes : accueil sans défilement (bandeau d'étoiles + 5 tuiles + Paliers) ; fiche d'une méthode (_mcOpen) ; page Paliers (_mcAll)
   renderCarnetMethods(c) {
-    const M = CONFIG.METHODS, ms = GameEngine.methodMilestones(), nextMs = ms.find(m => m.status === 'locked');
-    const rewardTxt = m => [m.shards ? `${m.shards} ✦` : '', ...Object.keys(m.mana || {}).map(k => `${m.mana[k]} ${{ raw: '●', pure: '◆', prismatic: '★' }[k]}`)].filter(Boolean).join(' · ');
-    const msRow = m => `
-      <div class="ms-row ${m.status}">
-        <span class="ms-star">★ ${m.stars}</span>
-        <span class="ms-info"><strong>${m.label}</strong><small>${rewardTxt(m)}</small></span>
-        ${m.status === 'ready' ? `<button type="button" class="btn btn-sm btn-gold" data-ms="${m.idx}">🎁 Réclamer</button>` : m.status === 'claimed' ? '<span class="ms-done">✅</span>' : '<span class="ms-lock">🔒</span>'}
-      </div>`;
-    const claimed = ms.filter(m => m.status === 'claimed').length;
-    const shown = this._mcAll ? ms : ms.filter(m => m.status === 'ready' || m === nextMs);
-    const msHtml = `${!this._mcAll && claimed ? `<div class="ms-claimed">✅ ${claimed} récompense${claimed > 1 ? 's' : ''} déjà reçue${claimed > 1 ? 's' : ''}</div>` : ''}${shown.map(msRow).join('')}
-      <button type="button" class="mq-link" id="ms-toggle">${this._mcAll ? 'Réduire la liste' : `Voir les ${ms.length} paliers`}</button>`;
-
-    const cards = Object.keys(METHODS).map(id => {
-      const me = METHODS[id], m = state.methods[id], right = m.recent.reduce((a, b) => a + b, 0), open = this._mcOpen === id, st = GameEngine.methodStars(id), nx = this.methodNextStep(id);
-      const row = (done, txt) => `<div class="mc-cond ${done ? 'done' : ''}">${done ? '★' : '☆'} ${txt}</div>`;
-      const expOn = !!CONFIG.METHODS.EXTRA[id] && GameEngine.hatchLogOpen();
-      const state3 = m.gold ? 'Maîtrisé' : m.lesson || m.workshop ? 'En cours' : 'À découvrir';
-      return `
-      <div class="panel method-card m-${id}${open ? ' open' : ''}">
-        <button type="button" class="mc-head" data-open="${id}" aria-expanded="${open}">
-          <span class="mc-ic">${me.icon}</span><span class="mc-name"><strong>${me.name}</strong><small>${state3} · ${me.tagline}</small></span>
-        </button>
-        <div class="mc-stars3" aria-label="${st} étoile${st > 1 ? 's' : ''} sur ${expOn ? 4 : 3}"><span class="${m.lesson ? 'on bronze' : ''}">★<small>Bronze</small></span><span class="${m.workshop ? 'on silver' : ''}">★<small>Argent</small></span><span class="${m.gold ? 'on gold' : ''}">★<small>Or</small></span>${expOn ? `<span class="${m.exp ? 'on exp' : ''}">★<small>Expér.</small></span>` : ''}</div>
-        <div class="mc-actions">${nx.act ? `<button type="button" class="btn btn-sm btn-primary mc-next-btn" data-next="${nx.act}">${nx.label}</button>` : `<div class="mc-done-line">${nx.label}</div>`}
-          <button type="button" class="btn btn-sm mc-course" data-open="${id}" aria-expanded="${open}">📖 Cours ${open ? '▲' : '▼'}</button></div>
-        ${open ? `
-        <div class="mc-recap"><div class="mc-title">À retenir</div><ol>${me.recap.map(t => `<li>${t}</li>`).join('')}</ol></div>
-        <div class="mc-title">Leçons (3 touches)</div>
-        <div class="mc-lessons">${Object.keys(me.lessons).map(k => `<button type="button" class="btn btn-sm" data-lesson="${id}:${k}">▶ ${me.lessons[k]}</button>`).join('')}${CONFIG.METHODS.EXTRA[id] ? `<button type="button" class="btn btn-sm${GameEngine.hatchLogOpen() ? '' : ' locked'}" data-exp="1">🧪 Expérience de Tiki${GameEngine.hatchLogOpen() ? '' : ' 🔒'}</button>` : ''}</div>
-        <div class="mc-conds">
-          ${row(m.lesson, 'Bronze : suivre une leçon')}
-          ${row(m.workshop, `Argent : ${M.WORKSHOP_PASS} bonnes réponses sur 4 à l’atelier`)}
-          ${expOn ? row(m.exp, 'Expérience : simuler des éclosions (Carnet d’éclosions, onglet Œufs) et comprendre l’effet du nombre d’essais') : ''}
-          ${row(m.gold, `Or : ${M.GOLD_CORRECT} bonnes sur ${M.GOLD_WINDOW} en jeu (${right} / ${M.GOLD_WINDOW} récentes)`)}
-        </div>
-        <div class="mc-perk ${m.gold ? 'on' : ''}">🎁 Avantage à l’or : ${this.methodPerkText(id)} <small>${m.gold ? '(actif)' : '(à débloquer)'}</small></div>` : ''}
-      </div>`;
+    if (this._mcOpen && METHODS[this._mcOpen]) return this._mcSheet(c, this._mcOpen);
+    if (this._mcAll) return this._mcMilestones(c);
+    const stars = GameEngine.methodTotalStars(), max = GameEngine.methodMaxStars(), ms = GameEngine.methodMilestones();
+    const nextMs = ms.find(m => m.status === 'locked'), ready = ms.filter(m => m.status === 'ready').length;
+    const tiles = Object.keys(METHODS).map(id => {
+      const me = METHODS[id], m = state.methods[id], st = GameEngine.methodStars(id), tot = CONFIG.METHODS.EXTRA[id] && GameEngine.hatchLogOpen() ? 4 : 3;
+      return `<button type="button" class="mt-tile m-${id}" data-open="${id}" aria-label="${me.name}">
+        <span class="mt-ic">${me.icon}</span><span class="mt-txt"><strong>${me.name}</strong><small>${m.gold ? '🥇 Maîtrisé' : '★'.repeat(st) + '☆'.repeat(Math.max(0, tot - st))}</small></span></button>`;
     }).join('');
-
-    c.innerHTML = `
-      <div class="panel">${this.carnetHeroHtml()}${msHtml}</div>
-      <div class="mc-section">📚 Mes méthodes <small>touche ▼ pour le cours</small></div>
-      ${cards}`;
+    const pal = `<button type="button" class="mt-tile mt-pal" data-mspage="1"><span class="mt-ic">🏆</span><span class="mt-txt"><strong>Paliers</strong><small>${ready ? `🎁 ${ready} à réclamer` : `${ms.filter(m => m.status === 'claimed').length} / ${ms.length} reçus`}</small></span></button>`;
+    c.innerHTML = `<div class="panel mt-panel">
+      <button type="button" class="mc-hero mt-hero" data-mspage="1" aria-label="Voir les paliers">
+        <div class="mc-hero-tiki">${Art.tiki(ready ? 'celebrate' : 'happy')}</div>
+        <div class="mc-hero-txt"><div class="mc-hero-stars">★ ${stars} <small>/ ${max}</small></div>
+          <div class="mc-prog"><div class="mc-prog-fill" style="width:${max ? Math.round(stars / max * 100) : 0}%"></div></div>
+          <div class="mc-hero-next">${ready ? `🎁 <strong>${ready} récompense${ready > 1 ? 's' : ''} à réclamer</strong> ›` : nextMs ? `Plus que <strong>${nextMs.stars - stars} ★</strong> pour « ${nextMs.label} » ›` : 'Toutes les récompenses sont à toi ›'}</div></div></button>
+      <div class="mt-grid">${tiles}${pal}</div></div>`;
   },
 
+  // Page Paliers : toutes les récompenses d'étoiles
+  _mcMilestones(c) {
+    const ms = GameEngine.methodMilestones();
+    const rewardTxt = m => [m.shards ? `${m.shards} ✦` : '', ...Object.keys(m.mana || {}).map(k => `${m.mana[k]} ${{ raw: '●', pure: '◆', prismatic: '★' }[k]}`)].filter(Boolean).join(' · ');
+    c.innerHTML = `<div class="panel"><div class="panel-header inc-head"><button type="button" class="btn btn-sm btn-ghost ah-back" data-mspage="0">← Méthodes</button><div class="panel-title">🏆 Paliers</div></div>
+      ${ms.map(m => `<div class="ms-row ${m.status}"><span class="ms-star">★ ${m.stars}</span><span class="ms-info"><strong>${m.label}</strong><small>${rewardTxt(m)}</small></span>
+        ${m.status === 'ready' ? `<button type="button" class="btn btn-sm btn-gold" data-ms="${m.idx}">🎁 Réclamer</button>` : m.status === 'claimed' ? '<span class="ms-done">✅</span>' : '<span class="ms-lock">🔒</span>'}</div>`).join('')}</div>`;
+  },
+
+  // Fiche d'une méthode : étoiles, prochaine étape, leçons, « À retenir » une idée par écran (◀ ▶), conditions, avantage
+  _mcSheet(c, id) {
+    const M = CONFIG.METHODS, me = METHODS[id], m = state.methods[id], right = m.recent.reduce((a, b) => a + b, 0), nx = this.methodNextStep(id);
+    const expOn = !!M.EXTRA[id] && GameEngine.hatchLogOpen(), n = me.recap.length, k = Math.max(0, Math.min(n - 1, this._mcStep || 0));
+    const row = (done, txt) => `<div class="mc-cond ${done ? 'done' : ''}">${done ? '★' : '☆'} ${txt}</div>`;
+    c.innerHTML = `<div class="panel method-card m-${id} open">
+      <div class="panel-header inc-head"><button type="button" class="btn btn-sm btn-ghost ah-back" data-back="1">← Méthodes</button><div class="panel-title">${me.icon} ${me.name}</div></div>
+      <div class="mc-stars3"><span class="${m.lesson ? 'on bronze' : ''}">★<small>Bronze</small></span><span class="${m.workshop ? 'on silver' : ''}">★<small>Argent</small></span><span class="${m.gold ? 'on gold' : ''}">★<small>Or</small></span>${expOn ? `<span class="${m.exp ? 'on exp' : ''}">★<small>Expér.</small></span>` : ''}</div>
+      ${nx.act ? `<button type="button" class="btn btn-primary mc-next-btn" data-next="${nx.act}">${nx.label}</button>` : `<div class="mc-done-line">${nx.label}</div>`}
+      <div class="mc-recap"><div class="fu-nav"><button type="button" class="btn btn-sm btn-ghost" data-recap="-1" ${k <= 0 ? 'disabled' : ''} aria-label="Précédent">◀</button><span>À retenir ${k + 1} / ${n}</span><button type="button" class="btn btn-sm btn-ghost" data-recap="1" ${k >= n - 1 ? 'disabled' : ''} aria-label="Suivant">▶</button></div>
+        <p class="mc-recap-txt">${me.recap[k]}</p></div>
+      <div class="mc-lessons">${Object.keys(me.lessons).map(l => `<button type="button" class="btn btn-sm" data-lesson="${id}:${l}">▶ ${me.lessons[l]}</button>`).join('')}${M.EXTRA[id] ? `<button type="button" class="btn btn-sm${GameEngine.hatchLogOpen() ? '' : ' locked'}" data-exp="1">🧪 Expérience de Tiki${GameEngine.hatchLogOpen() ? '' : ' 🔒'}</button>` : ''}</div>
+      <details class="mc-conds ac-more"><summary>⭐ Comment gagner les étoiles</summary>
+        ${row(m.lesson, 'Bronze : suivre une leçon')}
+        ${row(m.workshop, `Argent : ${M.WORKSHOP_PASS} bonnes sur 4 à l’atelier`)}
+        ${expOn ? row(m.exp, 'Expérience : simuler des éclosions') : ''}
+        ${row(m.gold, `Or : ${M.GOLD_CORRECT} bonnes sur ${M.GOLD_WINDOW} en jeu (${right} / ${M.GOLD_WINDOW})`)}
+      </details>
+      <div class="mc-perk ${m.gold ? 'on' : ''}">🎁 À l’or : ${this.methodPerkText(id)} <small>${m.gold ? '(actif)' : '(à débloquer)'}</small></div>
+    </div>`;
+  },
+
+  // Atelier : une phrase + 8 tuiles ; un appui lance directement l'entraînement (facultatif, sans risque)
   renderCarnetWorkshop(c) {
     const M = CONFIG.METHODS, rep = GameEngine.getMethodsReport();
     const weak = rep.filter(r => r.worst).sort((a, b) => a.worst.pct - b.worst.pct)[0];
-    const cards = rep.map(r => `<button type="button" class="btn ws-card m-${r.id}" data-workshop="${r.id}">
-        <span class="ws-ic">${r.icon}</span>
-        <span class="ws-txt"><strong>${r.name}</strong><small>${r.workshop ? '★ Argent validé · ' : ''}${r.best ? `meilleur score ${r.best}/4` : 'pas encore tenté'}</small></span>
-        <span class="ws-go">▶ Lancer</span></button>`).join('');
-    c.innerHTML = `
-      <div class="panel">
-        <div class="panel-header"><div class="panel-title">🏋️ Atelier d’entraînement</div><span class="biome-pill">4 questions</span></div>
-        <p class="mc-next">Facultatif. Choisis la compétence à travailler : l’aide du schéma s’estompe peu à peu. ${M.WORKSHOP_PASS} bonnes réponses sur 4 = ★ argent.</p>
-        ${weak ? `<div class="wk-line"><span>🎯 Point faible : <strong>${weak.icon} ${weak.worst.label}</strong> (${weak.worst.pct} %)</span><button type="button" class="btn btn-sm btn-primary" data-workshop="${weak.id}" data-kind="${weak.worst.k}">S’entraîner</button></div>` : ''}
-        <button type="button" class="btn ws-card m-pct" data-workshop="pct" data-kind="rep">
-          <span class="ws-ic">📏</span><span class="ws-txt"><strong>Les repères : 20 % = 1/5…</strong><small>Équivalences pourcentage ↔ fraction</small></span><span class="ws-go">▶ Lancer</span></button>
-        <button type="button" class="btn ws-card m-proba" data-workshop="proba" data-kind="conv">
-          <span class="ws-ic">🎲</span><span class="ws-txt"><strong>Chances et fractions : 1 sur 5 = 20 %</strong><small>En combien de parts couper, et combien vaut chaque part</small></span><span class="ws-go">▶ Lancer</span></button>
-        ${this.hatchExpCardHtml()}
-        ${cards}
-      </div>`;
+    const tile = (attrs, cls, ic, name, sub, extra = '') => `<button type="button" class="ws-tile ${cls}" ${attrs}><span class="mt-ic">${ic}</span><span class="mt-txt"><strong>${name}</strong><small>${sub}</small></span>${extra}</button>`;
+    const open = GameEngine.hatchLogOpen(), done = state.methods.proba.exp;
+    const tiles = [
+      tile('data-workshop="pct" data-kind="rep"', 'm-pct', '📏', 'Les repères', '20 % = 1/5…'),
+      tile('data-workshop="proba" data-kind="conv"', 'm-proba', '🎲', 'Chances et fractions', '1 sur 5 = 20 %'),
+      tile('data-exp="1"', `m-proba${open ? '' : ' locked'}`, '🧪', 'Expérience de Tiki', open ? (done ? '★ validée' : '10 puis 1 000 éclosions') : `🔒 ${Math.min(state.stats.eggsHatched, CONFIG.HATCH_LOG.UNLOCK_AT)}/${CONFIG.HATCH_LOG.UNLOCK_AT} éclosions`),
+      ...rep.map(r => tile(`data-workshop="${r.id}"`, `m-${r.id}`, r.icon, r.name, `${r.workshop ? '★ ' : ''}${r.best ? `meilleur ${r.best}/4` : 'pas tenté'}`, weak && weak.id === r.id ? '<span class="ws-weak" title="Point faible">🎯</span>' : ''))].join('');
+    c.innerHTML = `<div class="panel mt-panel">
+      <p class="mc-next ws-intro">🏋️ Facultatif : 4 questions, ${M.WORKSHOP_PASS} bonnes = ★ argent. Touche une tuile.</p>
+      <div class="mt-grid">${tiles}</div></div>`;
   },
 
   // Branche les boutons de tous les sous-onglets d'Exercices
   bindExercisesSub(c) {
     const again = () => { this.markDirty(['exercises', 'methods']); this.renderDirty(); };
     c.querySelectorAll('[data-exsub]').forEach(b => b.addEventListener('click', () => { AudioFX.play('click'); this.setExSub(b.dataset.exsub); }));
-    c.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => { AudioFX.play('click'); this._mcOpen = this._mcOpen === b.dataset.open ? null : b.dataset.open; again(); }));
-    const tg = document.getElementById('ms-toggle');
-    if (tg) tg.addEventListener('click', () => { this._mcAll = !this._mcAll; again(); });
+    c.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => { AudioFX.play('click'); this._mcOpen = b.dataset.open; this._mcStep = 0; again(); }));
+    c.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { AudioFX.play('click'); this._mcOpen = null; again(); }));
+    c.querySelectorAll('[data-mspage]').forEach(b => b.addEventListener('click', () => { AudioFX.play('click'); this._mcAll = b.dataset.mspage === '1'; again(); }));
+    c.querySelectorAll('[data-recap]').forEach(b => b.addEventListener('click', () => { AudioFX.play('click'); this._mcStep = (this._mcStep || 0) + Number(b.dataset.recap); again(); }));
     c.querySelectorAll('[data-ms]').forEach(b => b.addEventListener('click', () => {
       const r = GameEngine.claimMethodMilestone(Number(b.dataset.ms));
       if (r.ok) { AudioFX.play('correct'); this.markDirty(['exercises', 'methods', 'hud', 'nav']); this.renderDirty(); }

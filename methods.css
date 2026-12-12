@@ -185,3 +185,17 @@ button.mcol { cursor: pointer; }
 /* Expérience du Carnet d'éclosions (build 161) */
 .mc-stars3 .on.exp { color: #c084fc; background: rgba(192, 132, 252, 0.16); }
 .ws-card.locked, .mc-lessons .btn.locked { opacity: 0.6; }
+
+/* --- Méthodes / Atelier : écrans sans défilement (js/8-ui-carnet.js) --- */
+.mt-panel { padding: 10px; } .mt-hero { width: 100%; text-align: left; color: #fff; font: inherit; cursor: pointer; background: rgba(250, 204, 21, 0.08); border: 1px solid rgba(250, 204, 21, 0.4); border-radius: 14px; padding: 6px 10px; margin-bottom: 8px; }
+.mt-hero .mc-hero-tiki { width: 52px; } .mt-hero .mc-hero-stars { font-size: 1.4rem; } .mt-hero .mc-hero-next { font-size: 0.78rem; margin-top: 3px; }
+.mt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mt-tile, .ws-tile { position: relative; display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 6px 8px; border-radius: 14px; background: linear-gradient(160deg, rgba(8, 28, 44, 0.9), rgba(3, 13, 22, 0.95)); border: 1px solid var(--glass-border); color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.mt-ic { font-size: 1.5rem; flex: none; } .mt-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.mt-txt strong { font-size: 0.78rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .mt-txt small { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
+.ws-tile.locked { opacity: 0.65; } .ws-weak { position: absolute; top: 3px; right: 5px; font-size: 0.8rem; } .ws-intro { margin: 0 0 8px; font-size: 0.78rem; line-height: 1.3; }
+.mc-recap-txt { margin: 6px 0; font-size: 0.92rem; line-height: 1.35; } .method-card .mc-next-btn { width: 100%; margin: 6px 0; }
+.ex-subpanel { padding: 8px 10px; margin-bottom: 8px; } .ex-subpanel .ex-sub { margin: 0; } #ex-sub .mt-panel { margin-top: 0; }
+.mt-tile, .ws-tile { min-height: 56px; }
+.method-card .mc-lessons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .method-card .mc-lessons .btn { font-size: 0.72rem; padding: 6px; line-height: 1.2; text-align: left; }
+.method-card .mc-stars3 { margin: 4px 0; } .method-card .mc-stars3 span { font-size: 1.2rem; padding: 4px 0; }
