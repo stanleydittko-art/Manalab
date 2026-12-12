@@ -18,10 +18,9 @@ Object.assign(UI, {
   // Une seule ligne à la place des barres de compétences : le point faible + un accès au Carnet
   weakPointHtml() {
     const rep = GameEngine.getMethodsReport(), weak = rep.filter(r => r.worst).sort((a, b) => a.worst.pct - b.worst.pct)[0];
-    const stars = GameEngine.methodTotalStars(), max = GameEngine.methodMaxStars();
     const line = weak
       ? `<div class="wk-line"><span>🎯 Point faible : <strong>${weak.icon} ${weak.worst.label}</strong> (${weak.worst.pct} %)</span><button type="button" class="btn btn-sm btn-primary" data-workshop="${weak.id}" data-kind="${weak.worst.k}">🏋️ S’entraîner</button></div>` : '';
-    return `${line}<button type="button" class="wk-carnet" data-exsub="methods"><span>📐 Carnet de méthodes</span><strong>★ ${stars} / ${max}</strong><span>›</span></button>`;
+    return line;   // l'accès au Carnet est l'onglet « Méthodes » juste au-dessus (pas de doublon)
   },
 
   methodPerkText(id) {

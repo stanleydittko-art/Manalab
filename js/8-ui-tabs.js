@@ -20,15 +20,19 @@ Object.assign(UI, {
       return;
     }
 
+    // Écran d'un seul tenant (sans défilement) : en-tête sur une ligne, 3 niveaux en lignes compactes
+    const tier = (diff, cls, badge, rar, reward) => `<div class="tier-card ${cls}">
+          <div class="tier-info"><span class="rarity-pill ${rar}">${badge}</span>
+            <div class="tier-reward"><strong>${reward}</strong> + ${rw(diff)} ✦${early > 1 ? ` <small>(départ ×${early})</small>` : ''}</div></div>
+          ${this.tierButton(diff, diff === 'hard' ? 'btn-purple' : 'btn-primary')}
+        </div>`;
     container.innerHTML = `
       <div class="panel">
-        <div class="panel-header">
-          <div>
-            <div class="panel-title">⚡ Exercices ${this.tipBtn('exercises')}</div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <span class="biome-pill">Précision : ${accuracy}%</span>
-            ${state.unlocked.producer ? `<span class="chromatic-badge">🔥 Série ${state.streak} → Chroma ${chromaPct}% ${this.tipBtn('streak')}</span>` : ''}
+        <div class="panel-header ex-head">
+          <div class="panel-title">⚡ Exercices ${this.tipBtn('exercises')}</div>
+          <div class="ex-stats">
+            <span class="biome-pill" title="Précision">🎯 ${accuracy}%</span>
+            ${state.unlocked.producer ? `<span class="chromatic-badge">🔥 ${state.streak} → ${chromaPct}%</span>` : ''}
           </div>
         </div>
 
@@ -36,37 +40,10 @@ Object.assign(UI, {
         ${state.stats.exercisesWon >= 3 ? this.weakPointHtml() : ''}
 
         <div class="exercise-tiers">
-          <div class="tier-card easy">
-            <div>
-              <span class="rarity-pill rar-common">★ Facile</span>
-            </div>
-            <div style="font-size:0.82rem;color:#a7f3d0;">
-              Récompense : <strong>+1 Mana Brut ●</strong> + ${rw('easy')} ✦${early > 1 ? ' (bonus de départ ×' + early + ')' : ''}
-            </div>
-            <button class="btn btn-primary" data-action="start-exercise" data-diff="easy">▶ Lancer (Facile)</button>
-          </div>
-
-          <div class="tier-card medium">
-            <div>
-              <span class="rarity-pill rar-rare">★★ Moyen</span>
-            </div>
-            <div style="font-size:0.82rem;color:#bae6fd;">
-              Récompense : <strong>+1 Mana Pur ◆</strong> + ${rw('medium')} ✦${early > 1 ? ' (bonus de départ ×' + early + ')' : ''}
-            </div>
-            ${this.tierButton('medium', 'btn-primary', 'Moyen')}
-          </div>
-
-          <div class="tier-card hard">
-            <div>
-              <span class="rarity-pill rar-epic">★★★ Difficile</span>
-            </div>
-            <div style="font-size:0.82rem;color:#f3e8ff;">
-              Récompense : <strong>+1 Mana Prismatique ★</strong> + ${rw('hard')} ✦${early > 1 ? ' (bonus de départ ×' + early + ')' : ''}
-            </div>
-            ${this.tierButton('hard', 'btn-purple', 'Difficile')}
-          </div>
+          ${tier('easy', 'easy', '★ Facile', 'rar-common', '+1 Mana Brut ●')}
+          ${tier('medium', 'medium', '★★ Moyen', 'rar-rare', '+1 Mana Pur ◆')}
+          ${tier('hard', 'hard', '★★★ Difficile', 'rar-epic', '+1 Mana Prismatique ★')}
         </div>
-
       </div>
     `;
     this.bindExercisesSub(container);

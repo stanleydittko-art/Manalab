@@ -474,3 +474,13 @@ html[data-arena-page="hub"] .arena-go, html[data-arena-page="terrain"] .arena-go
 .fu-final { opacity: 0.85; } .fu-sheet, .fu-cross { display: flex; flex-direction: column; gap: 10px; } .fu-head { display: flex; align-items: center; gap: 14px; }
 .fu-btns { display: flex; flex-direction: column; gap: 8px; } .fu-nav { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.86rem; }
 .fu-cross .cross-row { padding: 8px 0; }
+
+/* --- Exercices : écran sans défilement (js/8-ui-tabs.js) --- */
+.ex-head { gap: 8px; flex-wrap: nowrap; } .ex-stats { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; white-space: nowrap; }
+.exercise-tiers { grid-template-columns: 1fr; gap: 8px; }
+.tier-card { flex-direction: row; align-items: center; padding: 10px 12px; gap: 10px; min-height: 66px; }
+.tier-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
+.tier-reward { font-size: 0.8rem; line-height: 1.25; color: var(--text-muted); } .tier-reward strong { color: #fff; }
+.tier-go { flex: 0 0 auto; min-width: 104px; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; padding: 6px 10px; } .tier-go small { font-size: 0.64rem; }
+.ex-head .panel-title { font-size: 1rem; white-space: nowrap; } .ex-head .tip-btn { margin-left: 2px; } .ex-stats .chromatic-badge { padding: 3px 7px; font-size: 0.74rem; }
+.tier-reward { font-size: 0.76rem; }

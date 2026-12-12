@@ -133,12 +133,12 @@ Object.assign(UI, {
   },
 
   // Bouton de lancement d'un exercice, ou condition de déblocage du palier
-  tierButton(diff, cls, label) {
+  tierButton(diff, cls) {   // bouton compact (à droite d'une ligne de niveau)
     if (GameEngine.isExerciseTierOpen(diff)) {
-      return `<button class="btn ${cls}" data-action="start-exercise" data-diff="${diff}">▶ Lancer (${label})</button>`;
+      return `<button class="btn ${cls} tier-go" data-action="start-exercise" data-diff="${diff}">▶ Lancer</button>`;
     }
     const need = CONFIG.EXERCISE_TIER_REQ[diff];
-    return `<button class="btn btn-ghost" disabled>🔒 ${state.stats.exercisesWon}/${need} bonnes réponses</button>`;
+    return `<button class="btn btn-ghost tier-go" disabled>🔒 ${state.stats.exercisesWon}/${need}<small>bonnes rép.</small></button>`;
   },
 
   openTeacherModal() {
