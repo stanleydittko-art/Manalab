@@ -1812,6 +1812,13 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
   check('Introduction : image 3D sur le dessin de repli (onerror → retirée) pour la météorite, la Pierre et la poussière', T.StoryArt.PHOTO.every(n => { const h = T.StoryArt.scene(n); return h.includes('<svg') && h.includes(`img/intro/intro_${n}.webp`) && /onerror="this\.remove\(\)"/.test(h); }));
 }
 
+// --- Arène : accueil en scène + sous-pages ---
+{
+  const U = T.UI, old = U._ar.page, parts = { terrain: 'TERRAIN_X', team: 'TEAM_X', plan: 'PLAN_X' };
+  const pages = ['terrain', 'team', 'plan'].map(p => { U._ar.page = p; return U._arenaPage(parts, {}); }); U._ar.page = old;
+  check('Arène : chaque sous-page (terrain, équipe, plan) a son contenu et un retour « ← Arène » vers l\'accueil', pages.every((h, i) => h.includes(Object.values(parts)[i]) && h.includes('data-do="page" data-id="hub"')) && typeof U._arenaHub === 'function' && /data-do="hubgo"/.test(fs.readFileSync(path.join(root, 'js/8-ui-arena-hub.js'), 'utf8')) && cacheList.includes('js/8-ui-arena-hub.js'));
+}
+
 // --- Code de reprise court (progression, pas la partie complète) ---
 {
   const R = T.Recovery, G = T.GameEngine, CF = T.CONFIG;

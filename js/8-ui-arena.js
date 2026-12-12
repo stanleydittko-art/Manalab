@@ -4,7 +4,7 @@
    Aucune règle ici : tout passe par GameEngine.arena*. Le combat vit dans UI._ar.
    ========================================================================== */
 Object.assign(UI, {
-  _ar: { view: 'prep', biome: 'lagoon', diff: 'easy', foes: null, team: [], fight: null, events: [], calc: true },
+  _ar: { view: 'prep', page: 'hub', biome: 'lagoon', diff: 'easy', foes: null, team: [], fight: null, events: [], calc: true },
 
   _fx(n) { return (Math.round(n * 10) / 10).toString().replace('.', ','); },
   _hpBar(f) {
@@ -15,14 +15,16 @@ Object.assign(UI, {
   _typePill(t) { return `<span class="type-pill">${ARENA_DATA.TYPE_ICON[t] || ''} ${t}</span>`; },
   // Écran autonome : la barre du bas et la mission sont masquées dans toute l'Arène, l'en-tête aussi en combat (arena.css)
   _arenaChrome() {
-    if (this.activeTab === 'arena') document.documentElement.dataset.arena = this._ar.view;
-    else delete document.documentElement.dataset.arena;
+    const de = document.documentElement;
+    if (this.activeTab === 'arena') { de.dataset.arena = this._ar.view; de.dataset.arenaPage = this._ar.view === 'prep' && !this._ar.boss ? (this._ar.page || 'hub') : ''; }
+    else { delete de.dataset.arena; delete de.dataset.arenaPage; }
   },
 
   renderArena() {
     const c = document.getElementById('tab-arena');
     if (!c || this._ar.busy) return; // pas de rendu pendant l'animation du tour (8-ui-arena-fx.js)
     const v = this._ar.view;
+    if (v !== 'prep') this._ar.page = 'hub';   // on revient toujours à l'accueil de l'Arène
     this._arenaChrome();
     const old = c.querySelector('.arena-roster'), sl = old ? old.scrollLeft : 0; // garde la position du carrousel
     const boss = !!this._ar.boss;
@@ -71,16 +73,17 @@ Object.assign(UI, {
     const foes = ar.foes.map(f => `<div class="arena-foe-mini"><div class="afm-fig">${art(f)}</div>
       <strong>${f.name}</strong><small>${ARENA_DATA.TYPE_ICON[f.type] || ''} ${f.type}</small><small>⚔️ ${f.power}</small></div>`).join('');
     const { slots, cards } = this._arenaTeamHtml(roster, team);
-    return `
-      <div class="panel-header arena-head"><div class="panel-title">🏟️ Arène ${this.tipBtn('arena')}</div></div>
-      <div class="arena-step"><h3 class="arena-h">① Terrain</h3><div class="place-switch" style="display:flex;">${biomes}</div><div class="arena-diffs">${diffs}</div></div>
-      <div class="arena-step"><h3 class="arena-h">② Adversaires <span class="arena-h-btns"><button class="btn btn-sm btn-ghost arena-mini-btn arena-types-btn" data-action="arena" data-do="types">🧠 Types</button><button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="reroll">🎲 Autres</button></span></h3>
-        <div class="arena-foes">${foes}</div>${this.typeLegendHtml(ar.foes)}</div>
-      <div class="arena-step"><h3 class="arena-h">③ Équipe <small>(ordre 1·2·3)</small> <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="auto" title="Les plus puissantes, celle qui a l’avantage de type en premier">⭐ Conseillée</button></h3>
+    // Accueil en scène (js/8-ui-arena-hub.js) + 3 sous-pages courtes : terrain/adversaires, équipe, plan de bataille
+    const parts = {
+      terrain: `<div class="arena-step"><h3 class="arena-h">Terrain</h3><div class="place-switch" style="display:flex;">${biomes}</div><div class="arena-diffs">${diffs}</div></div>
+      <div class="arena-step"><h3 class="arena-h">Adversaires <span class="arena-h-btns"><button class="btn btn-sm btn-ghost arena-mini-btn arena-types-btn" data-action="arena" data-do="types">🧠 Types</button><button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="reroll">🎲 Autres</button></span></h3>
+        <div class="arena-foes">${foes}</div>${this.typeLegendHtml(ar.foes)}</div>`,
+      team: `<div class="arena-step"><h3 class="arena-h">Équipe <small>(ordre 1·2·3)</small> <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="auto" title="Les plus puissantes, celle qui a l’avantage de type en premier">⭐ Conseillée</button></h3>
         <div class="arena-slots">${slots}</div>
-        <div class="arena-pickrow">${cards}</div></div>
-      ${this._arenaPlan(team, ar.foes, sy)}
-      <div class="arena-go-gap"></div>`;
+        <div class="arena-pickrow">${cards}</div></div>`,
+      plan: this._arenaPlan(team, ar.foes, sy)
+    };
+    return this._arenaPage(parts, { team, foes: ar.foes, sy });
   },
 
   // Bouton collant hors du .panel (backdrop-filter casserait position:fixed/sticky) : toujours visible
@@ -205,6 +208,13 @@ Object.assign(UI, {
       case 'diff': if (!GameEngine.arenaDiffOpen(ar.biome, d.id)) break; ar.diff = d.id; ar.foes = null; break;
       case 'reroll': ar.foes = null; break;
       case 'auto': ar.teamSet = true; ar.team = GameEngine.arenaAutoTeam(GameEngine.arenaRoster(), ar.boss ? [GameEngine.bossFighter(ar.boss)] : ar.foes); break;
+      case 'page': ar.page = d.id; break;
+      case 'hubgo': {   // Combattre depuis l'accueil : sans équipe → on t'envoie la composer ; sinon, combat
+        const cost = GameEngine.arenaCost(ar.biome, ar.diff);
+        if (!ar.team.length) { ar.page = 'team'; this.showToast('Choisis d’abord une créature pour ton équipe.', 'cyan'); break; }
+        if (state.shards < cost) { this.showToast(`Il manque ${Utils.formatNum(cost - state.shards)} ✦ pour entrer.`, 'danger'); return; }
+        return this.arenaAction({ do: 'start' });
+      }
       case 'types': this.typesLesson(); return;
       case 'teamopen': this.arenaTeamOpen(); return;
       case 'mv': { const i = ar.team.indexOf(d.id), j = i + Number(d.dir); if (i >= 0 && j >= 0 && j < ar.team.length) [ar.team[i], ar.team[j]] = [ar.team[j], ar.team[i]]; ar.teamSet = true; break; }
