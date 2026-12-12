@@ -390,7 +390,7 @@ const GameEngine = {
       this.emit('stateChanged', { areas: ['incubator', 'nav'] });
     }
 
-    // 3. Instabilité ADN périodique (~2 min 30) pour la répétition espacée
+    // 3. Instabilité ADN périodique (~15 min) pour la répétition espacée
     const activeStableEnclosures = state.enclosures.filter(
       e => e.unlocked && !e.unstable && e.slots.some(s => s !== null)
     );
