@@ -39,9 +39,9 @@ const BiomeArt = {
 
   // Lieux de la Forêt (clairière sous la canopée) : Banian = boss, nids = espèces et œufs, campement = plan à l'échelle, échelle = vigie
   FOREST: {
-    banian: { left: 30, top: 17, w: 40, icon: '🌳', label: 'Le Banian' },
-    nests:  { left: 37, top: 60, w: 26, icon: '🪺', label: 'Les nids' },
-    camp:   { left: 2,  top: 50, w: 32, icon: '⛺', label: 'Campement' },
+    banian: { left: 30, top: 25, w: 40, icon: '🌳', label: 'Le Banian' },
+    nests:  { left: 56, top: 1,  w: 26, icon: '🪺', label: 'Les nids' },
+    camp:   { left: 0,  top: 45, w: 32, icon: '⛺', label: 'Campement' },
     ladder: { left: 66, top: 33, w: 30, icon: '🪜', label: 'Échelle' }
   },
 
@@ -144,10 +144,10 @@ const BiomeArt = {
 
   // Lieux du Lagon : fosse de Tohorā = boss, récifs = espèces et œufs, port = pêche du jour, phare = vigie
   LAGOON: {
-    tohora: { left: 29, top: 26, w: 42, icon: '🐋', label: 'Fosse de Tohorā' },
+    tohora: { left: 36, top: 26, w: 50, icon: '🐋', label: 'Fosse de Tohorā' },
     reef:   { left: 36, top: 63, w: 28, icon: '🪸', label: 'Les récifs' },
     port:   { left: 1,  top: 44, w: 36, icon: '⚓', label: 'Le port' },
-    light:  { left: 66, top: 20, w: 30, icon: '🗼', label: 'Phare' }
+    light:  { left: 68, top: 12, w: 30, icon: '🗼', label: 'Phare' }
   },
 
   lagoonScene() {
