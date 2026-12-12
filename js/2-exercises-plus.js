@@ -25,7 +25,7 @@
     const n = g._randInt(2, 4);
     return { prompt: `On lance une pièce ${n} fois de suite. Combien de séries de résultats différentes existe-t-il ?`, val: 2 ** n, explain: `Chaque lancer a 2 issues : ${Array(n).fill(2).join(' × ')} = ${2 ** n}.`, deltas: [-4, -2, -1, 1, 2, 4], schema: MethodKit.tree(n) };
   } });
-  add('hard', { grade: 4, cat: 'proba', make(g) {
+  add('medium', { grade: 4, cat: 'proba', make(g) {
     const gain = g._pick([100, 200, 300, 500]), p = g._pick([10, 20, 25, 40, 50]), val = (gain * p) / 100;
     return { prompt: `Un jeu rapporte ${gain} Éclats avec ${p}% de chance, sinon 0. Gain moyen par partie ?`, val, explain: `Gain moyen (espérance) = ${gain} × ${p}% = ${val} Éclats.`, deltas: [-20, -10, -5, 5, 10, 25], schema: MethodKit.esp(gain, p) };
   } });
@@ -43,10 +43,8 @@
     const [txt, k, list] = g._pick([['un multiple de 3', 3, '3, 6 et 9'], ['un nombre premier', 4, '2, 3, 5 et 7'], ['un nombre supérieur à 7', 3, '8, 9 et 10'], ['un nombre pair', 5, '2, 4, 6, 8 et 10']]);
     return { prompt: `On lance un dé à 10 faces numérotées de 1 à 10. Probabilité d’obtenir ${txt} ?`, val: k * 10, unit: '%', explain: `Cas favorables : ${list}, soit ${k} sur 10. ${k} ÷ 10 = ${k * 10}%.`, deltas: [-20, -10, 10, 20], schema: MethodKit.frac(k, 10) };
   } });
-  add('hard', { grade: 4, cat: 'proba', make(g) {
-    const a = g._pick([20, 40, 50, 60, 80]), b = g._pick([50, 60, 80]), val = (a * b) / 100;
-    return { prompt: `Deux événements indépendants : le premier arrive avec ${a}% de chances, le second avec ${b}%. Probabilité que <strong>les deux</strong> arrivent ?`, val, unit: '%', explain: `On multiplie : ${a}% × ${b}% = ${a / 100} × ${b / 100} = ${val / 100}, soit ${val}%.`, deltas: [-10, -5, 5, 10, 20], schema: MethodKit.and(a, b) };
-  } });
+  
+
 
   // ---------------- STATISTIQUES (Plaine) ----------------
   add('easy', { grade: 1, cat: 'stats', make(g) {
@@ -76,7 +74,7 @@
     const val = (4 * m + x) / 5;
     return { prompt: `La moyenne de 4 mesures est ${m}. On ajoute une 5e mesure égale à ${x}. Nouvelle moyenne ?`, val, explain: `Somme des 4 mesures = 4 × ${m} = ${4 * m}. Avec ${x} : ${4 * m + x}. Puis ÷ 5 = ${val}.`, deltas: [-4, -2, -1, 1, 2, 4], schema: MethodKit.add(m, 4, x) };
   } });
-  add('hard', { grade: 3, cat: 'stats', make(g) {
+  add('medium', { grade: 3, cat: 'stats', make(g) {
     const m = g._randInt(8, 18), a = g._randInt(m - 4, m + 4), b = g._randInt(m - 4, m + 4), val = 3 * m - a - b;
     return { prompt: `La moyenne de 3 notes est ${m}. Deux notes valent ${a} et ${b}. Que vaut la 3e note ?`, val, explain: `Total attendu = 3 × ${m} = ${3 * m}. Reste : ${3 * m} − ${a} − ${b} = ${val}.`, deltas: [-4, -2, -1, 1, 2, 4], schema: MethodKit.missing(m, [a, b]) };
   } });
@@ -105,11 +103,11 @@
     const [n, d, val] = g._pick([[50000, 4, 2], [25000, 8, 2], [100000, 3, 3], [20000, 10, 2], [50000, 6, 3], [100000, 5, 5]]);
     return { prompt: `Sur une carte à l’échelle 1/${n.toLocaleString('fr-FR')}, ${d} cm représentent combien de km en réalité ?`, val, explain: `${d} cm × ${n.toLocaleString('fr-FR')} = ${(d * n).toLocaleString('fr-FR')} cm = ${val} km (100 000 cm = 1 km).`, deltas: [-2, -1, 1, 2, 3, 5], schema: MethodKit.rate(100000 / n, 1, d, 'cm carte', 'km') };
   } });
-  add('hard', { grade: 3, cat: 'propor', make(g) {
+  add('medium', { grade: 3, cat: 'propor', make(g) {
     const v = g._randInt(20, 90), t = g._randInt(2, 5);
     return { prompt: `Une pirogue parcourt ${v * t} km en ${t} h. Quelle est sa vitesse moyenne (km/h) ?`, val: v, explain: `Vitesse = distance ÷ temps = ${v * t} ÷ ${t} = ${v} km/h.`, deltas: [-10, -5, -2, 2, 5, 10], schema: MethodKit.rate(t, v * t, 1, 'heures', 'km') };
   } });
-  add('hard', { grade: 4, cat: 'propor', make(g) {
+  add('medium', { grade: 4, cat: 'propor', make(g) {
     const [a, b, c] = g._pick([[2, 3, 15], [3, 5, 20], [2, 5, 25], [4, 3, 12], [3, 2, 14], [5, 4, 16]]);
     return { prompt: `Un mélange contient ${a} mesures de Mana pur pour ${b} mesures d’eau. Combien de Mana pur pour ${c} mesures d’eau ?`, val: (a * c) / b, explain: `Coefficient : ${a} ÷ ${b}. Donc ${c} × ${a} ÷ ${b} = ${(a * c) / b}.`, deltas: [-4, -2, -1, 1, 2, 4], schema: MethodKit.rate(b, a, c, 'eau', 'Mana') };
   } });

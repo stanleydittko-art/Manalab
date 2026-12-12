@@ -1837,6 +1837,23 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     && U.reservoirHtml().includes('data-action="collect"') && !U.reserveInnerHtml(true).includes('panel-title'));
 }
 
+// --- Exercices Difficile : plusieurs étapes, jamais un seul pas ---
+{
+  const EG = T.ExerciseGenerators, hard = EG.KINDS.hard;
+  const oneStep = /risque d'échouer|NE PAS tirer une rouge|vitesse moyenne|Calcul avancé|Gain moyen par partie|3e note|réserve entière|Combien de Mana pur pour|Probabilité d'avoir Épique OU/;
+  let bad = '', multi = 0;
+  for (const k of hard) for (let i = 0; i < 150; i++) {
+    const q = k.make(EG);
+    if (oneStep.test(q.prompt)) bad = 'un pas en Difficile : ' + q.prompt;
+    const ch = EG._buildChoices(q.val, q.unit, q.deltas);
+    if (!Number.isInteger(q.val) || q.val <= 0 || new Set(ch.choices).size !== 4 || /NaN|undefined|\d\.\d/.test(ch.choices.join())) bad = 'invalide : ' + q.prompt + ' ' + ch.choices;
+    if (/Étape 2/.test(q.explain)) multi++;
+  }
+  check('Difficile : ≥ 18 modèles, au moins 15 expliqués en « Étape 1 / Étape 2 », aucun modèle à un seul pas, réponses entières et 4 choix distincts', hard.length >= 18 && multi >= 15 * 150 && !bad, bad || String(multi));
+  check('Difficile : les 4 compétences sont représentées', ['pourcentage', 'proba', 'stats', 'propor'].every(c => hard.filter(k => k.cat === c).length >= 3));
+  check('Difficile : les modèles à un seul pas sont en Moyen', EG.KINDS.medium.length >= 24 && cacheList.includes('js/2-exercises-hard.js'));
+}
+
 // --- Fusion : laboratoire en scène + sous-pages ---
 {
   const U = T.UI, src = fs.readFileSync(path.join(root, 'js/8-ui-fusion-hub.js'), 'utf8');

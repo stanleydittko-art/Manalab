@@ -143,17 +143,11 @@ const ExerciseGenerators = {
         const price = g._pick([40, 50, 80, 100, 200]), pct = g._pick([10, 20, 25, 50]);
         const val = price - (price * pct) / 100;
         return { prompt: `Une amélioration coûte ${price} Éclats, mais elle est en promotion à −${pct}%. Nouveau prix ?`, val, explain: `${pct}% de ${price} = ${(price * pct) / 100}, donc ${price} − ${(price * pct) / 100} = ${val}.`, deltas: [-20, -10, -5, 5, 10, 20], schema: MethodKit.part(pct, price, 'minus') };
-      } }
-    ],
-    hard: [
+      } },
       { grade: 4, cat: 'pourcentage', make(g) {
         const pct = g._pick([20, 25, 40, 50]), total = g._pick([60, 80, 100, 120, 150, 200]);
         const part = (pct * total) / 100;
         return { prompt: `${pct}% d'une réserve de Mana vaut ${part}. Combien vaut la réserve entière (100%) ?`, val: total, explain: `Si ${pct}% = ${part}, alors 100% = (${part} × 100) ÷ ${pct} = ${total}.`, deltas: [-40, -20, -10, 10, 20, 40], schema: MethodKit.whole(pct, part) };
-      } },
-      { grade: 2, cat: 'proba', make(g) {
-        const fail = g._randInt(15, 75);
-        return { prompt: `Une mutation risquée a ${fail}% de risque d'échouer. Quelle est sa probabilité de réussir ?`, val: 100 - fail, unit: '%', explain: `Les deux probabilités font 100% : 100% − ${fail}% = ${100 - fail}%.`, deltas: [-15, -10, -5, 5, 10, 15], schema: MethodKit.compl(fail) };
       } },
       { grade: 3, cat: 'proba', make(g) {
         const epic = g._randInt(8, 24), leg = g._randInt(3, 14);
@@ -167,16 +161,18 @@ const ExerciseGenerators = {
         const [pct, base, val] = g._pick([[15, 200, 30], [35, 120, 42], [12, 250, 30], [30, 140, 42], [45, 80, 36], [15, 160, 24]]);
         return { prompt: `Calcul avancé : combien font ${pct}% de ${base} ?`, val, explain: `${pct}% de ${base} = (${pct} × ${base}) ÷ 100 = ${val}.`, deltas: [-12, -6, -3, 3, 6, 12] };
       } },
-      { grade: 4, cat: 'pourcentage', make(g) {
-        const base = g._pick([100, 200, 300, 400]), pct = g._pick([10, 20, 50]);
-        const up = base + (base * pct) / 100, val = up - (up * pct) / 100;
-        return { prompt: `Une production de ${base} augmente de ${pct}%, puis diminue de ${pct}%. Quelle est la production finale ?`, val, explain: `${base} + ${pct}% = ${up}. Puis ${up} − ${pct}% = ${val}. On n'est pas revenu à ${base} : les ${pct}% ne portent pas sur le même nombre !`, deltas: [-10, -5, 5, 10, 20, 30], schema: MethodKit.chain(base, pct) };
-      } },
       { grade: 3, cat: 'proba', make(g) {
         const [r, b, v] = g._pick([[3, 5, 2], [2, 6, 2], [4, 4, 2], [1, 7, 2], [5, 3, 2]]);
         const total = r + b + v, val = Math.round(((total - r) / total) * 100);
         return { prompt: `Un sac contient ${r} billes rouges, ${b} bleues et ${v} vertes. Probabilité de NE PAS tirer une rouge ?`, val, unit: '%', explain: `Billes non rouges : ${b} + ${v} = ${b + v} sur ${total}. ${b + v} ÷ ${total} = ${val}%.`, deltas: [-20, -10, -5, 5, 10, 15], schema: MethodKit.frac(total - r, total) };
       } }
+    ],
+    hard: [   // raisonnement en plusieurs étapes (les modèles à un seul pas sont en Moyen) ; d'autres dans 2-exercises-plus.js et 2-exercises-hard.js
+      { grade: 4, cat: 'pourcentage', make(g) {
+        const base = g._pick([100, 200, 300, 400]), pct = g._pick([10, 20, 50]);
+        const up = base + (base * pct) / 100, val = up - (up * pct) / 100;
+        return { prompt: `Une production de ${base} augmente de ${pct}%, puis diminue de ${pct}%. Quelle est la production finale ?`, val, explain: `${base} + ${pct}% = ${up}. Puis ${up} − ${pct}% = ${val}. On n'est pas revenu à ${base} : les ${pct}% ne portent pas sur le même nombre !`, deltas: [-10, -5, 5, 10, 20, 30], schema: MethodKit.chain(base, pct) };
+      } },
     ]
   },
 
